@@ -1608,6 +1608,14 @@
   }
 
   function fetchExternalDailyData() {
+    if (
+      window.MEDDIG_BUNDLED_DAILY &&
+      typeof window.MEDDIG_BUNDLED_DAILY === 'object' &&
+      typeof MeddigEngine.registerExternalDailyData === 'function'
+    ) {
+      MeddigEngine.registerExternalDailyData(window.MEDDIG_BUNDLED_DAILY);
+      return;
+    }
     if (typeof fetch !== 'function') return;
     if (window.location && window.location.protocol === 'file:') return;
     let timer = null;

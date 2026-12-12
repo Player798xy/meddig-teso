@@ -281,7 +281,12 @@ export function buildBundle(outPath) {
     throw new Error('Unexpected external stylesheet <link> remaining after inlining styles.css');
   }
 
-  // Inline JS files
+  // Inline JS files (embedding daily-questions.json right before app.js if present)
+  const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
+  const dailyPreloadScript = fs.existsSync(dailyJsonPath)
+    ? `<script>\nwindow.MEDDIG_BUNDLED_DAILY = ${escapeScriptClose(fs.readFileSync(dailyJsonPath, 'utf8').trim())};\n</script>\n`
+    : '';
+
   for (const file of SCRIPT_FILES) {
     const fullPath = path.join(__dirname, file);
     if (!fs.existsSync(fullPath)) {
@@ -296,7 +301,8 @@ export function buildBundle(outPath) {
     if (matches.length !== 1) {
       throw new Error(`Expected exactly 1 <script src="${file}"> in index.html, found ${matches.length}`);
     }
-    html = html.replace(scriptTagRe, () => `<script>\n${jsContent}\n</script>`);
+    const prefix = file === 'app.js' ? dailyPreloadScript : '';
+    html = html.replace(scriptTagRe, () => `${prefix}<script>\n${jsContent}\n</script>`);
   }
 
   // Validate output HTML
