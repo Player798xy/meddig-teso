@@ -1,0 +1,61 @@
+name: Daily Questions & GitHub Pages Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    # 23:05 UTC = 00:05 CET daily (01:05 CEST)
+    - cron: '5 23 * * *'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  daily-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate daily Wikipedia question pools
+        run: node scripts/generate-daily.mjs
+
+      - name: Verify data, engine, and Wikipedia coverage
+        run: node verify.mjs
+
+      - name: Commit and push updated daily-questions.json
+        run: |
+          if [ -n "$(git status --porcelain -- daily-questions.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add daily-questions.json
+            git commit -m "chore(daily): napi Wikipedia kérdéscsomag frissítése"
+            git push
+          else
+            echo "daily-questions.json változatlan."
+          fi
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

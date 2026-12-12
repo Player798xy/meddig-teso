@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c82d35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meddig, tesó?">
+  <meta name="description" content="Meddig, tesó? — Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Add a legkülönlegesebb választ 30 másodperc alatt!">
+  <title>Meddig, tesó? — Záhony → Sopron</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f3ea'/%3E%3Crect x='6' y='8' width='52' height='16' rx='4' fill='%23cd2a3e'/%3E%3Crect x='6' y='24' width='52' height='16' fill='%23f7f4ec'/%3E%3Crect x='6' y='40' width='52' height='16' rx='4' fill='%232f6f44'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fffdf9' stroke='%231d1b18' stroke-width='2.5'/%3E%3Cpolygon points='32,21 36.5,32 32,32 27.5,32' fill='%23cd2a3e'/%3E%3Cpolygon points='32,43 36.5,32 32,32 27.5,32' fill='%232f6f44'/%3E%3Ccircle cx='32' cy='32' r='2.2' fill='%231d1b18'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="tricolor-ribbon" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="brand-btn" id="btn-home" aria-label="Vissza a főoldalra">
+        <span class="brand-mark" aria-hidden="true">🧭</span>
+        <span class="brand-title">Meddig, tesó?</span>
+      </button>
+      <span class="mode-pill" id="mode-pill">Napi járat</span>
+      <nav class="topbar-actions" aria-label="Menü">
+        <button type="button" class="icon-btn" id="btn-archive" aria-label="Archívum" title="Archívum">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-stats" aria-label="Statisztika" title="Statisztika">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-custom-dict" aria-label="Saját szótáram" title="Saját szótáram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span class="badge-count" id="custom-dict-count"></span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-rules" aria-label="Szabályok" title="Szabályok">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-wiki-toggle" aria-label="Wikipédia API ki/bekapcsolása" aria-pressed="true" title="Wikipédia API: BE/KI">
+          <span class="icon-glyph" aria-hidden="true">📚</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Hang némítása" aria-pressed="false" title="Hang némítása">
+          <span class="icon-glyph" aria-hidden="true">🔊</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Sötét mód bekapcsolása" title="Téma váltása">
+          <span class="icon-glyph" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main-view"></main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data-magyarorszag.js"></script>
+  <script src="data-altalanos.js"></script>
+  <script src="data-jatekos.js"></script>
+  <script src="data-kviz.js"></script>
+  <script src="data-extra.js"></script>
+  <script src="map-svg.js"></script>
+  <script src="audio.js"></script>
+  <script src="engine.js"></script>
+  <script src="wiki-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
