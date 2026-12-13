@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-13T14:37:03.450Z",
+  "generatedAt": "2026-12-13T16:06:08.598Z",
   "source": "hu.wikipedia.org+fallback",
   "startDayNum": 43,
   "scheduleDays": 14,
@@ -202,8 +202,8 @@
     },
     "kviz_festo": {
       "label": "Festők és képzőművészek",
-      "count": 29,
-      "live": true
+      "count": 9,
+      "live": false
     },
     "kviz_zeneszerzo": {
       "label": "Klasszikus zeneszerzők",
@@ -2083,7 +2083,9 @@
       ]
     },
     "kviz_nobel": {
-      "1": [],
+      "1": [
+        "Winston Churchill"
+      ],
       "2": [
         "Bob Dylan",
         "André Gide",
@@ -2091,11 +2093,11 @@
         "Albert Camus"
       ],
       "3": [
-        "Winston Churchill",
         "William Faulkner",
         "Anatole France",
         "Nadine Gordimer",
-        "Gabriel García Márquez"
+        "Gabriel García Márquez",
+        "William Golding"
       ],
       "4": [
         "T. S. Eliot",
@@ -2106,6 +2108,7 @@
         "Anne Carson",
         "Ivan Alekszejevics Bunyin",
         "Vicente Aleixandre",
+        "Heinrich Böll",
         "Ivo Andrić",
         "Dario Fo",
         "Jacinto Benavente"
@@ -2116,6 +2119,7 @@
         "Miguel Ángel Asturias",
         "Bjørnstjerne Bjørnson",
         "Szvjatlana Aljakszandravna Alekszievics",
+        "Odiszéasz Elítisz",
         "José Echegaray y Eizaguirre",
         "Joszif Alekszandrovics Brodszkij",
         "Camilo José Cela",
@@ -2125,61 +2129,36 @@
         "Giosuè Carducci"
       ],
       "6": [
-        "William Golding",
-        "Heinrich Böll",
         "Rudolf Christoph Eucken",
         "Karl Adolph Gjellerup",
         "Annie Ernaux",
         "Claude Simon"
       ],
-      "7": [
-        "Odiszéasz Elítisz"
-      ]
+      "7": []
     },
     "kviz_festo": {
       "1": [],
       "2": [],
       "3": [],
-      "4": [
-        "M S mester",
-        "Julian Fałat",
-        "Aleksander Gierymski",
-        "Valentyin Alekszandrovics Szerov"
-      ],
+      "4": [],
       "5": [
-        "Gregorius",
-        "Mary Cassatt",
-        "Luis de Morales",
-        "Lovis Corinth",
-        "Jozef Teodor Mousson",
-        "Władysław Podkowiński",
-        "Konrad Witz",
-        "Diószeghy László"
+        "Leonardo da Vinci",
+        "Michelangelo",
+        "Vincent van Gogh",
+        "Pablo Picasso",
+        "Claude Monet",
+        "Rembrandt",
+        "Munkácsy Mihály",
+        "Csontváry Kosztka Tivadar",
+        "Szinyei Merse Pál"
       ],
-      "6": [
-        "Harriet Backer",
-        "Ștefan Luchian",
-        "Vlaho Bukovac",
-        "Rihard Jakopič",
-        "Nazmi Ziya Güran",
-        "Ivan Grohar",
-        "Hoca Ali Rıza",
-        "Ion Andreescu",
-        "Deák Nándor",
-        "Ramón Pichot",
-        "Wanyek Tivadar",
-        "Antonín Slavíček",
-        "James McNeill Whistler"
-      ],
-      "7": [
-        "Nicholas Hilliard",
-        "Alfred Sisley",
-        "Hüseyin Avni Lifij",
-        "Olga Wisinger-Florian"
-      ]
+      "6": [],
+      "7": []
     },
     "kviz_zeneszerzo": {
-      "1": [],
+      "1": [
+        "Johann Sebastian Bach"
+      ],
       "2": [
         "Auer Lipót",
         "Ludwig van Beethoven",
@@ -2193,7 +2172,6 @@
         "Johann Christian Bach"
       ],
       "4": [
-        "Johann Sebastian Bach",
         "Johannes Brahms",
         "Philipp Allfeld",
         "Ábrányi Kornél",
@@ -2205,6 +2183,7 @@
         "Karl Allmendinger",
         "Theodor Adorno",
         "Christoph Brüx",
+        "Ádám Jenő",
         "Bágya András",
         "Ábrányi Emil",
         "Ács Dominika",
@@ -2224,6 +2203,7 @@
         "Antos Kálmán",
         "Johann Michael Bach III",
         "Amtmann Prosper",
+        "András Béla",
         "Anhalt István",
         "Anda Géza",
         "Alle Farben",
@@ -2241,14 +2221,12 @@
         "Wilhelm Friedrich Ernst Bach",
         "Dieter Acker",
         "Johann Ludwig Bach",
+        "Arató István",
         "Adelburg Ágost",
         "Adler Ignác",
         "Amadé Tádé"
       ],
       "7": [
-        "Ádám Jenő",
-        "András Béla",
-        "Arató István",
         "Johann Michael Bach I",
         "Johann Christoph Friedrich Bach",
         "Johann Bernhard Bach I",
@@ -2270,7 +2248,9 @@
     },
     "kviz_egitest": {
       "1": [],
-      "2": [],
+      "2": [
+        "Csillagkatalógus"
+      ],
       "3": [
         "Csillag"
       ],
@@ -2285,6 +2265,7 @@
         "Aldebaran"
       ],
       "5": [
+        "Népi csillagnevek",
         "Béta Centauri",
         "Béta Crucis",
         "Castor",
@@ -2293,10 +2274,10 @@
         "Kepler-11",
         "Fekete törpe",
         "Barnard-csillag",
-        "Altair"
+        "Altair",
+        "Arcturus"
       ],
       "6": [
-        "Arcturus",
         "Alpheratz",
         "HD 269810",
         "HD 93129A",
@@ -2306,15 +2287,13 @@
         "AE Aurigae",
         "Hiperóriás",
         "Epszilon Eridani",
+        "Állócsillag",
         "HE 1523-0901",
         "HD 7977",
         "HD 283271",
         "6 Cassiopeiae"
       ],
       "7": [
-        "Csillagkatalógus",
-        "Népi csillagnevek",
-        "Állócsillag",
         "HD 10180",
         "Gliese 581",
         "Alfa Pegasi",
@@ -2349,9 +2328,9 @@
         "2": "Darnyi Tamás|Kovács Katalin|Janics Natasa|Gyurta Dániel|Szilágyi Áron|Keleti Ágnes|Kárpáti Rudolf",
         "3": "Kozák Danuta|Kammerer Zoltán|Storcz Botond|Balczó András|Németh Miklós|Kulcsár Győző|Kovács Pál|Bárány István|Csik Ferenc|Gyarmati Dezső|Biros Péter|Bene Ferenc|Faragó Tamás|Buzánszky Jenő",
         "4": "Fenyvesi Csaba|Rejtő Ildikó|Tordasi Ildikó|Nagy Tímea|Szász Emese|Kovács Antal|Varga Zoltán|Magyar Zoltán|Borkai Zsolt|Ónodi Henrietta|Benedek Tibor|Dalnoki Jenő|Fuchs Jenő|Halassy Olivér|Halmay Zoltán|Budai László|Farkas Péter|Dömötör Zoltán|Gyenge Valéria|Bolvári Antal|Berczelly Tibor|Dömölky Lídia|Bozsi Mihály|Ábrahám Attila",
-        "5": "Berki Krisztián|Pars Krisztián|Risztov Éva|Vajda Attila|Kőbán Rita|Szabó Bence|Nébald György|Gedó György|Török Ferenc|Török Gyula|Csordás Lajos|Brandi Jenő|Boros Ottó|Ambrus Miklós|Bauer Rudolf|Csermák József|Csík Tibor|Ágoston Judit|Csernai Tibor|Halasy Gyula|Barta István|Fábián Dezső|Harangi Imre|Hazai Kálmán|Berty László|Bródy György|Énekes István|Glykais Gyula|Gombos Sándor|Földes Dezső",
+        "5": "Berki Krisztián|Pars Krisztián|Risztov Éva|Vajda Attila|Kőbán Rita|Szabó Bence|Nébald György|Gedó György|Török Ferenc|Török Gyula|Csordás Lajos|Brandi Jenő|Boros Ottó|Ambrus Miklós|Bauer Rudolf|Csermák József|Csík Tibor|Ágoston Judit|Cservenyák Tibor|Csernai Tibor|Halasy Gyula|Barta István|Fábián Dezső|Harangi Imre|Hazai Kálmán|Berty László|Bródy György|Énekes István|Glykais Gyula|Gombos Sándor|Földes Dezső",
         "6": "Liu Shaolin Sándor|Liu Shaoang|Burján Csaba|Knoch Viktor|Lőrincz Tamás|Tótka Sándor|Kopasz Bálint|Rasovszky Kristóf|Kós Hubert|Márton Viviana|Fodor Rajmund|Delneky Gábor|Antal Róbert",
-        "7": "Kabos Endre|Petschauer Attila|Rády József|Fülöp Mihály|Elek Ilona|Csák Ibolya|Bozsik József|Grosics Gyula|Hidegkuti Nándor|Kocsis Sándor|Czibor Zoltán|Sándor Károly|Zombori Ödön|Lőrincz Márton|Kárpáti Károly|Hódos Imre|Kozma István|Bodnár András|Bóbis Gyula|Cservenyák Tibor"
+        "7": "Kabos Endre|Petschauer Attila|Rády József|Fülöp Mihály|Elek Ilona|Csák Ibolya|Bozsik József|Grosics Gyula|Hidegkuti Nándor|Kocsis Sándor|Czibor Zoltán|Sándor Károly|Zombori Ödön|Lőrincz Márton|Kárpáti Károly|Hódos Imre|Kozma István|Bodnár András|Bóbis Gyula"
       },
       "aliases": {
         "egerszegi": "Egerszegi Krisztina",
@@ -2419,11 +2398,11 @@
       "tiers": {
         "1": "Semmelweis Ignác|Szent-Györgyi Albert|Rubik Ernő|Neumann János|Teller Ede|Bíró László József",
         "2": "Jedlik Ányos|Puskás Tivadar|Karikó Katalin|Krausz Ferenc|Szilárd Leó|Wigner Jenő|Bolyai János",
-        "3": "Eötvös Loránd|Kandó Kálmán|Bánki Donát|Csonka János|Gábor Dénes|Oláh György|Békésy György|Harsányi János",
+        "3": "Eötvös Loránd|Kandó Kálmán|Bánki Donát|Csonka János|Gábor Dénes|Oláh György|Békésy György|Harsányi János|Hidvégi Máté",
         "4": "Irinyi János|Déri Miksa|Bláthy Ottó Titusz|Zipernowsky Károly|Galamb József|Asbóth Oszkár|Fonó Albert|Kármán Tódor|Erdős Pál|Holakovszky László|Csorba György|Haggenmacher Károly|Bermann Miksa|Huszár Viktor|Huták Antal|Farbaky István|Feszty Adolf|Frommer Rudolf|Ferenczy Károly|Ganz Ábrahám|Batthyány Tódor|Huszty Dénes|Dulovits Jenő",
-        "5": "Bolyai Farkas|Kempelen Farkas|Hell József Károly|Segner János András|Riesz Frigyes|Fejér Lipót|Haar Alfréd|Lovász László|Szemerédi Endre|Gestetner Dávid|Hanaman Ferenc|Bucsánszki Csaba|Adorján János|Dán Klára|Goldmark Péter Károly|Gróf Béla|Heller László|Bejczy Antal|Horváth Csaba|Glück Tibor|Csefkó Pál Tamás|Bors Károly|Földi Tivadar|Forgó László",
+        "5": "Bolyai Farkas|Kempelen Farkas|Hell József Károly|Segner János András|Riesz Frigyes|Fejér Lipót|Haar Alfréd|Lovász László|Szemerédi Endre|Bodor Péter|Gestetner Dávid|Hanaman Ferenc|Bucsánszki Csaba|Adorján János|Dán Klára|Goldmark Péter Károly|Gróf Béla|Heller László|Bejczy Antal|Horváth Csaba|Glück Tibor|Csefkó Pál Tamás|Bors Károly|Földi Tivadar|Born Gyula|Forgó László",
         "6": "Bay Zoltán|Simonyi Károly|Telkes Mária|Pavlics Ferenc|Richter Gedeon|Bródy Imre|Mihály Dénes|Tihanyi Kálmán|Polányi Mihály|Csicsátka Antal|Gömöry Pál|Czimeg János|Doktorics Benő|Braun Paula|Grossmann Ignác|Horváth József|Chudy József|Bernhard Antal|Hell Máté Kornél|Halász Pál|Hatházi Dániel",
-        "7": "Pattantyús-Ábrahám Géza|Rátz László|Kőnig Gyula|Rédei László|Turán Pál|Rényi Alfréd|Marx György|Lánczos Kornél|Szentágothai János|Korányi Sándor|Hidvégi Máté|Bodor Péter|Born Gyula|Enyedi Sámuel"
+        "7": "Pattantyús-Ábrahám Géza|Rátz László|Kőnig Gyula|Rédei László|Turán Pál|Rényi Alfréd|Marx György|Lánczos Kornél|Szentágothai János|Korányi Sándor|Enyedi Sámuel"
       },
       "aliases": {
         "semmelweis": "Semmelweis Ignác",
@@ -2455,13 +2434,13 @@
       ],
       "enWikiHints": [],
       "tiers": {
-        "1": "Budavári Palota|Egri vár|Pannonhalmi Főapátság|Esztergomi vár|Gödöllői Királyi Kastély",
+        "1": "Budavári Palota|Egri vár|Pannonhalmi Főapátság|Esztergomi vár|Gödöllői Királyi Kastély|Nemzeti Kastélyprogram és Nemzeti Várprogram",
         "2": "Visegrádi fellegvár|Diósgyőri vár|Festetics-kastély|Eszterházy-kastély|Tihanyi apátság|Sümegi vár|Komáromi erődrendszer",
         "3": "Boldogkő vára|Füzéri vár|Sárospataki vár|Szigetvári vár|Kőszegi vár|Gyulai vár|Brunszvik-kastély|Bory-vár|Budai Várnegyed|Citadella",
         "4": "Cseszneki vár|Hollókői vár|Siklósi vár|Sárvári vár|Tata vára|Nádasdy-kastély|Wenckheim-kastély|Károlyi-kastély|Jáki apátság|Kinizsi-vár|Aynard vára|Jászberényi palánkvár",
-        "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Csővár vára|Gesztesi vár|Hegyesdi vár|Bátorkő|Egervári várkastély|Barbakán|Csókakő vára|Essegvár|Kisvárdai vár|Kállói vár|Gerencsérvár|Körmendi várkastély|Erdődy-kastély|Hölgykő vára|Devecseri vár|Büdy-vár|Csákánydoroszlói várkastély",
+        "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Csővár vára|Gesztesi vár|Hegyesdi vár|Bátorkő|Egervári várkastély|Csonka-torony|Barbakán|Csókakő vára|Essegvár|Kisvárdai vár|Kállói vár|Gerencsérvár|Körmendi várkastély|Erdődy-kastély|Hölgykő vára|Devecseri vár|Büdy-vár|Csákánydoroszlói várkastély",
         "6": "Simontornyai vár|Nógrádi vár|Szádvár|Márévár|Csobánc vára|Szigligeti vár|Forgách-kastély|Andrássy-kastély|Almássy-kastély|L’Huillier–Coburg-kastély|Ecsedi vár|Kula-vár|Bajoni földvár|Déli védelmi rendszer|Damásd vára|Kemend vára|Árpádvár|Kutyavár|Gara-halom|Ilonavár|Bolondvár",
-        "7": "Dégi Festetics-kastély|Tóalmási Andrássy-kastély|Fehérvárcsurgói Károlyi-kastély|Szabadkígyósi Wenckheim-kastély|Pákozd|Bánffy-kastély|Kőszegvár|Várgesztesi vár|Vitányvár|Ozorai várkastély|Nemzeti Kastélyprogram és Nemzeti Várprogram|Csonka-torony|Jakab-hegyi őskori földvár|Kantavár|Kerekvár|Domahidy-hegy|Csiklingvár"
+        "7": "Dégi Festetics-kastély|Tóalmási Andrássy-kastély|Fehérvárcsurgói Károlyi-kastély|Szabadkígyósi Wenckheim-kastély|Pákozd|Bánffy-kastély|Kőszegvár|Várgesztesi vár|Vitányvár|Ozorai várkastély|Jakab-hegyi őskori földvár|Kantavár|Kerekvár|Domahidy-hegy|Csiklingvár"
       },
       "aliases": {
         "godolloi kastely": "Gödöllői Királyi Kastély",
@@ -2586,9 +2565,9 @@
         "2": "Szumátra|Jáva|Borneó|Honsú|Hokkaidó|Jamaica|Bahamák|Fidzsi|Tahiti",
         "3": "Új-Guinea|Tasmánia|Kjúsú|Sikoku|Puerto Rico|Hispaniola|Galápagos-szigetek|Húsvét-sziget|Bora Bora|Maldív-szigetek",
         "4": "Szahalin|Okinava|Celebesz|Szulavézi|Luzon|Mindanao|Hainan|Tenerife|Gran Canaria|Zanzibár|Mauritius|Réunion",
-        "5": "Baffin-sziget|Ellesmere-sziget|Viktória-sziget|Vancouver-sziget|Új-Fundland|Tűzföld|Falkland-szigetek|Déli-Georgia|Barbados|Aruba|Curaçao|Trinidad|Tekong|Márvány-sziget",
+        "5": "Baffin-sziget|Ellesmere-sziget|Viktória-sziget|Vancouver-sziget|Új-Fundland|Tűzföld|Falkland-szigetek|Déli-Georgia|Barbados|Aruba|Curaçao|Trinidad|Maszíra-sziget|Tekong|Ubin|Márvány-sziget|Ko Phiphidon",
         "6": "Szokotra|Komodo|Lombok|Timor|Flores|Halmahera|Oahu|Maui|Kauai|Guam|Szamoa|Tonga|Vanuatu|Új-Kaledónia|Palau|Hormuz|Szeván-sziget",
-        "7": "Kerguelen-szigetek|Szent Ilona|Ascension|Tristan da Cunha|Sable-sziget|Chiloé|Juan Fernández-szigetek|Marajó|Novaja Zemlja|Vrangel-sziget|Kommandeur-szigetek|Kuril-szigetek|Rjukju-szigetek|Palawan|Negros|Panay|Cebu|Maszíra-sziget|Ubin|Ko Phiphidon"
+        "7": "Kerguelen-szigetek|Szent Ilona|Ascension|Tristan da Cunha|Sable-sziget|Chiloé|Juan Fernández-szigetek|Marajó|Novaja Zemlja|Vrangel-sziget|Kommandeur-szigetek|Kuril-szigetek|Rjukju-szigetek|Palawan|Negros|Panay|Cebu"
       },
       "aliases": {
         "zanzibár": "Zanzibár",
@@ -2663,13 +2642,13 @@
         "punk rock"
       ],
       "tiers": {
-        "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana",
+        "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana|Duran Duran",
         "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2",
         "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith",
-        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead",
-        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis",
-        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth",
-        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads"
+        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Emerson, Lake & Palmer|Blind Faith|Fleetwood Mac|Bad Company|Foreigner",
+        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Electric Light Orchestra|Gerry & The Pacemakers|Blackmore’s Night|Free|Gentle Giant|The Cross|The Hollies",
+        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|The 101ers|The Alan Parsons Project|Chumbawamba|The Damned|Foghat|Comus|The Cult|The Animals|10cc|The Darkness|Cutting Crew|British Sea Power|Geordie|Alien Sex Fiend|The Dave Clark Five|The Associates|The Firm|America|Bay City Rollers|Gun|Foals|Bloc Party|Faces|Fields of the Nephilim|Fudge Tunnel|Atomic Rooster|Deep End",
+        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|The Almighty|The Action|Herman’s Hermits|Blue Murder|Bauhaus"
       },
       "aliases": {
         "beatles": "The Beatles",
@@ -2923,11 +2902,11 @@
       "tiers": {
         "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio",
         "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco",
-        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Franz Anton Maulbertsch",
+        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Nicholas Hilliard|Franz Anton Maulbertsch",
         "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|M S mester|Ivan Ranger",
         "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Johann Hiebel|Gregorius|Pierre Mignard|Luis de Morales|Konrad Witz|Anton Cebej|Georg Weikert|Erasmus Quellinus II|Laurent de La Hyre",
         "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Paul Troger|Bernhard Keil|Daniel Gran|Pierre Puget|Justus Sustermans|Karel Škréta|Johann Rudolf Huber|Orient József|Petr Brandl|Theodoor van Thulden|Veress Mátyás",
-        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Nicholas Hilliard|Martin Johann Schmidt|Johann Michael Rottmayr"
+        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Martin Johann Schmidt|Johann Michael Rottmayr"
       },
       "aliases": {
         "leonardo": "Leonardo da Vinci",
@@ -3156,21 +3135,21 @@
           "5": [
             "Theodor Adorno",
             "Andorka Péter",
-            "Angyal László",
-            "Adler Tibor"
+            "Ákom Lajos",
+            "Arnold György"
           ],
           "6": [
-            "Johann Bach",
-            "Adorján Jenő",
-            "Leopold August Abel",
             "Au Alajos",
-            "Anda Géza",
-            "Amtmann Prosper",
-            "Amadé Tádé"
+            "Leopold August Abel",
+            "Wilhelm Friedemann Bach",
+            "Carl Friedrich Abel",
+            "Adler Ignác",
+            "András Béla",
+            "Johann Michael Bach III",
+            "Arató István"
           ],
           "7": [
             "Christoph Bach",
-            "András Béla",
             "Martin Agricola"
           ]
         },
@@ -3822,26 +3801,28 @@
           ]
         },
         "kviz_egitest": {
+          "3": [
+            "Csillag"
+          ],
           "4": [
-            "Canopus",
             "Fehér törpe",
-            "Capella"
+            "Betelgeuze"
           ],
           "5": [
-            "Altair",
-            "Béta Crucis",
+            "Fekete törpe",
             "Barnard-csillag",
-            "Kepler-11"
+            "Népi csillagnevek",
+            "Kepler-11",
+            "DH Microscopii"
           ],
           "6": [
-            "Arcturus",
-            "51 Pegasi",
             "HD 7977",
-            "HD 93129A"
+            "Delta Canis Majoris",
+            "Epszilon Eridani",
+            "Alpheratz"
           ],
           "7": [
             "Calvera",
-            "Csillagkatalógus",
             "Alfa Pegasi"
           ]
         }
@@ -4107,27 +4088,16 @@
           ]
         },
         "kviz_festo": {
-          "4": [
-            "M S mester",
-            "Valentyin Alekszandrovics Szerov"
-          ],
           "5": [
-            "Mary Cassatt",
-            "Diószeghy László",
-            "Jozef Teodor Mousson"
-          ],
-          "6": [
-            "Ivan Grohar",
-            "Ștefan Luchian",
-            "Nazmi Ziya Güran",
-            "Vlaho Bukovac",
-            "Ion Andreescu",
-            "Ramón Pichot",
-            "James McNeill Whistler"
-          ],
-          "7": [
-            "Nicholas Hilliard",
-            "Hüseyin Avni Lifij"
+            "Rembrandt",
+            "Claude Monet",
+            "Szinyei Merse Pál",
+            "Pablo Picasso",
+            "Leonardo da Vinci",
+            "Vincent van Gogh",
+            "Michelangelo",
+            "Munkácsy Mihály",
+            "Csontváry Kosztka Tivadar"
           ]
         },
         "kviz_csata": {
@@ -4326,27 +4296,16 @@
           ]
         },
         "kviz_festo": {
-          "4": [
-            "M S mester",
-            "Valentyin Alekszandrovics Szerov"
-          ],
           "5": [
-            "Konrad Witz",
-            "Diószeghy László",
-            "Mary Cassatt",
-            "Luis de Morales"
-          ],
-          "6": [
-            "Rihard Jakopič",
-            "Antonín Slavíček",
-            "Hoca Ali Rıza",
-            "Vlaho Bukovac",
-            "Deák Nándor"
-          ],
-          "7": [
-            "Olga Wisinger-Florian",
-            "Hüseyin Avni Lifij",
-            "Alfred Sisley"
+            "Csontváry Kosztka Tivadar",
+            "Pablo Picasso",
+            "Rembrandt",
+            "Michelangelo",
+            "Leonardo da Vinci",
+            "Vincent van Gogh",
+            "Szinyei Merse Pál",
+            "Claude Monet",
+            "Munkácsy Mihály"
           ]
         },
         "hu_hataron_tul": {
