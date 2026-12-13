@@ -315,7 +315,7 @@
       return `
         <g class="map-stop ${passed ? 'is-passed' : ''} ${isEnd ? 'is-endpoint' : ''}"
            ${interactive ? `data-stop-idx="${idx}" data-stop-name="${s.name}" data-stop-km="${s.km}" data-stop-quip="${safeQuip}"` : ''}>
-          <circle cx="${s.x}" cy="${s.y}" r="${interactive ? 12 : r}" fill="transparent" />
+          <circle cx="${s.x}" cy="${s.y}" r="${interactive ? 18 : r}" fill="transparent" />
           <circle class="stop-dot" cx="${s.x}" cy="${s.y}" r="${r}" />
           ${showLabel ? `
             <text class="stop-label ${isEnd ? 'is-endpoint-label' : ''}"

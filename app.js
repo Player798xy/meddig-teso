@@ -27,11 +27,24 @@
   const btnWikiToggle = document.getElementById('btn-wiki-toggle');
   const btnMute = document.getElementById('btn-mute');
   const btnTheme = document.getElementById('btn-theme');
+  const btnMobileMute = document.getElementById('btn-mobile-mute');
+  const btnMobileSettings = document.getElementById('btn-mobile-settings');
+  const mobileBottomNav = document.getElementById('mobile-bottom-nav');
+  const mobileDictCountEl = document.getElementById('mobile-dict-count');
+  const navBtnHome = document.getElementById('nav-btn-home');
+  const navBtnArchive = document.getElementById('nav-btn-archive');
+  const navBtnStats = document.getElementById('nav-btn-stats');
+  const navBtnDict = document.getElementById('nav-btn-dict');
+  const navBtnRules = document.getElementById('nav-btn-rules');
   const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalDialog = modalBackdrop ? modalBackdrop.querySelector('.modal-dialog') : null;
+  const modalSheetHandle = document.getElementById('modal-sheet-handle');
+  const modalHeader = modalBackdrop ? modalBackdrop.querySelector('.modal-header') : null;
   const modalTitle = document.getElementById('modal-title');
   const modalBody = document.getElementById('modal-body');
   const btnModalClose = document.getElementById('btn-modal-close');
   const toastEl = document.getElementById('toast');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   let manualTheme = false;
   let toastTimer = null;
@@ -108,9 +121,36 @@
     return 'light';
   }
 
+  function setCurrentView(view) {
+    currentView = view;
+    if (document.body) {
+      document.body.dataset.view = view;
+    }
+    if (!modalBackdrop || !modalBackdrop.classList.contains('is-open')) {
+      syncMobileNavActive(view === 'home' ? 'home' : '');
+    }
+  }
+
+  function syncMobileNavActive(activeKey) {
+    if (!mobileBottomNav) return;
+    mobileBottomNav.querySelectorAll('.mobile-nav-btn[data-nav]').forEach((btn) => {
+      const key = btn.getAttribute('data-nav');
+      const active = Boolean(activeKey) && key === activeKey;
+      btn.classList.toggle('is-active', active);
+      if (active) {
+        btn.setAttribute('aria-current', 'page');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+  }
+
   function applyTheme(theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', next === 'dark' ? '#151310' : '#f7f3ea');
+    }
     if (btnTheme) {
       const glyph = btnTheme.querySelector('.icon-glyph');
       if (glyph) glyph.textContent = next === 'dark' ? '☀️' : '🌙';
@@ -156,11 +196,22 @@
 
   function syncMuteButton() {
     const muted = MeddigAudio.isMuted();
-    btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
-    const glyph = btnMute.querySelector('.icon-glyph');
-    if (glyph) glyph.textContent = muted ? '🔇' : '🔊';
-    btnMute.setAttribute('aria-label', muted ? 'Hang bekapcsolása' : 'Hang némítása');
-    btnMute.setAttribute('title', muted ? 'Hang bekapcsolása' : 'Hang némítása');
+    const label = muted ? 'Hang bekapcsolása' : 'Hang némítása';
+    const icon = muted ? '🔇' : '🔊';
+    if (btnMute) {
+      btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      const glyph = btnMute.querySelector('.icon-glyph');
+      if (glyph) glyph.textContent = icon;
+      btnMute.setAttribute('aria-label', label);
+      btnMute.setAttribute('title', label);
+    }
+    if (btnMobileMute) {
+      btnMobileMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      const mGlyph = btnMobileMute.querySelector('.icon-glyph');
+      if (mGlyph) mGlyph.textContent = icon;
+      btnMobileMute.setAttribute('aria-label', label);
+      btnMobileMute.setAttribute('title', label);
+    }
   }
 
   function syncWikiButton() {
@@ -182,8 +233,15 @@
 
   function updateCustomDictBadge() {
     const count = MeddigEngine.getTotalCustomWordCount();
-    customDictCountEl.textContent = count > 0 ? String(count) : '';
-    customDictCountEl.dataset.count = String(count);
+    const text = count > 0 ? String(count) : '';
+    if (customDictCountEl) {
+      customDictCountEl.textContent = text;
+      customDictCountEl.dataset.count = String(count);
+    }
+    if (mobileDictCountEl) {
+      mobileDictCountEl.textContent = text;
+      mobileDictCountEl.dataset.count = String(count);
+    }
   }
 
   function clearActiveEffects() {
@@ -316,29 +374,33 @@
   // ==================== HOME VIEW ====================
   function renderHome() {
     clearActiveEffects();
-    currentView = 'home';
+    setCurrentView('home');
     gameState = null;
     roundState = null;
 
     const todayDay = MeddigEngine.getDayNumber();
     const todayPuzzle = MeddigEngine.getDailyPuzzle(todayDay);
     const todayResult = MeddigEngine.getDailyResult(todayDay);
+    const stats = MeddigEngine.getStats();
     const todayKm = todayResult ? todayResult.totalKm : 0;
     const todayStatus = MeddigMap.getStopStatusForKm(todayKm);
     const homeVehicle = todayResult
       ? (todayKm >= 1200 ? '🏆' : getLastPositiveVehicleEmoji(todayResult.rounds))
       : '📍';
 
-    setModePill('Nap #' + todayDay + ' · ' + todayPuzzle.dateLabel);
+    const dateHtml = escapeHtml(todayPuzzle.dateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
+    if (modePill) {
+      modePill.innerHTML = 'Nap #' + todayDay + ' · ' + dateHtml;
+    }
 
     const tierChipsHtml = [1, 2, 3, 4, 5, 6, 7].map((t) => {
       const info = MeddigEngine.TIERS[t];
       return (
         '<div class="tier-chip" data-tier="' + t + '">' +
-          '<span aria-hidden="true">' + info.emoji + '</span>' +
-          '<span style="display:flex;flex-direction:column;gap:1px;min-width:0">' +
-            '<span>' + escapeHtml(info.name) + '</span>' +
-            '<span style="color:var(--text-muted);font-size:12px">+' + info.km + ' km</span>' +
+          '<span class="tier-chip-emoji" aria-hidden="true">' + info.emoji + '</span>' +
+          '<span class="tier-chip-body">' +
+            '<span class="tier-chip-name">' + escapeHtml(info.name) + '</span>' +
+            '<span class="tier-chip-km">+' + info.km + ' km</span>' +
           '</span>' +
         '</div>'
       );
@@ -347,7 +409,10 @@
     mainView.innerHTML =
       '<section class="view-home">' +
         '<div class="hero-card">' +
-          '<p class="route-overline"><span class="route-shield">🇭🇺 Záhony → Sopron · 1200 km</span></p>' +
+          '<p class="route-overline">' +
+            '<span class="route-shield">🇭🇺 Záhony → Sopron · 1200 km</span>' +
+            (stats.currentStreak > 0 ? '<span class="streak-pill">🔥 ' + stats.currentStreak + ' nap</span>' : '') +
+          '</p>' +
           '<h1 class="hero-title">Meddig, tesó?</h1>' +
           '<p class="hero-sub">8 kategória, fordulónként 30 másodperc. Minél ritkább és kreatívabb az elfogadott válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
           '<div class="cta-row">' +
@@ -365,9 +430,9 @@
         '</div>' +
 
         '<div class="map-card">' +
-          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:13.5px">' +
+          '<div class="map-card-header">' +
             '<strong>' + (todayResult ? 'Mai út: ' + escapeHtml(todayStatus.milestoneName) + ' (' + todayKm + ' km)' : 'Mai járat · Záhony (0 km)') + '</strong>' +
-            '<span style="color:var(--text-muted)">Kattints vagy mutass egy városra!</span>' +
+            '<span class="map-card-hint">Koppints egy városra!</span>' +
           '</div>' +
           '<div class="map-stage">' +
             MeddigMap.renderMapSvg(todayKm, {
@@ -463,7 +528,7 @@
 
   function renderPlayRound() {
     clearActiveEffects();
-    currentView = 'play';
+    setCurrentView('play');
     updatePlayModePill();
 
     const idx = gameState.roundIndex;
@@ -484,13 +549,13 @@
               escapeHtml(status.next ? status.next.name : 'Sopron / Cél') +
             '</span>' +
             '<span class="km-counter">' + gameState.totalKm + ' km</span>' +
+            '<button type="button" class="mini-map-toggle" id="btn-toggle-minimap" aria-expanded="' + (gameState.minimapOpen ? 'true' : 'false') + '">' +
+              (gameState.minimapOpen ? '🗺️ Elrejt ▲' : '🗺️ Térkép ▼') +
+            '</button>' +
           '</div>' +
           '<div class="journey-progress-track">' +
             '<div class="journey-progress-fill" style="width: ' + pct + '%"></div>' +
           '</div>' +
-          '<button type="button" class="mini-map-toggle" id="btn-toggle-minimap" aria-expanded="' + (gameState.minimapOpen ? 'true' : 'false') + '">' +
-            (gameState.minimapOpen ? 'Térkép elrejtése ▲' : 'Útvonal térkép ▼') +
-          '</button>' +
           '<div class="mini-map-wrap' + (gameState.minimapOpen ? ' is-open' : '') + '" id="mini-map-wrap"' + (gameState.minimapOpen ? '' : ' hidden') + '>' +
             MeddigMap.renderMapSvg(gameState.totalKm, {
               compact: true,
@@ -516,7 +581,7 @@
 
           '<div class="timer-wrap">' +
             '<div class="timer-header">' +
-              '<span class="timer-phase-label" id="timer-phase-label">Olvasási előidő (már írhatsz!)</span>' +
+              '<span class="timer-phase-label" id="timer-phase-label" data-phase="readin">Előidő <span class="hide-xs">(már írhatsz!)</span></span>' +
               '<span class="speed-pill" id="speed-pill">⚡ ×1,3</span>' +
               '<span class="timer-seconds" id="timer-seconds">5 mp</span>' +
             '</div>' +
@@ -526,7 +591,10 @@
           '</div>' +
 
           '<form class="answer-form" id="answer-form" autocomplete="off">' +
-            '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+            '<div class="answer-input-wrap">' +
+              '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+              '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>✕</button>' +
+            '</div>' +
             '<button type="submit" class="btn btn-primary" id="btn-submit">Mehet!</button>' +
             '<button type="button" class="btn btn-ghost" id="btn-pass">Passz (0 km)</button>' +
           '</form>' +
@@ -542,11 +610,12 @@
       miniWrap.hidden = !gameState.minimapOpen;
       miniWrap.classList.toggle('is-open', gameState.minimapOpen);
       btnToggleMini.setAttribute('aria-expanded', gameState.minimapOpen ? 'true' : 'false');
-      btnToggleMini.textContent = gameState.minimapOpen ? 'Térkép elrejtése ▲' : 'Útvonal térkép ▼';
+      btnToggleMini.textContent = gameState.minimapOpen ? '🗺️ Elrejt ▲' : '🗺️ Térkép ▼';
     });
 
     const answerForm = document.getElementById('answer-form');
     const answerInput = document.getElementById('answer-input');
+    const btnClearInput = document.getElementById('btn-clear-input');
     const btnSubmit = document.getElementById('btn-submit');
     const btnPass = document.getElementById('btn-pass');
     const feedbackBox = document.getElementById('feedback-box');
@@ -554,6 +623,21 @@
     const speedPillEl = document.getElementById('speed-pill');
     const timerSecEl = document.getElementById('timer-seconds');
     const timerFillEl = document.getElementById('timer-fill');
+
+    function syncClearBtn() {
+      if (btnClearInput) {
+        btnClearInput.hidden = answerInput.value.length === 0;
+      }
+    }
+
+    answerInput.addEventListener('input', syncClearBtn);
+    if (btnClearInput) {
+      btnClearInput.addEventListener('click', () => {
+        answerInput.value = '';
+        syncClearBtn();
+        answerInput.focus();
+      });
+    }
 
     roundState = {
       cat: cat,
@@ -567,7 +651,11 @@
     };
 
     // Input MUST be focused immediately during 5s read-in!
-    answerInput.focus();
+    try {
+      answerInput.focus({ preventScroll: true });
+    } catch (_) {
+      answerInput.focus();
+    }
 
     function updateTimerTick() {
       if (!roundState || roundState.phase === 'finished') return;
@@ -578,7 +666,10 @@
         roundState.phase = 'readin';
         const remSec = Math.max(1, Math.ceil((READIN_MS - elapsedMs) / 1000));
         const pctReadin = Math.min(100, (elapsedMs / READIN_MS) * 100);
-        phaseLabelEl.textContent = 'Olvasási előidő (már írhatsz!)';
+        if (phaseLabelEl.dataset.phase !== 'readin') {
+          phaseLabelEl.dataset.phase = 'readin';
+          phaseLabelEl.innerHTML = 'Előidő <span class="hide-xs">(már írhatsz!)</span>';
+        }
         timerSecEl.textContent = remSec + ' mp';
         speedPillEl.textContent = '⚡ ×1,3';
         speedPillEl.setAttribute('title', 'Villámgyors');
@@ -610,7 +701,10 @@
       const pctRem = Math.max(0, Math.min(100, (activeRemMs / ACTIVE_MS) * 100));
       const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
 
-      phaseLabelEl.textContent = 'Aktív idő';
+      if (phaseLabelEl.dataset.phase !== 'active') {
+        phaseLabelEl.dataset.phase = 'active';
+        phaseLabelEl.textContent = 'Aktív idő';
+      }
       timerSecEl.textContent = remSec + ' mp';
       speedPillEl.textContent = speed.icon + ' ' + speed.short;
       speedPillEl.setAttribute('title', speed.label);
@@ -694,7 +788,7 @@
           MeddigAudio.playSuggest();
           html +=
             '<button type="button" class="suggest-btn" id="btn-accept-suggest">' +
-              'Erre gondoltál: ' + escapeHtml(res.suggestion) + '? (Tab)' +
+              'Erre gondoltál: ' + escapeHtml(res.suggestion) + '?<span class="kbd-hint"> (Tab)</span>' +
             '</button>';
         } else {
           roundState.currentSuggestion = null;
@@ -764,6 +858,7 @@
       if (e.key === 'Tab' && roundState && !roundState.lookingUp && roundState.currentSuggestion) {
         e.preventDefault();
         answerInput.value = roundState.currentSuggestion;
+        syncClearBtn();
         roundState.currentSuggestion = null;
         answerInput.focus();
         const len = answerInput.value.length;
@@ -993,7 +1088,7 @@
 
   function renderRevealView(round) {
     clearActiveEffects();
-    currentView = 'reveal';
+    setCurrentView('reveal');
     updatePlayModePill();
 
     MeddigAudio.playTravel(round.tier);
@@ -1082,13 +1177,13 @@
     mainView.innerHTML =
       '<section class="view-reveal">' +
         '<div class="reveal-card" data-tier="' + round.tier + '">' +
-          '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--text-muted);font-weight:600">' +
+          '<div class="reveal-meta-bar">' +
             '<span>Kör ' + (gameState.roundIndex + 1) + '/8 · ' + escapeHtml(round.prompt) + '</span>' +
             '<span>Összesen: ' + round.newKm + ' km</span>' +
           '</div>' +
           '<div class="vehicle-hero">' +
             '<div class="vehicle-emoji" aria-hidden="true">' + tierInfo.emoji + '</div>' +
-            '<div>' +
+            '<div class="reveal-vehicle-info">' +
               '<h2 class="vehicle-name">' + escapeHtml(vehicleName) + '</h2>' +
               '<p class="vehicle-tagline">' + escapeHtml(tagline) + '</p>' +
             '</div>' +
@@ -1115,7 +1210,7 @@
           '</div>' +
           '<div class="city-quip-box">' +
             '<strong>' + escapeHtml(quipHeading) + '</strong>' +
-            '<p style="margin:4px 0 0">' + escapeHtml(newStatus.milestoneQuip) + '</p>' +
+            '<p class="city-quip-text">' + escapeHtml(newStatus.milestoneQuip) + '</p>' +
           '</div>' +
         '</div>' +
 
@@ -1225,7 +1320,7 @@
 
   function renderSummaryView(mode, puzzle, totalKm, rounds) {
     clearActiveEffects();
-    currentView = 'summary';
+    setCurrentView('summary');
 
     const todayDay = MeddigEngine.getDayNumber();
     const isLiveToday = Boolean(puzzle.dayNum && puzzle.dayNum === todayDay);
@@ -1279,22 +1374,22 @@
 
       return (
         '<div class="round-row" data-tier="' + r.tier + '">' +
-          '<div style="display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0">' +
-            '<span style="font-size:1.4rem;line-height:1;flex-shrink:0" aria-hidden="true">' + tInfo.emoji + '</span>' +
-            '<div style="min-width:0">' +
-              '<div style="font-size:13px;color:var(--text-muted);font-weight:600">' + (idx + 1) + '. ' + escapeHtml(r.prompt) + '</div>' +
-              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700">' +
+          '<div class="round-row-main">' +
+            '<span class="round-row-emoji" aria-hidden="true">' + tInfo.emoji + '</span>' +
+            '<div class="round-row-body">' +
+              '<div class="round-row-prompt">' + (idx + 1) + '. ' + escapeHtml(r.prompt) + '</div>' +
+              '<div class="round-row-answer">' +
                 (r.tier > 0
                   ? '<span>' + escapeHtml(r.answer || '') + '</span>' +
                     (r.isCustom ? '<span class="custom-tag">Saját szótár</span>' : '') +
                     wikiSummaryTag
                   : (rejectedWord
                     ? '<span>Tipp: ' + escapeHtml(rejectedWord) + '</span>' + actionHtml
-                    : '<span style="color:var(--text-muted)">Nem született érvényes válasz</span>')) +
+                    : '<span class="round-row-empty">Nem született érvényes válasz</span>')) +
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div style="font-weight:800;white-space:nowrap">+' + r.km + ' km</div>' +
+          '<div class="round-row-km">+' + r.km + ' km</div>' +
         '</div>'
       );
     }).join('');
@@ -1303,8 +1398,8 @@
       const gTier = MeddigEngine.TIERS[gem.tier] || MeddigEngine.TIERS[7];
       return (
         '<li>' +
-          '<div style="font-size:12.5px;color:var(--text-muted);font-weight:600">' + escapeHtml(gem.prompt) + '</div>' +
-          '<div style="margin-top:2px"><strong>' + gTier.emoji + ' ' + escapeHtml(gem.answer) + '</strong></div>' +
+          '<div class="gem-prompt">' + escapeHtml(gem.prompt) + '</div>' +
+          '<div class="gem-answer"><strong>' + gTier.emoji + ' ' + escapeHtml(gem.answer) + '</strong></div>' +
         '</li>'
       );
     }).join('');
@@ -1393,18 +1488,200 @@
     });
   }
 
-  // ==================== MODALS ====================
-  function openModal(title, bodyHtml) {
+  // ==================== MODALS & MOBILE SHEET ====================
+  function openModal(title, bodyHtml, navKey) {
     modalTitle.textContent = title;
     modalBody.innerHTML = bodyHtml;
+    if (modalDialog) {
+      modalDialog.style.transform = '';
+      modalDialog.style.transition = '';
+    }
+    if (document.body) {
+      document.body.classList.add('modal-open');
+    }
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
-    btnModalClose.focus();
+    syncMobileNavActive(navKey || '');
+    try {
+      btnModalClose.focus({ preventScroll: true });
+    } catch (_) {
+      btnModalClose.focus();
+    }
   }
 
   function closeModal() {
     modalBackdrop.classList.remove('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'true');
+    if (document.body) {
+      document.body.classList.remove('modal-open');
+    }
+    if (modalDialog) {
+      modalDialog.style.transform = '';
+      modalDialog.style.transition = '';
+    }
+    syncMobileNavActive(currentView === 'home' ? 'home' : '');
+  }
+
+  function bindModalSwipeDismiss() {
+    if (!modalDialog) return;
+    const dragTargets = [modalSheetHandle, modalHeader].filter(Boolean);
+    if (dragTargets.length === 0) return;
+
+    let startY = null;
+    let currentDy = 0;
+
+    function onTouchStart(e) {
+      if (window.innerWidth > 600) return;
+      if (e.target && e.target.closest && e.target.closest('#btn-modal-close')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      currentDy = 0;
+      modalDialog.style.transition = 'none';
+    }
+
+    function onTouchMove(e) {
+      if (startY === null || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 0) {
+        currentDy = dy;
+        modalDialog.style.transform = 'translateY(' + Math.round(dy) + 'px)';
+        if (e.cancelable) e.preventDefault();
+      } else {
+        currentDy = 0;
+        modalDialog.style.transform = 'translateY(0)';
+      }
+    }
+
+    function onTouchEnd() {
+      if (startY === null) return;
+      startY = null;
+      modalDialog.style.transition = 'transform 180ms ease';
+      if (currentDy > 72) {
+        closeModal();
+      } else {
+        modalDialog.style.transform = '';
+      }
+      currentDy = 0;
+    }
+
+    dragTargets.forEach((el) => {
+      el.addEventListener('touchstart', onTouchStart, { passive: true });
+      el.addEventListener('touchmove', onTouchMove, { passive: false });
+      el.addEventListener('touchend', onTouchEnd, { passive: true });
+      el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    });
+  }
+
+  function initMobileViewportSync() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    let wasKeyboardOpen = false;
+    function updateViewportState() {
+      const isPhone = window.innerWidth <= 600;
+      const keyboardHeight = window.innerHeight - vv.height;
+      const isOpen = isPhone && keyboardHeight > 130;
+
+      document.documentElement.classList.toggle('is-keyboard-open', isOpen);
+      if (isOpen) {
+        document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+        if (!wasKeyboardOpen && currentView === 'play') {
+          const qCard = mainView.querySelector('.question-card');
+          if (qCard && typeof qCard.scrollIntoView === 'function') {
+            try {
+              qCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            } catch (_) {}
+          }
+        }
+      } else {
+        document.documentElement.style.removeProperty('--vvh');
+      }
+      wasKeyboardOpen = isOpen;
+    }
+
+    vv.addEventListener('resize', updateViewportState);
+    window.addEventListener('resize', updateViewportState);
+    updateViewportState();
+  }
+
+  function openSettingsModal() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const isMuted = MeddigAudio.isMuted();
+    const wikiEnabled = window.MeddigWiki && typeof MeddigWiki.isEnabled === 'function'
+      ? MeddigWiki.isEnabled()
+      : false;
+
+    const html =
+      '<div class="settings-list">' +
+        '<div class="settings-row">' +
+          '<div class="settings-row-text">' +
+            '<strong>🌙 Sötét mód</strong>' +
+            '<span>Kíméli a szemed este és utazás közben</span>' +
+          '</div>' +
+          '<button type="button" class="toggle-switch" id="setting-theme-toggle" role="switch" aria-checked="' + (isDark ? 'true' : 'false') + '" aria-label="Sötét mód">' +
+            '<span class="toggle-knob"></span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="settings-row">' +
+          '<div class="settings-row-text">' +
+            '<strong>🔊 Hangeffektek</strong>' +
+            '<span>Visszajelző hangok és figyelmeztető ketyegés</span>' +
+          '</div>' +
+          '<button type="button" class="toggle-switch" id="setting-sound-toggle" role="switch" aria-checked="' + (!isMuted ? 'true' : 'false') + '" aria-label="Hangeffektek">' +
+            '<span class="toggle-knob"></span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="settings-row">' +
+          '<div class="settings-row-text">' +
+            '<strong>📚 Élő Wikipédia ellenőrzés</strong>' +
+            '<span>Ritka, szótáron kívüli válaszok élő elbírálása</span>' +
+          '</div>' +
+          '<button type="button" class="toggle-switch" id="setting-wiki-toggle" role="switch" aria-checked="' + (wikiEnabled ? 'true' : 'false') + '" aria-label="Élő Wikipédia ellenőrzés">' +
+            '<span class="toggle-knob"></span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>';
+
+    openModal('Beállítások', html);
+
+    const themeSwitch = document.getElementById('setting-theme-toggle');
+    if (themeSwitch) {
+      themeSwitch.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        manualTheme = true;
+        MeddigEngine.SafeStorage.setItem(MeddigEngine.KEYS.THEME, next);
+        applyTheme(next);
+        themeSwitch.setAttribute('aria-checked', next === 'dark' ? 'true' : 'false');
+      });
+    }
+
+    const soundSwitch = document.getElementById('setting-sound-toggle');
+    if (soundSwitch) {
+      soundSwitch.addEventListener('click', () => {
+        const muted = MeddigAudio.toggleMute();
+        syncMuteButton();
+        soundSwitch.setAttribute('aria-checked', !muted ? 'true' : 'false');
+        showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
+      });
+    }
+
+    const wikiSwitch = document.getElementById('setting-wiki-toggle');
+    if (wikiSwitch) {
+      wikiSwitch.addEventListener('click', () => {
+        if (!window.MeddigWiki || typeof MeddigWiki.toggleEnabled !== 'function') return;
+        const enabled = MeddigWiki.toggleEnabled();
+        syncWikiButton();
+        wikiSwitch.setAttribute('aria-checked', enabled ? 'true' : 'false');
+        showToast(enabled ? 'Wikipédia API bekapcsolva' : 'Wikipédia API kikapcsolva (offline mód)');
+      });
+    }
+
+    const rulesBtn = document.getElementById('setting-open-rules');
+    if (rulesBtn) {
+      rulesBtn.addEventListener('click', openRulesModal);
+    }
   }
 
   function openArchiveModal() {
@@ -1414,7 +1691,8 @@
     if (todayDay <= 1) {
       openModal(
         'Archívum',
-        '<p>Még nincs korábbi napi menet — holnap jelenik meg az első archív nap!</p>'
+        '<p>Még nincs korábbi napi menet — holnap jelenik meg az első archív nap!</p>',
+        'archive'
       );
       return;
     }
@@ -1435,7 +1713,7 @@
       );
     }
 
-    openModal('Archívum', '<div class="archive-grid">' + items.join('') + '</div>');
+    openModal('Archívum', '<div class="archive-grid">' + items.join('') + '</div>', 'archive');
 
     modalBody.querySelectorAll('.archive-item').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1489,7 +1767,7 @@
       '<h3 style="margin:0;font-size:1rem">Járművek megoszlása</h3>' +
       '<div class="tier-dist-list">' + distRows + '</div>';
 
-    openModal('Statisztika', html);
+    openModal('Statisztika', html, 'stats');
   }
 
   function getCategoryPromptMap() {
@@ -1555,7 +1833,7 @@
   }
 
   function openCustomDictModal() {
-    openModal('Saját szótáram', '');
+    openModal('Saját szótáram', '', 'dict');
     renderCustomDictModalBody();
   }
 
@@ -1604,7 +1882,7 @@
         '<ul class="stops-list">' + stopsHtml + '</ul>' +
       '</div>';
 
-    openModal('Szabályok & Útvonal', html);
+    openModal('Szabályok & Útvonal', html, 'rules');
   }
 
   function fetchExternalDailyData() {
@@ -1676,6 +1954,40 @@
       syncMuteButton();
       showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
     });
+
+    if (btnMobileMute) {
+      btnMobileMute.addEventListener('click', () => {
+        const muted = MeddigAudio.toggleMute();
+        syncMuteButton();
+        showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
+      });
+    }
+
+    if (btnMobileSettings) {
+      btnMobileSettings.addEventListener('click', openSettingsModal);
+    }
+
+    if (navBtnHome) {
+      navBtnHome.addEventListener('click', () => {
+        if (modalBackdrop.classList.contains('is-open')) closeModal();
+        renderHome();
+      });
+    }
+    if (navBtnArchive) {
+      navBtnArchive.addEventListener('click', openArchiveModal);
+    }
+    if (navBtnStats) {
+      navBtnStats.addEventListener('click', openStatsModal);
+    }
+    if (navBtnDict) {
+      navBtnDict.addEventListener('click', openCustomDictModal);
+    }
+    if (navBtnRules) {
+      navBtnRules.addEventListener('click', openRulesModal);
+    }
+
+    bindModalSwipeDismiss();
+    initMobileViewportSync();
 
     btnTheme.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
