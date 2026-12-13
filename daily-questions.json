@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-12T11:27:33.007Z",
+  "generatedAt": "2026-12-13T09:57:58.033Z",
   "source": "hu.wikipedia.org",
-  "startDayNum": 42,
+  "startDayNum": 43,
   "scheduleDays": 14,
   "poolMeta": {
     "hu_varos": {
@@ -666,62 +666,6 @@
     ]
   },
   "days": {
-    "42": {
-      "dayNum": 42,
-      "date": "2026-12-12",
-      "dateLabel": "2026. 12. 12.",
-      "featuredCategories": [
-        "jat_nemzeti_park",
-        "hu_szinesz",
-        "hu_folyo_to"
-      ],
-      "featuredTheme": "Magyar nemzeti parkok és tájegységek · Magyar színészek · Magyar folyók és tavak",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 12.): Magyar nemzeti parkok és tájegységek, Magyar színészek, Magyar folyók és tavak",
-      "bonusWords": {
-        "jat_nemzeti_park": [
-          "Balaton-felvidéki Nemzeti Park",
-          "Fertő–Hanság Nemzeti Park",
-          "Őrségi Nemzeti Park",
-          "Duna–Dráva Nemzeti Park",
-          "Bükki Nemzeti Park",
-          "Matyóföld",
-          "Duna–Tisza közi homokhátság",
-          "Hernád-völgy",
-          "Nagykunság",
-          "Bodrogzug",
-          "Szamoshát",
-          "Aggteleki Nemzeti Park"
-        ],
-        "hu_szinesz": [
-          "Ágoston Péter",
-          "Abay Gyula",
-          "Ambrus András",
-          "Anger Zsolt",
-          "Alapi Nándor",
-          "Badár Sándor",
-          "Aranyossy Gyula",
-          "Arany Tamás",
-          "Ács Norbert",
-          "Andics Tibor",
-          "Angler Balázs",
-          "Albert Péter"
-        ],
-        "hu_folyo_to": [
-          "Duna",
-          "Mágocs-ér",
-          "Berettyó",
-          "Ronyva",
-          "Répce",
-          "Ipoly",
-          "Ér",
-          "Ráckevei-Duna",
-          "Rábca",
-          "Marcal",
-          "Szentendrei-Duna",
-          "Kis-Rába"
-        ]
-      }
-    },
     "43": {
       "dayNum": 43,
       "date": "2026-12-13",
@@ -1447,6 +1391,62 @@
           "Rüdiger-tó",
           "Körös-éri-főcsatorna",
           "Kis-Koppány"
+        ]
+      }
+    },
+    "56": {
+      "dayNum": 56,
+      "date": "2026-12-26",
+      "dateLabel": "2026. 12. 26.",
+      "featuredCategories": [
+        "kviz_kemia",
+        "hu_iro",
+        "jat_nemzeti_park"
+      ],
+      "featuredTheme": "Kémiai elemek · Magyar költők és írók · Magyar nemzeti parkok és tájegységek",
+      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 26.): Kémiai elemek, Magyar költők és írók, Magyar nemzeti parkok és tájegységek",
+      "bonusWords": {
+        "kviz_kemia": [
+          "Nitrogén",
+          "Xenon",
+          "Kripton",
+          "Oxigén",
+          "Indium",
+          "Alumínium",
+          "Bór",
+          "Kén",
+          "Hidrogén",
+          "Bróm",
+          "Asztácium",
+          "Neon"
+        ],
+        "hu_iro": [
+          "Abonyi Andor",
+          "Arányi Jenő",
+          "Ákon Ferenc",
+          "Ágoston Julián Imre",
+          "Ady Mariska",
+          "Amade László",
+          "Ágoston Ernő",
+          "Arany László",
+          "Ady Endre",
+          "Alaksza Ambrus",
+          "Anka János",
+          "Ancsel Éva"
+        ],
+        "jat_nemzeti_park": [
+          "Bácskai-síkvidék",
+          "Nagykunság",
+          "Matyóföld",
+          "Balaton-felvidéki Nemzeti Park",
+          "Duna–Tisza köze",
+          "Kiskunsági Nemzeti Park",
+          "Fertő–Hanság Nemzeti Park",
+          "Körös–Maros Nemzeti Park",
+          "Kiskunság",
+          "Bodrogzug",
+          "Bükki Nemzeti Park",
+          "Hernád-völgy"
         ]
       }
     }
