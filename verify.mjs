@@ -16,6 +16,7 @@ const DATA_FILES = [
 
 const CORE_FILES = [
   ...DATA_FILES,
+  'icons.js',
   'map-svg.js',
   'audio.js',
   'engine.js',
@@ -94,7 +95,7 @@ console.log('1. Checking 80 categories, TIERS[7], & data integrity...');
 
 assert.equal(engine.TIERS[7].name, 'Orbán magángépe', 'TIERS[7].name must be Orbán magángépe');
 assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
-assert.equal(engine.TIERS[7].icon, '🛩️', 'TIERS[7].icon must be 🛩️');
+assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
 assert.equal(categories.length, 80, `Expected 80 categories, got ${categories.length}`);
 
@@ -500,9 +501,9 @@ assert.ok(p1500.x > 0 && p1500.y > 0, 'Extended pin at 1500 km must stay inside 
 const alpokStatus = map.getStopStatusForKm(1500);
 assert.ok(alpokStatus.milestoneQuip.includes('magángép'), 'Alpok milestone quip should reference Orbán magángépe');
 
-const svgSample = map.renderMapSvg(500, { vehicleEmoji: '🛩️', idPrefix: 'test' });
+const svgSample = map.renderMapSvg(500, { vehicleEmoji: '7', idPrefix: 'test' });
 assert.ok(svgSample.includes('viewBox="0 0 680 420"'));
-assert.ok(svgSample.includes('🛩️'));
+assert.ok(svgSample.includes('>7<'));
 
 console.log('   OK: All MeddigMap assertions passed.');
 
@@ -702,4 +703,172 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
 }
 
 console.log('   OK: All MeddigWiki assertions passed.');
+
+// ---------------------------------------------------------------------------
+// 5. Pure SVG Artwork, Icons, No-Flag Shell, & Audio Unlock Tests
+// ---------------------------------------------------------------------------
+console.log('5. Checking pure-SVG artwork, MeddigIcons, shell markup, & MeddigAudio...');
+
+const assetsDir = path.join(__dirname, 'assets');
+assert.equal(fs.existsSync(assetsDir), false, 'AI raster assets/ directory must not exist');
+
+const icons = sandbox.MeddigIcons;
+const assets = sandbox.MeddigAssets;
+assert.ok(icons && typeof icons === 'object', 'MeddigIcons must be defined');
+assert.ok(assets && typeof assets === 'object', 'MeddigAssets must be defined');
+assert.ok(assets.getAssetUrl('logo').startsWith('data:image/svg+xml'), 'logo asset URL must be data:image/svg+xml');
+assert.ok(assets.getAssetUrl('trophy').startsWith('data:image/svg+xml'), 'trophy asset URL must be data:image/svg+xml');
+for (let t = 0; t <= 7; t++) {
+  const dataUri = assets.getTierImgUrl(t);
+  assert.ok(dataUri.startsWith('data:image/svg+xml'), `getTierImgUrl(${t}) must return data:image/svg+xml`);
+  const svgBadge = icons.vehicleImg(t);
+  assert.ok(svgBadge.includes('<svg') && svgBadge.includes('viewBox="0 0 64 64"'), `vehicleImg(${t}) must render inline 64x64 SVG`);
+  assert.ok(!/\.(?:webp|png|jpe?g)/i.test(svgBadge), `vehicleImg(${t}) must not reference raster image files`);
+}
+const logoSvg = icons.logoImg();
+const trophySvg = icons.trophyImg();
+assert.ok(logoSvg.includes('<svg') && logoSvg.includes('viewBox="0 0 64 64"'));
+assert.ok(trophySvg.includes('<svg') && trophySvg.includes('viewBox="0 0 64 64"'));
+for (const key of ['soundOn', 'soundOff', 'wiki', 'sun', 'moon', 'flame', 'map', 'bolt', 'wind', 'clock', 'snail', 'warning', 'check', 'flag', 'pin', 'route']) {
+  const svgHtml = icons.icon(key);
+  assert.ok(svgHtml.includes('<svg') && svgHtml.includes('ui-icon-' + key), `Missing SVG icon for "${key}"`);
+}
+
+const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+assert.ok(!indexHtml.includes('tricolor-ribbon'), 'index.html must not contain tricolor-ribbon flag bar');
+assert.ok(indexHtml.includes('<svg class="brand-logo-img"'), 'index.html must contain inline road-sign brand SVG');
+assert.ok(!/\.(?:webp|png|jpe?g)/i.test(indexHtml), 'index.html must not reference raster images');
+const uiEmojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;
+assert.equal(uiEmojiRe.test(indexHtml), false, 'index.html must not contain raw UI emojis');
+
+const svgWithImg = map.renderMapSvg(640, { vehicleImg: assets.getTierImgUrl(4), idPrefix: 'imgtest' });
+assert.ok(svgWithImg.includes('<image') && svgWithImg.includes('data:image/svg+xml'), 'renderMapSvg should render <image with SVG data URI');
+
+// Zero emojis across project files (plus legacy-reference regression guard)
+{
+  const repoFilesToCheck = [
+    'README.md',
+    'index.html',
+    'app.js',
+    'engine.js',
+    'map-svg.js',
+    'manifest.webmanifest',
+    'scripts/generate-daily.mjs',
+    'daily-questions.json'
+  ];
+  const anyEmojiRe = /\p{Extended_Pictographic}|\u200d|\ufe0f/u;
+  const legacyRefRe = new RegExp('do' + 'kle', 'i');
+  for (const rel of repoFilesToCheck) {
+    const content = fs.readFileSync(path.join(__dirname, rel), 'utf8');
+    assert.equal(legacyRefRe.test(content), false, `${rel} must not contain external game clone references`);
+    assert.equal(anyEmojiRe.test(content), false, `${rel} must not contain emoji characters`);
+  }
+}
+
+// Audio unlock, sustain envelope, async resume, & WAV fallback tests
+{
+  let oscCreated = 0;
+  let oscStarted = 0;
+  let resumeCalls = 0;
+  let linearRamps = 0;
+
+  class MockAudioContext {
+    constructor() {
+      this.state = 'suspended';
+      this.currentTime = 1.25;
+      this.destination = { kind: 'destination' };
+    }
+    createGain() {
+      return {
+        gain: {
+          value: 1,
+          setValueAtTime() {},
+          linearRampToValueAtTime() { linearRamps += 1; },
+          exponentialRampToValueAtTime() {}
+        },
+        connect() {}
+      };
+    }
+    createDynamicsCompressor() {
+      return {
+        threshold: { value: 0 },
+        knee: { value: 0 },
+        ratio: { value: 0 },
+        attack: { value: 0 },
+        release: { value: 0 },
+        connect() {}
+      };
+    }
+    createBuffer(ch, len, sr) {
+      return { ch, len, sr };
+    }
+    createBufferSource() {
+      return { buffer: null, connect() {}, start() {} };
+    }
+    createOscillator() {
+      oscCreated += 1;
+      return {
+        type: 'sine',
+        frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+        start() {
+          assert.equal(this.state || 'running', 'running');
+          oscStarted += 1;
+        },
+        stop() {}
+      };
+    }
+    async resume() {
+      resumeCalls += 1;
+      this.state = 'running';
+    }
+  }
+
+  const audioSandbox = createSandbox({ AudioContext: MockAudioContext });
+  audioSandbox.MeddigAudio.init();
+  audioSandbox.MeddigAudio.playTravel(7);
+  await audioSandbox.MeddigAudio.unlock();
+  assert.ok(resumeCalls >= 1, 'MeddigAudio should resume suspended AudioContext');
+  assert.ok(oscCreated >= 4 && oscStarted >= 4, `Expected Tier 7 fanfare oscillators to start after resume, got ${oscStarted}/${oscCreated}`);
+  assert.ok(linearRamps >= 4, 'Expected sustain linearRampToValueAtTime envelope calls');
+
+  const beforeUnmute = oscStarted;
+  audioSandbox.MeddigAudio.playUnmute();
+  assert.ok(oscStarted > beforeUnmute, 'playUnmute should schedule oscillators');
+  const beforeInvalid = oscStarted;
+  audioSandbox.MeddigAudio.playInvalid();
+  assert.ok(oscStarted > beforeInvalid, 'playInvalid should schedule oscillators');
+  const testRes = audioSandbox.MeddigAudio.playTest();
+  assert.equal(testRes.ok, true);
+  assert.equal(audioSandbox.MeddigAudio.getStatus().state, 'running');
+
+  // Pure-JS WAV <audio> fallback when AudioContext is unavailable
+  const playedWavUris = [];
+  class MockHtmlAudio {
+    constructor(src) {
+      this.src = src;
+      this.volume = 1;
+    }
+    play() {
+      playedWavUris.push(this.src);
+      return Promise.resolve();
+    }
+  }
+  const wavSandbox = createSandbox({
+    btoa: (str) => Buffer.from(str, 'binary').toString('base64'),
+    Audio: MockHtmlAudio
+  });
+  wavSandbox.MeddigAudio.init();
+  const wavEngine = wavSandbox.MeddigAudio.playTest();
+  assert.equal(wavEngine.ok, true);
+  assert.equal(wavEngine.engine, 'wav');
+  assert.equal(playedWavUris.length, 1);
+  assert.ok(playedWavUris[0].startsWith('data:audio/wav;base64,'), 'Fallback must emit data:audio/wav;base64 URI');
+  const wavBytes = Buffer.from(playedWavUris[0].slice('data:audio/wav;base64,'.length), 'base64');
+  assert.equal(wavBytes.slice(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(wavBytes.slice(8, 12).toString('ascii'), 'WAVE');
+  assert.ok(wavBytes.length > 1000, 'Synthesized WAV must contain PCM audio samples');
+}
+
+console.log('   OK: Artwork assets, MeddigIcons, no-flag shell, & MeddigAudio assertions passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

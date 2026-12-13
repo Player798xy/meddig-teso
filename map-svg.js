@@ -298,7 +298,8 @@
   function renderMapSvg(km, options = {}) {
     const {
       compact = false,
-      vehicleEmoji = '📍',
+      vehicleEmoji = '•',
+      vehicleImg = null,
       interactive = true,
       idPrefix = 'map'
     } = options;
@@ -316,6 +317,7 @@
         <g class="map-stop ${passed ? 'is-passed' : ''} ${isEnd ? 'is-endpoint' : ''}"
            ${interactive ? `data-stop-idx="${idx}" data-stop-name="${s.name}" data-stop-km="${s.km}" data-stop-quip="${safeQuip}"` : ''}>
           <circle cx="${s.x}" cy="${s.y}" r="${interactive ? 18 : r}" fill="transparent" />
+          <circle class="stop-ripple" cx="${s.x}" cy="${s.y}" r="${r + 2}" />
           <circle class="stop-dot" cx="${s.x}" cy="${s.y}" r="${r}" />
           ${showLabel ? `
             <text class="stop-label ${isEnd ? 'is-endpoint-label' : ''}"
@@ -327,12 +329,29 @@
       `;
     }).join('');
 
+    const pinMarkup = vehicleImg
+      ? `
+        <g class="map-vehicle-pin has-img" transform="translate(${pos.x}, ${pos.y})" filter="url(#${idPrefix}-shadow)">
+          <circle class="pin-pulse" cx="0" cy="0" r="19" />
+          <circle class="pin-bg" cx="0" cy="0" r="16" />
+          <image class="pin-img" href="${vehicleImg}" x="-14" y="-14" width="28" height="28" clip-path="url(#${idPrefix}-pin-clip)" preserveAspectRatio="xMidYMid slice" />
+        </g>
+      `
+      : `
+        <g class="map-vehicle-pin" transform="translate(${pos.x}, ${pos.y})" filter="url(#${idPrefix}-shadow)">
+          <circle class="pin-pulse" cx="0" cy="0" r="15" />
+          <circle class="pin-bg" cx="0" cy="0" r="13" />
+          <text class="pin-emoji" x="0" y="5" text-anchor="middle">${vehicleEmoji}</text>
+        </g>
+      `;
+
     return `
       <svg class="hu-map-svg ${compact ? 'is-compact' : ''}" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Magyarország útvonaltérkép Záhonytól Sopronig">
         <defs>
           <filter id="${idPrefix}-shadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.22" />
           </filter>
+          ${vehicleImg ? `<clipPath id="${idPrefix}-pin-clip"><circle cx="0" cy="0" r="14" /></clipPath>` : ''}
         </defs>
         <path class="map-country" d="${BORDER_PATH}" />
         <path class="map-river" d="${DANUBE_PATH}" />
@@ -341,11 +360,7 @@
         <polyline class="map-route-base" points="${ROUTE_FULL_POINTS}" />
         <polyline class="map-route-progress" points="${progPts}" />
         ${stopNodes}
-        <g class="map-vehicle-pin" transform="translate(${pos.x}, ${pos.y})" filter="url(#${idPrefix}-shadow)">
-          <circle class="pin-pulse" cx="0" cy="0" r="15" />
-          <circle class="pin-bg" cx="0" cy="0" r="13" />
-          <text class="pin-emoji" x="0" y="5" text-anchor="middle">${vehicleEmoji}</text>
-        </g>
+        ${pinMarkup}
       </svg>
     `;
   }

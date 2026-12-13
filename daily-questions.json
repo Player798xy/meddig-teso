@@ -2331,7 +2331,7 @@
       "harder": true,
       "person": true,
       "prompt": "Magyar olimpiai bajnok",
-      "hint": "📚 Wikipédia-téma: bármely magyar nyári vagy téli olimpiai aranyérmes sportoló",
+      "hint": "Wikipédia-téma: bármely magyar nyári vagy téli olimpiai aranyérmes sportoló",
       "wikiHints": [
         "magyar olimpiai bajnok",
         "olimpiai bajnok",
@@ -2369,7 +2369,7 @@
       "harder": true,
       "person": true,
       "prompt": "XIX. századi magyar író vagy költő",
-      "hint": "📚 Wikipédia-téma: a magyar reformkor és a 19. század neves költője vagy írója",
+      "hint": "Wikipédia-téma: a magyar reformkor és a 19. század neves költője vagy írója",
       "wikiHints": [
         "magyar kolto",
         "magyar iro",
@@ -2405,7 +2405,7 @@
       "harder": true,
       "person": true,
       "prompt": "Magyar tudós, feltaláló vagy Nobel-díjas",
-      "hint": "📚 Wikipédia-téma: magyar származású kutató, matematikus, orvos vagy feltaláló",
+      "hint": "Wikipédia-téma: magyar származású kutató, matematikus, orvos vagy feltaláló",
       "wikiHints": [
         "magyar feltalalo",
         "magyar fizikus",
@@ -2443,7 +2443,7 @@
       "harder": true,
       "person": false,
       "prompt": "Magyarországi vár, kastély vagy apátság",
-      "hint": "📚 Wikipédia-téma: hazai főúri kastély, középkori vár vagy bencés/ciszterci apátság",
+      "hint": "Wikipédia-téma: hazai főúri kastély, középkori vár vagy bencés/ciszterci apátság",
       "wikiHints": [
         "magyarorszag kastelyai",
         "magyarorszag varai",
@@ -2478,7 +2478,7 @@
       "harder": true,
       "person": false,
       "prompt": "UNESCO világörökségi helyszín Európában",
-      "hint": "📚 Wikipédia-téma: európai műemlék, történelmi városközpont vagy természeti világörökség",
+      "hint": "Wikipédia-téma: európai műemlék, történelmi városközpont vagy természeti világörökség",
       "wikiHints": [
         "vilagorokseg",
         "unesco",
@@ -2519,7 +2519,7 @@
       "harder": true,
       "person": false,
       "prompt": "Az Alpok vagy a Kárpátok hegycsúcsa",
-      "hint": "📚 Wikipédia-téma: magashegyi csúcs az Alpokban, a Tátrában vagy a Kárpátokban",
+      "hint": "Wikipédia-téma: magashegyi csúcs az Alpokban, a Tátrában vagy a Kárpátokban",
       "wikiHints": [
         "alpok",
         "karpatok",
@@ -2561,7 +2561,7 @@
       "harder": true,
       "person": false,
       "prompt": "Európán kívüli sziget vagy szigetcsoport",
-      "hint": "📚 Wikipédia-téma: óceániai, ázsiai, amerikai vagy afrikai sziget",
+      "hint": "Wikipédia-téma: óceániai, ázsiai, amerikai vagy afrikai sziget",
       "wikiHints": [
         "sziget",
         "szigetcsoport",
@@ -2605,7 +2605,7 @@
       "harder": true,
       "person": false,
       "prompt": "Híres nemzeti park a világból",
-      "hint": "📚 Wikipédia-téma: nemzeti park Észak-/Dél-Amerikából, Afrikából, Ázsiából vagy Európából",
+      "hint": "Wikipédia-téma: nemzeti park Észak-/Dél-Amerikából, Afrikából, Ázsiából vagy Európából",
       "wikiHints": [
         "nemzeti park",
         "nemzeti parkja",
@@ -2643,7 +2643,7 @@
       "harder": true,
       "person": false,
       "prompt": "Legendás külföldi rock- vagy metalzenekar",
-      "hint": "📚 Wikipédia-téma: klasszikus vagy modern rock-, punk-, grunge- vagy metalegyüttes",
+      "hint": "Wikipédia-téma: klasszikus vagy modern rock-, punk-, grunge- vagy metalegyüttes",
       "wikiHints": [
         "rockegyuttes",
         "metalegyuttes",
@@ -2689,7 +2689,7 @@
       "harder": true,
       "person": false,
       "prompt": "Oscar-díjas film vagy rendező",
-      "hint": "📚 Wikipédia-téma: legjobb film vagy más kategória Oscar-díjas alkotása/rendezője",
+      "hint": "Wikipédia-téma: legjobb film vagy más kategória Oscar-díjas alkotása/rendezője",
       "wikiHints": [
         "oscar-dijas",
         "oscar dijas",
@@ -2727,7 +2727,7 @@
       "harder": true,
       "person": false,
       "prompt": "Híres anime, manga vagy japán videójáték",
-      "hint": "📚 Wikipédia-téma: kultikus anime/manga sorozat, Ghibli-film vagy japán játékklasszikus",
+      "hint": "Wikipédia-téma: kultikus anime/manga sorozat, Ghibli-film vagy japán játékklasszikus",
       "wikiHints": [
         "anime",
         "manga",
@@ -2773,7 +2773,7 @@
       "harder": true,
       "person": false,
       "prompt": "Híres opera, szimfónia vagy balett",
-      "hint": "📚 Wikipédia-téma: világhírű klasszikus zenei mű, opera, szimfónia, balett vagy oratórium",
+      "hint": "Wikipédia-téma: világhírű klasszikus zenei mű, opera, szimfónia, balett vagy oratórium",
       "wikiHints": [
         "opera",
         "szimfonia",
@@ -2820,7 +2820,7 @@
       "harder": true,
       "person": true,
       "prompt": "Római császár vagy ókori uralkodó",
-      "hint": "📚 Wikipédia-téma: római császár, fáraó, perzsa király vagy ókori uralkodó",
+      "hint": "Wikipédia-téma: római császár, fáraó, perzsa király vagy ókori uralkodó",
       "wikiHints": [
         "romai csaszar",
         "romai birodalom",
@@ -2862,7 +2862,7 @@
       "harder": true,
       "person": true,
       "prompt": "Fizikai vagy kémiai Nobel-díjas tudós",
-      "hint": "📚 Wikipédia-téma: Nobel-díjjal kitüntetett fizikus vagy kémikus",
+      "hint": "Wikipédia-téma: Nobel-díjjal kitüntetett fizikus vagy kémikus",
       "wikiHints": [
         "fizikai nobel-dijas",
         "kemiai nobel-dijas",
@@ -2903,7 +2903,7 @@
       "harder": true,
       "person": true,
       "prompt": "Reneszánsz vagy barokk művész",
-      "hint": "📚 Wikipédia-téma: a reneszánsz vagy a barokk kor olasz, németalföldi, spanyol vagy német mestere",
+      "hint": "Wikipédia-téma: a reneszánsz vagy a barokk kor olasz, németalföldi, spanyol vagy német mestere",
       "wikiHints": [
         "reneszansz festo",
         "barokk festo",
@@ -2950,7 +2950,7 @@
       "harder": true,
       "person": false,
       "prompt": "Űrmisszió, űrszonda vagy űrállomás",
-      "hint": "📚 Wikipédia-téma: konkrét űrprogram, holdraszállás, űrszonda, Mars-járó vagy űrteleszkóp",
+      "hint": "Wikipédia-téma: konkrét űrprogram, holdraszállás, űrszonda, Mars-járó vagy űrteleszkóp",
       "wikiHints": [
         "urszonda",
         "urallomas",

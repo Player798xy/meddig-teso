@@ -11,21 +11,20 @@
   <meta name="description" content="Meddig, tesó? — Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Add a legkülönlegesebb választ 30 másodperc alatt!">
   <title>Meddig, tesó? — Záhony → Sopron</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f3ea'/%3E%3Crect x='6' y='8' width='52' height='16' rx='4' fill='%23cd2a3e'/%3E%3Crect x='6' y='24' width='52' height='16' fill='%23f7f4ec'/%3E%3Crect x='6' y='40' width='52' height='16' rx='4' fill='%232f6f44'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fffdf9' stroke='%231d1b18' stroke-width='2.5'/%3E%3Cpolygon points='32,21 36.5,32 32,32 27.5,32' fill='%23cd2a3e'/%3E%3Cpolygon points='32,43 36.5,32 32,32 27.5,32' fill='%232f6f44'/%3E%3Ccircle cx='32' cy='32' r='2.2' fill='%231d1b18'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2324663b'/%3E%3Crect x='6.5' y='6.5' width='51' height='51' rx='10' fill='none' stroke='%23fffdf9' stroke-width='3'/%3E%3Cpath d='M21 47 V33 C21 26 25 22 32 22 H42' fill='none' stroke='%23fffdf9' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolygon points='38,13 51,22 38,31' fill='%23fffdf9'/%3E%3Ccircle cx='21' cy='47' r='3.5' fill='%23e5a922'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="tricolor-ribbon" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
       <button type="button" class="brand-btn" id="btn-home" aria-label="Vissza a főoldalra">
-        <span class="brand-mark" aria-hidden="true">🧭</span>
+        <span class="brand-mark" aria-hidden="true"><svg class="brand-logo-img" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#24663b"/><rect x="6.5" y="6.5" width="51" height="51" rx="10" fill="none" stroke="#fffdf9" stroke-width="3"/><path d="M21 47 V33 C21 26 25 22 32 22 H42" fill="none" stroke="#fffdf9" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="38,13 51,22 38,31" fill="#fffdf9"/><circle cx="21" cy="47" r="3.5" fill="#e5a922"/></svg></span>
         <span class="brand-title">Meddig, tesó?</span>
       </button>
       <span class="mode-pill" id="mode-pill">Napi járat</span>
       <nav class="topbar-actions" aria-label="Menü">
         <button type="button" class="icon-btn" id="btn-archive" aria-label="Archívum" title="Archívum">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -33,42 +32,65 @@
           </svg>
         </button>
         <button type="button" class="icon-btn" id="btn-stats" aria-label="Statisztika" title="Statisztika">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
           </svg>
         </button>
         <button type="button" class="icon-btn" id="btn-custom-dict" aria-label="Saját szótáram" title="Saját szótáram">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <span class="badge-count" id="custom-dict-count"></span>
         </button>
         <button type="button" class="icon-btn" id="btn-rules" aria-label="Szabályok" title="Szabályok">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
         </button>
         <button type="button" class="icon-btn" id="btn-wiki-toggle" aria-label="Wikipédia API ki/bekapcsolása" aria-pressed="true" title="Wikipédia API: BE/KI">
-          <span class="icon-glyph" aria-hidden="true">📚</span>
+          <span class="icon-glyph" aria-hidden="true">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <line x1="9" y1="7" x2="16" y2="7"></line>
+              <line x1="9" y1="11" x2="16" y2="11"></line>
+            </svg>
+          </span>
         </button>
         <button type="button" class="icon-btn" id="btn-mute" aria-label="Hang némítása" aria-pressed="false" title="Hang némítása">
-          <span class="icon-glyph" aria-hidden="true">🔊</span>
+          <span class="icon-glyph" aria-hidden="true">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
         </button>
         <button type="button" class="icon-btn" id="btn-theme" aria-label="Sötét mód bekapcsolása" title="Téma váltása">
-          <span class="icon-glyph" aria-hidden="true">🌙</span>
+          <span class="icon-glyph" aria-hidden="true">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
         </button>
       </nav>
       <div class="topbar-mobile-actions">
         <button type="button" class="icon-btn mobile-topbar-btn" id="btn-mobile-mute" aria-label="Hang némítása" aria-pressed="false" title="Hang">
-          <span class="icon-glyph" aria-hidden="true">🔊</span>
+          <span class="icon-glyph" aria-hidden="true">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
         </button>
         <button type="button" class="icon-btn mobile-topbar-btn" id="btn-mobile-settings" aria-label="Beállítások" title="Beállítások">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -127,7 +149,12 @@
       <div class="sheet-handle" id="modal-sheet-handle" aria-hidden="true"><span></span></div>
       <div class="modal-header">
         <h2 id="modal-title"></h2>
-        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Bezárás">✕</button>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Bezárás">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
@@ -140,6 +167,7 @@
   <script src="data-jatekos.js"></script>
   <script src="data-kviz.js"></script>
   <script src="data-extra.js"></script>
+  <script src="icons.js"></script>
   <script src="map-svg.js"></script>
   <script src="audio.js"></script>
   <script src="engine.js"></script>

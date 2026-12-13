@@ -11,6 +11,7 @@ const SCRIPT_FILES = [
   'data-jatekos.js',
   'data-kviz.js',
   'data-extra.js',
+  'icons.js',
   'map-svg.js',
   'audio.js',
   'engine.js',

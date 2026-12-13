@@ -2,10 +2,10 @@
   const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Nap #1)
 
   const GROUPS = {
-    magyarorszag: { id: 'magyarorszag', label: 'Magyarország', icon: '🇭🇺' },
-    altalanos: { id: 'altalanos', label: 'Általános', icon: '🌍' },
-    jatekos: { id: 'jatekos', label: 'Játékos', icon: '🎲' },
-    kviz: { id: 'kviz', label: 'Kvíz', icon: '🧠' }
+    magyarorszag: { id: 'magyarorszag', label: 'Magyarország', icon: 'magyarorszag' },
+    altalanos: { id: 'altalanos', label: 'Általános', icon: 'altalanos' },
+    jatekos: { id: 'jatekos', label: 'Játékos', icon: 'jatekos' },
+    kviz: { id: 'kviz', label: 'Kvíz', icon: 'kviz' }
   };
 
   const TIERS = {
@@ -14,8 +14,8 @@
       km: 0,
       name: 'Dugó az M0-son',
       alts: ['Dugó az M0-son', 'MÁV felsővezeték-szakadás', 'Útépítés az M7-esen'],
-      icon: '🚧',
-      emoji: '🚧',
+      icon: '0',
+      emoji: '0',
       color: '#71717a',
       badgeText: '0 km'
     },
@@ -23,8 +23,8 @@
       tier: 1,
       km: 12,
       name: 'Gyalog',
-      icon: '🚶',
-      emoji: '🚶',
+      icon: '1',
+      emoji: '1',
       color: '#78716c',
       range: [28.0, 54.0]
     },
@@ -32,8 +32,8 @@
       tier: 2,
       km: 30,
       name: 'MOL Bubi',
-      icon: '🚲',
-      emoji: '🚲',
+      icon: '2',
+      emoji: '2',
       color: '#65a30d',
       range: [15.0, 27.9]
     },
@@ -41,8 +41,8 @@
       tier: 3,
       km: 54,
       name: 'MÁV',
-      icon: '🚆',
-      emoji: '🚆',
+      icon: '3',
+      emoji: '3',
       color: '#005ca9',
       range: [8.0, 14.9]
     },
@@ -50,8 +50,8 @@
       tier: 4,
       km: 84,
       name: 'Ikarus / Volánbusz',
-      icon: '🚌',
-      emoji: '🚌',
+      icon: '4',
+      emoji: '4',
       color: '#d97706',
       range: [4.0, 7.9]
     },
@@ -59,8 +59,8 @@
       tier: 5,
       km: 120,
       name: 'Villogó fehér furgon',
-      icon: '🚐',
-      emoji: '🚐',
+      icon: '5',
+      emoji: '5',
       color: '#ea580c',
       range: [1.8, 3.9]
     },
@@ -68,8 +68,8 @@
       tier: 6,
       km: 150,
       name: 'Wizz Air',
-      icon: '✈️',
-      emoji: '✈️',
+      icon: '6',
+      emoji: '6',
       color: '#c6007e',
       range: [0.7, 1.7]
     },
@@ -77,8 +77,8 @@
       tier: 7,
       km: 220,
       name: 'Orbán magángépe',
-      icon: '🛩️',
-      emoji: '🛩️',
+      icon: '7',
+      emoji: '7',
       color: '#0f766e',
       range: [0.1, 0.6]
     }
@@ -630,15 +630,15 @@
   function getSpeedInfo(activeElapsedSec) {
     const t = Math.max(0, Number(activeElapsedSec) || 0);
     if (t <= 5.0) {
-      return { mult: 1.3, label: 'Villámgyors', icon: '⚡', short: '×1,3' };
+      return { mult: 1.3, label: 'Villámgyors', icon: 'bolt', short: '×1,3' };
     }
     if (t <= 12.0) {
-      return { mult: 1.15, label: 'Gyors', icon: '💨', short: '×1,15' };
+      return { mult: 1.15, label: 'Gyors', icon: 'wind', short: '×1,15' };
     }
     if (t <= 20.0) {
-      return { mult: 1.0, label: 'Normál', icon: '⏱️', short: '×1,0' };
+      return { mult: 1.0, label: 'Normál', icon: 'clock', short: '×1,0' };
     }
-    return { mult: 0.9, label: 'Lassú', icon: '🐌', short: '×0,9' };
+    return { mult: 0.9, label: 'Lassú', icon: 'snail', short: '×0,9' };
   }
 
   function formatHuDecimal(num) {
@@ -1312,11 +1312,11 @@
 
   function generateShareText(modeLabel, totalKm, stopName, rounds) {
     const header = `Meddig, tesó? ${modeLabel} · ${totalKm} km (${stopName})`;
-    const icons = rounds.map(r => (TIERS[r.tier] ? TIERS[r.tier].emoji : '🚧')).join('');
+    const marks = rounds.map(r => (r.tier > 0 ? String(r.tier) : '-')).join(' ');
     const maxKm = 1200;
     const filledBlocks = Math.max(0, Math.min(10, Math.round((totalKm / maxKm) * 10)));
-    const bar = '🟩'.repeat(filledBlocks) + '⬜'.repeat(10 - filledBlocks);
-    return `${header}\n${icons}\nZáhony ${bar} Sopron (${totalKm}/1200 km)`;
+    const bar = '[' + '#'.repeat(filledBlocks) + '.'.repeat(10 - filledBlocks) + ']';
+    return `${header}\nSzintek: ${marks}\nZáhony ${bar} Sopron (${totalKm}/1200 km)`;
   }
 
   root.MeddigEngine = {

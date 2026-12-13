@@ -51,6 +51,13 @@
   let roundTimerId = null;
   let countdownTimerId = null;
   let revealRafId = null;
+  let odometerRafId = null;
+  let odometerTotalRafId = null;
+  let rarityRafId = null;
+  let confettiRafId = null;
+  let confettiCanvasEl = null;
+  let milestoneSoundTimerId = null;
+  let soundPingTimerId = null;
   let revealEnterHandler = null;
   let revealEnterEnableTimer = null;
 
@@ -145,6 +152,134 @@
     });
   }
 
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  function triggerSoundPing() {
+    if (soundPingTimerId) {
+      clearTimeout(soundPingTimerId);
+      soundPingTimerId = null;
+    }
+    [btnMute, btnMobileMute].forEach((btn) => {
+      if (!btn) return;
+      btn.classList.remove('is-sound-ping');
+      void btn.offsetWidth;
+      btn.classList.add('is-sound-ping');
+    });
+    soundPingTimerId = setTimeout(() => {
+      soundPingTimerId = null;
+      [btnMute, btnMobileMute].forEach((btn) => {
+        if (btn) btn.classList.remove('is-sound-ping');
+      });
+    }, 520);
+  }
+
+  function animateNumberValue(el, fromVal, toVal, durationMs, onRafId) {
+    if (!el) return;
+    const start = Math.round(Number(fromVal) || 0);
+    const target = Math.round(Number(toVal) || 0);
+    if (start === target || prefersReducedMotion()) {
+      el.textContent = String(target);
+      return;
+    }
+    const t0 = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / durationMs);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(start + (target - start) * ease);
+      el.textContent = String(cur);
+      if (p < 1) {
+        onRafId(requestAnimationFrame(tick));
+      } else {
+        el.textContent = String(target);
+        onRafId(null);
+      }
+    }
+    onRafId(requestAnimationFrame(tick));
+  }
+
+  function clearConfetti() {
+    if (confettiRafId) {
+      cancelAnimationFrame(confettiRafId);
+      confettiRafId = null;
+    }
+    if (confettiCanvasEl && confettiCanvasEl.parentNode) {
+      confettiCanvasEl.parentNode.removeChild(confettiCanvasEl);
+    }
+    confettiCanvasEl = null;
+  }
+
+  function launchConfetti(intensity) {
+    clearConfetti();
+    if (prefersReducedMotion()) return;
+    const count = intensity === 'full' ? 85 : 40;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = window.innerWidth || 390;
+    const h = window.innerHeight || 844;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const c2d = canvas.getContext && canvas.getContext('2d');
+    if (!c2d) return;
+    c2d.scale(dpr, dpr);
+    document.body.appendChild(canvas);
+    confettiCanvasEl = canvas;
+
+    const palette = ['#c82d35', '#2f6f44', '#d4a017', '#005ca9', '#f7f3ea'];
+    const particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: w * (0.12 + Math.random() * 0.76),
+        y: -12 - Math.random() * 90,
+        vx: (Math.random() - 0.5) * 4.4,
+        vy: 2.2 + Math.random() * 4.2,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        color: palette[i % palette.length],
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+
+    const durationMs = 2600;
+    const t0 = performance.now();
+    function frame(now) {
+      const elapsed = now - t0;
+      if (elapsed >= durationMs || !confettiCanvasEl) {
+        clearConfetti();
+        return;
+      }
+      const alpha = elapsed > durationMs - 650
+        ? Math.max(0, (durationMs - elapsed) / 650)
+        : 1;
+      c2d.clearRect(0, 0, w, h);
+      c2d.globalAlpha = alpha;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.wobble += 0.08;
+        p.x += p.vx + Math.sin(p.wobble) * 0.65;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.rot += p.vrot;
+        c2d.save();
+        c2d.translate(p.x, p.y);
+        c2d.rotate(p.rot);
+        c2d.fillStyle = p.color;
+        c2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        c2d.restore();
+      }
+      confettiRafId = requestAnimationFrame(frame);
+    }
+    confettiRafId = requestAnimationFrame(frame);
+  }
+
   function applyTheme(theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
@@ -153,7 +288,7 @@
     }
     if (btnTheme) {
       const glyph = btnTheme.querySelector('.icon-glyph');
-      if (glyph) glyph.textContent = next === 'dark' ? '☀️' : '🌙';
+      if (glyph) glyph.innerHTML = MeddigIcons.icon(next === 'dark' ? 'sun' : 'moon');
       btnTheme.setAttribute(
         'aria-label',
         next === 'dark' ? 'Világos mód bekapcsolása' : 'Sötét mód bekapcsolása'
@@ -197,18 +332,18 @@
   function syncMuteButton() {
     const muted = MeddigAudio.isMuted();
     const label = muted ? 'Hang bekapcsolása' : 'Hang némítása';
-    const icon = muted ? '🔇' : '🔊';
+    const iconHtml = MeddigIcons.icon(muted ? 'soundOff' : 'soundOn');
     if (btnMute) {
       btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
       const glyph = btnMute.querySelector('.icon-glyph');
-      if (glyph) glyph.textContent = icon;
+      if (glyph) glyph.innerHTML = iconHtml;
       btnMute.setAttribute('aria-label', label);
       btnMute.setAttribute('title', label);
     }
     if (btnMobileMute) {
       btnMobileMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
       const mGlyph = btnMobileMute.querySelector('.icon-glyph');
-      if (mGlyph) mGlyph.textContent = icon;
+      if (mGlyph) mGlyph.innerHTML = iconHtml;
       btnMobileMute.setAttribute('aria-label', label);
       btnMobileMute.setAttribute('title', label);
     }
@@ -257,6 +392,23 @@
       cancelAnimationFrame(revealRafId);
       revealRafId = null;
     }
+    if (odometerRafId) {
+      cancelAnimationFrame(odometerRafId);
+      odometerRafId = null;
+    }
+    if (odometerTotalRafId) {
+      cancelAnimationFrame(odometerTotalRafId);
+      odometerTotalRafId = null;
+    }
+    if (rarityRafId) {
+      cancelAnimationFrame(rarityRafId);
+      rarityRafId = null;
+    }
+    if (milestoneSoundTimerId) {
+      clearTimeout(milestoneSoundTimerId);
+      milestoneSoundTimerId = null;
+    }
+    clearConfetti();
     if (revealEnterEnableTimer) {
       clearTimeout(revealEnterEnableTimer);
       revealEnterEnableTimer = null;
@@ -342,14 +494,24 @@
     });
   }
 
-  function getLastPositiveVehicleEmoji(rounds) {
-    if (!Array.isArray(rounds) || rounds.length === 0) return '📍';
+  function getLastPositiveVehicleImg(rounds) {
+    if (!Array.isArray(rounds) || rounds.length === 0) {
+      return MeddigAssets.getAssetUrl('logo');
+    }
     for (let i = rounds.length - 1; i >= 0; i--) {
       if (rounds[i].tier > 0 && MeddigEngine.TIERS[rounds[i].tier]) {
-        return MeddigEngine.TIERS[rounds[i].tier].emoji;
+        return MeddigAssets.getTierImgUrl(rounds[i].tier);
       }
     }
-    return '📍';
+    return MeddigAssets.getAssetUrl('logo');
+  }
+
+  function getSpeedIconName(speed) {
+    if (!speed) return 'bolt';
+    if (speed.mult >= 1.25) return 'bolt';
+    if (speed.mult >= 1.1) return 'wind';
+    if (speed.mult >= 0.95) return 'clock';
+    return 'snail';
   }
 
   function getFirstSentence(text) {
@@ -384,20 +546,22 @@
     const stats = MeddigEngine.getStats();
     const todayKm = todayResult ? todayResult.totalKm : 0;
     const todayStatus = MeddigMap.getStopStatusForKm(todayKm);
-    const homeVehicle = todayResult
-      ? (todayKm >= 1200 ? '🏆' : getLastPositiveVehicleEmoji(todayResult.rounds))
-      : '📍';
+    const homeVehicleImg = todayResult
+      ? (todayKm >= 1200
+        ? MeddigAssets.getAssetUrl('trophy')
+        : getLastPositiveVehicleImg(todayResult.rounds))
+      : MeddigAssets.getAssetUrl('logo');
 
     const dateHtml = escapeHtml(todayPuzzle.dateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
       modePill.innerHTML = 'Nap #' + todayDay + ' · ' + dateHtml;
     }
 
-    const tierChipsHtml = [1, 2, 3, 4, 5, 6, 7].map((t) => {
+    const tierChipsHtml = [1, 2, 3, 4, 5, 6, 7].map((t, idx) => {
       const info = MeddigEngine.TIERS[t];
       return (
-        '<div class="tier-chip" data-tier="' + t + '">' +
-          '<span class="tier-chip-emoji" aria-hidden="true">' + info.emoji + '</span>' +
+        '<div class="tier-chip" data-tier="' + t + '" style="--stagger-idx:' + idx + '">' +
+          '<span class="tier-chip-media" aria-hidden="true">' + MeddigIcons.vehicleImg(t, 'tier-chip-art') + '</span>' +
           '<span class="tier-chip-body">' +
             '<span class="tier-chip-name">' + escapeHtml(info.name) + '</span>' +
             '<span class="tier-chip-km">+' + info.km + ' km</span>' +
@@ -410,13 +574,18 @@
       '<section class="view-home">' +
         '<div class="hero-card">' +
           '<p class="route-overline">' +
-            '<span class="route-shield">🇭🇺 Záhony → Sopron · 1200 km</span>' +
-            (stats.currentStreak > 0 ? '<span class="streak-pill">🔥 ' + stats.currentStreak + ' nap</span>' : '') +
+            '<span class="route-shield">' + MeddigIcons.icon('route') + ' Záhony → Sopron · 1200 km</span>' +
+            (stats.currentStreak > 0
+              ? '<span class="streak-pill">' + MeddigIcons.icon('flame') + ' ' + stats.currentStreak + ' nap</span>'
+              : '') +
           '</p>' +
-          '<h1 class="hero-title">Meddig, tesó?</h1>' +
+          '<div class="hero-brand-lockup">' +
+            MeddigIcons.logoImg('hero-logo-img') +
+            '<h1 class="hero-title">Meddig, tesó?</h1>' +
+          '</div>' +
           '<p class="hero-sub">8 kategória, fordulónként 30 másodperc. Minél ritkább és kreatívabb az elfogadott válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
           '<div class="cta-row">' +
-            '<button type="button" class="btn btn-primary" id="btn-start-daily">' +
+            '<button type="button" class="btn btn-primary btn-sheen" id="btn-start-daily">' +
               (todayResult ? 'Mai eredmény megtekintése' : 'Indulás Záhonyból') +
             '</button>' +
             '<button type="button" class="btn btn-secondary" id="btn-start-practice">Gyakorló menet</button>' +
@@ -425,7 +594,7 @@
           '<div class="practice-diff-row" role="group" aria-label="Gyakorló menet nehézsége">' +
             '<span class="practice-diff-label">Gyakorló mód:</span>' +
             '<button type="button" class="diff-chip' + (practiceDiff === 'normal' ? ' is-active' : '') + '" data-diff="normal" aria-pressed="' + (practiceDiff === 'normal' ? 'true' : 'false') + '">Normál</button>' +
-            '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">🔥 Nehéz</button>' +
+            '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">' + MeddigIcons.icon('flame') + ' Nehéz</button>' +
           '</div>' +
         '</div>' +
 
@@ -438,7 +607,7 @@
             MeddigMap.renderMapSvg(todayKm, {
               interactive: true,
               idPrefix: 'home',
-              vehicleEmoji: homeVehicle
+              vehicleImg: homeVehicleImg
             }) +
             '<div class="map-tooltip" role="status"></div>' +
           '</div>' +
@@ -449,19 +618,19 @@
         '</div>' +
 
         '<div class="rules-mini-grid">' +
-          '<div class="rule-mini-item">' +
-            '<h3>80 kategória · 📚 Wikipédia-témák</h3>' +
+          '<div class="rule-mini-item" style="--stagger-idx:0">' +
+            '<h3>' + MeddigIcons.icon('wiki') + ' 80 kategória · Wikipédia-témák</h3>' +
             '<p style="margin:0">Magyarország, Általános, Játékos és Kvíz — nehezített és élő Wikipédia-kérdésekkel.</p>' +
           '</div>' +
-          '<div class="rule-mini-item">' +
-            '<h3>5 + 25 mp Dokle-óra</h3>' +
+          '<div class="rule-mini-item" style="--stagger-idx:1">' +
+            '<h3>5 + 25 mp időzítő</h3>' +
             '<p style="margin:0">Az 5 mp-es előidő alatt is beküldhetsz választ ×1,3 villámszorzóval!</p>' +
           '</div>' +
-          '<div class="rule-mini-item">' +
+          '<div class="rule-mini-item" style="--stagger-idx:2">' +
             '<h3>Ritkaság = gyorsabb jármű</h3>' +
             '<p style="margin:0">A kézenfekvő válasz gyalogos tempó, a ritka gyöngyszem Orbán magángépe (+220 km).</p>' +
           '</div>' +
-          '<div class="rule-mini-item">' +
+          '<div class="rule-mini-item" style="--stagger-idx:3">' +
             '<h3>Magyar &amp; Angol Wikipédia API</h3>' +
             '<p style="margin:0">Élő Wikipédia-ellenőrzés (HU + EN fallback) és saját szótár (3. szint, MÁV).</p>' +
           '</div>' +
@@ -472,6 +641,8 @@
 
     mainView.querySelectorAll('.diff-chip[data-diff]').forEach((chip) => {
       chip.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
         practiceDiff = chip.getAttribute('data-diff') === 'hard' ? 'hard' : 'normal';
         mainView.querySelectorAll('.diff-chip[data-diff]').forEach((btn) => {
           const active = btn.getAttribute('data-diff') === practiceDiff;
@@ -482,7 +653,9 @@
     });
 
     document.getElementById('btn-start-daily').addEventListener('click', () => {
+      MeddigAudio.unlock();
       if (todayResult) {
+        MeddigAudio.playUiClick();
         openSummaryFromSaved('daily', todayPuzzle, todayResult);
       } else {
         startGame('daily', todayPuzzle);
@@ -490,10 +663,13 @@
     });
 
     document.getElementById('btn-start-practice').addEventListener('click', () => {
+      MeddigAudio.unlock();
       startGame('practice', MeddigEngine.getPracticePuzzle(practiceDiff));
     });
 
     document.getElementById('btn-open-archive').addEventListener('click', () => {
+      MeddigAudio.unlock();
+      MeddigAudio.playUiClick();
       openArchiveModal();
     });
   }
@@ -501,6 +677,8 @@
   // ==================== GAME FLOW ====================
   function startGame(mode, puzzle) {
     clearActiveEffects();
+    MeddigAudio.unlock();
+    MeddigAudio.playStart();
     gameState = {
       mode: mode, // 'daily' | 'archive' | 'practice'
       puzzle: puzzle,
@@ -518,7 +696,7 @@
     if (!gameState) return;
     if (gameState.mode === 'practice') {
       const diff = (gameState.puzzle && gameState.puzzle.difficulty) || practiceDiff;
-      setModePill(diff === 'hard' ? 'Gyakorló · 🔥 Nehéz' : 'Gyakorló menet');
+      setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
     } else if (gameState.mode === 'archive') {
       setModePill('Archívum · #' + gameState.puzzle.dayNum);
     } else {
@@ -533,11 +711,15 @@
 
     const idx = gameState.roundIndex;
     const cat = gameState.puzzle.categories[idx];
-    const groupInfo = MeddigEngine.GROUPS[cat.group] || { label: cat.group, icon: '📍' };
+    const groupInfo = MeddigEngine.GROUPS[cat.group] || { label: cat.group, id: cat.group };
     const status = MeddigMap.getStopStatusForKm(gameState.totalKm);
     const pct = Math.min(100, (gameState.totalKm / TARGET_KM) * 100).toFixed(1);
-    const pinEmoji = getLastPositiveVehicleEmoji(gameState.rounds);
+    const pinImg = getLastPositiveVehicleImg(gameState.rounds);
     const isHard = Boolean(cat.hard && cat.constraint);
+
+    const toggleIconHtml = MeddigIcons.icon('map') + ' ' +
+      (gameState.minimapOpen ? 'Elrejt ' : 'Térkép ') +
+      MeddigIcons.icon(gameState.minimapOpen ? 'chevronUp' : 'chevronDown');
 
     mainView.innerHTML =
       '<section class="view-play">' +
@@ -550,7 +732,7 @@
             '</span>' +
             '<span class="km-counter">' + gameState.totalKm + ' km</span>' +
             '<button type="button" class="mini-map-toggle" id="btn-toggle-minimap" aria-expanded="' + (gameState.minimapOpen ? 'true' : 'false') + '">' +
-              (gameState.minimapOpen ? '🗺️ Elrejt ▲' : '🗺️ Térkép ▼') +
+              toggleIconHtml +
             '</button>' +
           '</div>' +
           '<div class="journey-progress-track">' +
@@ -561,18 +743,18 @@
               compact: true,
               interactive: false,
               idPrefix: 'mini',
-              vehicleEmoji: pinEmoji
+              vehicleImg: pinImg
             }) +
           '</div>' +
         '</div>' +
 
-        '<div class="question-card">' +
+        '<div class="question-card" id="question-card">' +
           '<div class="question-badges">' +
             '<span class="group-badge" data-group="' + escapeHtml(cat.group) + '">' +
-              groupInfo.icon + ' ' + escapeHtml(groupInfo.label) +
+              MeddigIcons.icon(cat.group) + ' ' + escapeHtml(groupInfo.label) +
             '</span>' +
-            (cat.isWikiTopic ? '<span class="wiki-topic-badge">📚 Wikipédia-téma</span>' : '') +
-            (isHard ? '<span class="hard-badge">🔥 Nehezített</span>' : '') +
+            (cat.isWikiTopic ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>' : '') +
+            (isHard ? '<span class="hard-badge">' + MeddigIcons.icon('flame') + ' Nehezített</span>' : '') +
           '</div>' +
           '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
           '<p class="question-hint">' + escapeHtml(cat.hint || '') + '</p>' +
@@ -583,7 +765,7 @@
           '<div class="timer-wrap">' +
             '<div class="timer-header">' +
               '<span class="timer-phase-label" id="timer-phase-label" data-phase="readin">Előidő <span class="hide-xs">(már írhatsz!)</span></span>' +
-              '<span class="speed-pill" id="speed-pill">⚡ ×1,3</span>' +
+              '<span class="speed-pill" id="speed-pill">' + MeddigIcons.icon('bolt') + ' ×1,3</span>' +
               '<span class="timer-seconds" id="timer-seconds">5 mp</span>' +
             '</div>' +
             '<div class="timer-track">' +
@@ -594,9 +776,9 @@
           '<form class="answer-form" id="answer-form" autocomplete="off">' +
             '<div class="answer-input-wrap">' +
               '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
-              '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>✕</button>' +
+              '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>' + MeddigIcons.icon('close') + '</button>' +
             '</div>' +
-            '<button type="submit" class="btn btn-primary" id="btn-submit">Mehet!</button>' +
+            '<button type="submit" class="btn btn-primary btn-sheen" id="btn-submit">Mehet!</button>' +
             '<button type="button" class="btn btn-ghost" id="btn-pass">Passz (0 km)</button>' +
           '</form>' +
 
@@ -607,13 +789,18 @@
     const btnToggleMini = document.getElementById('btn-toggle-minimap');
     const miniWrap = document.getElementById('mini-map-wrap');
     btnToggleMini.addEventListener('click', () => {
+      MeddigAudio.unlock();
+      MeddigAudio.playUiClick();
       gameState.minimapOpen = !gameState.minimapOpen;
       miniWrap.hidden = !gameState.minimapOpen;
       miniWrap.classList.toggle('is-open', gameState.minimapOpen);
       btnToggleMini.setAttribute('aria-expanded', gameState.minimapOpen ? 'true' : 'false');
-      btnToggleMini.textContent = gameState.minimapOpen ? '🗺️ Elrejt ▲' : '🗺️ Térkép ▼';
+      btnToggleMini.innerHTML = MeddigIcons.icon('map') + ' ' +
+        (gameState.minimapOpen ? 'Elrejt ' : 'Térkép ') +
+        MeddigIcons.icon(gameState.minimapOpen ? 'chevronUp' : 'chevronDown');
     });
 
+    const questionCardEl = document.getElementById('question-card');
     const answerForm = document.getElementById('answer-form');
     const answerInput = document.getElementById('answer-input');
     const btnClearInput = document.getElementById('btn-clear-input');
@@ -648,7 +835,8 @@
       phase: 'readin',
       rejectedAttempts: [],
       currentSuggestion: null,
-      lastUrgentSecond: null
+      lastUrgentSecond: null,
+      lastSpeedShort: '×1,3'
     };
 
     // Input MUST be focused immediately during 5s read-in!
@@ -656,6 +844,16 @@
       answerInput.focus({ preventScroll: true });
     } catch (_) {
       answerInput.focus();
+    }
+
+    function setSpeedPillVisual(iconName, shortText) {
+      if (roundState.lastSpeedShort !== shortText) {
+        roundState.lastSpeedShort = shortText;
+        speedPillEl.innerHTML = MeddigIcons.icon(iconName) + ' ' + escapeHtml(shortText);
+        speedPillEl.classList.remove('is-pop');
+        void speedPillEl.offsetWidth;
+        speedPillEl.classList.add('is-pop');
+      }
     }
 
     function updateTimerTick() {
@@ -672,10 +870,12 @@
           phaseLabelEl.innerHTML = 'Előidő <span class="hide-xs">(már írhatsz!)</span>';
         }
         timerSecEl.textContent = remSec + ' mp';
-        speedPillEl.textContent = '⚡ ×1,3';
+        setSpeedPillVisual('bolt', '×1,3');
         speedPillEl.setAttribute('title', 'Villámgyors');
         timerFillEl.classList.add('is-readin');
         timerFillEl.classList.remove('is-urgent');
+        timerSecEl.classList.remove('is-urgent');
+        if (questionCardEl) questionCardEl.classList.remove('is-urgent');
         timerFillEl.style.width = pctReadin.toFixed(1) + '%';
         return;
       }
@@ -707,18 +907,25 @@
         phaseLabelEl.textContent = 'Aktív idő';
       }
       timerSecEl.textContent = remSec + ' mp';
-      speedPillEl.textContent = speed.icon + ' ' + speed.short;
+      setSpeedPillVisual(getSpeedIconName(speed), speed.short);
       speedPillEl.setAttribute('title', speed.label);
       timerFillEl.classList.remove('is-readin');
 
       if (activeRemMs <= 5000) {
         timerFillEl.classList.add('is-urgent');
+        timerSecEl.classList.add('is-urgent');
+        if (questionCardEl) questionCardEl.classList.add('is-urgent');
         if (roundState.lastUrgentSecond !== remSec) {
           roundState.lastUrgentSecond = remSec;
+          timerSecEl.classList.remove('is-tick');
+          void timerSecEl.offsetWidth;
+          timerSecEl.classList.add('is-tick');
           MeddigAudio.playTick(true);
         }
       } else {
         timerFillEl.classList.remove('is-urgent');
+        timerSecEl.classList.remove('is-urgent');
+        if (questionCardEl) questionCardEl.classList.remove('is-urgent');
       }
 
       timerFillEl.style.width = pctRem.toFixed(1) + '%';
@@ -757,7 +964,8 @@
     function showConstraintFeedback(msg) {
       roundState.currentSuggestion = null;
       feedbackBox.innerHTML =
-        '<p class="feedback-msg">⚠️ ' + escapeHtml(msg || 'A válasz nem felel meg a kategória feltételének!') + '</p>';
+        '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' +
+        escapeHtml(msg || 'A válasz nem felel meg a kategória feltételének!') + '</p>';
       feedbackBox.classList.add('is-visible');
     }
 
@@ -776,9 +984,9 @@
           : { ok: true };
 
         if (!constraintCheck.ok) {
-          html += '<p class="feedback-msg">⚠️ ' + escapeHtml(constraintCheck.msg) + '</p>';
+          html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(constraintCheck.msg) + '</p>';
         } else if (res.wikiRejectMsg) {
-          html += '<p class="feedback-msg">⚠️ ' + escapeHtml(res.wikiRejectMsg) + '</p>';
+          html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(res.wikiRejectMsg) + '</p>';
         } else {
           const msgText = res.suggestion
             ? 'Nem szerepel pontosan a szótárban — közel jársz!'
@@ -874,6 +1082,7 @@
 
     answerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      MeddigAudio.unlock();
       if (!roundState || roundState.phase === 'finished' || roundState.lookingUp) return;
 
       const activeRound = roundState;
@@ -906,7 +1115,9 @@
         activeRound.lookingUp = true;
         activeRound.currentSuggestion = null;
         if (btnSubmit) btnSubmit.disabled = true;
-        feedbackBox.innerHTML = '<div class="wiki-status">📚 Ellenőrzés a magyar Wikipédián...</div>';
+        feedbackBox.innerHTML =
+          '<div class="wiki-status">' + MeddigIcons.icon('spinner', 'is-spin') +
+          ' Ellenőrzés a magyar Wikipédián...</div>';
         feedbackBox.classList.add('is-visible', 'is-loading');
 
         let wikiRes = null;
@@ -958,6 +1169,7 @@
     });
 
     btnPass.addEventListener('click', () => {
+      MeddigAudio.unlock();
       if (!roundState || roundState.phase === 'finished') return;
       const raw = answerInput.value.trim();
       recordRejectedAttempt(raw);
@@ -1071,9 +1283,24 @@
     const progLine = svg.querySelector('.map-route-progress');
     const stopNodes = svg.querySelectorAll('.map-stop[data-stop-idx]');
 
+    if (prefersReducedMotion()) {
+      const pos = MeddigMap.getPointAtKm(newKm);
+      if (pin) pin.setAttribute('transform', 'translate(' + pos.x + ', ' + pos.y + ')');
+      if (progLine) progLine.setAttribute('points', MeddigMap.getProgressPoints(newKm));
+      stopNodes.forEach((node) => {
+        if (newKm >= Number(node.getAttribute('data-stop-km'))) {
+          node.classList.add('is-passed');
+        }
+      });
+      return;
+    }
+
     const durationMs = 780;
     const startTime = performance.now();
-    if (pin) pin.style.transition = 'none';
+    if (pin) {
+      pin.style.transition = 'none';
+      pin.classList.add('is-moving');
+    }
 
     function step(now) {
       const t = Math.min(1, (now - startTime) / durationMs);
@@ -1085,12 +1312,15 @@
       if (progLine) progLine.setAttribute('points', MeddigMap.getProgressPoints(curKm));
       stopNodes.forEach((node) => {
         const stopKm = Number(node.getAttribute('data-stop-km'));
-        if (curKm >= stopKm) node.classList.add('is-passed');
+        if (curKm >= stopKm && !node.classList.contains('is-passed')) {
+          node.classList.add('is-passed', 'just-passed');
+        }
       });
 
       if (t < 1) {
         revealRafId = requestAnimationFrame(step);
       } else {
+        if (pin) pin.classList.remove('is-moving');
         revealRafId = null;
       }
     }
@@ -1115,8 +1345,8 @@
     }
 
     const formulaHtml = round.tier === 0
-      ? '+0 km'
-      : '+' + round.baseKm + ' km × ' + MeddigEngine.formatHuDecimal(round.mult) + ' = +' + round.km + ' km';
+      ? '+<span class="km-earned-num">0</span> km'
+      : '+' + round.baseKm + ' km × ' + MeddigEngine.formatHuDecimal(round.mult) + ' = +<span class="km-earned-num">0</span> km';
 
     let recapHtml = '';
     if (round.tier > 0) {
@@ -1127,13 +1357,13 @@
         const viewsStr = round.wikiViews
           ? ' · ~' + Number(round.wikiViews).toLocaleString('hu-HU') + ' havi néző'
           : '';
-        const langBadge = round.wikiLang === 'en' ? '📚 Wikipédia (EN)' : '📚 Wikipédia';
-        recapHtml += ' <span class="wiki-badge">' + langBadge + escapeHtml(viewsStr) + '</span>';
+        const langBadge = round.wikiLang === 'en' ? 'Wikipédia (EN)' : 'Wikipédia';
+        recapHtml += ' <span class="wiki-badge">' + MeddigIcons.icon('wiki') + ' ' + langBadge + escapeHtml(viewsStr) + '</span>';
       } else if (round.matchType === 'fuzzy' && round.note) {
         recapHtml += ' <span class="custom-tag">' + escapeHtml(round.note) + '</span>';
       }
       if (round.isWikiTopic) {
-        recapHtml += ' <span class="wiki-topic-badge">📚 Wikipédia-téma</span>';
+        recapHtml += ' <span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>';
       }
     } else if (round.lastRejected) {
       recapHtml = 'Utolsó tipped: <strong>' + escapeHtml(round.lastRejected) + '</strong> (nem szerepelt a szótárban)';
@@ -1157,7 +1387,7 @@
       if (safeWikiUrl) {
         wikiExtraHtml +=
           '<a class="wiki-link" href="' + escapeHtml(safeWikiUrl) + '" target="_blank" rel="noopener noreferrer">' +
-            'Olvasd el a Wikipédián ↗' +
+            'Olvasd el a Wikipédián →' +
           '</a>';
       }
     }
@@ -1172,6 +1402,12 @@
     const prevStatus = MeddigMap.getStopStatusForKm(round.prevKm);
     const newStatus = MeddigMap.getStopStatusForKm(round.newKm);
     const reachedNewStop = round.newKm > round.prevKm && newStatus.milestoneName !== prevStatus.milestoneName;
+    if (reachedNewStop) {
+      milestoneSoundTimerId = setTimeout(() => {
+        milestoneSoundTimerId = null;
+        MeddigAudio.playMilestone();
+      }, 450);
+    }
     const quipHeading = reachedNewStop
       ? 'Új állomás elérve: ' + newStatus.milestoneName + ' (' + round.newKm + ' km)'
       : 'Jelenlegi pozíció: ' + newStatus.milestoneName + ' (' + round.newKm + ' km' +
@@ -1196,22 +1432,25 @@
         '<div class="reveal-card" data-tier="' + round.tier + '">' +
           '<div class="reveal-meta-bar">' +
             '<span>Kör ' + (gameState.roundIndex + 1) + '/8 · ' + escapeHtml(round.prompt) + '</span>' +
-            '<span>Összesen: ' + round.newKm + ' km</span>' +
+            '<span>Összesen: <span class="reveal-total-km">' + round.prevKm + '</span> km</span>' +
           '</div>' +
           '<div class="vehicle-hero">' +
-            '<div class="vehicle-emoji" aria-hidden="true">' + tierInfo.emoji + '</div>' +
+            '<div class="vehicle-art-frame" data-tier="' + round.tier + '" aria-hidden="true">' +
+              MeddigIcons.vehicleImg(round.tier, 'vehicle-hero-art') +
+              (round.tier === 7 ? '<span class="vip-sparkles" aria-hidden="true"></span>' : '') +
+            '</div>' +
             '<div class="reveal-vehicle-info">' +
               '<h2 class="vehicle-name">' + escapeHtml(vehicleName) + '</h2>' +
               '<p class="vehicle-tagline">' + escapeHtml(tagline) + '</p>' +
             '</div>' +
           '</div>' +
-          '<div class="km-formula">' + escapeHtml(formulaHtml) + '</div>' +
+          '<div class="km-formula">' + formulaHtml + '</div>' +
           '<div class="answer-recap">' + recapHtml + '</div>' +
           wikiExtraHtml +
           '<div class="rarity-meter">' +
             '<span>' + escapeHtml(rarityText) + '</span>' +
             '<div class="rarity-bar">' +
-              '<div class="rarity-bar-fill" style="width: ' + rarityWidth + '%"></div>' +
+              '<div class="rarity-bar-fill" style="width: 0%" data-target-width="' + rarityWidth + '%"></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1221,7 +1460,7 @@
             MeddigMap.renderMapSvg(round.prevKm, {
               interactive: true,
               idPrefix: 'reveal',
-              vehicleEmoji: round.tier > 0 ? tierInfo.emoji : '🚧'
+              vehicleImg: MeddigAssets.getTierImgUrl(round.tier)
             }) +
             '<div class="map-tooltip" role="status"></div>' +
           '</div>' +
@@ -1232,11 +1471,13 @@
         '</div>' +
 
         '<div class="reveal-actions">' +
-          '<button type="button" class="btn btn-primary" id="btn-next-round">' + nextBtnLabel + '</button>' +
+          '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
           (showMissedCustomBtn
             ? '<button type="button" class="btn btn-secondary" id="btn-add-missed-custom"' +
               (alreadyInCustom ? ' disabled' : '') + '>' +
-              (alreadyInCustom ? '✓ Már a saját szótárban' : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
+              (alreadyInCustom
+                ? MeddigIcons.icon('check') + ' Már a saját szótárban'
+                : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
               '</button>'
             : '') +
         '</div>' +
@@ -1246,8 +1487,32 @@
     bindMapInteractions(mapCardEl);
     animateRevealMap(mapCardEl, round.prevKm, round.newKm);
 
+    const earnedEl = mainView.querySelector('.km-earned-num');
+    const totalEl = mainView.querySelector('.reveal-total-km');
+    const rarityBarFill = mainView.querySelector('.rarity-bar-fill');
+    if (round.tier > 0) {
+      animateNumberValue(earnedEl, 0, round.km, 640, (id) => { odometerRafId = id; });
+    }
+    if (round.newKm > round.prevKm) {
+      animateNumberValue(totalEl, round.prevKm, round.newKm, 780, (id) => { odometerTotalRafId = id; });
+    }
+    if (rarityBarFill) {
+      if (prefersReducedMotion()) {
+        rarityBarFill.style.width = rarityWidth + '%';
+      } else {
+        rarityRafId = requestAnimationFrame(() => {
+          rarityRafId = requestAnimationFrame(() => {
+            rarityRafId = null;
+            rarityBarFill.style.width = rarityWidth + '%';
+          });
+        });
+      }
+    }
+
     function advanceFromReveal() {
       if (!gameState) return;
+      MeddigAudio.unlock();
+      MeddigAudio.playUiClick();
       if (gameState.roundIndex < 7) {
         gameState.roundIndex += 1;
         renderPlayRound();
@@ -1263,10 +1528,12 @@
     if (btnMissedCustom) {
       btnMissedCustom.addEventListener('click', () => {
         if (!round.lastRejected || !passesConstraint(round.lastRejected, round.constraint)) return;
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
         MeddigEngine.addCustomWord(round.catId, round.lastRejected);
         updateCustomDictBadge();
         btnMissedCustom.disabled = true;
-        btnMissedCustom.textContent = '✓ Felvéve a saját szótárba';
+        btnMissedCustom.innerHTML = MeddigIcons.icon('check') + ' Felvéve a saját szótárba';
         showToast('„' + round.lastRejected + '” bekerült a saját szótáradba!');
       });
     }
@@ -1344,7 +1611,7 @@
 
     if (mode === 'practice' || !puzzle.dayNum) {
       const diff = (puzzle && puzzle.difficulty) || practiceDiff;
-      setModePill(diff === 'hard' ? 'Gyakorló · 🔥 Nehéz' : 'Gyakorló menet');
+      setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
     } else if (isLiveToday) {
       setModePill('Napi járat · #' + puzzle.dayNum);
     } else {
@@ -1352,9 +1619,10 @@
     }
 
     const status = MeddigMap.getStopStatusForKm(totalKm);
-    const destHeadline = totalKm >= TARGET_KM
-      ? '🏁 Célba értél: ' + status.milestoneName + '!'
-      : '📍 Elért állomás: ' + status.milestoneName;
+    const wonSopron = totalKm >= TARGET_KM;
+    const destHeadlineHtml = wonSopron
+      ? MeddigIcons.icon('flag') + ' Célba értél: ' + escapeHtml(status.milestoneName) + '!'
+      : MeddigIcons.icon('pin') + ' Elért állomás: ' + escapeHtml(status.milestoneName);
 
     let quipText = status.milestoneQuip;
     if (totalKm < TARGET_KM) {
@@ -1365,7 +1633,6 @@
     const puzzleCats = (puzzle && Array.isArray(puzzle.categories)) ? puzzle.categories : [];
 
     const roundsHtml = rounds.map((r, idx) => {
-      const tInfo = MeddigEngine.TIERS[r.tier] || MeddigEngine.TIERS[0];
       const roundConstraint = r.constraint || (puzzleCats[idx] && puzzleCats[idx].constraint) || null;
       const rejectedWord = r.tier === 0 ? (r.lastRejected || r.userInput || '') : '';
       let actionHtml = '';
@@ -1383,20 +1650,20 @@
         }
       }
 
-      const wikiLabel = r.wikiLang === 'en' ? '📚 Wikipédia (EN)' : '📚 Wikipédia';
+      const wikiLabel = r.wikiLang === 'en' ? 'Wikipédia (EN)' : 'Wikipédia';
       const wikiSummaryTag = r.isWiki
-        ? '<span class="wiki-badge">' + wikiLabel +
+        ? '<span class="wiki-badge">' + MeddigIcons.icon('wiki') + ' ' + wikiLabel +
           escapeHtml(r.wikiViews ? ' · ~' + Number(r.wikiViews).toLocaleString('hu-HU') + ' havi néző' : '') +
           '</span>'
         : '';
       const wikiTopicSummaryTag = r.isWikiTopic
-        ? '<span class="wiki-topic-badge">📚 Wikipédia-téma</span>'
+        ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>'
         : '';
 
       return (
-        '<div class="round-row" data-tier="' + r.tier + '">' +
+        '<div class="round-row" data-tier="' + r.tier + '" style="--stagger-idx:' + idx + '">' +
           '<div class="round-row-main">' +
-            '<span class="round-row-emoji" aria-hidden="true">' + tInfo.emoji + '</span>' +
+            '<span class="round-row-media" aria-hidden="true">' + MeddigIcons.vehicleImg(r.tier, 'round-row-art') + '</span>' +
             '<div class="round-row-body">' +
               '<div class="round-row-prompt">' + (idx + 1) + '. ' + escapeHtml(r.prompt) + (wikiTopicSummaryTag ? ' ' + wikiTopicSummaryTag : '') + '</div>' +
               '<div class="round-row-answer">' +
@@ -1416,11 +1683,14 @@
     }).join('');
 
     const gemsHtml = (puzzle.gems || []).filter(Boolean).map((gem) => {
-      const gTier = MeddigEngine.TIERS[gem.tier] || MeddigEngine.TIERS[7];
+      const gTierNum = gem.tier || 7;
       return (
         '<li>' +
           '<div class="gem-prompt">' + escapeHtml(gem.prompt) + '</div>' +
-          '<div class="gem-answer"><strong>' + gTier.emoji + ' ' + escapeHtml(gem.answer) + '</strong></div>' +
+          '<div class="gem-answer">' +
+            MeddigIcons.vehicleImg(gTierNum, 'gem-vehicle-art') +
+            '<strong>' + escapeHtml(gem.answer) + '</strong>' +
+          '</div>' +
         '</li>'
       );
     }).join('');
@@ -1431,14 +1701,23 @@
         ? 'Archív napi menet (#' + puzzle.dayNum + ' · ' + escapeHtml(puzzle.dateLabel) + ')'
         : 'Gyakorló menet — nem módosítja a napi sorozatot');
 
+    const summaryVehicleImg = wonSopron
+      ? MeddigAssets.getAssetUrl('trophy')
+      : getLastPositiveVehicleImg(rounds);
+
     mainView.innerHTML =
       '<section class="view-summary">' +
-        '<div class="summary-hero">' +
-          '<h1 class="summary-destination">' + escapeHtml(destHeadline) + '</h1>' +
-          '<div class="summary-badge">' + totalKm + ' / 1200 km</div>' +
+        '<div class="summary-hero' + (wonSopron ? ' is-victory' : '') + '">' +
+          '<div class="summary-hero-top">' +
+            (wonSopron ? MeddigIcons.trophyImg('summary-trophy-art') : '') +
+            '<div class="summary-hero-headings">' +
+              '<h1 class="summary-destination">' + destHeadlineHtml + '</h1>' +
+              '<div class="summary-badge"><span class="summary-km-num">' + totalKm + '</span> / 1200 km</div>' +
+            '</div>' +
+          '</div>' +
           '<p class="summary-quip">' + escapeHtml(quipText) + '</p>' +
           '<div class="summary-actions">' +
-            '<button type="button" class="btn btn-primary" id="btn-share">Eredmény másolása</button>' +
+            '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Eredmény másolása</button>' +
             '<button type="button" class="btn btn-secondary" id="btn-play-practice">Gyakorló menet</button>' +
             '<button type="button" class="btn btn-text" id="btn-summary-archive">Archívum</button>' +
           '</div>' +
@@ -1450,7 +1729,7 @@
             MeddigMap.renderMapSvg(totalKm, {
               interactive: true,
               idPrefix: 'summary',
-              vehicleEmoji: totalKm >= TARGET_KM ? '🏆' : getLastPositiveVehicleEmoji(rounds)
+              vehicleImg: summaryVehicleImg
             }) +
             '<div class="map-tooltip" role="status"></div>' +
           '</div>' +
@@ -1461,12 +1740,20 @@
         '</div>' +
 
         '<div class="gems-card">' +
-          '<h3>🛩️ Magángépes gyöngyszemek</h3>' +
+          '<h3>' + MeddigIcons.icon('sparkle') + ' Magángépes gyöngyszemek</h3>' +
           '<ul class="gems-list">' + gemsHtml + '</ul>' +
         '</div>' +
       '</section>';
 
     bindMapInteractions(mainView.querySelector('.summary-map-card'));
+
+    const summaryKmEl = mainView.querySelector('.summary-km-num');
+    animateNumberValue(summaryKmEl, 0, totalKm, 720, (id) => { odometerRafId = id; });
+    if (wonSopron) {
+      launchConfetti('full');
+    } else if (totalKm >= 900) {
+      launchConfetti('subtle');
+    }
 
     if (isLiveToday) {
       const countdownEl = document.getElementById('midnight-countdown');
@@ -1636,7 +1923,7 @@
       '<div class="settings-list">' +
         '<div class="settings-row">' +
           '<div class="settings-row-text">' +
-            '<strong>🌙 Sötét mód</strong>' +
+            '<strong>' + MeddigIcons.icon('moon') + ' Sötét mód</strong>' +
             '<span>Kíméli a szemed este és utazás közben</span>' +
           '</div>' +
           '<button type="button" class="toggle-switch" id="setting-theme-toggle" role="switch" aria-checked="' + (isDark ? 'true' : 'false') + '" aria-label="Sötét mód">' +
@@ -1645,16 +1932,19 @@
         '</div>' +
         '<div class="settings-row">' +
           '<div class="settings-row-text">' +
-            '<strong>🔊 Hangeffektek</strong>' +
+            '<strong>' + MeddigIcons.icon('soundOn') + ' Hangeffektek</strong>' +
             '<span>Visszajelző hangok és figyelmeztető ketyegés</span>' +
           '</div>' +
           '<button type="button" class="toggle-switch" id="setting-sound-toggle" role="switch" aria-checked="' + (!isMuted ? 'true' : 'false') + '" aria-label="Hangeffektek">' +
             '<span class="toggle-knob"></span>' +
           '</button>' +
         '</div>' +
+        '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-test-sound">' +
+          MeddigIcons.icon('soundOn') + ' Hang tesztelése' +
+        '</button>' +
         '<div class="settings-row">' +
           '<div class="settings-row-text">' +
-            '<strong>📚 Élő Wikipédia ellenőrzés</strong>' +
+            '<strong>' + MeddigIcons.icon('wiki') + ' Élő Wikipédia ellenőrzés</strong>' +
             '<span>Ritka, szótáron kívüli válaszok élő elbírálása</span>' +
           '</div>' +
           '<button type="button" class="toggle-switch" id="setting-wiki-toggle" role="switch" aria-checked="' + (wikiEnabled ? 'true' : 'false') + '" aria-label="Élő Wikipédia ellenőrzés">' +
@@ -1684,7 +1974,33 @@
         const muted = MeddigAudio.toggleMute();
         syncMuteButton();
         soundSwitch.setAttribute('aria-checked', !muted ? 'true' : 'false');
+        if (!muted) {
+          MeddigAudio.unlock();
+          MeddigAudio.playUnmute();
+          triggerSoundPing();
+        }
         showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
+      });
+    }
+
+    const soundTestBtn = document.getElementById('setting-test-sound');
+    if (soundTestBtn) {
+      soundTestBtn.addEventListener('click', () => {
+        if (MeddigAudio.isMuted()) {
+          MeddigAudio.setMuted(false);
+          syncMuteButton();
+          if (soundSwitch) soundSwitch.setAttribute('aria-checked', 'true');
+        }
+        MeddigAudio.unlock();
+        const res = typeof MeddigAudio.playTest === 'function'
+          ? MeddigAudio.playTest()
+          : { ok: true, engine: 'webaudio' };
+        triggerSoundPing();
+        if (res && res.ok) {
+          showToast('Teszthang lejátszva! (' + (res.engine === 'wav' ? 'WAV' : 'Web Audio') + ')');
+        } else {
+          showToast('A böngésző blokkolja a hangkimenetet — ellenőrizd a némítást!');
+        }
       });
     }
 
@@ -1767,7 +2083,7 @@
       const pct = count > 0 ? Math.max(4, Math.round((count / maxCount) * 100)) : 0;
       return (
         '<div class="tier-dist-row" data-tier="' + t + '">' +
-          '<span>' + info.emoji + ' ' + escapeHtml(info.name) + '</span>' +
+          '<span class="tier-dist-label">' + MeddigIcons.vehicleImg(t, 'mini-vehicle-art') + ' ' + escapeHtml(info.name) + '</span>' +
           '<div class="rarity-bar">' +
             '<div class="rarity-bar-fill" style="width: ' + pct + '%"></div>' +
           '</div>' +
@@ -1815,7 +2131,7 @@
       const pills = words.map((word) => (
         '<span class="custom-word-pill">' +
           '<span>' + escapeHtml(word) + '</span>' +
-          '<button type="button" class="remove-word-btn" data-cat-id="' + escapeHtml(catId) + '" data-word="' + escapeHtml(word) + '" aria-label="Törlés">✕</button>' +
+          '<button type="button" class="remove-word-btn" data-cat-id="' + escapeHtml(catId) + '" data-word="' + escapeHtml(word) + '" aria-label="Törlés">' + MeddigIcons.icon('close') + '</button>' +
         '</span>'
       )).join('');
 
@@ -1865,8 +2181,9 @@
         ? MeddigEngine.formatHuDecimal(info.range[0]) + '–' + MeddigEngine.formatHuDecimal(info.range[1]) + '%'
         : '0 km';
       return (
-        '<li>' +
-          info.emoji + ' <strong>' + escapeHtml(info.name) + '</strong> — +' + info.km + ' km (' + escapeHtml(rangeStr) + ')' +
+        '<li class="rules-vehicle-item">' +
+          MeddigIcons.vehicleImg(t, 'mini-vehicle-art') +
+          '<span><strong>' + escapeHtml(info.name) + '</strong> — +' + info.km + ' km (' + escapeHtml(rangeStr) + ')</span>' +
         '</li>'
       );
     }).join('');
@@ -1879,7 +2196,7 @@
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li><strong>80 kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, napi <strong>📚 Wikipédia-témákkal</strong> és <strong>🔥 nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
+          '<li><strong>80 kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong> és <strong>' + MeddigIcons.icon('flame') + ' nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
           '<li><strong>Időmérés:</strong> 5 mp olvasási előidő (már ekkor is küldhetsz választ!), majd 25 mp aktív idő.</li>' +
           '<li><strong>Elfogadás &amp; Élő Wikipédia API:</strong> Ékezetfüggetlen, apró elgépeléseket elfogad, és ha nincs a helyi szótárban, élőben ellenőrzi a magyar és (nemzetközi témáknál) angol Wikipédián — a havi nézettség dönt a járműről!</li>' +
           '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű MÁV érték).</li>' +
@@ -1888,15 +2205,15 @@
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Gyorsasági szorzók</h3>' +
         '<ul class="rules-list">' +
-          '<li>⚡ Villámgyors (előidő vagy 0–5 mp) — <strong>×1,3</strong></li>' +
-          '<li>💨 Gyors (5–12 mp) — <strong>×1,15</strong></li>' +
-          '<li>⏱️ Normál (12–20 mp) — <strong>×1,0</strong></li>' +
-          '<li>🐌 Lassú (20–25 mp) — <strong>×0,9</strong></li>' +
+          '<li>' + MeddigIcons.icon('bolt') + ' Villámgyors (előidő vagy 0–5 mp) — <strong>×1,3</strong></li>' +
+          '<li>' + MeddigIcons.icon('wind') + ' Gyors (5–12 mp) — <strong>×1,15</strong></li>' +
+          '<li>' + MeddigIcons.icon('clock') + ' Normál (12–20 mp) — <strong>×1,0</strong></li>' +
+          '<li>' + MeddigIcons.icon('snail') + ' Lassú (20–25 mp) — <strong>×0,9</strong></li>' +
         '</ul>' +
       '</div>' +
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Járművek (ritkaság szerint)</h3>' +
-        '<ul class="rules-list">' + vehiclesHtml + '</ul>' +
+        '<ul class="rules-list rules-vehicles-list">' + vehiclesHtml + '</ul>' +
       '</div>' +
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">15 állomás Záhonytól Sopronig</h3>' +
@@ -1973,6 +2290,11 @@
     btnMute.addEventListener('click', () => {
       const muted = MeddigAudio.toggleMute();
       syncMuteButton();
+      if (!muted) {
+        MeddigAudio.unlock();
+        MeddigAudio.playUnmute();
+        triggerSoundPing();
+      }
       showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
     });
 
@@ -1980,6 +2302,11 @@
       btnMobileMute.addEventListener('click', () => {
         const muted = MeddigAudio.toggleMute();
         syncMuteButton();
+        if (!muted) {
+          MeddigAudio.unlock();
+          MeddigAudio.playUnmute();
+          triggerSoundPing();
+        }
         showToast(muted ? 'Hangok elnémítva' : 'Hangok bekapcsolva');
       });
     }
