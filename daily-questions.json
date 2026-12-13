@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-13T14:34:05.995Z",
+  "generatedAt": "2026-12-13T14:37:03.450Z",
   "source": "hu.wikipedia.org+fallback",
   "startDayNum": 43,
   "scheduleDays": 14,
@@ -1307,7 +1307,6 @@
     },
     "alt_afrika_azsia": {
       "1": [
-        "Izrael",
         "Törökország",
         "Uganda",
         "Oroszország",
@@ -1325,7 +1324,6 @@
         "Etiópia",
         "Dél-afrikai Köztársaság",
         "Irak",
-        "Tunézia",
         "Eritrea",
         "Ciprusi Köztársaság",
         "Mianmar",
@@ -1373,6 +1371,7 @@
         "Bissau-Guinea"
       ],
       "3": [
+        "Izrael",
         "Lesotho",
         "Kuvait",
         "Gabon",
@@ -1381,6 +1380,7 @@
         "Nyugat-Szahara"
       ],
       "4": [
+        "Tunézia",
         "Kirgizisztán"
       ],
       "5": [
@@ -2621,11 +2621,11 @@
       "tiers": {
         "1": "Yellowstone|Grand Canyon|Serengeti|Yosemite|Kruger Nemzeti Park",
         "2": "Banff|Plitvicei-tavak|Zion|Grand Teton|Glacier|Everglades|Hortobágyi Nemzeti Park|Bükki Nemzeti Park",
-        "3": "Kilimandzsáró|Ngorongoro|Masai Mara|Etosha|Chobe|Torres del Paine|Iguazú|Tierra del Fuego|Jasper|Sequoia",
-        "4": "Bryce Canyon|Arches|Joshua Tree|Death Valley|Denali|Acadia|Olympic|Rocky Mountain|Kakadu|Fiordland|Iskul Nemzeti Park|Marojejy Nemzeti Park|Chobe Nemzeti Park",
-        "5": "Amboseli|Tsavo|Queen Elizabeth|Bwindi|Virunga|Kalahári|Namib-Naukluft|Okavango|Corcovado|Arenal|Rasz Mohammed Nemzeti Park|Niokolo-Koba Nemzeti Park",
+        "3": "Kilimandzsáró|Ngorongoro|Masai Mara|Etosha|Chobe|Torres del Paine|Iguazú|Tierra del Fuego|Jasper|Sequoia|Etosha Nemzeti Park",
+        "4": "Bryce Canyon|Arches|Joshua Tree|Death Valley|Denali|Acadia|Olympic|Rocky Mountain|Kakadu|Fiordland|Iskul Nemzeti Park|Marojejy Nemzeti Park|W Regionális Park|Chobe Nemzeti Park",
+        "5": "Amboseli|Tsavo|Queen Elizabeth|Bwindi|Virunga|Kalahári|Namib-Naukluft|Okavango|Corcovado|Arenal|Rasz Mohammed Nemzeti Park|Comoé Nemzeti Park|Niokolo-Koba Nemzeti Park",
         "6": "Komodo Nemzeti Park|Jim Corbett|Kaziranga|Ranthambore|Sagarmatha|Chitwan|Jiuzhaigou|Zhangjiajie|Triglav|Gran Paradiso|Chambi Nemzeti Park|Malawi-tó Nemzeti Park",
-        "7": "Canyonlands|Capitol Reef|Mesa Verde|Carlsbad Caverns|Big Bend|Shenandoah|Great Smoky Mountains|Crater Lake|Redwood|Lassen Volcanic|Haleakalā|Sarek|Abisko|Padjelanta|Jostedalsbreen|Hardangervidda|Etosha Nemzeti Park|W Regionális Park|Comoé Nemzeti Park"
+        "7": "Canyonlands|Capitol Reef|Mesa Verde|Carlsbad Caverns|Big Bend|Shenandoah|Great Smoky Mountains|Crater Lake|Redwood|Lassen Volcanic|Haleakalā|Sarek|Abisko|Padjelanta|Jostedalsbreen|Hardangervidda"
       },
       "aliases": {
         "yellowstone": "Yellowstone",
@@ -2666,10 +2666,10 @@
         "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana",
         "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2",
         "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith",
-        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Duran Duran|Emerson, Lake & Palmer|Blind Faith|Fleetwood Mac|Bad Company|Foreigner",
-        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Electric Light Orchestra|Gerry & The Pacemakers|Blackmore’s Night|Free|Gentle Giant|The Cross|The Hollies",
-        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|The 101ers|The Alan Parsons Project|The Damned|Foghat|Comus|The Cult|The Animals|10cc|The Darkness|Cutting Crew|British Sea Power|Geordie|Alien Sex Fiend|The Dave Clark Five|The Associates|The Firm|Bay City Rollers|Gun|Foals|Bloc Party|Faces|Fields of the Nephilim|Fudge Tunnel|Atomic Rooster|Deep End",
-        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|Chumbawamba|America|The Almighty|The Action|Herman’s Hermits|Blue Murder|Bauhaus"
+        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead",
+        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis",
+        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth",
+        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads"
       },
       "aliases": {
         "beatles": "The Beatles",
@@ -2797,11 +2797,11 @@
       "tiers": {
         "1": "A varázsfuvola|A diótörő|Hattyúk tava|Carmen|Aida|Négy évszak|9. szimfónia",
         "2": "Bánk bán|Hunyadi László|A kékszakállú herceg vára|Háry János|Traviata|Bohémélet|Tosca|Rigoletto|Figaro házassága",
-        "3": "Don Giovanni|A sevillai borbély|Nabucco|Pillangókisasszony|Turandot|Bolero|Carmina Burana|5. szimfónia|Újvilág-szimfónia|Peer Gynt|Acis és Galatea",
-        "4": "A bolygó hollandi|Lohengrin|Tannhäuser|Trisztán és Izolda|A walkür|A nibelung gyűrűje|Csipkerózsika|Giselle|Tűzmadár|Tavaszi áldozat|Szimfónia|8. szimfónia|Faust-szimfónia|Wellington győzelme|Hamupipőke",
-        "5": "Máté-passió|János-passió|Messiás|Teremtés|Jupiter-szimfónia|Eroica|Pasztorál-szimfónia|Befejezetlen szimfónia|Fantasztikus szimfónia|Moldva|1. szimfónia|26. szimfónia|Falusi lakodalom|Mrika",
+        "3": "Don Giovanni|A sevillai borbély|Nabucco|Pillangókisasszony|Turandot|Bolero|Carmina Burana|5. szimfónia|Újvilág-szimfónia|Peer Gynt|Alkésztisz|Acis és Galatea",
+        "4": "A bolygó hollandi|Lohengrin|Tannhäuser|Trisztán és Izolda|A walkür|A nibelung gyűrűje|Csipkerózsika|Giselle|Tűzmadár|Tavaszi áldozat|Szimfónia|8. szimfónia|Faust-szimfónia|Wellington győzelme|Sosztakovics: 7. szimfónia|Hamupipőke",
+        "5": "Máté-passió|János-passió|Messiás|Teremtés|Jupiter-szimfónia|Eroica|Pasztorál-szimfónia|Befejezetlen szimfónia|Fantasztikus szimfónia|Moldva|1. szimfónia|26. szimfónia|Falusi lakodalom|Mrika|Kaddish-szimfónia",
         "6": "A csodálatos mandarin|A fából faragott királyfi|Concerto|Psalmus Hungaricus|Kállai kettős|Orfeusz és Euridiké|Fidelio|Rózsalovag|Salome|Elektra|Wozzeck|Búcsúszimfónia|La vida breve|Természetszimfónia|Gyerekszimfónia zenekarra és játékokra|Vadászszimfónia",
-        "7": "Così fan tutte|Idomeneo|Pelleas és Melisande|Borisz Godunov|Anyegin|Jevgenyij Anyegin|Pikk dáma|Karmelita nővérek|Porgy és Bess|Peter Grimes|Lulu|L’Orfeo|A bajadér|Coppélia|Spartacus|Daphnisz és Chloé|Egy faun délutánja|Alkésztisz|Sosztakovics: 7. szimfónia|Kaddish-szimfónia"
+        "7": "Così fan tutte|Idomeneo|Pelleas és Melisande|Borisz Godunov|Anyegin|Jevgenyij Anyegin|Pikk dáma|Karmelita nővérek|Porgy és Bess|Peter Grimes|Lulu|L’Orfeo|A bajadér|Coppélia|Spartacus|Daphnisz és Chloé|Egy faun délutánja"
       },
       "aliases": {
         "varazsfuvola": "A varázsfuvola",
@@ -2839,9 +2839,9 @@
       ],
       "tiers": {
         "1": "Julius Caesar|Augustus|Nero|Caligula|Marcus Aurelius|Kleopátra|Nagy Sándor",
-        "2": "Traianus|Hadrianus|Nagy Konstantin|Constantinus|Tiberius|Claudius|Vespasianus|Tutanhamon",
+        "2": "Traianus|Hadrianus|Nagy Konstantin|Constantinus|Tiberius|Claudius|Vespasianus|Tutanhamon|Augustus római császár",
         "3": "Titus|Domitianus|Diocletianus|Justinianus|II. Ramszesz|Hammurapi|I. Dareiosz|Xerxész|Kürosz|Diocletianus római császár|Maxentius római császár|Gallienus római császár",
-        "4": "Antoninus Pius|Commodus|Septimius Severus|Caracalla|Aurelianus|Theodosius|Julianus Apostata|Hatsepszut|Ehnaton|Nofertiti|Augustus római császár|Probus római császár|Caesar|Galerius római császár|Maximianus római császár|Romulus Augustus római császár|Maximinus Thrax római császár|Vitellius római császár|Didius Iulianus római császár|Galba római császár|Licinius római császár|Trebonianus Gallus római császár|Macrinus római császár",
+        "4": "Antoninus Pius|Commodus|Septimius Severus|Caracalla|Aurelianus|Theodosius|Julianus Apostata|Hatsepszut|Ehnaton|Nofertiti|Probus római császár|Caesar|Galerius római császár|Maximianus római császár|Romulus Augustus római császár|Maximinus Thrax római császár|Vitellius római császár|Didius Iulianus római császár|Galba római császár|Licinius római császár|Trebonianus Gallus római császár|Macrinus római császár",
         "5": "Nerva|Lucius Verus|Pertinax|Elagabalus|Alexander Severus|Maximinus Thrax|Gallienus|Probus|Constantius Chlorus|II. Nabukodonozor|Asóka|Maximinus Daia római császár|Otho római császár|Pertinax római császár|Philippus Arabs római császár|Carinus római császár|Carus római császár|Pupienus római császár|Valerianus római császár|Numerianus római császár|Aurelianus római császár|II. Claudius Gothicus római császár|Iovianus római császár|Decius római császár|Severus római császár|Pescennius Niger|Aemilianus római császár|Hostilianus római császár|Tacitus római császár",
         "6": "Galba|Otho|Vitellius|Macrinus|Decius|Valerianus|Claudius Gothicus|Tacitus császár|Carus|Galerius|Licinius|Honorius|Romulus Augustulus|Volusianus római császár|Herennius római császár|Florianus római császár|Quintillus római császár|II. Philippus római császár|Avidius Cassius római császár|Diadumenianus római császár|Tiberius Claudius Marinus Pacatianus",
         "7": "Didius Julianus|Geta|Philippus Arabs|Trebonianus Gallus|Aemilianus|Quintillus|Florianus|Numerianus|Maxentius|Constans|Jovianus|Valentinianus|Valens|Gratianus|Majorianus|I. Ptolemaiosz|Mithridatész|Tigranész|Assurbanapi|Septimius|Lucius Domitius Domitianus|Marcus Asinius Sabinianus"
@@ -3395,23 +3395,25 @@
         },
         "alt_afrika_azsia": {
           "1": [
-            "Irak",
-            "Nigéria",
-            "Líbia",
+            "Eritrea",
             "Azerbajdzsán",
-            "Grúzia"
+            "Egyiptom",
+            "Japán",
+            "Thaiföld"
           ],
           "2": [
-            "Egyesült Arab Emírségek",
-            "Guinea",
-            "Burundi",
-            "São Tomé és Príncipe",
-            "Jemen",
-            "Ruanda"
+            "Mauritius",
+            "Ruanda",
+            "Malawi",
+            "Dél-Szudán",
+            "Algéria",
+            "Dzsibuti"
           ],
           "3": [
-            "Gabon",
-            "Nyugat-Szahara"
+            "Afrika országai"
+          ],
+          "4": [
+            "Tunézia"
           ],
           "5": [
             "Arab államok"
@@ -3773,25 +3775,25 @@
         },
         "alt_afrika_azsia": {
           "1": [
+            "Uganda",
+            "Kongói Demokratikus Köztársaság",
             "Törökország",
-            "Japán",
-            "Izrael",
-            "India"
+            "Kína"
           ],
           "2": [
-            "Benin",
-            "Mali",
-            "Ruanda",
-            "Madagaszkár",
+            "Burkina Faso",
             "Kamerun",
-            "Burundi",
-            "Szenegál",
-            "Dzsibuti"
+            "Dzsibuti",
+            "Egyesült Arab Emírségek",
+            "Guinea",
+            "Malawi",
+            "Mauritánia"
           ],
           "3": [
-            "Nyugat-Szahara"
+            "Izrael"
           ],
           "4": [
+            "Tunézia",
             "Kirgizisztán"
           ]
         },
@@ -3864,19 +3866,19 @@
       "bonusWords": {
         "alt_afrika_azsia": {
           "1": [
-            "Egyiptom",
-            "Uganda",
-            "Eritrea"
+            "Marokkó",
+            "Oroszország",
+            "Mianmar"
           ],
           "2": [
-            "Namíbia",
-            "São Tomé és Príncipe",
-            "Mauritius",
-            "Tanzánia",
-            "Madagaszkár",
-            "Zimbabwe",
-            "Vietnám",
-            "Mali"
+            "Seychelle-szigetek",
+            "Dél-Szudán",
+            "Szomália",
+            "Benin",
+            "Egyesült Arab Emírségek",
+            "Burundi",
+            "Szudán",
+            "Kamerun"
           ],
           "4": [
             "Kirgizisztán"
@@ -4415,22 +4417,22 @@
       "bonusWords": {
         "alt_afrika_azsia": {
           "1": [
-            "India",
-            "Marokkó",
-            "Uganda",
-            "Líbia",
-            "Tunézia",
-            "Thaiföld"
+            "Kína",
+            "Etiópia",
+            "Oroszország",
+            "Egyiptom",
+            "Ciprusi Köztársaság",
+            "Nigéria"
           ],
           "2": [
-            "Vietnám",
-            "Szingapúr",
-            "Kamerun",
-            "Egyesült Arab Emírségek",
-            "Kambodzsa"
+            "Szudán",
+            "Namíbia",
+            "Guinea",
+            "Mauritius",
+            "Zambia"
           ],
           "3": [
-            "Gabon"
+            "Afrika országai"
           ],
           "5": [
             "Afrikai országok zászlóinak képtára"
