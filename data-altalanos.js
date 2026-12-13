@@ -45,6 +45,7 @@
     {
       id: 'alt_allat',
       group: 'altalanos',
+      basic: true,
       prompt: 'Állatfaj',
       hint: 'Pl. emlős, hüllő, tengeri élőlény vagy rovar',
       person: false,
@@ -77,6 +78,7 @@
     {
       id: 'alt_gyumolcs_zoldseg',
       group: 'altalanos',
+      basic: true,
       prompt: 'Gyümölcs vagy zöldség',
       hint: 'Pl. gyümölcs, bogyós, hüvelyes vagy zöldségféle',
       person: false,
@@ -139,6 +141,7 @@
     {
       id: 'alt_szakma',
       group: 'altalanos',
+      basic: true,
       prompt: 'Szakma vagy foglalkozás',
       hint: 'Pl. kézműves, irodai, egészségügyi vagy műszaki hivatás',
       person: false,
@@ -316,17 +319,18 @@
     {
       id: 'alt_testresz',
       group: 'altalanos',
+      basic: true,
       prompt: 'Testrész vagy belső szerv',
       hint: 'Pl. végtag, csont, érzékszerv vagy belső szerv',
       person: false,
       tiers: {
         1: 'Fej|Kéz|Láb|Szív|Szem|Fül|Orr|Száj',
-        2: 'Kar|Ujj|Térd|Könyök|Váll|Hát|Has|Nyak|Fog|Nyelv|Tüdő|Máj|Vese|Gyomor|Agy',
+        2: 'Kar|Ujj|Térd|Könyök|Váll|Hát|Has|Nyak|Fog|Nyelv|Tüdő|Máj|Vese|Gyomor|Agy|Bőr',
         3: 'Boka|Csukló|Comb|Lábszár|Vádli|Talp|Sarok|Lábujj|Hüvelykujj|Tenyér|Kézfej|Köröm|Haj|Szemöldök|Szempilla|Orca|Áll|Homlok|Mellkas|Csípő|Derék|Bél|Vakbél|Lép|Hasnyálmirigy',
-        4: 'Koponya|Gerinc|Csigolya|Borda|Szegycsont|Kulcscsont|Lapocka|Medence|Combcsont|Sípcsont|Szárkapocscsont|Orsócsont|Singcsont|Felkarcsont|Térdkalács|Achilles-ín|Rekeszizom|Nyelőcső|Légcső|Gége|Garat|Mandula|Pajzsmirigy|Epehólyag|Húgyhólyag',
+        4: 'Koponya|Gerinc|Csigolya|Borda|Szegycsont|Kulcscsont|Lapocka|Medence|Combcsont|Sípcsont|Szárkapocscsont|Orsócsont|Singcsont|Felkarcsont|Térdkalács|Achilles-ín|Rekeszizom|Nyelőcső|Légcső|Gége|Garat|Mandula|Pajzsmirigy|Epehólyag|Húgyhólyag|Méh',
         5: 'Kisagy|Agytörzs|Hipotalamusz|Hipofízis|Agyalapi mirigy|Tobozmirigy|Mellékvese|Csecsemőmirigy|Nyirokcsomó|Hörgő|Hörgőcske|Tüdőhólyagocska|Szívkamra|Szívpitvar|Aorta|Ütőér|Véna|Hajszálér|Vékonybél|Vastagbél|Patkóbél|Végbél|Mellhártya|Hashártya',
         6: 'Szaruhártya|Szivárványhártya|Pupilla|Szemlencse|Recehártya|Retina|Látóideg|Dobhártya|Hallócsontocska|Kalapács|Üllő|Kengyel|Csiga|Félkörös ívjárat|Ízlelőbimbó|Hangszál|Porc|Ínszalag|Bicepsz|Tricepsz|Négyfejű combizom|Farizom|Hasizom|Szívizom|Írisz',
-        7: 'Fülcimpa|Orrsövény|Orrmelléküreg|Homloküreg|Arcüreg|Járomcsont|Állkapocs|Állcsont|Felső állcsont|Keresztcsont|Farokcsont|Kéztőcsont|Kézközépcsont|Ujjperc|Lábtőcsont|Sarokcsont|Ugrócsont|Meniszkusz|Porckorong|Gerincvelő|Csontvelő|Vörös csontvelő|Májkapuér|Koszorúér|Nyaki verőér|Vagus ideg|Bolygóideg|Ülőideg|Szaglóhám|Nyálmirigy|Fültőmirigy|Húgyvezeték|Húgycső|Méh|Petefészek|Prosztata|Bőr|Felhám|Irha|Bőralja'
+        7: 'Fülcimpa|Orrsövény|Orrmelléküreg|Homloküreg|Arcüreg|Járomcsont|Állkapocs|Állcsont|Felső állcsont|Keresztcsont|Farokcsont|Kéztőcsont|Kézközépcsont|Ujjperc|Lábtőcsont|Sarokcsont|Ugrócsont|Meniszkusz|Porckorong|Gerincvelő|Csontvelő|Vörös csontvelő|Májkapuér|Koszorúér|Nyaki verőér|Vagus ideg|Bolygóideg|Ülőideg|Szaglóhám|Nyálmirigy|Fültőmirigy|Húgyvezeték|Húgycső|Petefészek|Prosztata|Felhám|Irha|Bőralja|Csuklyásizom|Szabóizom|Kengyelcsont|Üllőcsont'
       },
       aliases: {
         'agyvelo': 'Agy',
@@ -375,6 +379,7 @@
     {
       id: 'alt_konyha',
       group: 'altalanos',
+      basic: true,
       prompt: 'Konyhai eszköz vagy gép',
       hint: 'Pl. evőeszköz, edény, sütőipari eszköz vagy kisgép',
       person: false,
@@ -404,6 +409,7 @@
     {
       id: 'alt_ruha',
       group: 'altalanos',
+      basic: true,
       prompt: 'Ruhadarab vagy kiegészítő',
       hint: 'Pl. felső, alsó, lábbeli, fejfedő vagy táska',
       person: false,

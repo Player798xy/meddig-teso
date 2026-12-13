@@ -66,6 +66,7 @@ function isAllowedExternalUrl(cleaned) {
   return (
     cleaned === 'http://www.w3.org/2000/svg' ||
     cleaned.startsWith('https://hu.wikipedia.org/') ||
+    cleaned.startsWith('https://en.wikipedia.org/') ||
     cleaned.startsWith('https://wikimedia.org/api/rest_v1/metrics/pageviews/')
   );
 }

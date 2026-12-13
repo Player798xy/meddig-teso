@@ -38,6 +38,9 @@ html[data-theme="light"] {
   --hard-bg: rgba(217, 119, 6, 0.13);
   --hard-border: rgba(200, 45, 53, 0.42);
   --hard-text: #9d300b;
+  --wiki-topic-bg: rgba(15, 118, 110, 0.12);
+  --wiki-topic-border: rgba(15, 118, 110, 0.34);
+  --wiki-topic-text: #0f766e;
 
   --teal: #0f766e;
   --teal-soft: rgba(15, 118, 110, 0.11);
@@ -108,6 +111,9 @@ html[data-theme="dark"] {
   --hard-bg: rgba(234, 88, 12, 0.2);
   --hard-border: rgba(251, 146, 60, 0.45);
   --hard-text: #fdba74;
+  --wiki-topic-bg: rgba(45, 212, 191, 0.16);
+  --wiki-topic-border: rgba(45, 212, 191, 0.38);
+  --wiki-topic-text: #5eead4;
 
   --teal: #2dd4bf;
   --teal-soft: rgba(45, 212, 191, 0.14);
@@ -1114,6 +1120,22 @@ p.hero-sub {
   border: 1px solid var(--hard-border);
   background: var(--hard-bg);
   color: var(--hard-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.wiki-topic-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--wiki-topic-border);
+  background: var(--wiki-topic-bg);
+  color: var(--wiki-topic-text);
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.3;

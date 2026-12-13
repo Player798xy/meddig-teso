@@ -335,6 +335,508 @@
         'bildungsroman': 'Fejlődésregény',
         'posztimpresszionista': 'Posztimpresszionizmus'
       }
+    },
+    {
+      id: 'hu_kiraly_hadvezer',
+      group: 'magyarorszag',
+      harder: true,
+      prompt: 'Magyar király, fejedelem vagy hadvezér',
+      hint: 'Pl. Árpád-házi vagy vegyesházi király, erdélyi fejedelem, szabadságharcos hadvezér',
+      person: true,
+      tiers: {
+        1: 'Szent István|Hunyadi Mátyás|Árpád fejedelem|II. Rákóczi Ferenc|Hunyadi János|Szent László',
+        2: 'IV. Béla|Nagy Lajos|Kossuth Lajos|Görgei Artúr|Zrínyi Miklós|Dobó István|Bethlen Gábor',
+        3: 'Könyves Kálmán|II. András|Károly Róbert|Luxemburgi Zsigmond|Bocskai István|Thököly Imre|Kinizsi Pál|Báthory István|I. Géza|Koppány',
+        4: 'III. Béla|Taksony|Álmos vezér|I. András|Vak Béla|I. Ferenc József|Szapolyai János|Bem József|Damjanich János|Klapka György|Toldi Miklós|Dugovics Titusz',
+        5: 'Szent Imre|Aba Sámuel|Péter király|Salamon király|II. Géza|IV. László|III. András|I. Ulászló|V. László|II. Lajos|Rákóczi György|Apafi Mihály|Bercsényi Miklós|Vak Bottyán|Hadik András',
+        6: 'Vazul|Lehel vezér|Bulcsú vezér|Töhötöm|Tas|Ond|Kond|Huba|Előd|Orseolo Péter|II. Béla|III. István|Imre király|V. István|Mária királynő|II. Ulászló|Fráter György|Nádasdy Tamás|Zrínyi Péter|Kossuth Zsuzsanna',
+        7: 'Bors|Csák Máté|Kán László|Omode Aba|Losonci István|Jurisics Miklós|Thury György|Bornemissza Gergely|Balassi Bálint|Pálffy Miklós|Zách Felicián|Csák Ugrin|Károlyi Sándor|Esze Tamás|Perczel Mór|Aulich Lajos|Kiss Ernő|Török Ignác|Lázár Vilmos|Pöltenberg Ernő|Vécsey Károly'
+      },
+      aliases: {
+        'istvan kiraly': 'Szent István',
+        'matyas kiraly': 'Hunyadi Mátyás',
+        'igazsagos matyas': 'Hunyadi Mátyás',
+        'rakoczi': 'II. Rákóczi Ferenc',
+        'arpad': 'Árpád fejedelem',
+        'laszlo kiraly': 'Szent László',
+        'kalman kiraly': 'Könyves Kálmán',
+        'gorgey': 'Görgei Artúr',
+        'bem apo': 'Bem József',
+        'bottyan janos': 'Vak Bottyán'
+      }
+    },
+    {
+      id: 'hu_muemlek',
+      group: 'magyarorszag',
+      harder: true,
+      prompt: 'Magyar műemlék, templom vagy világörökségi helyszín',
+      hint: 'Pl. híres bazilika, apátság, UNESCO-helyszín, palota vagy múzeum',
+      person: false,
+      tiers: {
+        1: 'Országház|Parlament|Halászbástya|Hősök tere|Lánchíd|Budavári Palota|Esztergomi bazilika',
+        2: 'Mátyás-templom|Szent István-bazilika|Pannonhalmi Főapátság|Hollókő|Hortobágy|Tokaji borvidék|Vajdahunyad vára|Citadella',
+        3: 'Tihanyi apátság|Pécsi ókeresztény sírkamrák|Fertő-táj|Aggteleki-karszt|Eszterházy-kastély|Gödöllői Királyi Kastély|Dohány utcai zsinagóga|Magyar Állami Operaház|Széchenyi gyógyfürdő|Gellért gyógyfürdő',
+        4: 'Jáki templom|Lébényi templom|Zsámbéki romtemplom|Bélapátfalvi apátság|Pécsi székesegyház|Szegedi dóm|Debreceni Nagytemplom|Egri Líceum|Váci székesegyház|Festetics-kastély|Wenckheim-kastély',
+        5: 'Bory-vár|Március 15. tér|Millenniumi emlékmű|Gresham-palota|New York-palota|Műcsarnok|Szépművészeti Múzeum|Magyar Nemzeti Múzeum|Cifrapalota|Reök-palota|Szentháromság-szobor',
+        6: 'Ópusztaszeri Emlékpark|Zsolnay Kulturális Negyed|Gázlángosító|Szentendrei Skanzen|Zirc ciszterci apátság|Máriapócsi kegytemplom|Kőszegi Jézus Szíve-templom|Soproni Tűztorony|Diósgyőri pálos kolostor|Károlyi-kastély|Grassalkovich-kastély',
+        7: 'Vizsolyi református templom|Csarodai templom|Tákosi templom|Ócsai műemlék templom|Feldebrői altemplom|Tarpa szárazmalom|Túristvándi vízimalom|Majki kamalduli remeteség|Nádasdy-kastély|Brunszvik-kastély|Edelényi L’Huillier–Coburg-kastély|Vértesszentkereszti apátság|Bánffyhunyadi templom|Kőröshegyi völgyhíd'
+      },
+      aliases: {
+        'parlament': 'Országház',
+        'opera': 'Magyar Állami Operaház',
+        'operahaz': 'Magyar Állami Operaház',
+        'pannonhalma': 'Pannonhalmi Főapátság',
+        'nemzeti muzeum': 'Magyar Nemzeti Múzeum',
+        'szepmuveszeti': 'Szépművészeti Múzeum',
+        'dohany zsinagoga': 'Dohány utcai zsinagóga',
+        'tuztorony': 'Soproni Tűztorony',
+        'tihanyi bencés apatsag': 'Tihanyi apátság'
+      }
+    },
+    {
+      id: 'hu_irodalmi_mu',
+      group: 'magyarorszag',
+      harder: true,
+      prompt: 'Magyar regény, dráma vagy híres vers',
+      hint: 'Pl. kötelező olvasmány, klasszikus magyar regény, színdarab vagy költemény',
+      person: false,
+      tiers: {
+        1: 'Egri csillagok|A Pál utcai fiúk|Toldi|János vitéz|Bánk bán|Az ember tragédiája|Himnusz',
+        2: 'Szózat|Nemzeti dal|A kőszívű ember fiai|Az aranyember|Légy jó mindhalálig|Abigél|Tüskevár|Kincskereső kisködmön|Szeptember végén',
+        3: 'Ábel a rengetegben|Édes Anna|Pacsirta|A beszélő köntös|Szent Péter esernyője|Indul a bakterház|Úri muri|Rokonok|Iskola a határon|A tizedes meg a többiek|Tóték|Sorstalanság',
+        4: 'Esti Kornél|Az ajtó|A láthatatlan ember|Isten rabjai|Fekete gyémántok|Egy magyar nábob|Kárpáthy Zoltán|Különös házasság|Árvácska|Csongor és Tünde|Lúdas Matyi|A helység kalapácsa|A vörös postakocsi',
+        5: 'A walesi bárdok|Toldi estéje|Toldi szerelme|Föltámadott a tenger|A Tisza|Altató|Tiszta szívvel|Óda|Héja-nász az avaron|Előszó|Gólyakalifa|Nero, a véres költő|Utas és holdvilág|A Pendragon legenda|A gyertyák csonkig égnek',
+        6: 'Sátántangó|Az ellenállás melankóliája|Harmonia caelestis|Füves könyv|Egy polgár vallomásai|Puszták népe|Féltestvérek|Rozsdatemető|Húsz óra|Az ötödik pecsét|Jadviga párnája|A tanítónő|Liliom|Játék a kastélyban|Csíksomlyói passió',
+        7: 'Szigeti veszedelem|Kartigám|Fanni hagyományai|Dorottya|Bánk bán dráma|A karthauzi|A falu jegyzője|Pál apostol|A vén cigány|Kocsi-út az éjszakában|Esik a hó|Magyar ugaron|Az apostol|Különös történet|Bábel tornya|Kísértetek|Az idő vasfoga|Makra|Báthory Zsigmond'
+      },
+      aliases: {
+        'pal utcai': 'A Pál utcai fiúk',
+        'ember tragediaja': 'Az ember tragédiája',
+        'aranyember': 'Az aranyember',
+        'koszivu': 'A kőszívű ember fiai',
+        'walesi bardok': 'A walesi bárdok',
+        'szent peter esernyoje': 'Szent Péter esernyője',
+        'utas es holdvilag': 'Utas és holdvilág',
+        'harmonia coelestis': 'Harmonia caelestis'
+      }
+    },
+    {
+      id: 'hu_hataron_tul',
+      group: 'magyarorszag',
+      harder: true,
+      prompt: 'Határon túli magyar város vagy történelmi vidék',
+      hint: 'Pl. erdélyi, felvidéki, vajdasági, kárpátaljai vagy muravidéki település/táj',
+      person: false,
+      tiers: {
+        1: 'Kolozsvár|Nagyvárad|Kassa|Szabadka|Pozsony|Temesvár|Brassó|Marosvásárhely',
+        2: 'Arad|Szatmárnémeti|Csíkszereda|Sepsiszentgyörgy|Székelyudvarhely|Révkomárom|Dunaszerdahely|Ungvár|Munkács|Újvidék|Zenta',
+        3: 'Székelyföld|Erdély|Felvidék|Vajdaság|Kárpátalja|Partium|Csallóköz|Kalotaszeg|Gyergyószentmiklós|Kézdivásárhely|Kovászna|Segesvár|Gyulafehérvár|Nagyenyed|Déva',
+        4: 'Érsekújvár|Léva|Losonc|Rimaszombat|Rozsnyó|Késmárk|Lőcse|Eperjes|Bártfa|Komárom|Párkány|Somorja|Galánta|Nagyszombat|Beregszász|Nagyszőlős|Huszt',
+        5: 'Topolya|Óbecse|Székelykeresztúr|Magyarkanizsa|Palics|Ada|Temerin|Bácsalmás|Zombor|Pancsova|Versec|Nagybecskerek|Lugos|Resicabánya|Bánát|Bánság|Muravidék|Lendva',
+        6: 'Drávaszög|Eszék|Pélmonostor|Kórógy|Felsőőr|Kismarton|Lajtabánság|Szovátá|Parajd|Korond|Farkaslaka|Zetelaka|Tusnádfürdő|Borszék|Torockó|Nagybánya|Zilah|Dés|Szamosújvár',
+        7: 'Krasznahorka|Betlér|Gömör|Árva|Szepesség|Sáros|Liptószentmiklós|Besztercebánya|Selmecbánya|Körmöcbánya|Zólyom|Királyhelmec|Nagymihály|Homonna|Tőketerebes|Szék|Válaszút|Magyarlapád|Csíksomlyó|Madéfalva|Kézdiszentlélek|Böjthe|Úz-völgye|Gyimes|Moldva|Csángóföld'
+      },
+      aliases: {
+        'komarom': 'Révkomárom',
+        'udvarhely': 'Székelyudvarhely',
+        'vasarhely': 'Marosvásárhely',
+        'szatmar': 'Szatmárnémeti',
+        'sepsi': 'Sepsiszentgyörgy',
+        'csik': 'Csíkszereda',
+        'szovata': 'Szovátá',
+        'pozsony': 'Pozsony',
+        'bratislava': 'Pozsony',
+        'cluj': 'Kolozsvár'
+      }
+    },
+    {
+      id: 'alt_eu_folyo',
+      group: 'altalanos',
+      harder: true,
+      prompt: 'Európai folyó',
+      hint: 'Pl. nagy európai folyam, mellékfolyó vagy történelmi vízfolyás',
+      person: false,
+      tiers: {
+        1: 'Duna|Tisza|Rajna|Szajna|Temze|Pó|Volga',
+        2: 'Elba|Odera|Visztula|Loire|Rhône|Tiberis|Dráva|Száva|Maros|Dnyeper',
+        3: 'Don|Dnyeszter|Inn|Majna|Neckar|Mosel|Weser|Ems|Spree|Moldva|Morva|Vág|Garam|Ipoly|Körös|Szamos|Arno|Ebro|Tajo',
+        4: 'Duero|Guadalquivir|Guadiana|Garonne|Meuse|Maas|Schelde|Shannon|Severn|Trent|Mersey|Adige|Piave|Olt|Prut|Szeret|Bug|Nyeman|Daugava',
+        5: 'Néva|Káma|Urál|Pecsora|Északi-Dvina|Glomma|Dalälven|Kemijoki|Klarälven|Göta älv|Saône|Isère|Dordogne|Somme|Havel|Saale|Fulda|Werra|Lahn|Ruhr|Lippe|Etsch',
+        6: 'Tagliamento|Isonzó|Drina|Boszna|Una|Nereta|Neretva|Vardar|Sztruma|Marica|Iskar|Jantra|Zsil|Aluta|Temes|Bega|Vltava|Ohře|Berounka|Labe|San|Narew|Warta|Noteć',
+        7: 'Minho|Miño|Júcar|Segura|Turia|Charente|Vilaine|Allier|Cher|Vienne|Yonne|Marne|Oise|Aisne|Sambre|Lys|Yser|Tay|Spey|Clyde|Forth|Tyne|Humber|Ouse|Cam|Avon|Liffey|Barrow|Boyne|Tana|Torne|Oulujoki|Vuoksi|Narva|Pärnu|Gauja|Venta|Deszna|Pripjaty|Oka|Szura|Vjatka|Belaja|Kubán|Tyerek'
+      },
+      aliases: {
+        'vltava': 'Moldva',
+        'rhone': 'Rhône',
+        'tajo': 'Tajo',
+        'tejo': 'Tajo',
+        'tevere': 'Tiberis',
+        'seine': 'Szajna',
+        'thames': 'Temze',
+        'rhine': 'Rajna',
+        'danube': 'Duna',
+        'isonzo': 'Isonzó',
+        'elbe': 'Elba',
+        'vistula': 'Visztula',
+        'dnieper': 'Dnyeper'
+      }
+    },
+    {
+      id: 'alt_vilag_varos',
+      group: 'altalanos',
+      harder: true,
+      prompt: 'Európán kívüli nagyváros vagy főváros',
+      hint: 'Pl. ázsiai, amerikai, afrikai vagy óceániai metropolisz és főváros',
+      person: false,
+      tiers: {
+        1: 'New York|Tokió|Peking|Sanghaj|Sydney|Los Angeles|Chicago|Kairó|Dubaj|Isztambul',
+        2: 'Szöul|Hongkong|Szingapúr|Bangkok|Mumbai|Delhi|Toronto|Mexikóváros|Rio de Janeiro|Buenos Aires|Fokváros|Melbourne',
+        3: 'Washington|San Francisco|Miami|Las Vegas|Boston|Seattle|Houston|Montreal|Vancouver|Oszaka|Kiotó|Tajpej|Kuala Lumpur|Jakarta|Manila|Hanoi|Jeruzsálem|Tel-Aviv|Rijád|Doha',
+        4: 'Abu-Dzabi|Teherán|Bagdad|Kabul|Iszlámábád|Karacsi|Lahore|Bengaluru|Kolkata|Csennai|Haidarábád|Kanton|Sencsen|Csengtu|Nanking|Vuhan|Hangcsou|Vlagyivosztok|Taskent|Almati|Baku|Tbiliszi|Jereván',
+        5: 'Nairobi|Addisz-Abeba|Lagos|Johannesburg|Casablanca|Marrákes|Tunisz|Algír|Dakár|Accra|Kinshasa|Luanda|Perth|Brisbane|Auckland|Wellington|Canberra|Honolulu|Anchorage|Dallas|Atlanta|Philadelphia|Denver|Phoenix',
+        6: 'Szapporo|Fukuoka|Nagoja|Jokohama|Kóbe|Puszan|Incshon|Ho Si Minh-város|Phnompen|Vientián|Rangun|Nepjidav|Katmandu|Thimphu|Colombo|Malé|Dakka|Ulanbator|Asgabat|Biskek|Dusanbe|Asztana|Maszkat|Manáma|Kuvaitváros|Amman|Bejrút',
+        7: 'Nurszultan|Kigali|Kampala|Dar es-Salaam|Antananarivo|Maputo|Windhoek|Gaborone|Lusaka|Harare|Abuja|Bamako|Niamey|Ouagadougou|Freetown|Monrovia|Conakry|Banjul|Praia|Port Louis|Victoria|Hobart|Adelaide|Darwin|Christchurch|Suva|Port Moresby|Québec|Ottawa|Calgary|Edmonton|Winnipeg|Detroit|Minneapolis|New Orleans|San Diego|Portland|Austin|Salt Lake City'
+      },
+      aliases: {
+        'nyc': 'New York',
+        'la': 'Los Angeles',
+        'tokyo': 'Tokió',
+        'beijing': 'Peking',
+        'shanghai': 'Sanghaj',
+        'seoul': 'Szöul',
+        'dubai': 'Dubaj',
+        'cairo': 'Kairó',
+        'cape town': 'Fokváros',
+        'ho chi minh': 'Ho Si Minh-város',
+        'saigon': 'Ho Si Minh-város',
+        'bombay': 'Mumbai',
+        'new delhi': 'Delhi',
+        'abu dhabi': 'Abu-Dzabi',
+        'kuwait city': 'Kuvaitváros'
+      }
+    },
+    {
+      id: 'alt_tenger_szoros',
+      group: 'altalanos',
+      harder: true,
+      prompt: 'Tenger, óceán, öböl vagy tengerszoros',
+      hint: 'Pl. óceán, beltenger, szoros, csatorna vagy nagy tengeröböl',
+      person: false,
+      tiers: {
+        1: 'Csendes-óceán|Atlanti-óceán|Indiai-óceán|Földközi-tenger|Fekete-tenger|Adriai-tenger|Vörös-tenger',
+        2: 'Északi-tenger|Balti-tenger|Égei-tenger|Karib-tenger|Kaszpi-tenger|Jeges-tenger|Jeges-óceán|Déli-óceán|Gibraltári-szoros|Boszporusz|La Manche',
+        3: 'Jón-tenger|Tirrén-tenger|Ligur-tenger|Márvány-tenger|Azovi-tenger|Arab-tenger|Dél-kínai-tenger|Japán-tenger|Kelet-kínai-tenger|Bering-tenger|Bering-szoros|Dardanellák|Mexikói-öböl|Perzsa-öböl|Bengáli-öböl',
+        4: 'Barents-tenger|Kara-tenger|Fehér-tenger|Norvég-tenger|Grönlandi-tenger|Ír-tenger|Kelta-tenger|Vizcayai-öböl|Hudson-öböl|Sargasso-tenger|Korall-tenger|Tasman-tenger|Sárga-tenger|Ohotszki-tenger|Magellán-szoros|Hormuzi-szoros|Malaka-szoros',
+        5: 'Doveri-szoros|Öresund|Kattegat|Skagerrak|Kercsi-szoros|Otrantói-szoros|Messinai-szoros|Bonifacio-szoros|Bab el-Mandeb|Ádeni-öböl|Ománi-öböl|Guineai-öböl|Alaszkai-öböl|Kaliforniai-öböl|Szent Lőrinc-öböl|Andamán-tenger|Jáva-tenger|Szunda-szoros',
+        6: 'Labrador-tenger|Beaufort-tenger|Csukcs-tenger|Kelet-szibériai-tenger|Laptyev-tenger|Krakatau-szoros|Tajvani-szoros|Koreai-szoros|Cugaru-szoros|Luzon-szoros|Torres-szoros|Bass-szoros|Cook-szoros|Drake-átjáró|Davis-szoros|Dánia-szoros|Finn-öböl|Botteni-öböl|Rigai-öböl',
+        7: 'Banda-tenger|Celebesz-tenger|Sulu-tenger|Flores-tenger|Timor-tenger|Arafura-tenger|Bismarck-tenger|Salamon-tenger|Ross-tenger|Weddell-tenger|Amundsen-tenger|Bellingshausen-tenger|Molucca-tenger|Halmahera-tenger|Szavu-tenger|Lakkadív-tenger|Tarantói-öböl|Szidra-öböl|Kiel-csatorna|Korinthoszi-csatorna|Szuezi-csatorna|Panama-csatorna|Palk-szoros|Lombard-szoros'
+      },
+      aliases: {
+        'csendes ocean': 'Csendes-óceán',
+        'atlanti ocean': 'Atlanti-óceán',
+        'indiai ocean': 'Indiai-óceán',
+        'foldkozi tenger': 'Földközi-tenger',
+        'adria': 'Adriai-tenger',
+        'la manche csatorna': 'La Manche',
+        'angol csatorna': 'La Manche',
+        'gibraltar': 'Gibraltári-szoros',
+        'panama': 'Panama-csatorna',
+        'szuez': 'Szuezi-csatorna'
+      }
+    },
+    {
+      id: 'alt_vilagorokseg',
+      group: 'altalanos',
+      harder: true,
+      prompt: 'UNESCO világörökségi helyszín a világból',
+      hint: 'Pl. híres történelmi műemlék, nemzeti park, ókori romváros vagy természeti csoda',
+      person: false,
+      tiers: {
+        1: 'Piramisok|Gízai piramisok|Kínai Nagy Fal|Tádzs Mahal|Machu Picchu|Colosseum|Akropolisz|Eiffel-torony',
+        2: 'Stonehenge|Petra|Angkorvat|Chichén Itzá|Grand Canyon|Yellowstone|Pompeji|Alhambra|Sagrada Família|Versailles|Szabadság-szobor',
+        3: 'Velence|Róma történelmi központja|Firenze|Dubrovnik|Prága|Krakkó|Auschwitz|Hallstatt|Schönbrunn|Kölner Dom|Kölni dóm|Mont-Saint-Michel|Tower of London|Pisa|Notre-Dame|Hagia Sophia|Kappadókia',
+        4: 'Teotihuacán|Tikal|Nazca-vonalak|Húsvét-sziget|Rapa Nui|Galápagos-szigetek|Iguazú|Serengeti|Kilimandzsáró|Viktória-vízesés|Nagy-korallzátony|Uluru|Ayers Rock|Fudzsi|Kiotó|A Tiltott Város|Agyaghadsereg',
+        5: 'Delphi|Delphoi|Mükeéné|Mükéné|Knósszosz|Meteora|Epheszosz|Pamukkale|Nemrut-hegy|Palmyra|Baalbek|Persepolis|Szamarkand|Buhara|Khiva|Lalibela|Axum|Timbuktu|Nagy-Zimbabwe|Karthágó',
+        6: 'Bagan|Szukhothaj|Ayutthaya|Luang Prabang|Ha Long-öböl|Borobudur|Prambanan|Komodo|Banff|Yosemite|Mesa Verde|Cahokia|Potosí|Ouro Preto|Salvador da Bahia|Valparaíso|Córdoba|Toledo|Segovia|Santiago de Compostela',
+        7: 'Potala palota|Newgrange|Skara Brae|Brú na Bóinne|Sintra|Évora|Carcassonne|Pont du Gard|Fontainebleau|Chambord|Bamberg|Quedlinburg|Wartburg|Aacheni dóm|Speyeri dóm|Spišský hrad|Szepesi vár|Selmecbánya|Kutná Hora|Český Krumlov|Telč|Wieliczka|Białowieża|Kizsi|Szuzdal|Solovki|Svalbard|Plitvice|Kotor|Ohrid|Rila kolostor|Boyana|Mtskheta|Geghard|Takht-e Soleyman|Bamiyan|Sigiriya|Polonnaruwa|Mohenjo-daro|Hampi|Ellora|Ajanta|Khajuraho|Himeji|Nikko|Shirakawa-go|Gyeongju'
+      },
+      aliases: {
+        'nagy fal': 'Kínai Nagy Fal',
+        'taj mahal': 'Tádzs Mahal',
+        'kolosszeum': 'Colosseum',
+        'angkor': 'Angkorvat',
+        'husvet sziget': 'Húsvét-sziget',
+        'tiltott varos': 'A Tiltott Város',
+        'nagy korallzatony': 'Nagy-korallzátony',
+        'szepesi var': 'Szepesi vár',
+        'plitvicei tavak': 'Plitvice',
+        'machu pichu': 'Machu Picchu'
+      }
+    },
+    {
+      id: 'jat_oscar_film',
+      group: 'jatekos',
+      harder: true,
+      prompt: 'Külföldi filmklasszikus vagy Oscar-díjas film',
+      hint: 'Pl. kultikus mozifilm, többszörös Oscar-nyertes vagy klasszikus',
+      person: false,
+      tiers: {
+        1: 'Titanic|Avatar|A Keresztapa|Csillagok háborúja|Star Wars|A Gyűrűk Ura|Ponyvaregény|Forrest Gump|Gladiátor|Mátrix',
+        2: 'Eredet|Inception|Csillagok között|Interstellar|A remény rabjai|Schindler listája|Jurassic Park|A sötét lovag|Vissza a jövőbe|Toy Story|Oroszlánkirály|Élősködők|Oppenheimer',
+        3: 'Casablanca|A bárányok hallgatnak|Hetedik|Harcosok klubja|Mindenütt, mindenkor, mindenütt|Minden, mindenhol, mindenkor|Zöld könyv|La La Land|Kaliforniai álom|Holdfény|Birdman|12 év rabszolgaság|A király beszéde|Gettómilliomos|A tégla|A bombák földjén|No Country for Old Men|Nem vénnek való vidék',
+        4: 'Aranypolgár|Szédülés|Psycho|2001: Űrodüsszeia|Mechanikus narancs|Ragyogás|Taxi sofőr|Nagymenők|Sebhelyesarcú|Volt egyszer egy Vadnyugat|A Jó, a Rossz és a Csúf|Amélie csodálatos élete|Életrevalók|Az élet szép|A zongorista|Amerikai szépség',
+        5: 'A víz érintése|Nomádok földje|CODA|Spotlight|Holdkór|Rain Man|Esőember|Amadeus|Gandhi|Tűzszekerek|Kramer kontra Kramer|A szarvasvadász|Annie Hall|Rocky|Száll a kakukk fészkére|Francia kapcsolat|A nagy balhé',
+        6: 'A hét szamuráj|Viharzóna|Rashomon|A hetedik pecsét|Vad szamóca|8 és fél|Az édes élet|Biciklitolvajok|Cinema Paradiso|A nagy szépség|Oldboy|Chihiro Szellemországban|A vándorló palota|A fényűzés ára|Roma|A kedvenc|Tár',
+        7: 'Metropolis|M – Egy város keresi a gyilkost|Patyomkin páncélos|Andrej Rubljov|Sztalker|Solaris|Tükör|Négyszáz csapás|Kifulladásig|Persona|Fanny és Alexander|Tokiói történet|Ran|Árnyéklovas|Ikiru|La Strada|Káosz|Barry Lyndon|Napkelte|A diktátor|Modern idők|Nagyvárosi fények|Aranyláz|Gyilkosság a Szajna partján|L.A. Confidential|Szigorúan bizalmas|Fargo|Véres gyémánt|Vérző olaj|Közönséges bűnözők|Emlékezz a titánokra|Szentjánosbogarak sírja|Akira'
+      },
+      aliases: {
+        'keresztapa': 'A Keresztapa',
+        'gyuruk ura': 'A Gyűrűk Ura',
+        'pulp fiction': 'Ponyvaregény',
+        'remeny rabjai': 'A remény rabjai',
+        'sotet lovag': 'A sötét lovag',
+        'fight club': 'Harcosok klubja',
+        'parasite': 'Élősködők',
+        'shawshank': 'A remény rabjai',
+        'godfather': 'A Keresztapa',
+        'lotr': 'A Gyűrűk Ura',
+        'citizen kane': 'Aranypolgár',
+        'chihiro': 'Chihiro Szellemországban',
+        'goodfellas': 'Nagymenők',
+        'se7en': 'Hetedik'
+      }
+    },
+    {
+      id: 'jat_sorozat',
+      group: 'jatekos',
+      harder: true,
+      prompt: 'Külföldi tévésorozat',
+      hint: 'Pl. népszerű dráma, szitkom, krimi, sci-fi vagy animációs sorozat',
+      person: false,
+      tiers: {
+        1: 'Trónok harca|Jóbarátok|Breaking Bad|Stranger Things|Így jártam anyátokkal|Agymenők|A Simpson család',
+        2: 'Sherlock|A nagy pénzrablás|La Casa de Papel|The Walking Dead|Dr. House|Szex és New York|Vámpírnaplók|Odaát|Supernatural|A Bridgerton család|Wednesday|Sárkányok háza',
+        3: 'Maffiózók|The Sopranos|Better Call Saul|Drót|The Wire|Fargo|True Detective|A törvény nevében|Csernobil|Fekete tükör|Black Mirror|Peaky Blinders|Vikingek|The Last of Us|Vaják|The Witcher|A korona|The Crown',
+        4: 'A hivatal|The Office|Városfejlesztési osztály|Parks and Recreation|Brooklyn 99|Modern család|Két pasi – meg egy kicsi|Bűbájos boszorkák|Lost|Eltűntek|Szökés|Prison Break|Dexter|A mentalista|Dokik|Scrubs|Szívek szállodája',
+        5: 'Twin Peaks|X-akták|Csillagkapu|Star Trek|Babylon 5|Battlestar Galactica|Doctor Who|Ki vagy, doki?|Mandalóri|The Mandalorian|Andor|The Boys|A fiúk|Silo|Különválás|Severance|Utódlás|Succession|A Fehér Lótusz|Ted Lasso|A mackó|The Bear',
+        6: 'Fleabag|Bolha|BoJack Horseman|Rick és Morty|South Park|Futurama|Avatar: Aang legendája|Arkane|Arcane|Castlevania|Attack on Titan|Death Note|Cowboy Bebop|Szamuráj Jack|Kísértetjárás a Hill-házban|Sötétség|Dark|1899|Babylon Berlin|Borgen|A híd',
+        7: 'Az elit alakulat|Band of Brothers|The Pacific|Róma|Deadwood|Mad Men|Reklámőrültek|Boardwalk Empire|Six Feet Under|Sírhant művek|The Leftovers|A hátrahagyottak|Mr. Robot|Halt and Catch Fire|Westworld|Mindhunter|Hannibal|Bates Motel|The Shield|Justified|Oz|Kés/Alatt|M*A*S*H|Seinfeld|Fawlty Towers|Waczak szálló|Fekete Vipera|Monty Python Repülő Cirkusza|Büszkeség és balítélet|Downton Abbey|Poldark'
+      },
+      aliases: {
+        'got': 'Trónok harca',
+        'game of thrones': 'Trónok harca',
+        'friends': 'Jóbarátok',
+        'himym': 'Így jártam anyátokkal',
+        'bbt': 'Agymenők',
+        'big bang theory': 'Agymenők',
+        'house': 'Dr. House',
+        'money heist': 'La Casa de Papel',
+        'sopranos': 'Maffiózók',
+        'office': 'The Office',
+        'b99': 'Brooklyn 99',
+        'rick and morty': 'Rick és Morty',
+        'aot': 'Attack on Titan',
+        'x files': 'X-akták'
+      }
+    },
+    {
+      id: 'jat_vilagirodalom',
+      group: 'jatekos',
+      harder: true,
+      prompt: 'Világirodalmi regény vagy klasszikus mű',
+      hint: 'Pl. világhírű regény, dráma, eposz vagy modern irodalmi remekmű',
+      person: false,
+      tiers: {
+        1: 'Harry Potter|A Gyűrűk Ura|Rómeó és Júlia|Hamlet|A kis herceg|Odüsszeia|Iliász|1984',
+        2: 'Don Quijote|Bűn és bűnhődés|Háború és béke|Anna Karenina|A nyomorultak|Büszkeség és balítélet|Száz év magány|Az öreg halász és a tenger|Állatfarm',
+        3: 'A nagy Gatsby|Zabhegyező|Rozsban a fogó|Drakula|Frankenstein|Monte Cristo grófja|A három testőr|Robinson Crusoe|Gulliver utazásai|Isteni színjáték|Faust|A Mester és Margarita|Szép új világ|451 Fahrenheit',
+        4: 'Bovaryné|Madame Bovary|Dorian Gray arcképe|Üvöltő szelek|Jane Eyre|Twist Olivér|Karácsonyi ének|A vörös és a fekete|Goriot apó|A per|Az átváltozás|A kastély|Karamazov testvérek|Moby Dick',
+        5: 'A neve: rózsa|A rózsa neve|Sziddhártha|A pusztai farkas|Varázshegy|A kisvárosi doktor|Dűne|Alapítvány|Galaxis útikalauz stopposoknak|A szolgálólány meséje|Ne bántsátok a feketerigót!|Édentől keletre|Érik a gyümölcs|A harag szőlője|Vörös szoba',
+        6: 'Lolita|Ulysses|Szerelem a kolera idején|Vakság|A szél árnyéka|Kafka a tengerparton|Norvég erdő|1Q84|Csendes Don|Doktor Zsivágó|Anyegin|Jevgenyij Anyegin|Két város meséje|A 22-es csapdája',
+        7: 'A világosság kapuja|Gargantua és Pantagruel|Dekameron|Canterbury mesék|Gilgames-eposz|Aeneis|Átváltozások|Satyricon|Tristram Shandy|Tom Jones|Candide|Veszedelmes viszonyok|A pármai kolostor|Eltűnt idő nyomában|Azúrpart|A tulajdonságok nélküli ember|Berlin, Alexanderplatz|A bádogdob|Az üveggyöngyjáték|Mesterünk|A félelem bére|A közöny|A pestis|Holt lelkek|Apák és fiúk|Oblomov|Északi fény|A sötétség szíve|Mrs. Dalloway|A világítótorony'
+      },
+      aliases: {
+        '1984': '1984',
+        'allatfarm': 'Állatfarm',
+        'bun es bunhodes': 'Bűn és bűnhődés',
+        'mester es margarita': 'A Mester és Margarita',
+        'isteni szinjatek': 'Isteni színjáték',
+        'romeo es julia': 'Rómeó és Júlia',
+        'romeo and juliet': 'Rómeó és Júlia',
+        'a rozsa neve': 'A rózsa neve',
+        'catch 22': 'A 22-es csapdája',
+        'dune': 'Dűne',
+        'great gatsby': 'A nagy Gatsby',
+        'pride and prejudice': 'Büszkeség és balítélet',
+        'crime and punishment': 'Bűn és bűnhődés'
+      }
+    },
+    {
+      id: 'jat_fociklub',
+      group: 'jatekos',
+      harder: true,
+      prompt: 'Európai vagy magyar futballklub',
+      hint: 'Pl. topligás óriásklub, magyar NB I-es vagy történelmi futballcsapat',
+      person: false,
+      tiers: {
+        1: 'Real Madrid|FC Barcelona|Manchester United|Liverpool|Bayern München|Ferencváros|Juventus',
+        2: 'AC Milan|Inter|Chelsea|Arsenal|Manchester City|Paris Saint-Germain|PSG|Borussia Dortmund|Újpest|Budapest Honvéd',
+        3: 'Atlético Madrid|Tottenham Hotspur|Napoli|AS Roma|Lazio|Ajax|PSV Eindhoven|Benfica|Porto|Celtic|Rangers|Fehérvár|Videoton|Debreceni VSC|MTK Budapest|Győri ETO',
+        4: 'Sevilla|Valencia|Athletic Bilbao|Real Sociedad|Villarreal|Real Betis|Olympique Lyon|Olympique Marseille|AS Monaco|Lille|RB Leipzig|Bayer Leverkusen|Eintracht Frankfurt|Schalke 04|Hamburger SV|Werder Bremen|VfB Stuttgart|Puskás Akadémia|Paks|Diósgyőr',
+        5: 'Fiorentina|Atalanta|Bologna|Torino|Aston Villa|Newcastle United|West Ham United|Everton|Leicester City|Leeds United|Nottingham Forest|Sporting CP|Feyenoord|Galatasaray|Fenerbahçe|Beşiktaş|Olympiakosz|Panathinaikosz|Vasas|Zalaegerszeg|Kisvárda',
+        6: 'Dinamo Zagreb|Hajduk Split|Crvena zvezda|Partizan|Sparta Praha|Slavia Praha|Steaua București|FCSB|CFR Cluj|Legia Warszawa|Sahtar Doneck|Dinamo Kijev|Club Brugge|Anderlecht|Basel|Young Boys|Red Bull Salzburg|Rapid Wien|Austria Wien|Nyíregyháza|Kecskemét|Mezőkövesd',
+        7: 'Brest|Lens|Rennes|Nice|Girona|Getafe|Celta Vigo|Osasuna|Rayo Vallecano|Deportivo La Coruña|Parma|Sampdoria|Genoa|Udinese|Cagliari|Wolverhampton|Brighton|Crystal Palace|Fulham|Brentford|Bournemouth|Borussia Mönchengladbach|1. FC Köln|SC Freiburg|Union Berlin|FC Sankt Pauli|Kaiserslautern|Honvéd|Szombathelyi Haladás|Tatabánya|Békéscsaba|Csepel|Siófok|Kaposvár|Pécsi MFC'
+      },
+      aliases: {
+        'barca': 'FC Barcelona',
+        'barcelona': 'FC Barcelona',
+        'real': 'Real Madrid',
+        'fradi': 'Ferencváros',
+        'ftc': 'Ferencváros',
+        'man utd': 'Manchester United',
+        'man city': 'Manchester City',
+        'bayern': 'Bayern München',
+        'juve': 'Juventus',
+        'milan': 'AC Milan',
+        'internazionale': 'Inter',
+        'atletico': 'Atlético Madrid',
+        'dortmund': 'Borussia Dortmund',
+        'bvb': 'Borussia Dortmund',
+        'dvsc': 'Debreceni VSC',
+        'loki': 'Debreceni VSC',
+        'vidi': 'Videoton',
+        'spurs': 'Tottenham Hotspur',
+        'psg': 'Paris Saint-Germain'
+      }
+    },
+    {
+      id: 'kviz_birodalom',
+      group: 'kviz',
+      harder: true,
+      prompt: 'Történelmi birodalom vagy ókori civilizáció',
+      hint: 'Pl. ókori civilizáció, középkori vagy újkori nagyhatalom és királyság',
+      person: false,
+      tiers: {
+        1: 'Római Birodalom|Ókori Egyiptom|Oszmán Birodalom|Mongol Birodalom|Magyar Királyság|Osztrák–Magyar Monarchia',
+        2: 'Bizánci Birodalom|Brit Birodalom|Perzsa Birodalom|Babilon|Mezopotámia|Maja civilizáció|Inka Birodalom|Azték Birodalom|Szovjetunió',
+        3: 'Frank Birodalom|Német-római Birodalom|Habsburg Birodalom|Orosz Birodalom|Spanyol Birodalom|Portugál Birodalom|Francia Birodalom|Kínai Császárság|Makedón Birodalom|Karthágó|Sumér',
+        4: 'Asszíria|Hettita Birodalom|Fönícia|Pártus Birodalom|Szászánida Birodalom|Omajjád Kalifátus|Abbászida Kalifátus|Mór Királyság|Lengyel–Litván Unió|Svéd Birodalom|Japán Császárság|Ming-dinasztia|Csing-dinasztia',
+        5: 'Maurja Birodalom|Gupta Birodalom|Mogul Birodalom|Khmer Birodalom|Hun Birodalom|Avar Kaganátus|Kazár Kaganátus|Kijevi Rusz|Arany Horda|Timurid Birodalom|Mali Birodalom|Szonghaj Birodalom|Etióp Birodalom',
+        6: 'Akkád Birodalom|Elám|Urartu|Lüd Királyság|Frígia|Etruszkok|Szeleukida Birodalom|Ptolemaida Egyiptom|Kushan Birodalom|Göktürk Kaganátus|Ujgur Kaganátus|Tang-dinasztia|Han-dinasztia|Szung-dinasztia|Srivijaya|Majapahit',
+        7: 'Nabateus Királyság|Palmirai Birodalom|Axumi Királyság|Núbia|Kusita Királyság|Olmék civilizáció|Zapoték civilizáció|Tolékok|Teotihuacáni kultúra|Moche kultúra|Csavín kultúra|Nazca kultúra|Nanda Birodalom|Csola Birodalom|Vijayanagara|Koryo|Csoszon|Kogurjo|Silla|Nara|Kamakura|Velencei Köztársaság|Genovai Köztársaság|Burgundi Hercegség|Kalmar Unió|Holland Birodalom'
+      },
+      aliases: {
+        'roma': 'Római Birodalom',
+        'bizanc': 'Bizánci Birodalom',
+        'monarchia': 'Osztrák–Magyar Monarchia',
+        'oszman': 'Oszmán Birodalom',
+        'torok birodalom': 'Oszmán Birodalom',
+        'habsburg': 'Habsburg Birodalom',
+        'sumer': 'Sumér',
+        'sumerok': 'Sumér',
+        'majak': 'Maja civilizáció',
+        'inkak': 'Inka Birodalom',
+        'aztekok': 'Azték Birodalom',
+        'etruszk': 'Etruszkok',
+        'nagy sándor birodalma': 'Makedón Birodalom'
+      }
+    },
+    {
+      id: 'kviz_urkutatas',
+      group: 'kviz',
+      harder: true,
+      prompt: 'Űrhajós, űrmisszió, űrszonda vagy rakéta',
+      hint: 'Pl. híres asztronauta, Apollo-küldetés, Mars-járó, űrteleszkóp vagy hordozórakéta',
+      person: false,
+      tiers: {
+        1: 'Neil Armstrong|Jurij Gagarin|Farkas Bertalan|Apollo–11|Szputnyik–1|Nemzetközi Űrállomás|Hubble',
+        2: 'Buzz Aldrin|Kapu Tibor|Voyager–1|Voyager–2|James Webb|Falcon 9|Starship|SpaceX|NASA|ESA',
+        3: 'Valentyina Tyereskova|John Glenn|Alan Shepard|Laika|Apollo–13|Gemini|Mercury|Mir|Szojuz|Vosztok|Curiosity|Perseverance|Challenger|Columbia',
+        4: 'Michael Collins|Sally Ride|Chris Hadfield|Alekszandr Volkov|Alekszej Leonov|Szergej Koroljov|Wernher von Braun|Cassini|Galileo|Pioneer–10|New Horizons|Juno|Rosetta|Philae|Dragon|Crew Dragon',
+        5: 'Apollo–8|Apollo–17|Skylab|Tiangong|Shenzhou|Chandrayaan–3|Artemis|Parker Solar Probe|Kepler|TESS|Spitzer|Chandra|Opportunity|Spirit|Sojourner|Ingenuity|Saturn V|Ariane 5',
+        6: 'Peggy Whitson|Scott Kelly|Mark Kelly|Mae Jemison|Eileen Collins|Gus Grissom|Ed White|Jim Lovell|Gene Cernan|Harrison Schmitt|Jack Swigert|Gherman Titov|Svetlana Savitskaya|Vlagyimir Komarov|Mariner–4|Viking–1|Huygens|Hayabusa|Hayabusa2|OSIRIS-REx|DART',
+        7: 'BepiColombo|Juice|Lucy|Psyche|Europa Clipper|Vera Rubin|Gaia|Euclid|Planck|Herschel|SOHO|Buran|Energia|N1|Proton|Atlas V|Delta IV Heavy|Vulcan Centaur|New Glenn|Electron|Vega|Ariane 6|Szaljut–1|Lunohod–1|Venera–7|Vega–1|Giotto|Stardust|Dawn|Magellan|Ulysses|Messenger|Chang’e–4|Tianwen–1|SLIM'
+      },
+      aliases: {
+        'armstrong': 'Neil Armstrong',
+        'gagarin': 'Jurij Gagarin',
+        'farkas': 'Farkas Bertalan',
+        'kapu': 'Kapu Tibor',
+        'iss': 'Nemzetközi Űrállomás',
+        'apollo 11': 'Apollo–11',
+        'apollo 13': 'Apollo–13',
+        'szputnyik': 'Szputnyik–1',
+        'voyager': 'Voyager–1',
+        'jwst': 'James Webb',
+        'webb': 'James Webb',
+        'aldrin': 'Buzz Aldrin'
+      }
+    },
+    {
+      id: 'kviz_felfedezo',
+      group: 'kviz',
+      harder: true,
+      prompt: 'Felfedező, utazó vagy történelmi hadvezér',
+      hint: 'Pl. nagy földrajzi felfedező, sarkkutató, világutazó vagy ókori hadvezér',
+      person: true,
+      tiers: {
+        1: 'Kolumbusz Kristóf|Marco Polo|Magellán|Vasco da Gama|Nagy Sándor|Julius Caesar|Napóleon',
+        2: 'James Cook|Amerigo Vespucci|Roald Amundsen|Robert Falcon Scott|Hannibál|Dzsingisz kán|Attila|Csoma Sándor',
+        3: 'Hernán Cortés|Francisco Pizarro|Bartolomeu Dias|Francis Drake|Ferdinánd Magellán|Abel Tasman|Ernest Shackleton|Edmund Hillary|Tendzing Norgaj|Kőrösi Csoma Sándor|Vámbéry Ármin|Teleki Sámuel',
+        4: 'Livingstone|David Livingstone|Henry Morton Stanley|Jacques Cousteau|Thor Heyerdahl|Fridtjof Nansen|Robert Peary|Willem Barentsz|Henry Hudson|Vitus Bering|Szpartakusz|Szalahaddin|Rikhárd Oroszlánszívű',
+        5: 'Leif Erikson|Vörös Erik|Ibn Battúta|Cseng Ho|Zheng He|Sven Hedin|Almásy László|Stein Aurél|Julianus barát|Széchenyi Béla|Xántus János|Magyar László|Bíró Lajos|Szuvorov|Kutuzov',
+        6: 'Cabot János|John Cabot|Jacques Cartier|Samuel de Champlain|Pedro Álvares Cabral|Vasco Núñez de Balboa|Juan Ponce de León|Francisco Vásquez de Coronado|Meriwether Lewis|William Clark|Alexander von Humboldt|Humboldt|Charles Darwin|Scipio Africanus|Epaminóndasz|Miltiadész',
+        7: 'Pytheas|Pütheasz|Hannon|Nearchosz|Kubiláj kán|Tamerlán|Timur Lenk|Nagy Károly|Martell Károly|El Cid|Belizár|Aetius|Marius|Sulla|Pompeius|Vercingetorix|Boudica|Arminius|Bábur|Akbar|Tokugava Iejaszu|Oda Nobunaga|Szun-ce|Csao Cao|Zsuge Liang|Gertrude Bell|Freya Stark|Nellie Bly|Amelia Earhart|Matthew Henson|Fabian Gottlieb von Bellingshausen|Otto Nordenskjöld'
+      },
+      aliases: {
+        'kolumbusz': 'Kolumbusz Kristóf',
+        'magellan': 'Magellán',
+        'vespucci': 'Amerigo Vespucci',
+        'cook': 'James Cook',
+        'amundsen': 'Roald Amundsen',
+        'caesar': 'Julius Caesar',
+        'napoleon': 'Napóleon',
+        'korosi csoma sandor': 'Kőrösi Csoma Sándor',
+        'korosi csoma': 'Kőrösi Csoma Sándor',
+        'almasy': 'Almásy László',
+        'szun ce': 'Szun-ce',
+        'humboldt': 'Alexander von Humboldt'
+      }
+    },
+    {
+      id: 'kviz_filozofus',
+      group: 'kviz',
+      harder: true,
+      prompt: 'Filozófus, gondolkodó vagy közgazdász',
+      hint: 'Pl. ókori görög bölcselő, újkori filozófus vagy neves közgazdász',
+      person: true,
+      tiers: {
+        1: 'Szókratész|Platón|Arisztotelész|Immanuel Kant|Friedrich Nietzsche|Karl Marx|Adam Smith',
+        2: 'René Descartes|Konfuciusz|John Locke|Voltaire|Jean-Jacques Rousseau|Sigmund Freud|John Maynard Keynes|Arthur Schopenhauer',
+        3: 'Baruch Spinoza|David Hume|Thomas Hobbes|Niccolò Machiavelli|Georg Wilhelm Friedrich Hegel|Søren Kierkegaard|Jean-Paul Sartre|Simone de Beauvoir|Albert Camus|Hannah Arendt|Milton Friedman|Friedrich Hayek',
+        4: 'Epikurosz|Szeneka|Marcus Aurelius|Démokritosz|Hérakleitosz|Thalész|Püthagorasz|Aquinói Szent Tamás|Rotterdami Erasmus|Francis Bacon|Gottfried Wilhelm Leibniz|Montesquieu|John Stuart Mill|Ludwig Wittgenstein|Martin Heidegger',
+        5: 'Lao-ce|Buddha|Sziddhártha Gautama|Diogenész|Zénón|Epiktétosz|Szent Ágoston|Averroës|Avicenna|Maimonidész|Michel de Montaigne|Blaise Pascal|Denis Diderot|Auguste Comte|Jeremy Bentham|Edmund Husserl|Karl Popper|Bertrand Russell',
+        6: 'Michel Foucault|Jacques Derrida|Jürgen Habermas|Slavoj Žižek|Noam Chomsky|John Rawls|Robert Nozick|Martha Nussbaum|Judith Butler|Amartya Sen|Joseph Stiglitz|Thomas Piketty|David Ricardo|Thomas Malthus|Kornai János|Polányi Károly|Lukács György',
+        7: 'Parmenidész|Pürrhon|Plótinosz|Boëthius|Petrus Abelardus|Duns Scotus|Ockhami Vilmos|Giordano Bruno|Giambattista Vico|Johann Gottfried Herder|Johann Gottlieb Fichte|Friedrich Schelling|Max Stirner|Charles Sanders Peirce|William James|John Dewey|Henri Bergson|Gottlob Frege|Rudolf Carnap|Willard Van Orman Quine|Thomas Kuhn|Paul Feyerabend|Gilles Deleuze|Maurice Merleau-Ponty|Emmanuel Levinas|Alasdair MacIntyre|Peter Singer|Nick Bostrom|Nasszim Taleb|Vilfredo Pareto|Irving Fisher|Thorstein Veblen|Elinor Ostrom'
+      },
+      aliases: {
+        'szokratesz': 'Szókratész',
+        'platon': 'Platón',
+        'arisztotelesz': 'Arisztotelész',
+        'kant': 'Immanuel Kant',
+        'nietzsche': 'Friedrich Nietzsche',
+        'marx': 'Karl Marx',
+        'descartes': 'René Descartes',
+        'rousseau': 'Jean-Jacques Rousseau',
+        'machiavelli': 'Niccolò Machiavelli',
+        'schopenhauer': 'Arthur Schopenhauer',
+        'sartre': 'Jean-Paul Sartre',
+        'camus': 'Albert Camus',
+        'wittgenstein': 'Ludwig Wittgenstein',
+        'popper': 'Karl Popper',
+        'kornai': 'Kornai János',
+        'seneca': 'Szeneka'
+      }
     }
   );
 })(typeof globalThis !== 'undefined' ? globalThis : window);

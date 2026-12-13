@@ -88,21 +88,21 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (64 categories: 16 per group)
+// 1. Category & Data Integrity Tests (80 categories: 20 per group)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 64 categories, TIERS[7], & data integrity...');
+console.log('1. Checking 80 categories, TIERS[7], & data integrity...');
 
 assert.equal(engine.TIERS[7].name, 'Orbán magángépe', 'TIERS[7].name must be Orbán magángépe');
 assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '🛩️', 'TIERS[7].icon must be 🛩️');
 
-assert.equal(categories.length, 64, `Expected 64 categories, got ${categories.length}`);
+assert.equal(categories.length, 80, `Expected 80 categories, got ${categories.length}`);
 
 const expectedGroups = {
-  magyarorszag: 16,
-  altalanos: 16,
-  jatekos: 16,
-  kviz: 16
+  magyarorszag: 20,
+  altalanos: 20,
+  jatekos: 20,
+  kviz: 20
 };
 
 const groupCounts = {
@@ -142,10 +142,8 @@ for (const cat of categories) {
       assert.ok(norm.length > 0, `Normalized item empty for "${item}" in ${cat.id} tier ${tier}`);
       if (normToTier.has(norm)) {
         const prev = normToTier.get(norm);
-        assert.equal(
-          prev.tier,
-          tier,
-          `Normalized duplicate "${norm}" across tiers (${prev.tier}: "${prev.item}" vs ${tier}: "${item}") in category ${cat.id}`
+        assert.fail(
+          `Normalized duplicate "${norm}" (${prev.tier}: "${prev.item}" vs ${tier}: "${item}") in category ${cat.id}`
         );
       } else {
         normToTier.set(norm, { tier, item });
@@ -157,7 +155,7 @@ for (const cat of categories) {
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 64 categories (16 per group), TIERS[7] = Orbán magángépe, unique IDs, all 7 tiers populated, 0 cross-tier duplicates.');
+console.log('   OK: 80 categories (20 per group), TIERS[7] = Orbán magángépe, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -227,9 +225,19 @@ const byId = new Map(categories.map(c => [c.id, c]));
   const rLatinovits = engine.evaluateAnswer(catSzinesz, 'Latinovits', []);
   assert.equal(rLatinovits.ok, true);
   assert.equal(rLatinovits.canonical, 'Latinovits Zoltán');
+
+  const catNobel = byId.get('kviz_nobel');
+  const rKariko = engine.evaluateAnswer(catNobel, 'Karikó', []);
+  assert.equal(rKariko.ok, true);
+  assert.equal(rKariko.canonical, 'Karikó Katalin');
+
+  const catFilozofus = byId.get('kviz_filozofus');
+  const rKornai = engine.evaluateAnswer(catFilozofus, 'Kornai', []);
+  assert.equal(rKornai.ok, true);
+  assert.equal(rKornai.canonical, 'Kornai János');
 }
 
-// 2d. Near-miss suggestion
+// 2d. Near-miss suggestion + strict anti-gibberish protection
 {
   const catVaros = byId.get('hu_varos');
   const res = engine.evaluateAnswer(catVaros, 'Debrec', []);
@@ -246,6 +254,15 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(res3.ok, false);
   assert.equal(res3.reason, 'not_found');
   assert.equal(res3.suggestion, 'Budapest');
+
+  const gibberishInputs = ['bdol', 'sgags', 'qwert', 'asdf', 'zxcv', 'blabla', 'kjsdf', 'fghj', 'poiu', 'xyz', 'aaaa'];
+  for (const cat of categories) {
+    for (const bad of gibberishInputs) {
+      const rBad = engine.evaluateAnswer(cat, bad, []);
+      assert.equal(rBad.ok, false, `Gibberish "${bad}" must not be accepted in ${cat.id}`);
+      assert.equal(rBad.suggestion, null, `Gibberish "${bad}" must not trigger false suggestion ("${rBad.suggestion}") in ${cat.id}`);
+    }
+  }
 }
 
 // 2e. Custom dictionary add / evaluate / remove
@@ -267,7 +284,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(after.canonical, customWord);
   assert.equal(after.isCustom, true);
   assert.equal(after.matchType, 'custom');
-  assert.equal(after.tier, 6);
+  assert.equal(after.tier, 3);
 
   engine.removeCustomWord('hu_varos', customWord);
   assert.equal(engine.getTotalCustomWordCount(), 0);
@@ -322,54 +339,46 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(acc.canonical, 'Budapest');
 }
 
-// 2h. 8-day non-repeating daily puzzle rotation + harder constrained rounds satisfiability
+// 2h. Daily puzzle rotation, basic category cap (<=1/day), & harder constrained rounds satisfiability
 {
-  for (const cycleStart of [1, 9, 17]) {
-    const cycleCategoryIds = new Set();
-    for (let offset = 0; offset < 8; offset++) {
-      const day = cycleStart + offset;
-      const puzzle = engine.getDailyPuzzle(day);
-      assert.equal(puzzle.dayNum, day);
-      assert.equal(puzzle.categories.length, 8, `Day ${day} should have 8 categories`);
-      assert.equal(puzzle.gems.length, 8, `Day ${day} should have 8 gems`);
+  for (let day = 1; day <= 30; day++) {
+    const puzzle = engine.getDailyPuzzle(day);
+    assert.equal(puzzle.dayNum, day);
+    assert.equal(puzzle.categories.length, 8, `Day ${day} should have 8 categories`);
+    assert.equal(puzzle.gems.length, 8, `Day ${day} should have 8 gems`);
 
-      const dayGroupCounts = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
-      const dayIds = new Set();
-      let hardCount = 0;
+    const dayGroupCounts = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
+    const dayIds = new Set();
+    let hardCount = 0;
+    let basicCount = 0;
 
-      for (let i = 0; i < puzzle.categories.length; i++) {
-        const c = puzzle.categories[i];
-        dayGroupCounts[c.group] += 1;
-        assert.ok(!dayIds.has(c.id), `Duplicate category ${c.id} within day ${day}`);
-        dayIds.add(c.id);
-        assert.ok(!cycleCategoryIds.has(c.id), `Category ${c.id} repeated inside 8-day cycle starting day ${cycleStart}`);
-        cycleCategoryIds.add(c.id);
-        assert.ok(puzzle.gems[i] && puzzle.gems[i].answer, `Missing gem for ${c.id} on day ${day}`);
+    for (let i = 0; i < puzzle.categories.length; i++) {
+      const c = puzzle.categories[i];
+      dayGroupCounts[c.group] += 1;
+      if (c.basic) basicCount += 1;
+      assert.ok(!dayIds.has(c.id), `Duplicate category ${c.id} within day ${day}`);
+      dayIds.add(c.id);
+      assert.ok(puzzle.gems[i] && puzzle.gems[i].answer, `Missing gem for ${c.id} on day ${day}`);
 
-        if (c.hard || c.constraint) {
-          hardCount += 1;
-          assert.ok(c.constraint && c.constraint.type && c.constraint.label, `Invalid constraint on ${c.id} day ${day}`);
-          assert.equal(
-            engine.checkConstraint(puzzle.gems[i].answer, c.constraint).ok,
-            true,
-            `Gem "${puzzle.gems[i].answer}" violates constraint on ${c.id} day ${day}`
-          );
-          const idx = engine.buildCategoryIndex(c);
-          const validCount = idx.allItems.filter(it => engine.checkConstraint(it.canonical, c.constraint).ok).length;
-          assert.ok(validCount >= 5, `Constrained ${c.id} on day ${day} only has ${validCount} valid items`);
-        }
-      }
-
-      assert.equal(hardCount, 3, `Day ${day} expected 3 constrained rounds, got ${hardCount}`);
-      for (const grp of Object.keys(dayGroupCounts)) {
-        assert.equal(dayGroupCounts[grp], 2, `Day ${day} group ${grp} expected 2 categories`);
+      if (c.hard || c.constraint) {
+        hardCount += 1;
+        assert.ok(c.constraint && c.constraint.type && c.constraint.label, `Invalid constraint on ${c.id} day ${day}`);
+        assert.equal(
+          engine.checkConstraint(puzzle.gems[i].answer, c.constraint).ok,
+          true,
+          `Gem "${puzzle.gems[i].answer}" violates constraint on ${c.id} day ${day}`
+        );
+        const idx = engine.buildCategoryIndex(c);
+        const validCount = idx.allItems.filter(it => engine.checkConstraint(it.canonical, c.constraint).ok).length;
+        assert.ok(validCount >= 5, `Constrained ${c.id} on day ${day} only has ${validCount} valid items`);
       }
     }
-    assert.equal(
-      cycleCategoryIds.size,
-      64,
-      `8-day rotation starting day ${cycleStart} should cover all 64 categories without repeats`
-    );
+
+    assert.ok(basicCount <= 1, `Day ${day} expected at most 1 basic category, got ${basicCount}`);
+    assert.equal(hardCount, 3, `Day ${day} expected 3 constrained rounds, got ${hardCount}`);
+    for (const grp of Object.keys(dayGroupCounts)) {
+      assert.equal(dayGroupCounts[grp], 2, `Day ${day} group ${grp} expected 2 categories`);
+    }
   }
 }
 
@@ -399,13 +408,14 @@ const byId = new Map(categories.map(c => [c.id, c]));
   }
 }
 
-// 2j. External daily-questions.json integration (if present)
+// 2j. External daily-questions.json v3 integration (pools + dynamic Wikipedia topics)
 {
   const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
   if (fs.existsSync(dailyJsonPath)) {
     const dailyJson = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
-    assert.equal(dailyJson.version, 2, 'daily-questions.json must be version 2');
-    assert.ok(dailyJson.wikiPools && Object.keys(dailyJson.wikiPools).length >= 8, 'daily-questions.json must have >= 8 wikiPools');
+    assert.equal(dailyJson.version, 3, 'daily-questions.json must be version 3');
+    assert.ok(dailyJson.wikiPools && Object.keys(dailyJson.wikiPools).length >= 30, 'daily-questions.json must have >= 30 wikiPools');
+    assert.ok(Array.isArray(dailyJson.dynamicTopics) && dailyJson.dynamicTopics.length >= 16, 'daily-questions.json must have >= 16 dynamicTopics');
     assert.ok(dailyJson.days && Object.keys(dailyJson.days).length >= 14, 'daily-questions.json must have >= 14 scheduled days');
 
     engine.registerExternalDailyData(dailyJson);
@@ -413,6 +423,17 @@ const byId = new Map(categories.map(c => [c.id, c]));
     const sampleDay = Number(Object.keys(dailyJson.days)[0]);
     const extPuzzle = engine.getDailyPuzzle(sampleDay);
     assert.ok(extPuzzle.featuredNote && extPuzzle.featuredNote.length > 0, 'External daily puzzle should surface featuredNote');
+    const topicCount = extPuzzle.categories.filter(c => c.isWikiTopic).length;
+    assert.ok(topicCount >= 2 && topicCount <= 3, `Daily puzzle expected 2-3 dynamic Wikipedia topics, got ${topicCount}`);
+    assert.ok(extPuzzle.categories.filter(c => c.basic).length <= 1, 'Daily puzzle must cap basic categories at <= 1');
+
+    const pNorm = engine.getPracticePuzzle('normal');
+    const pHard = engine.getPracticePuzzle('hard');
+    const normTopics = pNorm.categories.filter(c => c.isWikiTopic).length;
+    const hardTopics = pHard.categories.filter(c => c.isWikiTopic).length;
+    assert.ok(normTopics >= 1 && normTopics <= 2, `Normal practice expected 1-2 Wikipedia topics, got ${normTopics}`);
+    assert.ok(hardTopics >= 1 && hardTopics <= 2, `Hard practice expected 1-2 Wikipedia topics, got ${hardTopics}`);
+
     engine.registerExternalDailyData(null);
   }
 }
@@ -486,13 +507,13 @@ assert.ok(svgSample.includes('🛩️'));
 console.log('   OK: All MeddigMap assertions passed.');
 
 // ---------------------------------------------------------------------------
-// 4. MeddigWiki Tests (64-category hints coverage + lookup & constraint safety)
+// 4. MeddigWiki Tests (80-category hints, HU + EN fallback, wrong_category)
 // ---------------------------------------------------------------------------
 console.log('4. Running MeddigWiki tests...');
 
 assert.ok(wiki.WIKI_CATEGORY_HINTS && typeof wiki.WIKI_CATEGORY_HINTS === 'object');
 const hintKeys = Object.keys(wiki.WIKI_CATEGORY_HINTS);
-assert.equal(hintKeys.length, 64, `Expected 64 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
+assert.equal(hintKeys.length, 80, `Expected 80 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
 
 for (const cat of categories) {
   const hints = wiki.WIKI_CATEGORY_HINTS[cat.id];
@@ -516,7 +537,15 @@ assert.equal(wiki.mapViewsToTier(400), 5);
 assert.equal(wiki.mapViewsToTier(150), 6);
 assert.equal(wiki.mapViewsToTier(80), 7);
 
-// Async lookup tests (disabled, offline, mocked hit + constraint)
+assert.equal(wiki.mapEnViewsToTier(300000), 1);
+assert.equal(wiki.mapEnViewsToTier(120000), 2);
+assert.equal(wiki.mapEnViewsToTier(50000), 3);
+assert.equal(wiki.mapEnViewsToTier(20000), 4);
+assert.equal(wiki.mapEnViewsToTier(7000), 5);
+assert.equal(wiki.mapEnViewsToTier(2000), 6);
+assert.equal(wiki.mapEnViewsToTier(500), 7);
+
+// Async lookup tests (disabled, offline, HU hit + constraint, wrong_category, EN fallback)
 {
   wiki.setEnabled(false);
   const disabledRes = await wiki.lookupAnswer(byId.get('hu_varos'), 'Abádszalók');
@@ -526,7 +555,33 @@ assert.equal(wiki.mapViewsToTier(80), 7);
 
   const mockSandbox = createSandbox({
     fetch: async (url) => {
-      if (String(url).includes('hu.wikipedia.org/w/api.php')) {
+      const sUrl = String(url);
+      if (sUrl.includes('hu.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('Pizza')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '999': {
+                      pageid: 999,
+                      ns: 0,
+                      index: 1,
+                      title: 'Pizza',
+                      length: 9000,
+                      extract: 'A pizza olasz eredetű kelt tésztás étel.',
+                      categories: [{ title: 'Kategória:Olasz ételek' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Moonlight')) {
+          return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'Moonlight', missing: '' } } } }; } };
+        }
         return {
           ok: true,
           async json() {
@@ -548,7 +603,54 @@ assert.equal(wiki.mapViewsToTier(80), 7);
           }
         };
       }
-      if (String(url).includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+      if (sUrl.includes('en.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('Pizza')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '24768': {
+                      pageid: 24768,
+                      ns: 0,
+                      index: 1,
+                      title: 'Pizza',
+                      length: 40000,
+                      extract: 'Pizza is an Italian dish.',
+                      categories: [{ title: 'Category:Italian cuisine' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return {
+          ok: true,
+          async json() {
+            return {
+              query: {
+                pages: {
+                  '64415111': {
+                    pageid: 64415111,
+                    ns: 0,
+                    index: 1,
+                    title: 'Moonlight',
+                    length: 45000,
+                    extract: 'Moonlight is a 2016 American coming-of-age drama film directed by Barry Jenkins.',
+                    categories: [{ title: 'Category:Best Picture Academy Award winners' }]
+                  }
+                }
+              }
+            };
+          }
+        };
+      }
+      if (sUrl.includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+        if (sUrl.includes('en.wikipedia')) {
+          return { ok: true, async json() { return { items: [{ views: 45000 }] }; } };
+        }
         return {
           ok: true,
           async json() {
@@ -566,8 +668,21 @@ assert.equal(wiki.mapViewsToTier(80), 7);
   assert.equal(hit.canonical, 'Abádszalók');
   assert.equal(hit.tier, 7);
   assert.equal(hit.isWiki, true);
+  assert.equal(hit.wikiLang, 'hu');
   assert.equal(hit.wikiViews, 110);
   assert.ok(hit.wikiUrl.startsWith('https://hu.wikipedia.org/wiki/'));
+
+  const wrongCatRes = await mockSandbox.MeddigWiki.lookupAnswer(byId.get('alt_eu_fovaros'), 'Pizza');
+  assert.equal(wrongCatRes.ok, false);
+  assert.equal(wrongCatRes.reason, 'wrong_category');
+  assert.equal(wrongCatRes.foundTitle, 'Pizza');
+  assert.ok(wrongCatRes.rejectMsg && wrongCatRes.rejectMsg.includes('Pizza'));
+
+  const enHit = await mockSandbox.MeddigWiki.lookupAnswer(byId.get('jat_oscar_film'), 'Moonlight');
+  assert.equal(enHit.ok, true);
+  assert.equal(enHit.wikiLang, 'en');
+  assert.equal(enHit.tier, 3);
+  assert.ok(enHit.wikiUrl.startsWith('https://en.wikipedia.org/wiki/'));
 
   const blocked = await mockSandbox.MeddigWiki.lookupAnswer(
     { ...catVaros, hard: true, constraint: { type: 'startsWith', letter: 'Z' } },

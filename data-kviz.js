@@ -375,7 +375,7 @@
       person: false,
       tiers: {
         1: 'Forint|Euró|Dollár|Font|Jen|Svájci frank|Korona',
-        2: 'Pengő|Cseh korona|Złoty|Zloty|Lej|Dinár|Rubel|Jüan|Renminbi|Won|Rúpia|Peso|Reál|Líra|Márka',
+        2: 'Pengő|Cseh korona|Złoty|Lej|Dinár|Rubel|Jüan|Renminbi|Won|Rúpia|Peso|Reál|Líra|Márka',
         3: 'Dán korona|Norvég korona|Svéd korona|Izlandi korona|Kanadai dollár|Ausztrál dollár|Új-zélandi dollár|Hongkongi dollár|Szingapúri dollár|Tajvani dollár|Török líra|Brazil reál|Mexikói peso|Argentin peso|Dél-afrikai rand|Egyiptomi font|Izraeli sékel|Sékel|Szaúdi riál|Dirham|Baht',
         4: 'Osztrák schilling|Német márka|Francia frank|Belga frank|Olasz líra|Spanyol peseta|Portugál escudo|Görög drachma|Drachma|Holland gulden|Ír font|Finn márka|Szlovák korona|Szlovén tolár|Horvát kuna|Kuna|Bolgár leva|Leva|Ukrán hrivnya|Hrivnya|Grúz lari|Örmény dram|Azeri manat|Kazah tenge',
         5: 'Tallér|Mária Terézia-tallér|Aranyforint|Dukát|Krajcár|Fillér|Garash|Garas|Dénár|Obolusz|Sestertius|As|Solidus|Bezant|Spanyol reál|Doubloon|Dublon|Piaszter|Kopejka|Cservonyec|Zecchino|Florin|Guilder|Crown|Shilling|Guinea|Sovereign|Halfpenny|Farthing',

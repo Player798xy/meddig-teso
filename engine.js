@@ -183,10 +183,69 @@
     return prev[bl];
   }
 
+  function damerauLevenshtein(a, b) {
+    if (a === b) return 0;
+    const al = a.length;
+    const bl = b.length;
+    if (al === 0) return bl;
+    if (bl === 0) return al;
+    if (Math.abs(al - bl) > 5) return Math.abs(al - bl);
+
+    let prevPrev = new Array(bl + 1);
+    let prev = new Array(bl + 1);
+    let curr = new Array(bl + 1);
+    for (let j = 0; j <= bl; j++) prev[j] = j;
+
+    for (let i = 1; i <= al; i++) {
+      curr[0] = i;
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= bl; j++) {
+        const cb = b.charCodeAt(j - 1);
+        const cost = ca === cb ? 0 : 1;
+        let d = prev[j] + 1;
+        const ins = curr[j - 1] + 1;
+        const sub = prev[j - 1] + cost;
+        if (ins < d) d = ins;
+        if (sub < d) d = sub;
+        if (i > 1 && j > 1 && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === cb) {
+          const trans = prevPrev[j - 2] + cost;
+          if (trans < d) d = trans;
+        }
+        curr[j] = d;
+      }
+      const tmp = prevPrev;
+      prevPrev = prev;
+      prev = curr;
+      curr = tmp || new Array(bl + 1);
+    }
+    return prev[bl];
+  }
+
   const STOP_SURNAMES = new Set([
     'szent', 'ifj', 'id', 'dr', 'i', 'ii', 'iii', 'iv', 'v', 'kiraly', 'fejedelem',
     'elvtars', 'ur', 'bacsi', 'nover', 'kapitany', 'prof', 'professzor', 'jr', 'sr',
-    'testverek', 'fiverek', 'anya', 'lama', 'de', 'da', 'van', 'von', 'del', 'la', 'el', 'al'
+    'testverek', 'fiverek', 'anya', 'lama', 'de', 'da', 'van', 'von', 'del', 'la', 'el', 'al',
+    'vezer', 'barat', 'herceg', 'grof', 'nagy', 'kis'
+  ]);
+
+  const COMMON_GIVEN_NAMES = new Set([
+    'janos', 'istvan', 'jozsef', 'ferenc', 'laszlo', 'bela', 'zoltan', 'attila', 'miklos',
+    'gyorgy', 'imre', 'endre', 'mihaly', 'dezso', 'kalman', 'geza', 'peter', 'gabor', 'tamas',
+    'andras', 'adam', 'bence', 'mate', 'david', 'daniel', 'balazs', 'mark', 'kristof', 'dominik',
+    'viktor', 'karoly', 'pal', 'albert', 'ernest', 'erno', 'gyula', 'jeno', 'lajos', 'elek',
+    'aron', 'benedek', 'sandor', 'tibor', 'zsolt', 'csaba', 'norbert', 'levente', 'botond',
+    'akos', 'roland', 'szabolcs', 'armin', 'mor', 'moritz', 'szilard', 'marton', 'artur',
+    'katalin', 'maria', 'eva', 'anna', 'zsuzsa', 'zsuzsanna', 'eszter', 'krisztina', 'judit',
+    'ilona', 'margit', 'agnes', 'klara', 'erzsebet', 'mari', 'julianna', 'magdolna', 'dora',
+    'reka', 'zsofia', 'petra', 'noemi', 'nora', 'emese', 'ildiko', 'csilla', 'monika', 'veronika',
+    'john', 'paul', 'george', 'james', 'robert', 'william', 'richard', 'charles', 'henry',
+    'edward', 'thomas', 'michael', 'joseph', 'louis', 'pierre', 'jean', 'henri', 'claude',
+    'francois', 'pablo', 'diego', 'antonio', 'giuseppe', 'leonardo', 'michelangelo', 'johann',
+    'wolfgang', 'ludwig', 'franz', 'karl', 'friedrich', 'wilhelm', 'heinrich', 'georg',
+    'sergei', 'szergej', 'pavel', 'ivan', 'alexander', 'aleksandr', 'marco', 'giovanni',
+    'vincent', 'salvador', 'martin', 'stephen', 'isaac', 'alan', 'niels', 'max', 'werner',
+    'nikola', 'marie', 'ada', 'grace', 'barbara', 'elizabeth', 'simone', 'hannah', 'clara',
+    'rosa', 'virginia', 'frida', 'alfred', 'ernst', 'edgar', 'walter', 'arthur', 'samuel'
   ]);
 
   const indexCache = new WeakMap();
@@ -248,11 +307,16 @@
               exactMap.set(swapped, { canonical: item.canonical, tier: item.tier });
             }
           }
-          // Surname token candidate: Hungarian order uses first word for hu_*;
-          // Western order uses last word for non-hu, unless explicitly aliased.
+          // Surname token candidate:
+          // Hungarian order uses first word for hu_* or when trailing token is clearly a given name (e.g. "Bartók Béla", "Karikó Katalin").
           const isHuGroup = cat.group === 'magyarorszag';
-          const candidate = isHuGroup ? words[0] : words[words.length - 1];
-          if (candidate.length >= 4 && !STOP_SURNAMES.has(candidate)) {
+          const first = words[0];
+          const last = words[words.length - 1];
+          let candidate = isHuGroup ? first : last;
+          if (!isHuGroup && COMMON_GIVEN_NAMES.has(last) && !COMMON_GIVEN_NAMES.has(first) && !STOP_SURNAMES.has(first)) {
+            candidate = first;
+          }
+          if (candidate.length >= 4 && !STOP_SURNAMES.has(candidate) && !COMMON_GIVEN_NAMES.has(candidate)) {
             if (!surnameCandidates.has(candidate)) surnameCandidates.set(candidate, []);
             surnameCandidates.get(candidate).push({ canonical: item.canonical, tier: item.tier });
           }
@@ -272,9 +336,9 @@
   }
 
   function fuzzyThreshold(len) {
-    if (len <= 3) return 0;
-    if (len <= 6) return 1;
-    if (len <= 11) return 2;
+    if (len <= 4) return 0;
+    if (len <= 8) return 1;
+    if (len <= 13) return 2;
     return 3;
   }
 
@@ -371,7 +435,7 @@
           return {
             ok: true,
             canonical: word,
-            tier: 6,
+            tier: 3,
             matchType: 'custom',
             isCustom: true,
             note: 'Saját szótárból elfogadva'
@@ -380,17 +444,25 @@
       }
     }
 
-    // 3. Fuzzy Levenshtein match against built-in items and aliases
+    // 3. Fuzzy Damerau-Levenshtein match against built-in items and aliases
     const maxDist = fuzzyThreshold(norm.length);
     if (maxDist > 0) {
       let best = null;
       const pool = idx.allItems.concat(idx.aliasEntries);
       for (const item of pool) {
         if (Math.abs(item.norm.length - norm.length) > maxDist) continue;
-        // Require first character match or transposition on short words to avoid false positives
-        if (norm.length <= 5 && item.norm[0] !== norm[0] && item.norm[1] !== norm[0]) continue;
-        const d = levenshtein(norm, item.norm);
-        if (d <= maxDist) {
+        // Require first-character / transposition anchor for short/medium words
+        if (
+          norm.length <= 8 &&
+          item.norm[0] !== norm[0] &&
+          item.norm[1] !== norm[0] &&
+          item.norm[0] !== norm[1]
+        ) {
+          continue;
+        }
+        const d = damerauLevenshtein(norm, item.norm);
+        const maxLen = Math.max(norm.length, item.norm.length);
+        if (d <= maxDist && (1 - d / maxLen) >= 0.75) {
           const passesConstraint = checkConstraint(item.canonical, cat.constraint).ok;
           if (
             !best ||
@@ -425,25 +497,84 @@
       }
     }
 
-    // 4. Near-miss suggestion ("Erre gondoltál?")
+    // 4. Strict near-miss suggestion ("Erre gondoltál?") — rejects gibberish & tiny words
     let suggestion = null;
     let bestSuggestScore = 999;
-    const suggestLimit = Math.min(4, maxDist + 2);
-    for (const item of idx.allItems) {
-      if (cat.constraint && !checkConstraint(item.canonical, cat.constraint).ok) continue;
-      if (norm.length >= 4 && (item.norm.startsWith(norm) || norm.startsWith(item.norm))) {
-        const diff = Math.abs(item.norm.length - norm.length) * 0.25;
-        if (diff < bestSuggestScore) {
-          bestSuggestScore = diff;
-          suggestion = item.canonical;
+    let bestSuggestTier = 99;
+    if (norm.length >= 4) {
+      const hasVowel = /[aeiouy]/.test(norm);
+      for (const item of idx.allItems) {
+        if (item.norm.length < 4) continue;
+        if (cat.constraint && !checkConstraint(item.canonical, cat.constraint).ok) continue;
+
+        const minLen = Math.min(norm.length, item.norm.length);
+        const maxLen = Math.max(norm.length, item.norm.length);
+
+        const isPrefix =
+          item.norm.startsWith(norm) ||
+          (norm.startsWith(item.norm) && norm.length - item.norm.length <= 2);
+        if (isPrefix && minLen / maxLen >= 0.55) {
+          const score = 0.1 + (Math.abs(item.norm.length - norm.length) / maxLen) * 0.2;
+          if (
+            score < bestSuggestScore - 1e-9 ||
+            (Math.abs(score - bestSuggestScore) <= 1e-9 && item.tier < bestSuggestTier)
+          ) {
+            bestSuggestScore = score;
+            bestSuggestTier = item.tier;
+            suggestion = item.canonical;
+          }
+          continue;
         }
-        continue;
-      }
-      if (Math.abs(item.norm.length - norm.length) <= suggestLimit) {
-        const d = levenshtein(norm, item.norm);
-        if (d <= suggestLimit && d < bestSuggestScore) {
-          bestSuggestScore = d;
-          suggestion = item.canonical;
+
+        if (Math.abs(item.norm.length - norm.length) > 3) continue;
+
+        let isSkeletonMatch = false;
+        if (
+          !hasVowel &&
+          norm.length >= 6 &&
+          norm.length === item.norm.length &&
+          norm[0] === item.norm[0] &&
+          norm[norm.length - 1] === item.norm[item.norm.length - 1]
+        ) {
+          let samePos = 0;
+          for (let k = 0; k < norm.length; k++) {
+            if (norm[k] === item.norm[k]) samePos += 1;
+          }
+          if (samePos / maxLen >= 0.6) {
+            isSkeletonMatch = true;
+          }
+        }
+
+        if (!hasVowel && !isSkeletonMatch) continue;
+
+        const d = damerauLevenshtein(norm, item.norm);
+        const sim = 1 - d / maxLen;
+        const firstExactOrTrans =
+          norm[0] === item.norm[0] ||
+          (norm.length > 1 && item.norm.length > 1 && norm[0] === item.norm[1] && norm[1] === item.norm[0]);
+        const firstAnchor =
+          firstExactOrTrans ||
+          (norm.length >= 6 && (norm[1] === item.norm[0] || norm[0] === item.norm[1]));
+
+        let matched = false;
+        if (maxLen <= 5) {
+          matched = hasVowel && d === 1 && firstExactOrTrans;
+        } else if (maxLen <= 8) {
+          matched = (hasVowel && d <= 2 && sim >= 0.67 && firstAnchor) || (isSkeletonMatch && d <= 3);
+        } else {
+          matched = hasVowel && d <= 3 && sim >= 0.68 && firstAnchor;
+        }
+
+        if (matched) {
+          const score = d / maxLen;
+          if (
+            score < bestSuggestScore - 1e-9 ||
+            (Math.abs(score - bestSuggestScore) <= 1e-9 && item.tier < bestSuggestTier)
+          ) {
+            bestSuggestScore = score;
+            bestSuggestTier = item.tier;
+            suggestion = item.canonical;
+          }
         }
       }
     }
@@ -551,9 +682,14 @@
 
   const HARD_CATEGORY_IDS = new Set([
     'hu_varmegye', 'hu_szinesz', 'hu_tortenelem', 'hu_iro', 'hu_talalmany', 'hu_bor', 'hu_var_hegy',
+    'hu_kiraly_hadvezer', 'hu_muemlek', 'hu_irodalmi_mu', 'hu_hataron_tul',
     'alt_del_amerika', 'alt_eu_hegy_sziget', 'alt_olasz_varos', 'alt_afrika_azsia', 'alt_hangszer', 'alt_fa_virag',
-    'jat_vilag_zenekar', 'jat_nemzeti_park', 'jat_tarsas', 'jat_kutya', 'jat_fuszer', 'jat_hobbi',
-    'kviz_csata', 'kviz_muveszet', 'kviz_kemia', 'kviz_egitest', 'kviz_istenseg', 'kviz_festo', 'kviz_zeneszerzo', 'kviz_tudos', 'kviz_nobel', 'kviz_nyelv', 'kviz_penznem', 'kviz_asvany'
+    'alt_eu_folyo', 'alt_vilag_varos', 'alt_tenger_szoros', 'alt_vilagorokseg',
+    'jat_vilag_zenekar', 'jat_nemzeti_park', 'jat_tarsas', 'jat_fuszer',
+    'jat_oscar_film', 'jat_sorozat', 'jat_vilagirodalom', 'jat_fociklub',
+    'kviz_csata', 'kviz_muveszet', 'kviz_kemia', 'kviz_egitest', 'kviz_istenseg', 'kviz_festo',
+    'kviz_zeneszerzo', 'kviz_tudos', 'kviz_nobel', 'kviz_nyelv', 'kviz_penznem', 'kviz_asvany',
+    'kviz_birodalom', 'kviz_urkutatas', 'kviz_felfedezo', 'kviz_filozofus'
   ]);
 
   let externalDailyData = null;
@@ -571,9 +707,57 @@
     return externalDailyData;
   }
 
-  function mergeExternalWordsIntoCategory(cat, externalWords, externalNote) {
-    const hasWords = Array.isArray(externalWords) && externalWords.length > 0;
-    if (!hasWords && !externalNote) return cat;
+  function appendExternalEntries(byTier, seen, source, defaultTier) {
+    if (!source) return 0;
+    let added = 0;
+
+    function tryAdd(rawWord, tierNum) {
+      if (added >= 120 || typeof rawWord !== 'string') return;
+      const clean = rawWord.replace(/\|/g, ' ').trim();
+      if (!clean || clean.length < 2) return;
+      const norm = normalizeText(clean, true);
+      if (!norm || seen.has(norm)) return;
+      if (norm.includes('egyertelmusito') || norm.endsWith(' listaja') || norm.endsWith(' listai')) return;
+      seen.add(norm);
+      const t = tierNum >= 1 && tierNum <= 7 ? Math.floor(tierNum) : (defaultTier || 5);
+      byTier[t].push(clean);
+      added += 1;
+    }
+
+    if (Array.isArray(source)) {
+      for (const item of source) {
+        if (typeof item === 'string') {
+          tryAdd(item, defaultTier);
+        } else if (item && typeof item === 'object' && typeof item.title === 'string') {
+          tryAdd(item.title, Number(item.tier) || defaultTier);
+        }
+        if (added >= 120) break;
+      }
+    } else if (typeof source === 'object') {
+      for (let t = 1; t <= 7; t++) {
+        const list = source[String(t)] || source[t];
+        if (!Array.isArray(list)) continue;
+        for (const w of list) {
+          tryAdd(w, t);
+          if (added >= 120) break;
+        }
+        if (added >= 120) break;
+      }
+    }
+
+    return added;
+  }
+
+  function mergeExternalWordsIntoCategory(cat, poolSource, dayBonusSource, externalNote) {
+    const hasPool = Boolean(
+      (Array.isArray(poolSource) && poolSource.length > 0) ||
+      (poolSource && typeof poolSource === 'object' && !Array.isArray(poolSource) && Object.keys(poolSource).length > 0)
+    );
+    const hasBonus = Boolean(
+      (Array.isArray(dayBonusSource) && dayBonusSource.length > 0) ||
+      (dayBonusSource && typeof dayBonusSource === 'object' && !Array.isArray(dayBonusSource) && Object.keys(dayBonusSource).length > 0)
+    );
+    if (!hasPool && !hasBonus && !externalNote) return cat;
 
     const cloned = {
       ...cat,
@@ -582,24 +766,19 @@
     if (externalNote) {
       cloned.externalNote = String(externalNote);
     }
-    if (hasWords) {
+
+    if (hasPool || hasBonus) {
       const idx = buildCategoryIndex(cat);
       const seen = new Set(idx.allItems.map(it => it.norm));
-      const extras = [];
-      for (const rawWord of externalWords) {
-        if (typeof rawWord !== 'string') continue;
-        const clean = rawWord.replace(/\|/g, ' ').trim();
-        if (!clean || clean.length < 2) continue;
-        const norm = normalizeText(clean, true);
-        if (!norm || seen.has(norm)) continue;
-        if (norm.includes('egyertelmusito') || norm.endsWith(' listaja')) continue;
-        seen.add(norm);
-        extras.push(clean);
-        if (extras.length >= 120) break;
-      }
-      if (extras.length > 0) {
-        const existingT6 = cloned.tiers[6] ? cloned.tiers[6] + '|' : '';
-        cloned.tiers[6] = existingT6 + extras.join('|');
+      const byTier = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+      appendExternalEntries(byTier, seen, poolSource, 6);
+      appendExternalEntries(byTier, seen, dayBonusSource, 5);
+
+      for (let t = 1; t <= 7; t++) {
+        if (byTier[t].length > 0) {
+          const existing = cloned.tiers[t] ? cloned.tiers[t] + '|' : '';
+          cloned.tiers[t] = existing + byTier[t].join('|');
+        }
       }
     }
     return cloned;
@@ -733,27 +912,143 @@
     };
   }
 
+  function enforceBasicCap(picked, byGroup, rng, maxBasic = 1) {
+    const basicIndices = [];
+    for (let i = 0; i < picked.length; i++) {
+      if (picked[i] && picked[i].basic) basicIndices.push(i);
+    }
+    if (basicIndices.length <= maxBasic) return picked;
+
+    const shuffledBasicIdx = seededShuffle(basicIndices, rng);
+    const keepIdxSet = new Set(shuffledBasicIdx.slice(0, maxBasic));
+    const usedIds = new Set(picked.map(c => c.id));
+    const result = picked.slice();
+
+    for (const idx of shuffledBasicIdx) {
+      if (keepIdxSet.has(idx)) continue;
+      const gKey = result[idx].group;
+      const groupPool = seededShuffle((byGroup[gKey] || []).filter(c => !c.basic && !usedIds.has(c.id)), rng);
+      if (groupPool.length > 0) {
+        const replacement = groupPool[0];
+        usedIds.delete(result[idx].id);
+        usedIds.add(replacement.id);
+        result[idx] = replacement;
+      }
+    }
+    return result;
+  }
+
+  function injectDynamicWikiTopics(picked, dynamicTopics, desiredCount, preferredTopicIds, rng) {
+    if (!Array.isArray(dynamicTopics) || dynamicTopics.length === 0 || desiredCount <= 0) {
+      return picked;
+    }
+
+    const byId = new Map();
+    for (const t of dynamicTopics) {
+      if (t && t.id && t.group && t.tiers) byId.set(t.id, t);
+    }
+
+    const selected = [];
+    const usedTopicIds = new Set();
+    const usedGroups = new Set();
+
+    if (Array.isArray(preferredTopicIds)) {
+      for (const tid of preferredTopicIds) {
+        const topic = byId.get(tid);
+        if (topic && !usedTopicIds.has(topic.id)) {
+          selected.push(topic);
+          usedTopicIds.add(topic.id);
+          usedGroups.add(topic.group);
+          if (selected.length >= desiredCount) break;
+        }
+      }
+    }
+
+    if (selected.length < desiredCount) {
+      const shuffled = seededShuffle(dynamicTopics, rng);
+      for (const topic of shuffled) {
+        if (!topic || !topic.id || usedTopicIds.has(topic.id) || usedGroups.has(topic.group)) continue;
+        selected.push(topic);
+        usedTopicIds.add(topic.id);
+        usedGroups.add(topic.group);
+        if (selected.length >= desiredCount) break;
+      }
+    }
+
+    if (selected.length === 0) return picked;
+
+    const result = picked.slice();
+    for (const rawTopic of selected) {
+      const topic = { ...rawTopic, isWikiTopic: true, basic: false, harder: true };
+      let replaceIdx = result.findIndex(c => c.group === topic.group && !c.isWikiTopic && c.basic);
+      if (replaceIdx === -1) {
+        // Prefer replacing the second slot in that group that isn't already a wiki topic
+        for (let i = result.length - 1; i >= 0; i--) {
+          if (result[i].group === topic.group && !result[i].isWikiTopic) {
+            replaceIdx = i;
+            break;
+          }
+        }
+      }
+      if (replaceIdx !== -1) {
+        result[replaceIdx] = topic;
+      }
+    }
+
+    return result;
+  }
+
+  function selectConstraintIndices(ordered, count, rng) {
+    const baseIndices = [];
+    const wikiIndices = [];
+    for (let i = 0; i < ordered.length; i++) {
+      if (ordered[i] && ordered[i].isWikiTopic) wikiIndices.push(i);
+      else baseIndices.push(i);
+    }
+    const chosen = seededShuffle(baseIndices, rng).slice(0, count);
+    if (chosen.length < count) {
+      const needed = count - chosen.length;
+      chosen.push(...seededShuffle(wikiIndices, rng).slice(0, needed));
+    }
+    return new Set(chosen);
+  }
+
   function getDailyPuzzle(dayNum) {
     const byGroup = getCategoriesByGroup();
     const d = Math.max(1, Math.floor(dayNum));
-    const cycle = Math.floor((d - 1) / 8);
-    const slot = (d - 1) % 8;
+    const groupSize = (byGroup.magyarorszag && byGroup.magyarorszag.length) || 20;
+    const slotsPerCycle = Math.max(1, Math.floor(groupSize / 2));
+    const cycle = Math.floor((d - 1) / slotsPerCycle);
+    const slot = (d - 1) % slotsPerCycle;
 
-    const picked = [];
+    let picked = [];
     const groupOrder = ['magyarorszag', 'altalanos', 'jatekos', 'kviz'];
     groupOrder.forEach((gKey, gIdx) => {
       const list = byGroup[gKey];
-      const rng = mulberry32(hashString(`cycle:${cycle}:group:${gKey}:v2`) ^ (gIdx * 2654435761));
+      const rng = mulberry32(hashString(`cycle:${cycle}:group:${gKey}:v3`) ^ (gIdx * 2654435761));
       const shuffled = seededShuffle(list, rng);
       const start = (slot * 2) % shuffled.length;
       picked.push(shuffled[start], shuffled[(start + 1) % shuffled.length]);
     });
 
-    const dayRng = mulberry32(hashString(`dayorder:${d}:meddigteso`));
+    const dayRng = mulberry32(hashString(`dayorder:${d}:meddigteso:v3`));
+    picked = enforceBasicCap(picked, byGroup, dayRng, 1);
+
+    const dayExt = externalDailyData && externalDailyData.days
+      ? externalDailyData.days[String(d)] || null
+      : null;
+
+    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
+      const desiredTopics = (d % 2 === 0) ? 3 : 2;
+      const prefIds = dayExt && Array.isArray(dayExt.dynamicTopicIds) ? dayExt.dynamicTopicIds : null;
+      const wikiRng = mulberry32(hashString(`wikitopics:${d}:v3`));
+      picked = injectDynamicWikiTopics(picked, externalDailyData.dynamicTopics, desiredTopics, prefIds, wikiRng);
+    }
+
     const ordered = seededShuffle(picked, dayRng);
 
     const hardRng = mulberry32(hashString(`hard:${d}:meddigteso`));
-    const hardIndices = new Set(seededShuffle([0, 1, 2, 3, 4, 5, 6, 7], hardRng).slice(0, 3));
+    const hardIndices = selectConstraintIndices(ordered, 3, hardRng);
 
     const constrainedCats = ordered.map((cat, idx) => {
       if (hardIndices.has(idx)) {
@@ -764,19 +1059,12 @@
 
     const gems = constrainedCats.map(cat => pickGemForCategory(cat, d));
 
-    const dayExt = externalDailyData && externalDailyData.days
-      ? externalDailyData.days[String(d)] || null
-      : null;
-
     const finalCategories = constrainedCats.map((cat) => {
       if (!externalDailyData) return cat;
-      const poolWords = externalDailyData.wikiPools && externalDailyData.wikiPools[cat.id];
-      const dayWords = dayExt && dayExt.bonusWords && dayExt.bonusWords[cat.id];
-      const combinedExt = []
-        .concat(Array.isArray(poolWords) ? poolWords : [])
-        .concat(Array.isArray(dayWords) ? dayWords : []);
+      const poolSource = externalDailyData.wikiPools && externalDailyData.wikiPools[cat.id];
+      const dayBonus = dayExt && dayExt.bonusWords && dayExt.bonusWords[cat.id];
       const note = dayExt && dayExt.promptNotes && dayExt.promptNotes[cat.id];
-      return mergeExternalWordsIntoCategory(cat, combinedExt, note);
+      return mergeExternalWordsIntoCategory(cat, poolSource, dayBonus, note);
     });
 
     return {
@@ -794,20 +1082,23 @@
   function getPracticePuzzle(difficulty = 'normal') {
     const diff = difficulty === 'hard' ? 'hard' : 'normal';
     const byGroup = getCategoriesByGroup();
-    const picked = [];
+    let picked = [];
     const rng = mulberry32((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
     for (const gKey of ['magyarorszag', 'altalanos', 'jatekos', 'kviz']) {
       const list = byGroup[gKey];
       if (diff === 'hard') {
-        const harderList = list.filter(c => c.harder || HARD_CATEGORY_IDS.has(c.id));
-        const otherList = list.filter(c => !c.harder && !HARD_CATEGORY_IDS.has(c.id));
+        const harderList = list.filter(c => !c.basic && (c.harder || HARD_CATEGORY_IDS.has(c.id)));
+        const otherNonBasic = list.filter(c => !c.basic && !c.harder && !HARD_CATEGORY_IDS.has(c.id));
+        const basicList = list.filter(c => c.basic);
         const weightedHard = [];
         for (const c of harderList) {
           weightedHard.push(c);
           if (c.harder) weightedHard.push(c);
         }
-        const pool = seededShuffle(weightedHard, rng).concat(seededShuffle(otherList, rng));
+        const pool = seededShuffle(weightedHard, rng)
+          .concat(seededShuffle(otherNonBasic, rng))
+          .concat(seededShuffle(basicList, rng));
         const chosenForGroup = [];
         const seenGroupIds = new Set();
         for (const c of pool) {
@@ -824,9 +1115,18 @@
       }
     }
 
+    if (diff === 'normal') {
+      picked = enforceBasicCap(picked, byGroup, rng, 1);
+    }
+
+    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
+      const desiredTopics = rng() < 0.5 ? 1 : 2;
+      picked = injectDynamicWikiTopics(picked, externalDailyData.dynamicTopics, desiredTopics, null, rng);
+    }
+
     const ordered = seededShuffle(picked, rng);
     const constraintCount = diff === 'hard' ? 5 : 2;
-    const hardIndices = new Set(seededShuffle([0, 1, 2, 3, 4, 5, 6, 7], rng).slice(0, constraintCount));
+    const hardIndices = selectConstraintIndices(ordered, constraintCount, rng);
 
     const constrainedCats = ordered.map((cat, idx) => {
       if (hardIndices.has(idx)) {
@@ -840,7 +1140,7 @@
 
     const finalCategories = constrainedCats.map((cat) => {
       if (!externalDailyData || !externalDailyData.wikiPools) return cat;
-      return mergeExternalWordsIntoCategory(cat, externalDailyData.wikiPools[cat.id], null);
+      return mergeExternalWordsIntoCategory(cat, externalDailyData.wikiPools[cat.id], null, null);
     });
 
     return {
@@ -968,6 +1268,8 @@
           rarity: r.rarity,
           isCustom: Boolean(r.isCustom),
           isWiki: Boolean(r.isWiki),
+          isWikiTopic: Boolean(r.isWikiTopic),
+          wikiLang: r.wikiLang || null,
           wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
           wikiUrl: r.wikiUrl || null,
           wikiExtract: r.wikiExtract || null,
@@ -1024,6 +1326,7 @@
     SafeStorage,
     normalizeText,
     levenshtein,
+    damerauLevenshtein,
     buildCategoryIndex,
     checkConstraint,
     applyHardConstraint,

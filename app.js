@@ -450,8 +450,8 @@
 
         '<div class="rules-mini-grid">' +
           '<div class="rule-mini-item">' +
-            '<h3>64 kategória · 🔥 Nehezítések</h3>' +
-            '<p style="margin:0">Magyarország, Általános, Játékos és Kvíz — nehezített napi kérdésekkel is.</p>' +
+            '<h3>80 kategória · 📚 Wikipédia-témák</h3>' +
+            '<p style="margin:0">Magyarország, Általános, Játékos és Kvíz — nehezített és élő Wikipédia-kérdésekkel.</p>' +
           '</div>' +
           '<div class="rule-mini-item">' +
             '<h3>5 + 25 mp Dokle-óra</h3>' +
@@ -462,8 +462,8 @@
             '<p style="margin:0">A kézenfekvő válasz gyalogos tempó, a ritka gyöngyszem Orbán magángépe (+220 km).</p>' +
           '</div>' +
           '<div class="rule-mini-item">' +
-            '<h3>Élő Wikipédia API + Szótár</h3>' +
-            '<p style="margin:0">Élő magyar Wikipédia-ellenőrzés és egykattintásos saját szótár helyben!</p>' +
+            '<h3>Magyar &amp; Angol Wikipédia API</h3>' +
+            '<p style="margin:0">Élő Wikipédia-ellenőrzés (HU + EN fallback) és saját szótár (3. szint, MÁV).</p>' +
           '</div>' +
         '</div>' +
       '</section>';
@@ -571,6 +571,7 @@
             '<span class="group-badge" data-group="' + escapeHtml(cat.group) + '">' +
               groupInfo.icon + ' ' + escapeHtml(groupInfo.label) +
             '</span>' +
+            (cat.isWikiTopic ? '<span class="wiki-topic-badge">📚 Wikipédia-téma</span>' : '') +
             (isHard ? '<span class="hard-badge">🔥 Nehezített</span>' : '') +
           '</div>' +
           '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
@@ -776,6 +777,8 @@
 
         if (!constraintCheck.ok) {
           html += '<p class="feedback-msg">⚠️ ' + escapeHtml(constraintCheck.msg) + '</p>';
+        } else if (res.wikiRejectMsg) {
+          html += '<p class="feedback-msg">⚠️ ' + escapeHtml(res.wikiRejectMsg) + '</p>';
         } else {
           const msgText = res.suggestion
             ? 'Nem szerepel pontosan a szótárban — közel jársz!'
@@ -843,7 +846,7 @@
             {
               ok: true,
               canonical: wordToAdd,
-              tier: 6,
+              tier: 3,
               matchType: 'custom',
               isCustom: true,
               note: 'Saját szótárból elfogadva'
@@ -937,6 +940,11 @@
           answerInput.focus();
           return;
         }
+
+        if (wikiRes && wikiRes.reason === 'wrong_category' && wikiRes.rejectMsg) {
+          res.wikiRejectMsg = wikiRes.rejectMsg;
+          res.foundTitle = wikiRes.foundTitle || null;
+        }
       }
 
       if (res.canAddCustom && raw) {
@@ -999,6 +1007,8 @@
         rarity: rarity,
         isCustom: Boolean(evalResult.isCustom),
         isWiki: Boolean(evalResult.isWiki),
+        isWikiTopic: Boolean(cat.isWikiTopic),
+        wikiLang: evalResult.wikiLang || 'hu',
         wikiExtract: evalResult.wikiExtract || '',
         wikiViews: typeof evalResult.wikiViews === 'number' ? evalResult.wikiViews : null,
         wikiUrl: evalResult.wikiUrl || '',
@@ -1032,6 +1042,8 @@
         rarity: 0,
         isCustom: false,
         isWiki: false,
+        isWikiTopic: Boolean(cat.isWikiTopic),
+        wikiLang: 'hu',
         wikiExtract: '',
         wikiViews: null,
         wikiUrl: '',
@@ -1115,9 +1127,13 @@
         const viewsStr = round.wikiViews
           ? ' · ~' + Number(round.wikiViews).toLocaleString('hu-HU') + ' havi néző'
           : '';
-        recapHtml += ' <span class="wiki-badge">📚 Wikipédia' + escapeHtml(viewsStr) + '</span>';
+        const langBadge = round.wikiLang === 'en' ? '📚 Wikipédia (EN)' : '📚 Wikipédia';
+        recapHtml += ' <span class="wiki-badge">' + langBadge + escapeHtml(viewsStr) + '</span>';
       } else if (round.matchType === 'fuzzy' && round.note) {
         recapHtml += ' <span class="custom-tag">' + escapeHtml(round.note) + '</span>';
+      }
+      if (round.isWikiTopic) {
+        recapHtml += ' <span class="wiki-topic-badge">📚 Wikipédia-téma</span>';
       }
     } else if (round.lastRejected) {
       recapHtml = 'Utolsó tipped: <strong>' + escapeHtml(round.lastRejected) + '</strong> (nem szerepelt a szótárban)';
@@ -1131,7 +1147,8 @@
     if (round.isWiki) {
       const snippet = getFirstSentence(round.wikiExtract);
       const safeWikiUrl =
-        typeof round.wikiUrl === 'string' && round.wikiUrl.startsWith('https://hu.wikipedia.org/')
+        typeof round.wikiUrl === 'string' &&
+        (round.wikiUrl.startsWith('https://hu.wikipedia.org/') || round.wikiUrl.startsWith('https://en.wikipedia.org/'))
           ? round.wikiUrl
           : '';
       if (snippet) {
@@ -1366,10 +1383,14 @@
         }
       }
 
+      const wikiLabel = r.wikiLang === 'en' ? '📚 Wikipédia (EN)' : '📚 Wikipédia';
       const wikiSummaryTag = r.isWiki
-        ? '<span class="wiki-badge">📚 Wikipédia' +
+        ? '<span class="wiki-badge">' + wikiLabel +
           escapeHtml(r.wikiViews ? ' · ~' + Number(r.wikiViews).toLocaleString('hu-HU') + ' havi néző' : '') +
           '</span>'
+        : '';
+      const wikiTopicSummaryTag = r.isWikiTopic
+        ? '<span class="wiki-topic-badge">📚 Wikipédia-téma</span>'
         : '';
 
       return (
@@ -1377,7 +1398,7 @@
           '<div class="round-row-main">' +
             '<span class="round-row-emoji" aria-hidden="true">' + tInfo.emoji + '</span>' +
             '<div class="round-row-body">' +
-              '<div class="round-row-prompt">' + (idx + 1) + '. ' + escapeHtml(r.prompt) + '</div>' +
+              '<div class="round-row-prompt">' + (idx + 1) + '. ' + escapeHtml(r.prompt) + (wikiTopicSummaryTag ? ' ' + wikiTopicSummaryTag : '') + '</div>' +
               '<div class="round-row-answer">' +
                 (r.tier > 0
                   ? '<span>' + escapeHtml(r.answer || '') + '</span>' +
@@ -1784,7 +1805,7 @@
     const entries = Object.entries(dict).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
     if (entries.length === 0) {
       modalBody.innerHTML =
-        '<p>Még nincs egyetlen saját szavad sem. Ha játék közben nem ismerünk fel egy érvényes válaszodat, a „+ Felveszem a saját szótáramba” gombbal bármikor felveheted (6. szint, Wizz Air értékkel).</p>';
+        '<p>Még nincs egyetlen saját szavad sem. Ha játék közben nem ismerünk fel egy érvényes válaszodat, a „+ Felveszem a saját szótáramba” gombbal bármikor felveheted (3. szint, MÁV értékkel).</p>';
       return;
     }
 
@@ -1858,10 +1879,10 @@
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li><strong>64 kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, köztük <strong>🔥 nehezített napi kérdések</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
+          '<li><strong>80 kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, napi <strong>📚 Wikipédia-témákkal</strong> és <strong>🔥 nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
           '<li><strong>Időmérés:</strong> 5 mp olvasási előidő (már ekkor is küldhetsz választ!), majd 25 mp aktív idő.</li>' +
-          '<li><strong>Elfogadás &amp; Élő Wikipédia API:</strong> Ékezetfüggetlen, apró elgépeléseket elfogad, és ha nincs a helyi szótárban, élőben ellenőrzi a magyar Wikipédián (a havi nézettség dönt a járműről — a legritkább találat 🛩️ Orbán magángépe!).</li>' +
-          '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (6. szintű Wizz Air érték).</li>' +
+          '<li><strong>Elfogadás &amp; Élő Wikipédia API:</strong> Ékezetfüggetlen, apró elgépeléseket elfogad, és ha nincs a helyi szótárban, élőben ellenőrzi a magyar és (nemzetközi témáknál) angol Wikipédián — a havi nézettség dönt a járműről!</li>' +
+          '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű MÁV érték).</li>' +
         '</ul>' +
       '</div>' +
       '<div>' +

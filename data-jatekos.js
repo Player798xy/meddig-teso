@@ -4,6 +4,7 @@
     {
       id: 'jat_strand',
       group: 'jatekos',
+      basic: true,
       prompt: 'Dolog, amit magaddal viszel a strandra',
       hint: 'Pl. törölköző, naptej, játék vagy ennivaló',
       person: false,
@@ -37,6 +38,7 @@
     {
       id: 'jat_huto',
       group: 'jatekos',
+      basic: true,
       prompt: 'Dolog, ami a hűtőben szokott lenni',
       hint: 'Pl. tejtermék, felvágott, szósz, ital vagy maradék',
       person: false,
@@ -67,6 +69,7 @@
     {
       id: 'jat_keresztnev',
       group: 'jatekos',
+      basic: true,
       prompt: 'Magyar keresztnév',
       hint: 'Pl. hagyományos vagy modern férfi/női utónév',
       person: false,
@@ -150,7 +153,7 @@
         1: 'Harry Potter|Sherlock Holmes|Darth Vader|Luke Skywalker|James Bond|Mickey egér|Micimackó',
         2: 'Hermione Granger|Ron Weasley|Albus Dumbledore|Voldemort|Frodó|Gandalf|Aragorn|Legolas|Gollam|Indiana Jones|Jack Sparrow|Shrek|Mulan|Elza|Simba',
         3: 'Bilbó|Sauron|Han Solo|Leia hercegnő|Yoda|Obi-Wan Kenobi|Neo|Morpheus|Forrest Gump|Rocky Balboa|Terminátor|John Wick|Walter White|Jesse Pinkman|Tony Soprano|Jon Snow|Daenerys Targaryen|Tyrion Lannister',
-        4: 'Vuk|Nemecsek Ernő|Boka János|Toldi Miklós|Dobó István|Kis herceg|A kis herceg|Don Quijote|Raszkolnyikov|Anna Karenina|Madame Bovary|Hamlet|Rómeó|Júlia|Macbeth|Othello|Drakula|Frankenstein|Dorian Gray|Jay Gatsby|Holden Caulfield|Atticus Finch',
+        4: 'Vuk|Nemecsek Ernő|Boka János|Toldi Miklós|Dobó István|A kis herceg|Don Quijote|Raszkolnyikov|Anna Karenina|Madame Bovary|Hamlet|Rómeó|Júlia|Macbeth|Othello|Drakula|Frankenstein|Dorian Gray|Jay Gatsby|Holden Caulfield|Atticus Finch',
         5: 'Geralt|Ciri|Yennefer|Katniss Everdeen|Percy Jackson|Matilda|Charlie Bucket|Willy Wonka|Mary Poppins|Pán Péter|Hook kapitány|Alice|Kalapos|Pinokkió|Aladdin|Dzsinni|Maugli|Balu|Bagira|Tarzan|Zorro|Robin Hood',
         6: 'Jean Valjean|Javert|Monte Cristo grófja|Edmond Dantès|D’Artagnan|Athos|Porthos|Aramis|Phileas Fogg|Nemo kapitány|Robinson Crusoe|Gulliver|Svejk|Odüsszeusz|Akhilleusz|Hektor|Heraklész|Artúr király|Merlin|Lancelot|Fülig Jimmy|Piszkos Fred|Csülök|Senki Alfonz',
         7: 'Görög Zoltán|Tuskó Hopkins|Gorcsev Iván|Vanek úr|Pelikán József|Virág elvtárs|Bástya elvtárs|Öreg halász|Santiago|Gregor Samsa|Josef K.|Meursault|Karamazov|Miskin herceg|Ostap Bender|Huckleberry Finn|Tom Sawyer|Scarlett O’Hara|Rhett Butler|Mr. Darcy|Elizabeth Bennet|Jane Eyre|Heathcliff|Hercule Poirot|Miss Marple|Maigret|Columbo|Fox Mulder|Dana Scully|Ellen Ripley|Sarah Connor|Rick Deckard|Roy Batty|Paul Atreides|Leto Atreides|Duncan Idaho|Ender Wiggin|Ford Prefect|Arthur Dent|Marvin|Zaphod Beeblebrox'
@@ -270,6 +273,7 @@
     {
       id: 'jat_ital',
       group: 'jatekos',
+      basic: true,
       prompt: 'Ital (alkoholos vagy alkoholmentes)',
       hint: 'Pl. üdítő, kávé, tea, koktél, bor vagy rövidital',
       person: false,
@@ -339,17 +343,18 @@
     {
       id: 'jat_kutya',
       group: 'jatekos',
+      basic: true,
       prompt: 'Kutyafajta',
       hint: 'Pl. magyar kutyafajta, népszerű házikedvenc vagy munkakutya',
       person: false,
       tiers: {
-        1: 'Német juhász|Golden retriever|Labrador|Tacskó|Uszkár|Puli|Vizsla|Magyar vizsla',
-        2: 'Francia bulldog|Angol bulldog|Bulldog|Beagle|Chihuahua|Csivava|Husky|Szibériai husky|Yorkshire terrier|Mopsz|Boxer|Dalmata|Rottweiler|Dobermann',
+        1: 'Német juhász|Golden retriever|Labrador|Tacskó|Uszkár|Puli|Magyar vizsla',
+        2: 'Francia bulldog|Angol bulldog|Bulldog|Beagle|Csivava|Szibériai husky|Yorkshire terrier|Mopsz|Boxer|Dalmata|Rottweiler|Dobermann',
         3: 'Komondor|Kuvasz|Pumi|Mudi|Erdélyi kopó|Magyar agár|Border collie|Ausztrál juhászkutya|Corgi|Shiba inu|Akita|Cocker spániel|Jack Russell terrier|Bernáthegyi|Újfundlandi|Bichon|Máltai selyemkutya',
-        4: 'Basset hound|Véreb|Setter|Ír szetter|Pointer|Weimari vizsla|Foxterrier|Bullterrier|Staffordshire terrier|Pitbull|Amstaff|Cane corso|Dog|Német dog|Berni pásztorkutya|Alaszkai malamut|Szamojéd|Csau-csau|Shar pei|Shih tzu',
-        5: 'Pekingi palotakutya|Cavalier King Charles spániel|Papillon|Pomerániai törpespicc|Spicc|Schnauzer|Óriás schnauzer|Airedale terrier|Skót terrier|Westie|West highland white terrier|Skót juhászkutya|Collie|Shetlandi juhászkutya|Bobtail|Whippet|Agár|Olasz agár|Orosz agár|Borzoi',
+        4: 'Basset hound|Véreb|Setter|Ír szetter|Pointer|Weimari vizsla|Foxterrier|Bullterrier|Staffordshire terrier|Pitbull|Amstaff|Cane corso|Német dog|Berni pásztorkutya|Alaszkai malamut|Szamojéd|Csau-csau|Shar pei|Shih tzu',
+        5: 'Pekingi palotakutya|Cavalier King Charles spániel|Papillon|Pomerániai törpespicc|Spicc|Schnauzer|Óriás schnauzer|Airedale terrier|Skót terrier|West highland white terrier|Skót juhászkutya|Collie|Shetlandi juhászkutya|Bobtail|Whippet|Agár|Olasz agár|Orosz agár|Borzoi',
         6: 'Basenji|Rhodesian ridgeback|Dogo argentino|Filá brasileiro|Tibeti masztiff|Kaukázusi juhászkutya|Közép-ázsiai juhászkutya|Kangal|Leonbergi|Hovawart|Belgian malinois|Belga juhászkutya|Tervueren|Groenendael|Bouvier|Briard|Lagotto romagnolo|Portugál vízikutya',
-        7: 'Drótszőrű magyar vizsla|Pireneusi hegyikutya|Landseer|Appenzelli havasi kutya|Entlebuchi havasi kutya|Bordeaux-i dog|Nápolyi masztiff|Angol masztiff|Tosa inu|Kai ken|Kishu|Hokkaido|Shikoku|Jindo|Xoloitzcuintli|Meztelen kutya|Kínai meztelen kutya|Lhasa apso|Tibeti terrier|Tibeti spániel|Saluki|Afganisztáni agár|Szaluki|Ír farkaskutya|Skót szarvasagár|Pharaoh hound|Podenco|Ibizai kopó|Coton de tulear|Havanese|Bolognese|Löwchen|Schipperke|Keeshond|Eurasier|Finn spicc|Norvég elghund'
+        7: 'Drótszőrű magyar vizsla|Pireneusi hegyikutya|Landseer|Appenzelli havasi kutya|Entlebuchi havasi kutya|Bordeaux-i dog|Nápolyi masztiff|Angol masztiff|Tosa inu|Kai ken|Kishu|Hokkaido|Shikoku|Jindo|Xoloitzcuintli|Kínai meztelen kutya|Lhasa apso|Tibeti terrier|Tibeti spániel|Szaluki|Afganisztáni agár|Ír farkaskutya|Skót szarvasagár|Pharaoh hound|Podenco|Ibizai kopó|Coton de tulear|Havanese|Bolognese|Löwchen|Schipperke|Keeshond|Eurasier|Finn spicc|Norvég elghund'
       },
       aliases: {
         'nemetjuhasz': 'Német juhász',
@@ -366,12 +371,16 @@
         'berni pasztor': 'Berni pásztorkutya',
         'shiba': 'Shiba inu',
         'vizsla': 'Magyar vizsla',
-        'csivava': 'Chihuahua'
+        'chihuahua': 'Csivava',
+        'husky': 'Szibériai husky',
+        'saluki': 'Szaluki',
+        'meztelen kutya': 'Kínai meztelen kutya'
       }
     },
     {
       id: 'jat_unnep',
       group: 'jatekos',
+      basic: true,
       prompt: 'Ünnep vagy jeles nap',
       hint: 'Pl. egyházi, állami, magyar nemzeti vagy népszokásos nap',
       person: false,
@@ -405,6 +414,7 @@
     {
       id: 'jat_edesseg',
       group: 'jatekos',
+      basic: true,
       prompt: 'Édesség, csoki vagy nasi',
       hint: 'Pl. magyar klasszikus, szeletes csoki, keksz vagy sós rágcsa',
       person: false,
@@ -439,6 +449,7 @@
     {
       id: 'jat_hobbi',
       group: 'jatekos',
+      basic: true,
       prompt: 'Hobbi vagy szabadidős tevékenység',
       hint: 'Pl. kreatív elfoglaltság, gyűjtés, sportos vagy kinti hobbi',
       person: false,
@@ -456,6 +467,8 @@
         'kocka': 'Rubik-kockázás',
         'kirako': 'Kirakózás',
         'dnd': 'D&D',
+        'dungeons and dragons': 'D&D',
+        'd d': 'D&D',
         'lego': 'LEGO építés',
         'makett': 'Makettezés',
         'tura': 'Túrázás',

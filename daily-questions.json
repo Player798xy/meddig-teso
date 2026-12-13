@@ -1,13 +1,13 @@
 {
-  "version": 2,
-  "generatedAt": "2026-12-13T14:00:12.363Z",
-  "source": "hu.wikipedia.org",
+  "version": 3,
+  "generatedAt": "2026-12-13T14:34:05.995Z",
+  "source": "hu.wikipedia.org+fallback",
   "startDayNum": 43,
   "scheduleDays": 14,
   "poolMeta": {
     "hu_varos": {
       "label": "Magyar városok",
-      "count": 80,
+      "count": 75,
       "live": true
     },
     "hu_folyo_to": {
@@ -17,32 +17,12 @@
     },
     "hu_iro": {
       "label": "Magyar költők és írók",
-      "count": 80,
+      "count": 75,
       "live": true
     },
     "hu_szinesz": {
       "label": "Magyar színészek",
-      "count": 80,
-      "live": true
-    },
-    "alt_eu_fovaros": {
-      "label": "Európai fővárosok",
-      "count": 50,
-      "live": true
-    },
-    "kviz_kemia": {
-      "label": "Kémiai elemek",
-      "count": 35,
-      "live": true
-    },
-    "jat_nemzeti_park": {
-      "label": "Magyar nemzeti parkok és tájegységek",
-      "count": 27,
-      "live": true
-    },
-    "kviz_csata": {
-      "label": "Történelmi csaták",
-      "count": 80,
+      "count": 75,
       "live": true
     },
     "hu_bor": {
@@ -52,1402 +32,4471 @@
     },
     "hu_var_hegy": {
       "label": "Magyar várak",
-      "count": 78,
+      "count": 75,
+      "live": true
+    },
+    "hu_kiraly_hadvezer": {
+      "label": "Magyar uralkodók és hadvezérek",
+      "count": 12,
+      "live": false
+    },
+    "hu_muemlek": {
+      "label": "Magyar műemlékek és világörökség",
+      "count": 12,
+      "live": true
+    },
+    "hu_irodalmi_mu": {
+      "label": "Magyar irodalmi művek",
+      "count": 15,
+      "live": false
+    },
+    "hu_hataron_tul": {
+      "label": "Határon túli városok",
+      "count": 14,
+      "live": false
+    },
+    "hu_varmegye": {
+      "label": "Magyar vármegyék",
+      "count": 12,
+      "live": false
+    },
+    "hu_sportolo": {
+      "label": "Magyar sportolók",
+      "count": 75,
+      "live": true
+    },
+    "hu_film": {
+      "label": "Magyar filmek",
+      "count": 13,
+      "live": false
+    },
+    "hu_zene": {
+      "label": "Magyar zenekarok",
+      "count": 75,
+      "live": true
+    },
+    "alt_eu_fovaros": {
+      "label": "Európai fővárosok",
+      "count": 50,
+      "live": true
+    },
+    "alt_olasz_varos": {
+      "label": "Olasz városok",
+      "count": 18,
+      "live": false
+    },
+    "alt_eu_folyo": {
+      "label": "Európai folyók",
+      "count": 75,
+      "live": true
+    },
+    "alt_vilag_varos": {
+      "label": "Európán kívüli nagyvárosok",
+      "count": 15,
+      "live": false
+    },
+    "alt_tenger_szoros": {
+      "label": "Tengerek és szorosok",
+      "count": 14,
+      "live": false
+    },
+    "alt_vilagorokseg": {
+      "label": "UNESCO világörökségi helyszínek",
+      "count": 11,
+      "live": false
+    },
+    "alt_eu_hegy_sziget": {
+      "label": "Európai hegységek és szigetek",
+      "count": 18,
+      "live": false
+    },
+    "alt_afrika_azsia": {
+      "label": "Afrikai és ázsiai országok",
+      "count": 75,
+      "live": true
+    },
+    "alt_del_amerika": {
+      "label": "Dél- és közép-amerikai országok",
+      "count": 35,
+      "live": true
+    },
+    "alt_hangszer": {
+      "label": "Hangszerek",
+      "count": 30,
+      "live": true
+    },
+    "alt_automarka": {
+      "label": "Autómárkák",
+      "count": 14,
+      "live": false
+    },
+    "jat_nemzeti_park": {
+      "label": "Magyar nemzeti parkok és tájegységek",
+      "count": 27,
+      "live": true
+    },
+    "jat_oscar_film": {
+      "label": "Oscar-díjas és klasszikus filmek",
+      "count": 10,
+      "live": false
+    },
+    "jat_sorozat": {
+      "label": "Külföldi tévésorozatok",
+      "count": 16,
+      "live": true
+    },
+    "jat_vilagirodalom": {
+      "label": "Világirodalmi regények",
+      "count": 9,
+      "live": false
+    },
+    "jat_fociklub": {
+      "label": "Futballklubok",
+      "count": 75,
+      "live": true
+    },
+    "jat_videojatek": {
+      "label": "Videójátékok",
+      "count": 13,
+      "live": false
+    },
+    "jat_tarsas": {
+      "label": "Társasjátékok",
+      "count": 16,
+      "live": true
+    },
+    "kviz_kemia": {
+      "label": "Kémiai elemek",
+      "count": 35,
+      "live": true
+    },
+    "kviz_csata": {
+      "label": "Történelmi csaták",
+      "count": 75,
+      "live": true
+    },
+    "kviz_birodalom": {
+      "label": "Történelmi birodalmak",
+      "count": 10,
+      "live": false
+    },
+    "kviz_urkutatas": {
+      "label": "Űrkutatás és űrszondák",
+      "count": 18,
+      "live": false
+    },
+    "kviz_felfedezo": {
+      "label": "Felfedezők és utazók",
+      "count": 10,
+      "live": false
+    },
+    "kviz_filozofus": {
+      "label": "Filozófusok és gondolkodók",
+      "count": 75,
+      "live": true
+    },
+    "kviz_nobel": {
+      "label": "Nobel-díjasok",
+      "count": 39,
+      "live": true
+    },
+    "kviz_festo": {
+      "label": "Festők és képzőművészek",
+      "count": 29,
+      "live": true
+    },
+    "kviz_zeneszerzo": {
+      "label": "Klasszikus zeneszerzők",
+      "count": 75,
+      "live": true
+    },
+    "kviz_egitest": {
+      "label": "Égitestek és csillagok",
+      "count": 40,
       "live": true
     }
   },
   "wikiPools": {
-    "hu_varos": [
-      "Aba",
-      "Abádszalók",
-      "Abaújszántó",
-      "Abony",
-      "Ács",
-      "Adony",
-      "Ajak",
-      "Ajka",
-      "Albertirsa",
-      "Alsózsolca",
-      "Aszód",
-      "Bácsalmás",
-      "Badacsonytomaj",
-      "Baktalórántháza",
-      "Balassagyarmat",
-      "Balatonalmádi",
-      "Balatonboglár",
-      "Balatonföldvár",
-      "Balatonfüred",
-      "Balatonfűzfő",
-      "Balatonkenese",
-      "Balatonlelle",
-      "Balkány",
-      "Balmazújváros",
-      "Barcs",
-      "Bátaszék",
-      "Bátonyterenye",
-      "Battonya",
-      "Békés",
-      "Bélapátfalva",
-      "Beled",
-      "Berettyóújfalu",
-      "Berhida",
-      "Besenyszög",
-      "Biatorbágy",
-      "Bicske",
-      "Biharkeresztes",
-      "Bodajk",
-      "Bonyhád",
-      "Borsodnádasd",
-      "Budakalász",
-      "Budakeszi",
-      "Budaörs",
-      "Budapest",
-      "Bük",
-      "Cegléd",
-      "Celldömölk",
-      "Cigánd",
-      "Csákvár",
-      "Csenger",
-      "Csepreg",
-      "Csongrád",
-      "Csorna",
-      "Csorvás",
-      "Csurgó",
-      "Dabas",
-      "Demecser",
-      "Derecske",
-      "Dévaványa",
-      "Devecser",
-      "Diósd",
-      "Dombóvár",
-      "Dombrád",
-      "Dorog",
-      "Dunaföldvár",
-      "Dunaharaszti",
-      "Dunakeszi",
-      "Dunavarsány",
-      "Dunavecse",
-      "Edelény",
-      "Elek",
-      "Emőd",
-      "Encs",
-      "Enying",
-      "Ercsi",
-      "Fegyvernek",
-      "Fehérgyarmat",
-      "Felsőzsolca",
-      "Fertőd",
-      "Fertőszentmiklós"
-    ],
-    "hu_folyo_to": [
-      "Alsó-Válicka",
-      "Által-ér",
-      "Batár-patak",
-      "Berettyó",
-      "Bittva",
-      "Bodrog",
-      "Bódva",
-      "Cserta",
-      "Csigere-patak",
-      "Dráva",
-      "Duna",
-      "Ér",
-      "Felső-Válicka",
-      "Fűzvölgyi-csatorna",
-      "Gyöngyös",
-      "Hajagos-patak",
-      "Hernád",
-      "Hortobágy",
-      "Hortobágy-Berettyó",
-      "Ipoly",
-      "Kálló",
-      "Kapos",
-      "Karcsa",
-      "Keleti-főcsatorna",
-      "Kerka",
-      "Kígyós-főcsatorna",
-      "Kis-Koppány",
-      "Kis-Rába",
-      "Koppány",
-      "Körös-éri-főcsatorna",
-      "Kösely",
-      "Kraszna",
-      "Lajta",
-      "Lapincs",
-      "Lendva-patak",
-      "Mágocs-ér",
-      "Marcal",
-      "Maros",
-      "Mosoni-Duna",
-      "Mura",
-      "Pinka",
-      "Rába",
-      "Rábca",
-      "Ráckevei-Duna",
-      "Répce",
-      "Ronyva",
-      "Sajó",
-      "Sárvíz",
-      "Séd",
-      "Sugovica",
-      "Szamos",
-      "Szentendrei-Duna",
-      "Tisza",
-      "Túr",
-      "Zagyva",
-      "Zala",
-      "Belső-tó",
-      "Rüdiger-tó"
-    ],
-    "hu_iro": [
-      "Abajkovics Péter",
-      "Abet Ádám",
-      "Abonyi Andor",
-      "Ábrahám Ernő",
-      "Ábrányi Emil",
-      "Aczél Géza",
-      "Aczél János",
-      "Ács József",
-      "Acsádi Rozália",
-      "Acsády Károly",
-      "Acsai Roland",
-      "Ádám János",
-      "Ádám Tamás",
-      "Adami János",
-      "Adamis Anna",
-      "Adorján Boldizsár",
-      "Adorjáni Zoltán",
-      "Ady Endre",
-      "Ady Mariska",
-      "Áfra János",
-      "Ágai Ágnes",
-      "Aggházy Kamil",
-      "Ágh István",
-      "Agócs Sándor",
-      "Ágoston Ernő",
-      "Ágoston Julián Imre",
-      "Agyagfalvi Hegyi István",
-      "Ákon Ferenc",
-      "Alaksza Ambrus",
-      "Alauda József",
-      "Albert Zsuzsa",
-      "Amade Antal",
-      "Amade László",
-      "Ambrozovics Dezső",
-      "Ambrózy Ágoston",
-      "Ambrus Balázs",
-      "Ambrus Gábor",
-      "Ambrus József",
-      "Ambrus Tibor",
-      "Ancsel Éva",
-      "Anda Róza",
-      "Andásy József Lajos",
-      "Andersen György",
-      "Andrád Elek",
-      "András Endre",
-      "András Sándor",
-      "Andrássy Béla",
-      "Andrássy Lajos",
-      "Anka János",
-      "Annus József",
-      "Anóka Eszter",
-      "Antal Iván",
-      "Antal Sándor",
-      "Antalffy Endre",
-      "Ányos Pál",
-      "Apáthy Géza",
-      "Apáti Ferenc",
-      "Apáti Miklós",
-      "Apor Elemér",
-      "Apponyi Balázs",
-      "Áprily Lajos",
-      "Aradi József",
-      "Aranka György",
-      "Arany János",
-      "Arany László",
-      "Arányi Jenő",
-      "Aranyi László",
-      "Aranyosy János",
-      "Arató András",
-      "Arató Károly",
-      "Árkosi Barabás Miklós",
-      "Árkosi Ferenczi Kálmán",
-      "Armbruster Kristóf",
-      "Áron ben József",
-      "Árpás Károly",
-      "Artner Teréz",
-      "Árvai György",
-      "Ásguthy Erzsébet",
-      "Asperján György",
-      "Aszlányi Dezső"
-    ],
-    "hu_szinesz": [
-      "Abay Gyula",
-      "Abday Sándor",
-      "Abonyi Géza",
-      "Abonyi Gyula",
-      "Abonyi Tivadar",
-      "Ábrahám István",
-      "Ács János",
-      "Ács Norbert",
-      "Ádám Tamás",
-      "Adányi Alex",
-      "Ádok Zoltán",
-      "Adorjáni Bálint",
-      "Agárdi László",
-      "Agárdy Gábor",
-      "Ágh Aladár",
-      "Ághy Sándor",
-      "Ágoston Péter",
-      "Ajtai Andor György",
-      "Ajtay Andor",
-      "Alapi Nándor",
-      "Albert Gábor",
-      "Albert Péter",
-      "Albisi László",
-      "Alfonzó",
-      "Alföldi Róbert",
-      "Almási Albert",
-      "Almási István",
-      "Almási Sándor",
-      "Almássy Endre",
-      "Alszeghy Kálmán",
-      "Alszeghy Lajos",
-      "Altorjai László Attila",
-      "Ambrus András",
-      "Andai Béla",
-      "Andai Ernő",
-      "Andics Tibor",
-      "Andorai Péter",
-      "Andorffy Péter",
-      "Andrád Elek",
-      "Andrási Márton",
-      "Andrássy Máté",
-      "Anger Zsolt",
-      "Angler Balázs",
-      "Angyal Sándor",
-      "Antal D. Csaba",
-      "Antal Imre",
-      "Antal Nimród",
-      "Apáthi Imre",
-      "Apró Ernő",
-      "Aradi Gerő",
-      "Aradi Imre",
-      "Arany Tamás",
-      "Arányi Dezső",
-      "Aranyossy Gyula",
-      "Arató Ármin",
-      "Arató Máté",
-      "Arday Árpád",
-      "Arday Attila",
-      "Arday János",
-      "Árdeleán László",
-      "Arnau Károly",
-      "Áron László",
-      "Árpa Attila",
-      "Árva János",
-      "Árva László",
-      "Árvai Péter",
-      "Ascher Oszkár",
-      "Asszonyi László",
-      "Áts Gyula",
-      "Avar István",
-      "Avass Attila",
-      "Babicsek Bernát",
-      "Bács Ferenc",
-      "Bács Károly",
-      "Bács Miklós",
-      "Bács Péter",
-      "Bácskai János",
-      "Badár Sándor",
-      "Baghy Gyula",
-      "Bagó Bertalan"
-    ],
-    "alt_eu_fovaros": [
-      "Amszterdam",
-      "Andorra la Vella",
-      "Ankara",
-      "Athén",
-      "Bécs",
-      "Belgrád",
-      "Berlin",
-      "Bern",
-      "Brüsszel",
-      "Budapest",
-      "Bukarest",
-      "Chișinău",
-      "Douglas",
-      "Dublin",
-      "Helsinki",
-      "Kijev",
-      "Koppenhága",
-      "Lisszabon",
-      "Ljubljana",
-      "London",
-      "Luxembourg",
-      "Madrid",
-      "Minszk",
-      "Monaco",
-      "Moszkva",
-      "Nicosia",
-      "Oslo",
-      "Párizs",
-      "Podgorica",
-      "Pozsony",
-      "Pristina",
-      "Reykjavík",
-      "Riga",
-      "Róma",
-      "Saint Helier",
-      "Saint Peter Port",
-      "San Marino",
-      "Stockholm",
-      "Szarajevó",
-      "Szkopje",
-      "Szófia",
-      "Tallinn",
-      "Tirana",
-      "Tiraszpol",
-      "Tórshavn",
-      "Vaduz",
-      "Valletta",
-      "Varsó",
-      "Vilnius",
-      "Zágráb"
-    ],
-    "kviz_kemia": [
-      "Alumínium",
-      "Bizmut",
-      "Gallium",
-      "Indium",
-      "Ólom",
-      "Ón",
-      "Tallium",
-      "Foszfor",
-      "Hidrogén",
-      "Kén",
-      "Nitrogén",
-      "Oxigén",
-      "Szelén",
-      "Antimon",
-      "Arzén",
-      "Asztácium",
-      "Bór",
-      "Germánium",
-      "Livermórium",
-      "Moszkóvium",
-      "Polónium",
-      "Szilícium",
-      "Tellúr",
-      "Tenesszium",
-      "Argon",
-      "Hélium",
-      "Kripton",
-      "Neon",
-      "Oganeszon",
-      "Radon",
-      "Xenon",
-      "Bróm",
-      "Fluor",
-      "Jód",
-      "Klór"
-    ],
-    "jat_nemzeti_park": [
-      "Aggteleki Nemzeti Park",
-      "Balaton-felvidéki Nemzeti Park",
-      "Bükki Nemzeti Park",
-      "Duna–Dráva Nemzeti Park",
-      "Duna–Ipoly Nemzeti Park",
-      "Fertő–Hanság Nemzeti Park",
-      "Hortobágyi Nemzeti Park",
-      "Kiskunsági Nemzeti Park",
-      "Körös–Maros Nemzeti Park",
-      "Őrségi Nemzeti Park",
-      "Bácska",
-      "Bácskai-síkvidék",
-      "Bodrogzug",
-      "Duna–Tisza köze",
-      "Duna–Tisza közi homokhátság",
-      "Hernád-völgy",
-      "Illancs",
-      "Kenyérmező",
-      "Kiskunság",
-      "Matyóföld",
-      "Nagykunság",
-      "Szamoshát",
-      "Szamosköz",
-      "Tiszahát",
-      "Tiszántúl",
-      "Turjánvidék",
-      "Viharsarok"
-    ],
-    "kviz_csata": [
-      "Ajn Dzsálút-i csata",
-      "Akroinoni csata",
-      "Ankarai csata",
-      "Badri csata",
-      "Bagdad ostroma",
-      "Bannockburni csata",
-      "Beneventói csata",
-      "Bilećai csata",
-      "Bouvines-i csata",
-      "Bruggei matutinum",
-      "Casseli csata",
-      "Civitatei csata",
-      "Courtrai-i csata",
-      "Csontmezei csata",
-      "Didgori csata",
-      "Dornachi csata",
-      "Dubravnicai csata",
-      "Első Marica menti csata",
-      "Első olmedói csata",
-      "Eperjesi csata",
-      "Fitjari csata",
-      "Fulfordi csata",
-      "Gázai csata",
-      "Głogów védelme",
-      "Grünwaldi csata",
-      "Hamái csata",
-      "Hastingsi csata",
-      "Hundsfeldi csata",
-      "Jalomica menti csata",
-      "Jarmúki csata",
-      "Kalka menti csata",
-      "Karusei csata",
-      "Kenyérmezei csata",
-      "Korbávmezei csata",
-      "Korenicai csata",
-      "Koźmini csata",
-      "Kulikovói csata",
-      "Legnicai csata",
-      "Lipniți csata",
-      "Második Marica menti csata",
-      "Moldvabányai csata",
-      "Morgarteni csata",
-      "Munkács ostroma",
-      "Nagy-Záb menti csata",
-      "Nándorfehérvár ostroma",
-      "Nándorfehérvári diadal",
-      "Névai csata",
-      "Nihávandi csata",
-      "Ongali csata",
-      "Angamosi csata",
-      "Baçentei csata",
-      "Beresztecskói csata",
-      "Bronkhorstspruiti csata",
-      "Cecorai csata",
-      "Čegari csata",
-      "Chocimi csata",
-      "Custozzai csata",
-      "Csáldiráni csata",
-      "Csanádi támadás",
-      "Dardanelláki csata",
-      "Điện Biên Phủ-i csata",
-      "Dubicai csata",
-      "Erie-tavi csata",
-      "Érsekújvár ostroma",
-      "Eszék ostroma",
-      "Fallúdzsa eleste",
-      "Fönlaki csata",
-      "Gaujai csata",
-      "Genovai tengeri csata",
-      "Goitói csata",
-      "Groix-i csata",
-      "Grozniji csata",
-      "Halhín-goli csata",
-      "Haszan-tavi csata",
-      "Hetényi csata",
-      "Homonnai csata",
-      "Hyères-i csata",
-      "Jartei csata",
-      "Kahlenbergi csata",
-      "Kaiserslauterni csata"
-    ],
-    "hu_bor": [
-      "Balaton-felvidéki borvidék",
-      "Balatonfüred–Csopaki borvidék",
-      "Balaton borrégió",
-      "Bükki borvidék",
-      "Csongrádi borvidék",
-      "Duna borrégió",
-      "Egri borrégió",
-      "Felső-Pannon borrégió",
-      "Etyek–Budai borvidék",
-      "Hegyközségi tanács",
-      "Kunsági borvidék",
-      "Mátrai borvidék",
-      "Mézes fehér",
-      "Móri borvidék",
-      "Pannon borrégió",
-      "Pannonhalmi borvidék",
-      "Somlói borvidék",
-      "Tolnai borvidék",
-      "Zalai borvidék"
-    ],
-    "hu_var_hegy": [
-      "Árpádvár",
-      "Aynard vára",
-      "Bajoni földvár",
-      "Barbakán",
-      "Bátorkő",
-      "Bolondvár",
-      "Bory-vár",
-      "Budai Várnegyed",
-      "Büdy-vár",
-      "Citadella",
-      "Csákánydoroszlói várkastély",
-      "Cseszneki vár",
-      "Csiklingvár",
-      "Csobánc vára",
-      "Csókakő vára",
-      "Csonka-torony",
-      "Csővár vára",
-      "Damásd vára",
-      "Déli védelmi rendszer",
-      "Devecseri vár",
-      "Domahidy-hegy",
-      "Ecsedi vár",
-      "Egervári várkastély",
-      "Egri vár",
-      "Erdődy-kastély",
-      "Essegvár",
-      "Esztergomi vár",
-      "Gara-halom",
-      "Gerencsérvár",
-      "Gesztesi vár",
-      "Gyulai vár",
-      "Hegyesdi vár",
-      "Hölgykő vára",
-      "Ilonavár",
-      "Jakab-hegyi őskori földvár",
-      "Jászberényi palánkvár",
-      "Kállói vár",
-      "Kantavár",
-      "Kemend vára",
-      "Kerekvár",
-      "Kinizsi-vár",
-      "Kisvárdai vár",
-      "Komáromi erődrendszer",
-      "Körmendi várkastély",
-      "Kőszegi vár",
-      "Kula-vár",
-      "Kutyavár",
-      "Márévár",
-      "Margitszigeti érseki vár",
-      "Margitszigeti johannita vár",
-      "Márványkő vára",
-      "Modus Hungaricus",
-      "Mosonmagyaróvári vár",
-      "Neszmélyi vár",
-      "Óbudai királyi vár",
-      "Oroszlánkő vára",
-      "Ozorai Pipó vára",
-      "Ösküi vár",
-      "Pápai vár",
-      "Pécsi vár",
-      "Pécsváradi bencés kolostor",
-      "Püspökvár",
-      "Ráró vára",
-      "Rezi vár",
-      "Salamon-torony",
-      "Salgóvár",
-      "Sárvár",
-      "Sárvári vár",
-      "Sibrik-vár",
-      "Siklósi vár",
-      "Simontornyai vár",
-      "Sípoló-hegy",
-      "Solymári vár",
-      "Somlói vár",
-      "Soproni vár",
-      "Sümegi vár",
-      "Szabolcsi földvár",
-      "Szarvaskő vára"
-    ]
+    "hu_varos": {
+      "1": [
+        "Hajdúdorog",
+        "Dunakeszi",
+        "Balkány",
+        "Gyula",
+        "Balassagyarmat",
+        "Cigánd",
+        "Cegléd",
+        "Hajdúböszörmény"
+      ],
+      "2": [
+        "Budapest",
+        "Gyöngyös",
+        "Balatonfüred",
+        "Encs",
+        "Gyomaendrőd",
+        "Budaörs",
+        "Balatonalmádi",
+        "Csongrád",
+        "Ács",
+        "Elek",
+        "Hajdúszoboszló",
+        "Fót",
+        "Bátonyterenye",
+        "Budakalász",
+        "Csenger",
+        "Izsák",
+        "Ajka",
+        "Dévaványa",
+        "Biharkeresztes",
+        "Battonya"
+      ],
+      "3": [
+        "Berettyóújfalu",
+        "Barcs",
+        "Bátaszék",
+        "Aszód",
+        "Hajdúnánás",
+        "Abaújszántó",
+        "Derecske",
+        "Abádszalók",
+        "Csepreg",
+        "Aba",
+        "Ercsi",
+        "Füzesabony",
+        "Emőd",
+        "Balatonföldvár",
+        "Balatonkenese",
+        "Enying",
+        "Albertirsa",
+        "Dunavarsány",
+        "Hajdúhadház",
+        "Bácsalmás",
+        "Gárdony",
+        "Dunavecse",
+        "Jánoshalma",
+        "Abony",
+        "Gönc",
+        "Edelény",
+        "Felsőzsolca",
+        "Bicske",
+        "Balmazújváros",
+        "Badacsonytomaj",
+        "Füzesgyarmat",
+        "Balatonboglár",
+        "Balatonfűzfő"
+      ],
+      "4": [
+        "Hévíz",
+        "Csorvás",
+        "Beled",
+        "Ibrány",
+        "Borsodnádasd",
+        "Hajdúsámson",
+        "Ajak",
+        "Bélapátfalva",
+        "Baktalórántháza",
+        "Balatonlelle",
+        "Herend",
+        "Alsózsolca"
+      ],
+      "5": [
+        "Dunaharaszti",
+        "Harkány"
+      ],
+      "6": [],
+      "7": []
+    },
+    "hu_folyo_to": {
+      "1": [],
+      "2": [
+        "Rába",
+        "Tisza"
+      ],
+      "3": [
+        "Duna",
+        "Sajó",
+        "Által-ér",
+        "Keleti-főcsatorna",
+        "Zagyva"
+      ],
+      "4": [
+        "Ráckevei-Duna",
+        "Ipoly",
+        "Maros",
+        "Szentendrei-Duna",
+        "Ronyva",
+        "Hortobágy",
+        "Mosoni-Duna"
+      ],
+      "5": [
+        "Dráva",
+        "Zala",
+        "Mágocs-ér",
+        "Szamos",
+        "Kraszna",
+        "Ér",
+        "Karcsa",
+        "Sugovica",
+        "Kerka",
+        "Bódva",
+        "Rábca",
+        "Bodrog",
+        "Sárvíz",
+        "Berettyó",
+        "Marcal",
+        "Gyöngyös",
+        "Túr",
+        "Hernád",
+        "Lendva-patak",
+        "Répce",
+        "Lajta",
+        "Mura",
+        "Kígyós-főcsatorna",
+        "Hortobágy-Berettyó",
+        "Körös-éri-főcsatorna",
+        "Pinka"
+      ],
+      "6": [
+        "Kapos",
+        "Rüdiger-tó",
+        "Fűzvölgyi-csatorna",
+        "Batár-patak",
+        "Kis-Rába",
+        "Séd",
+        "Kösely",
+        "Hajagos-patak",
+        "Cserta"
+      ],
+      "7": [
+        "Felső-Válicka",
+        "Lapincs",
+        "Koppány",
+        "Csigere-patak",
+        "Belső-tó",
+        "Kis-Koppány",
+        "Alsó-Válicka",
+        "Kálló",
+        "Bittva"
+      ]
+    },
+    "hu_iro": {
+      "1": [
+        "Ady Endre",
+        "Babits Mihály",
+        "Balassi Bálint"
+      ],
+      "2": [
+        "Árpás Károly",
+        "Aranka György",
+        "Ágoston Julián Imre"
+      ],
+      "3": [
+        "Arany János",
+        "Áprily Lajos",
+        "Bajtai András"
+      ],
+      "4": [
+        "Alauda József",
+        "Ágh István",
+        "Baka István",
+        "Arany László",
+        "Ányos Pál",
+        "Bajza József",
+        "Adamis Anna",
+        "Ábrányi Emil"
+      ],
+      "5": [
+        "Baghy Gyula",
+        "Balaskó Jenő",
+        "Amade László",
+        "Adorján Boldizsár",
+        "Bakucz József",
+        "Bada Tibor",
+        "András Sándor",
+        "Antalffy Endre",
+        "Amade Antal",
+        "Aczél Géza",
+        "Ancsel Éva",
+        "Antal Iván",
+        "Balajthy József",
+        "Balassa Bálint",
+        "Apáti Ferenc",
+        "Ábrahám Ernő",
+        "Bajzáth György András",
+        "Apáti Miklós",
+        "Andrássy Lajos",
+        "Babik József",
+        "Annus József",
+        "Bacher Simon"
+      ],
+      "6": [
+        "Ambrozovics Dezső",
+        "Ágai Ágnes",
+        "Balás Teofil Ferenc",
+        "Asztalos Sándor",
+        "Ádám János",
+        "Artner Teréz",
+        "Andásy József Lajos",
+        "Ady Mariska",
+        "Ács József",
+        "Babai Ferenc",
+        "Bajza Jenő",
+        "Abet Ádám",
+        "Árvai György",
+        "Andrád Elek",
+        "Arató András",
+        "Ágoston Ernő",
+        "Baicsi János",
+        "Alaksza Ambrus",
+        "Arányi Jenő",
+        "Adami János",
+        "Acsády Károly",
+        "Armbruster Kristóf",
+        "Adorjáni Zoltán"
+      ],
+      "7": [
+        "Antal Sándor",
+        "Ambrózy Ágoston",
+        "Anka János",
+        "Bahil György",
+        "Andrássy Béla",
+        "Abonyi Andor",
+        "Ambrus Tibor",
+        "András Endre",
+        "Aranyosy János",
+        "Apponyi Balázs",
+        "Aczél János",
+        "Áron ben József",
+        "Ákon Ferenc"
+      ]
+    },
+    "hu_szinesz": {
+      "1": [],
+      "2": [
+        "Alföldi Róbert",
+        "Bácskai János"
+      ],
+      "3": [
+        "Avar István",
+        "Balázs Péter",
+        "Bálint András",
+        "Balikó Tamás",
+        "Agárdy Gábor",
+        "Bálint György",
+        "Bakos-Kiss Gábor",
+        "Alfonzó",
+        "Bács Ferenc",
+        "Bajor Imre",
+        "Antal Imre",
+        "Ágoston Péter",
+        "Ajtay Andor",
+        "Andorai Péter",
+        "Anger Zsolt"
+      ],
+      "4": [
+        "Ambrus András",
+        "Bács Károly",
+        "Aradi Imre",
+        "Baj László",
+        "Andics Tibor",
+        "Almási Sándor",
+        "Ascher Oszkár",
+        "Ádám Tamás",
+        "Árva János",
+        "Ács János",
+        "Adorjáni Bálint",
+        "Áron László",
+        "Áts Gyula",
+        "Bagó László",
+        "Bálint Péter",
+        "Ádok Zoltán",
+        "Bakai László",
+        "Árpa Attila",
+        "Antal Nimród",
+        "Andrássy Máté",
+        "Bakay Lajos"
+      ],
+      "5": [
+        "Balázsi Gyula",
+        "Bagó Bertalan",
+        "Badár Sándor",
+        "Aradi Gerő",
+        "Apáthi Imre",
+        "Angyal Sándor",
+        "Árdeleán László",
+        "Ábrahám István",
+        "Bal József",
+        "Almássy Endre",
+        "Bakó László",
+        "Bajomi Nagy György",
+        "Abonyi Tivadar",
+        "Abonyi Géza",
+        "Angler Balázs",
+        "Bálint Ádám",
+        "Bakody József",
+        "Árvai Péter",
+        "Andai Ernő",
+        "Alszeghy Kálmán",
+        "Bálint István",
+        "Alapi Nándor"
+      ],
+      "6": [
+        "Balázs Zoltán",
+        "Balassa Jenő",
+        "Adányi Alex",
+        "Andrási Márton",
+        "Josef von Báky",
+        "Abday Sándor",
+        "Almási István",
+        "Aranyossy Gyula",
+        "Bakonyi István",
+        "Andrád Elek",
+        "Bágyoni Szabó Ödön",
+        "Bács Miklós",
+        "Arnau Károly",
+        "Ághy Sándor"
+      ],
+      "7": [
+        "Andorffy Péter"
+      ]
+    },
+    "hu_bor": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Kunsági borvidék",
+        "Balaton-felvidéki borvidék",
+        "Bükki borvidék",
+        "Etyek–Budai borvidék"
+      ],
+      "5": [
+        "Pannonhalmi borvidék",
+        "Zalai borvidék",
+        "Csongrádi borvidék",
+        "Mátrai borvidék",
+        "Tolnai borvidék"
+      ],
+      "6": [
+        "Balaton borrégió",
+        "Hegyközségi tanács",
+        "Felső-Pannon borrégió",
+        "Pannon borrégió",
+        "Duna borrégió",
+        "Egri borrégió"
+      ],
+      "7": [
+        "Somlói borvidék",
+        "Móri borvidék",
+        "Balatonfüred–Csopaki borvidék",
+        "Mézes fehér"
+      ]
+    },
+    "hu_var_hegy": {
+      "1": [],
+      "2": [
+        "Komáromi erődrendszer"
+      ],
+      "3": [
+        "Gyulai vár",
+        "Budai Várnegyed",
+        "Simontornyai vár",
+        "Citadella"
+      ],
+      "4": [
+        "Solymári vár",
+        "Esztergomi vár",
+        "Pápai vár",
+        "Kinizsi-vár",
+        "Siklósi vár",
+        "Somlói vár",
+        "Aynard vára",
+        "Kőszegi vár",
+        "Cseszneki vár",
+        "Ráró vára",
+        "Rezi vár",
+        "Sárvári vár"
+      ],
+      "5": [
+        "Sümegi vár",
+        "Sibrik-vár",
+        "Csővár vára",
+        "Óbudai királyi vár",
+        "Gesztesi vár",
+        "Modus Hungaricus",
+        "Hegyesdi vár",
+        "Bátorkő",
+        "Egervári várkastély",
+        "Püspökvár",
+        "Csonka-torony",
+        "Sárvár",
+        "Mosonmagyaróvári vár",
+        "Barbakán",
+        "Szabolcsi földvár",
+        "Márévár",
+        "Csókakő vára",
+        "Márványkő vára",
+        "Essegvár",
+        "Soproni vár",
+        "Kisvárdai vár",
+        "Pécsi vár",
+        "Kállói vár",
+        "Pécsváradi bencés kolostor",
+        "Salamon-torony",
+        "Gerencsérvár",
+        "Körmendi várkastély",
+        "Erdődy-kastély",
+        "Hölgykő vára",
+        "Devecseri vár",
+        "Ozorai Pipó vára",
+        "Szarvaskő vára",
+        "Büdy-vár",
+        "Csákánydoroszlói várkastély"
+      ],
+      "6": [
+        "Ecsedi vár",
+        "Oroszlánkő vára",
+        "Kula-vár",
+        "Salgóvár",
+        "Bajoni földvár",
+        "Egri vár",
+        "Sípoló-hegy",
+        "Damásd vára",
+        "Kemend vára",
+        "Árpádvár",
+        "Bory-vár",
+        "Kutyavár",
+        "Gara-halom",
+        "Ilonavár",
+        "Bolondvár"
+      ],
+      "7": [
+        "Csobánc vára",
+        "Neszmélyi vár",
+        "Jakab-hegyi őskori földvár",
+        "Kantavár",
+        "Kerekvár",
+        "Domahidy-hegy",
+        "Margitszigeti érseki vár",
+        "Margitszigeti johannita vár",
+        "Csiklingvár"
+      ]
+    },
+    "hu_kiraly_hadvezer": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Görgei Artúr"
+      ],
+      "5": [
+        "Szent László",
+        "Könyves Kálmán",
+        "Károly Róbert",
+        "Nagy Lajos",
+        "Hunyadi János",
+        "II. Rákóczi Ferenc",
+        "Bethlen Gábor",
+        "Bocskai István"
+      ],
+      "6": [],
+      "7": [
+        "Szent István",
+        "IV. Béla",
+        "Hunyadi Mátyás"
+      ]
+    },
+    "hu_muemlek": {
+      "1": [],
+      "2": [
+        "Hollókő-Ófalu védett falurész",
+        "Pécsi ókeresztény sírkamrák"
+      ],
+      "3": [
+        "Hortobágyi Nemzeti Park",
+        "Aggteleki Nemzeti Park",
+        "Fertő",
+        "Fertő-táj"
+      ],
+      "4": [
+        "Hollókő"
+      ],
+      "5": [
+        "Pannonhalmi Bencés Főapátság",
+        "Pannonhalma",
+        "Hortobágy",
+        "Gloriette"
+      ],
+      "6": [
+        "Tisza-tavi madárrezervátum"
+      ],
+      "7": []
+    },
+    "hu_irodalmi_mu": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "A lélek útja",
+        "Bűn",
+        "Egri csillagok",
+        "A Pál utcai fiúk",
+        "Az aranyember",
+        "Édes Anna",
+        "Ábel a rengetegben",
+        "Sorstalanság",
+        "Utas és holdvilág",
+        "Sátántangó",
+        "Iskola a határon"
+      ],
+      "6": [
+        "Harmonia cælestis",
+        "Holtak Világa – Küzdelem"
+      ],
+      "7": [
+        "Makra",
+        "A kőszívű ember fiai"
+      ]
+    },
+    "hu_hataron_tul": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Kolozsvár"
+      ],
+      "4": [
+        "Marosvásárhely",
+        "Székelyudvarhely",
+        "Kassa"
+      ],
+      "5": [
+        "Nagyvárad",
+        "Brassó",
+        "Csíkszereda",
+        "Sepsiszentgyörgy",
+        "Temesvár",
+        "Arad",
+        "Pozsony",
+        "Szabadka",
+        "Ungvár",
+        "Munkács"
+      ],
+      "6": [],
+      "7": []
+    },
+    "hu_varmegye": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "Baranya",
+        "Bács-Kiskun",
+        "Békés",
+        "Fejér",
+        "Heves",
+        "Somogy",
+        "Tolna",
+        "Vas",
+        "Veszprém",
+        "Zala"
+      ],
+      "6": [],
+      "7": [
+        "Pest",
+        "Nógrád"
+      ]
+    },
+    "hu_sportolo": {
+      "1": [],
+      "2": [
+        "Grosics Gyula",
+        "Hajós Alfréd"
+      ],
+      "3": [
+        "Czibor Zoltán",
+        "Egerszegi Krisztina",
+        "Darnyi Tamás",
+        "Fábián László",
+        "Gyarmati Dezső",
+        "Gerevich Aladár",
+        "Balczó András",
+        "Bozsik József",
+        "Fazekas László",
+        "Biros Péter",
+        "Bene Ferenc",
+        "Csik Ferenc",
+        "Faragó Tamás",
+        "Buzánszky Jenő",
+        "Czene Attila"
+      ],
+      "4": [
+        "Benedek Tibor",
+        "Elek Ilona",
+        "Dalnoki Jenő",
+        "Földi Imre",
+        "Gyarmati Olga",
+        "Fuchs Jenő",
+        "Halassy Olivér",
+        "Halmay Zoltán",
+        "Budai László",
+        "Farkas Péter",
+        "Gerendás György",
+        "Benedek Gábor",
+        "Dömötör Zoltán",
+        "Gyenge Valéria",
+        "Fenyvesi Csaba",
+        "Baczakó Péter",
+        "Csapó Gábor",
+        "Dónusz Éva",
+        "Bolvári Antal",
+        "Berczelly Tibor",
+        "Dömölky Lídia",
+        "Bozsi Mihály",
+        "Ábrahám Attila",
+        "Felkai László",
+        "Csák Ibolya",
+        "Gedővári Imre"
+      ],
+      "5": [
+        "Gábor Tamás",
+        "Csordás Lajos",
+        "Erdős Sándor",
+        "Brandi Jenő",
+        "Boros Ottó",
+        "Ambrus Miklós",
+        "Bárány Árpád",
+        "Bauer Rudolf",
+        "Csermák József",
+        "Csík Tibor",
+        "Ágoston Judit",
+        "Cservenyák Tibor",
+        "Csernai Tibor",
+        "Halasy Gyula",
+        "Barta István",
+        "Fábián Dezső",
+        "Gedó György",
+        "Bodó Andrea",
+        "Berty László",
+        "Bródy György",
+        "Foltán László",
+        "Énekes István",
+        "Gerde Oszkár",
+        "Glykais Gyula",
+        "Garay János",
+        "Gombos Sándor",
+        "Földes Dezső"
+      ],
+      "6": [
+        "Fodor Rajmund",
+        "Delneky Gábor",
+        "Antal Róbert"
+      ],
+      "7": [
+        "Bodnár András",
+        "Bóbis Gyula"
+      ]
+    },
+    "hu_film": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Macskafogó"
+      ],
+      "4": [],
+      "5": [
+        "Indul a bakterház",
+        "Üvegtigris",
+        "Csinibaba",
+        "Kincsem",
+        "Saul fia",
+        "Mephisto",
+        "Szindbád",
+        "Kontroll",
+        "Moszkva tér"
+      ],
+      "6": [
+        "Friss levegő"
+      ],
+      "7": [
+        "A tanú",
+        "Sátántangó"
+      ]
+    },
+    "hu_zene": {
+      "1": [],
+      "2": [
+        "Bergendy-együttes"
+      ],
+      "3": [
+        "Blahalouisiana",
+        "AWS",
+        "Generál",
+        "Gemini",
+        "Echo",
+        "Aurora"
+      ],
+      "4": [
+        "DreamFlow",
+        "Fatal Error",
+        "Belmondo",
+        "Anti Fitness Club",
+        "Gorilla",
+        "Brain Drain",
+        "Avatar",
+        "Fuck Off System",
+        "Doggos",
+        "Color",
+        "Apostol",
+        "East"
+      ],
+      "5": [
+        "Black-Out",
+        "ByTheWay",
+        "A Gátnál",
+        "Dinamit",
+        "Eleven Hold",
+        "Esclin Syndo",
+        "Auraleak",
+        "Extazis",
+        "A Grund – vígszínházi fiúzenekar",
+        "Fürgerókalábak",
+        "Fonográf",
+        "Exotic",
+        "4S Street",
+        "Fekete Pont",
+        "B the First",
+        "Dungaree",
+        "Gerilla",
+        "Gesarol",
+        "De Facto",
+        "Fáraó",
+        "Grizzly Vibrations",
+        "Grand Mexican Warlock",
+        "Hard",
+        "Corvina",
+        "Continoom",
+        "Depresszió",
+        "Gustave Tiger",
+        "Bill és a Box Company"
+      ],
+      "6": [
+        "Extensive",
+        "After Crying",
+        "Dirty Slippers",
+        "Carbovaris",
+        "Alapítvány",
+        "Flash",
+        "Coda",
+        "Dorothy",
+        "Árnyak",
+        "Giliszta",
+        "Boxer",
+        "Fran Palermo",
+        "Carpathia Project",
+        "Beton",
+        "Blues Company",
+        "Deák Bill Blues Band",
+        "Azok a fiúk",
+        "Code Civil",
+        "Feed The Mogul",
+        "Futurama"
+      ],
+      "7": [
+        "Calandra",
+        "Drum & Piano Project",
+        "Dance",
+        "Baby Bone",
+        "Fahrenheit",
+        "Bulldózer",
+        "Elon",
+        "Dirty Dance"
+      ]
+    },
+    "alt_eu_fovaros": {
+      "1": [
+        "Riga",
+        "Belgrád",
+        "Moszkva",
+        "Berlin",
+        "London",
+        "Pozsony",
+        "Helsinki",
+        "Varsó"
+      ],
+      "2": [
+        "Budapest",
+        "Párizs",
+        "Ankara",
+        "Bécs",
+        "Róma",
+        "Brüsszel",
+        "Szarajevó",
+        "Dublin",
+        "Athén",
+        "Lisszabon",
+        "Tallinn",
+        "Stockholm",
+        "Madrid",
+        "Koppenhága",
+        "Vilnius"
+      ],
+      "3": [
+        "Amszterdam",
+        "Valletta",
+        "Ljubljana",
+        "Bern",
+        "Kijev",
+        "Tirana",
+        "Oslo",
+        "Tórshavn",
+        "Szófia",
+        "Reykjavík"
+      ],
+      "4": [
+        "Zágráb",
+        "Bukarest",
+        "Szkopje",
+        "Chișinău",
+        "Luxembourg",
+        "Vaduz",
+        "Podgorica",
+        "Andorra la Vella"
+      ],
+      "5": [
+        "Monaco",
+        "Pristina",
+        "Douglas",
+        "Nicosia",
+        "Saint Peter Port",
+        "San Marino"
+      ],
+      "6": [
+        "Minszk",
+        "Tiraszpol"
+      ],
+      "7": [
+        "Saint Helier"
+      ]
+    },
+    "alt_olasz_varos": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Róma",
+        "Trieszt"
+      ],
+      "5": [
+        "Milánó",
+        "Nápoly",
+        "Torino",
+        "Genova",
+        "Bologna",
+        "Firenze",
+        "Verona",
+        "Bari",
+        "Padova",
+        "Parma",
+        "Modena",
+        "Pisa",
+        "Siena",
+        "Lucca"
+      ],
+      "6": [],
+      "7": [
+        "Palermo",
+        "Velence"
+      ]
+    },
+    "alt_eu_folyo": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Duna",
+        "Rajna"
+      ],
+      "4": [
+        "Ohře",
+        "Weser"
+      ],
+      "5": [
+        "Felső-Rajna",
+        "Naab",
+        "Salzach",
+        "Aulnois",
+        "Elba"
+      ],
+      "6": [
+        "Allier",
+        "Neckar",
+        "Vils",
+        "Mosel",
+        "Warnow",
+        "Majna",
+        "Amper",
+        "Jade",
+        "Havel",
+        "Inn",
+        "Saar",
+        "Altmühl",
+        "Weiße Elster",
+        "Ems",
+        "Odera",
+        "Ruhr",
+        "Lech",
+        "Ardèche",
+        "Alz",
+        "Isar",
+        "Rur",
+        "Alster",
+        "Amstelbach",
+        "Ain",
+        "Adour",
+        "Aube",
+        "Fulda"
+      ],
+      "7": [
+        "Eider",
+        "Aisne",
+        "Lahn",
+        "Aubois",
+        "Spree",
+        "Agout",
+        "Ariège",
+        "Rodach",
+        "Arve",
+        "Andelle",
+        "Baïse",
+        "Aire",
+        "Aveyron",
+        "Arize",
+        "Werra",
+        "Arros",
+        "Bramont",
+        "Boudouyssou",
+        "Aronde",
+        "Alagnon",
+        "Iller",
+        "Alrance",
+        "Bidouze",
+        "Arrats",
+        "Bouchot",
+        "Bradascou",
+        "Auzoue",
+        "Auze",
+        "Aston",
+        "Ambronne",
+        "Arbas",
+        "Blau",
+        "Würm",
+        "Alet",
+        "Avre",
+        "Ady",
+        "Blaise",
+        "Ilz",
+        "Braunau"
+      ]
+    },
+    "alt_vilag_varos": {
+      "1": [],
+      "2": [],
+      "3": [
+        "New York"
+      ],
+      "4": [
+        "Tokió",
+        "Peking",
+        "Bangkok"
+      ],
+      "5": [
+        "Los Angeles",
+        "Chicago",
+        "Oszaka",
+        "Kiotó",
+        "Sanghaj",
+        "Szöul",
+        "Szingapúr",
+        "Kairó",
+        "Sydney",
+        "Melbourne",
+        "Toronto"
+      ],
+      "6": [],
+      "7": []
+    },
+    "alt_tenger_szoros": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "Szoros",
+        "Földközi-tenger",
+        "Adriai-tenger",
+        "Fekete-tenger",
+        "Északi-tenger",
+        "Balti-tenger",
+        "Égei-tenger",
+        "Vörös-tenger",
+        "Gibraltári-szoros",
+        "Boszporusz",
+        "Bering-szoros",
+        "Magellán-szoros"
+      ],
+      "6": [],
+      "7": [
+        "Apolima-szoros",
+        "Hét tenger"
+      ]
+    },
+    "alt_vilagorokseg": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Colosseum",
+        "Mont-Saint-Michel"
+      ],
+      "5": [
+        "Akropolisz",
+        "Alhambra",
+        "Hallstatt",
+        "Stonehenge",
+        "Machu Picchu",
+        "Petra",
+        "Tádzs Mahal"
+      ],
+      "6": [
+        "Versailles"
+      ],
+      "7": [
+        "Pompeji"
+      ]
+    },
+    "alt_eu_hegy_sziget": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Alpok"
+      ],
+      "5": [
+        "Lövész-sziget",
+        "Gyermekek szigete",
+        "Márvány-sziget",
+        "Kárpátok",
+        "Pireneusok",
+        "Appenninek",
+        "Dolomitok",
+        "Szicília",
+        "Korzika",
+        "Kréta",
+        "Izland",
+        "Mallorca",
+        "Rodosz",
+        "Korfu"
+      ],
+      "6": [],
+      "7": [
+        "Kampa sziget",
+        "Tátra",
+        "Szardínia"
+      ]
+    },
+    "alt_afrika_azsia": {
+      "1": [
+        "Izrael",
+        "Törökország",
+        "Uganda",
+        "Oroszország",
+        "India",
+        "Kína",
+        "Grúzia",
+        "Thaiföld",
+        "Nigéria",
+        "Azerbajdzsán",
+        "Japán",
+        "Kongói Demokratikus Köztársaság",
+        "Líbia",
+        "Egyiptom",
+        "Marokkó",
+        "Etiópia",
+        "Dél-afrikai Köztársaság",
+        "Irak",
+        "Tunézia",
+        "Eritrea",
+        "Ciprusi Köztársaság",
+        "Mianmar",
+        "Indonézia",
+        "Ghána"
+      ],
+      "2": [
+        "Elefántcsontpart",
+        "Vietnám",
+        "Jemen",
+        "Szudán",
+        "Algéria",
+        "Szingapúr",
+        "Niger",
+        "Namíbia",
+        "Kambodzsa",
+        "Seychelle-szigetek",
+        "Zambia",
+        "Botswana",
+        "Madagaszkár",
+        "São Tomé és Príncipe",
+        "Egyesült Arab Emírségek",
+        "Dél-Szudán",
+        "Mauritius",
+        "Gambia",
+        "Szomália",
+        "Közép-afrikai Köztársaság",
+        "Sierra Leone",
+        "Szenegál",
+        "Tanzánia",
+        "Mauritánia",
+        "Benin",
+        "Mozambik",
+        "Burkina Faso",
+        "Libéria",
+        "Mali",
+        "Togo",
+        "Kamerun",
+        "Zimbabwe",
+        "Guinea",
+        "Burundi",
+        "Ruanda",
+        "Malawi",
+        "Dzsibuti",
+        "Bissau-Guinea"
+      ],
+      "3": [
+        "Lesotho",
+        "Kuvait",
+        "Gabon",
+        "Afrika országai",
+        "Szváziföld",
+        "Nyugat-Szahara"
+      ],
+      "4": [
+        "Kirgizisztán"
+      ],
+      "5": [
+        "Egyenlítői-Guinea",
+        "Arab államok",
+        "Afrikai országok zászlóinak képtára",
+        "Afrika országainak címerei"
+      ],
+      "6": [
+        "Afrikai országok légierői",
+        "Plaza de soberanía"
+      ],
+      "7": []
+    },
+    "alt_del_amerika": {
+      "1": [
+        "Argentína",
+        "Kuba",
+        "Dominikai Köztársaság",
+        "Venezuela",
+        "Chile",
+        "Bolívia"
+      ],
+      "2": [
+        "Brazília",
+        "Kolumbia",
+        "Ecuador",
+        "Haiti",
+        "Peru",
+        "Guatemala",
+        "Guyana",
+        "Paraguay",
+        "Trinidad és Tobago",
+        "Belize",
+        "Suriname",
+        "Bahama-szigetek",
+        "Barbados",
+        "Honduras",
+        "Saint Lucia"
+      ],
+      "3": [
+        "Uruguay",
+        "Grenada",
+        "Jamaica",
+        "Salvador",
+        "Antigua és Barbuda",
+        "Saint Kitts és Nevis",
+        "Saint Vincent és a Grenadine-szigetek",
+        "Dominikai Közösség"
+      ],
+      "4": [
+        "Panama",
+        "Costa Rica",
+        "Dél-Amerika országai"
+      ],
+      "5": [
+        "Nicaragua",
+        "Holland Királyság"
+      ],
+      "6": [
+        "Dél-amerikai országok zászlóinak képtára"
+      ],
+      "7": []
+    },
+    "alt_hangszer": {
+      "1": [],
+      "2": [
+        "Cselló"
+      ],
+      "3": [
+        "Brácsa"
+      ],
+      "4": [
+        "Háromhúros brácsa",
+        "Vonós hangszerek",
+        "Fidula",
+        "Hegedűoktett"
+      ],
+      "5": [
+        "Hegedű"
+      ],
+      "6": [
+        "Krétai líra",
+        "Arpeggione",
+        "Elektromos hegedű",
+        "Erhu",
+        "Lira da gamba",
+        "Gadulka"
+      ],
+      "7": [
+        "Lira da braccio",
+        "Baryton",
+        "Basszuskohu",
+        "Gudok",
+        "Kohu",
+        "Crwth",
+        "Csunghu",
+        "Kaohu",
+        "Guszle",
+        "Elektromos cselló",
+        "Hardanger fidula",
+        "Kokjú",
+        "Csinghu",
+        "Hegum",
+        "Kemanesz",
+        "Kamándzsa",
+        "Cellone"
+      ]
+    },
+    "alt_automarka": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "Toyota",
+        "Volkswagen",
+        "BMW",
+        "Mercedes-Benz",
+        "Audi",
+        "Ford",
+        "Opel",
+        "Suzuki",
+        "Škoda",
+        "Renault",
+        "Ferrari",
+        "Porsche",
+        "Volvo"
+      ],
+      "6": [
+        "Peugeot"
+      ],
+      "7": []
+    },
+    "jat_nemzeti_park": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "Duna–Tisza közi homokhátság",
+        "Matyóföld",
+        "Kiskunság",
+        "Turjánvidék",
+        "Viharsarok"
+      ],
+      "5": [
+        "Bácska",
+        "Illancs",
+        "Duna–Tisza köze",
+        "Tiszántúl",
+        "Nagykunság",
+        "Bodrogzug",
+        "Duna–Ipoly Nemzeti Park"
+      ],
+      "6": [
+        "Kenyérmező",
+        "Bácskai-síkvidék"
+      ],
+      "7": [
+        "Hernád-völgy",
+        "Szamoshát",
+        "Szamosköz",
+        "Tiszahát",
+        "Duna–Dráva Nemzeti Park",
+        "Őrségi Nemzeti Park",
+        "Kiskunsági Nemzeti Park",
+        "Fertő–Hanság Nemzeti Park",
+        "Körös–Maros Nemzeti Park",
+        "Balaton-felvidéki Nemzeti Park",
+        "Hortobágyi Nemzeti Park",
+        "Aggteleki Nemzeti Park",
+        "Bükki Nemzeti Park"
+      ]
+    },
+    "jat_oscar_film": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "A Keresztapa",
+        "Forrest Gump",
+        "Schindler listája",
+        "Casablanca",
+        "Oppenheimer",
+        "A bárányok hallgatnak",
+        "A víz érintése"
+      ],
+      "6": [],
+      "7": [
+        "Titanic",
+        "Gladiátor",
+        "Élősködők"
+      ]
+    },
+    "jat_sorozat": {
+      "1": [
+        "Drága testek",
+        "Büszkeség és balítélet"
+      ],
+      "2": [],
+      "3": [
+        "One Piece",
+        "The Walking Dead"
+      ],
+      "4": [
+        "Bitz és Bob",
+        "Csűrcsavarosdi",
+        "Az állatok világa"
+      ],
+      "5": [
+        "Zooniverzum – Állati kert!",
+        "Meghökkentő mesék",
+        "Thunderbirds"
+      ],
+      "6": [
+        "Coronation Street",
+        "The Benny Hill Show"
+      ],
+      "7": [
+        "Top of the Pops",
+        "Ősállatok között",
+        "Lilli, a kis boszorkány",
+        "Ötösfogat"
+      ]
+    },
+    "jat_vilagirodalom": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [
+        "Bűn és bűnhődés",
+        "Anna Karenina",
+        "Büszkeség és balítélet",
+        "Száz év magány",
+        "A Mester és Margarita",
+        "Don Quijote"
+      ],
+      "6": [
+        "1984"
+      ],
+      "7": [
+        "Háború és béke",
+        "A nagy Gatsby"
+      ]
+    },
+    "jat_fociklub": {
+      "1": [
+        "Budapest Honvéd FC",
+        "Bradford City AFC",
+        "Békéscsaba 1912 Előre",
+        "Blackburn Rovers FC",
+        "A Bradford City AFC története"
+      ],
+      "2": [
+        "Arsenal FC",
+        "Crawley Town FC",
+        "Barrow AFC",
+        "Crewe Alexandra FC",
+        "Burnley FC",
+        "UD Almería",
+        "RC Celta de Vigo",
+        "Charlton Athletic FC",
+        "Atlético de Madrid",
+        "Deportivo Alavés"
+      ],
+      "3": [
+        "CD Badajoz",
+        "Cheltenham Town FC",
+        "Aston Villa FC",
+        "Crystal Palace FC",
+        "Barakaldo CF",
+        "Córdoba CF",
+        "CD Alcoyano",
+        "Birmingham City FC",
+        "Atlético de Madrid B",
+        "CP Cacereño",
+        "Arenas Club de Getxo",
+        "CD Baskonia",
+        "Burgos CF",
+        "Bristol City FC",
+        "CD Atlético Baleares",
+        "Brentford FC",
+        "Caudal Deportivo",
+        "Algeciras CF",
+        "Blackpool FC",
+        "CD Constancia",
+        "UD Alzira",
+        "Cartagena FC",
+        "Brighton & Hove Albion FC"
+      ],
+      "4": [
+        "Arosa SC",
+        "BKV Előre SC",
+        "SD Amorebieta",
+        "AFC Bournemouth",
+        "Barnsley FC",
+        "Albacete Balompié",
+        "Bury FC",
+        "Atlético Malagueño",
+        "SD Beasain",
+        "Cádiz CF",
+        "Bristol Rovers FC",
+        "CD Castellón",
+        "Burjassot CF"
+      ],
+      "5": [
+        "Chelsea FC",
+        "Chesterfield FC",
+        "Amurrio Club",
+        "Colchester United FC",
+        "Budapesti TC",
+        "Carlisle United FC",
+        "Clapton CFC",
+        "Barcsi SC",
+        "Alicante CF",
+        "AFC Wimbledon",
+        "Burton Albion FC",
+        "Bishop’s Stortford FC"
+      ],
+      "6": [
+        "Chester FC",
+        "Boston United FC",
+        "Darlington FC",
+        "Accrington Stanley FC",
+        "Bath City FC",
+        "Cambridge United FC",
+        "Aldershot Town FC",
+        "Dagenham & Redbridge FC",
+        "Baktalórántháza VSE"
+      ],
+      "7": [
+        "Coventry City FC",
+        "Bolton Wanderers FC",
+        "CD Aurrerá de Vitoria"
+      ]
+    },
+    "jat_videojatek": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Grand Theft Auto V"
+      ],
+      "4": [
+        "Mobiltelefon-játékok"
+      ],
+      "5": [
+        "Minecraft",
+        "The Witcher 3",
+        "Red Dead Redemption 2",
+        "Cyberpunk 2077",
+        "Elden Ring",
+        "Skyrim",
+        "Portal 2",
+        "Tetris"
+      ],
+      "6": [
+        "Videójáték",
+        "Half-Life 2",
+        "Poppy Playtime"
+      ],
+      "7": []
+    },
+    "jat_tarsas": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Hanabi",
+        "Carcassonne"
+      ],
+      "4": [
+        "Catan telepesei",
+        "Unmatched",
+        "LÜK",
+        "Columbia Games"
+      ],
+      "5": [
+        "Tantrix",
+        "Doom: A Társasjáték",
+        "Smash or pass?",
+        "Lúd-játék"
+      ],
+      "6": [
+        "Spiel des Jahres",
+        "Ticket to Ride"
+      ],
+      "7": [
+        "A Mars terraformálása",
+        "Fedőnevek",
+        "Kérdés-játék",
+        "Pandemic"
+      ]
+    },
+    "kviz_kemia": {
+      "1": [
+        "Oxigén",
+        "Hidrogén",
+        "Bór",
+        "Klór",
+        "Nitrogén"
+      ],
+      "2": [
+        "Bróm",
+        "Xenon"
+      ],
+      "3": [
+        "Neon",
+        "Gallium",
+        "Jód",
+        "Arzén"
+      ],
+      "4": [
+        "Antimon",
+        "Bizmut",
+        "Alumínium",
+        "Oganeszon",
+        "Szilícium",
+        "Foszfor",
+        "Ólom",
+        "Polónium",
+        "Szelén",
+        "Kén"
+      ],
+      "5": [
+        "Argon",
+        "Ón",
+        "Radon",
+        "Tenesszium",
+        "Livermórium"
+      ],
+      "6": [
+        "Fluor",
+        "Hélium",
+        "Tellúr",
+        "Tallium",
+        "Moszkóvium",
+        "Kripton",
+        "Indium",
+        "Asztácium"
+      ],
+      "7": [
+        "Germánium"
+      ]
+    },
+    "kviz_csata": {
+      "1": [],
+      "2": [
+        "Nándorfehérvári diadal",
+        "Grünwaldi csata",
+        "Jalomica menti csata"
+      ],
+      "3": [
+        "Kenyérmezei csata",
+        "Kahlenbergi csata",
+        "Civitatei csata",
+        "Courtrai-i csata",
+        "Bannockburni csata",
+        "Kulikovói csata",
+        "Érsekújvár ostroma"
+      ],
+      "4": [
+        "Halhín-goli csata",
+        "Nándorfehérvár ostroma",
+        "Kanizsa ostroma",
+        "Hyères-i csata",
+        "Kalka menti csata",
+        "Kircholmi csata",
+        "Gázai csata",
+        "Moldvabányai csata",
+        "Fulfordi csata",
+        "Điện Biên Phủ-i csata",
+        "Eszék ostroma",
+        "Hastingsi csata",
+        "Morgarteni csata",
+        "Munkács ostroma",
+        "Bouvines-i csata",
+        "Koźmini csata",
+        "Königgrätzi csata",
+        "Bruggei matutinum",
+        "Beneventói csata",
+        "Grozniji csata",
+        "Dornachi csata",
+        "Ajn Dzsálút-i csata",
+        "Legnicai csata"
+      ],
+      "5": [
+        "Csáldiráni csata",
+        "Didgori csata",
+        "Bagdad ostroma",
+        "Első Marica menti csata",
+        "Genovai tengeri csata",
+        "Klusinói csata",
+        "Chocimi csata",
+        "Névai csata",
+        "Jarmúki csata",
+        "Ongali csata",
+        "Ankarai csata",
+        "Csontmezei csata",
+        "Badri csata",
+        "Nihávandi csata",
+        "Második Marica menti csata"
+      ],
+      "6": [
+        "Lepantói csata",
+        "Eperjesi csata",
+        "Dubicai csata",
+        "Lipniți csata",
+        "Csanádi támadás",
+        "Cecorai csata",
+        "Nagy-Záb menti csata",
+        "Kokkenhauseni csata",
+        "Karusei csata",
+        "Głogów védelme",
+        "Casseli csata",
+        "Korbávmezei csata",
+        "Fönlaki csata",
+        "Homonnai csata",
+        "Gaujai csata",
+        "Baçentei csata",
+        "Bilećai csata"
+      ],
+      "7": [
+        "Kamienec ostroma",
+        "Beresztecskói csata",
+        "Korenicai csata",
+        "Hamái csata",
+        "Akroinoni csata",
+        "Fitjari csata",
+        "Első olmedói csata",
+        "Dubravnicai csata",
+        "Hundsfeldi csata",
+        "Jartei csata"
+      ]
+    },
+    "kviz_birodalom": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Osztrák–Magyar Monarchia"
+      ],
+      "4": [
+        "Római Birodalom",
+        "Oszmán Birodalom"
+      ],
+      "5": [
+        "Bizánci Birodalom",
+        "Mongol Birodalom",
+        "Perzsa Birodalom",
+        "Inka Birodalom",
+        "Azték Birodalom",
+        "Asszíria",
+        "Karthágó"
+      ],
+      "6": [],
+      "7": []
+    },
+    "kviz_urkutatas": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Voyager–1"
+      ],
+      "4": [
+        "Neil Armstrong"
+      ],
+      "5": [
+        "Bracewell-szonda",
+        "Rakétaindítások a Hold felszínéről",
+        "Apollo–11",
+        "Voyager–2",
+        "Cassini",
+        "New Horizons",
+        "James Webb",
+        "Farkas Bertalan",
+        "Jurij Gagarin",
+        "Szputnyik–1"
+      ],
+      "6": [
+        "Egységekkel felszerelt űrszonda",
+        "Űrszonda",
+        "Mesterséges bolygó",
+        "JIMO"
+      ],
+      "7": [
+        "Neumann-szonda",
+        "Hubble"
+      ]
+    },
+    "kviz_felfedezo": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Kolumbusz Kristóf"
+      ],
+      "4": [
+        "Vasco da Gama"
+      ],
+      "5": [
+        "Marco Polo",
+        "Magellán",
+        "James Cook",
+        "Roald Amundsen",
+        "Hernán Cortés",
+        "Kőrösi Csoma Sándor",
+        "Vámbéry Ármin",
+        "Almásy László"
+      ],
+      "6": [],
+      "7": []
+    },
+    "kviz_filozofus": {
+      "1": [],
+      "2": [
+        "Alexandriai Hüpatia",
+        "Eckhart mester",
+        "Rudolf Carnap",
+        "Albertus Magnus"
+      ],
+      "3": [
+        "Athéni Ariszteidész",
+        "Jakob Böhme"
+      ],
+      "4": [
+        "Johann Gottlieb Fichte",
+        "Gustav Fechner",
+        "Hannah Arendt",
+        "Walter Benjamin",
+        "Franz Baader",
+        "Andreas Böhm",
+        "Ludwig Andreas Feuerbach"
+      ],
+      "5": [
+        "Friedrich Engels",
+        "Aiszara",
+        "Galénosz",
+        "Johann Heinrich Alsted",
+        "Theodor Adorno",
+        "Wilhelm Dilthey",
+        "Karl-Otto Apel",
+        "Ernst Cassirer",
+        "Libaniosz",
+        "A hét bölcs",
+        "Ingetraut Dahlberg",
+        "Bruno Bauer",
+        "Christoph Gottfried Bardili",
+        "Areszasz",
+        "Hannes Böhringer",
+        "Hippodámosz",
+        "Ernst Bloch"
+      ],
+      "6": [
+        "Karneadész",
+        "Johann Eduard Erdmann",
+        "Franz Brentano",
+        "Gottfried Achenwall",
+        "Rudolf Christoph Eucken",
+        "Arisztipposz",
+        "Kuno Fischer",
+        "Kelszosz",
+        "Hérakleidész Lembosz",
+        "Johann von Delling",
+        "Georg Friedrich Daumer",
+        "Biasz",
+        "Aeneszidémosz",
+        "Annikerisz",
+        "Aszkalóni Antiokhosz",
+        "Hermann Cohen",
+        "Laküdész",
+        "Lampszakoszi Sztratón",
+        "Damón és Phütiasz",
+        "Kritón",
+        "Lazarus Bendavid",
+        "Gabriel Biel",
+        "Éliszi Hippiasz"
+      ],
+      "7": [
+        "Alexander Gottlieb Baumgarten",
+        "Aphrodisziaszi Alexandrosz",
+        "Ammóniosz",
+        "Thomas Abbt",
+        "Krantór",
+        "Erich Adickes",
+        "Kratülosz",
+        "Kürénéi Hégésziasz",
+        "Kratipposz",
+        "Tarentumi Lüszisz",
+        "Ikkosz",
+        "Caius Blossius",
+        "Anaxarkhosz",
+        "Licinius Damasippus",
+        "Julius Polyaenus",
+        "Diodórosz Kronosz",
+        "Anaxilaosz",
+        "Kallisztratosz",
+        "Diphilosz",
+        "Arisztosz",
+        "Ekphantosz",
+        "Hégészinosz"
+      ]
+    },
+    "kviz_nobel": {
+      "1": [],
+      "2": [
+        "Bob Dylan",
+        "André Gide",
+        "Samuel Beckett",
+        "Albert Camus"
+      ],
+      "3": [
+        "Winston Churchill",
+        "William Faulkner",
+        "Anatole France",
+        "Nadine Gordimer",
+        "Gabriel García Márquez"
+      ],
+      "4": [
+        "T. S. Eliot",
+        "Elias Canetti",
+        "John Galsworthy",
+        "John Maxwell Coetzee",
+        "Pearl S. Buck",
+        "Anne Carson",
+        "Ivan Alekszejevics Bunyin",
+        "Vicente Aleixandre",
+        "Ivo Andrić",
+        "Dario Fo",
+        "Jacinto Benavente"
+      ],
+      "5": [
+        "Sámuel Joszef Ágnon",
+        "Henri Bergson",
+        "Miguel Ángel Asturias",
+        "Bjørnstjerne Bjørnson",
+        "Szvjatlana Aljakszandravna Alekszievics",
+        "José Echegaray y Eizaguirre",
+        "Joszif Alekszandrovics Brodszkij",
+        "Camilo José Cela",
+        "Grazia Deledda",
+        "Louise Glück",
+        "Saul Bellow",
+        "Giosuè Carducci"
+      ],
+      "6": [
+        "William Golding",
+        "Heinrich Böll",
+        "Rudolf Christoph Eucken",
+        "Karl Adolph Gjellerup",
+        "Annie Ernaux",
+        "Claude Simon"
+      ],
+      "7": [
+        "Odiszéasz Elítisz"
+      ]
+    },
+    "kviz_festo": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [
+        "M S mester",
+        "Julian Fałat",
+        "Aleksander Gierymski",
+        "Valentyin Alekszandrovics Szerov"
+      ],
+      "5": [
+        "Gregorius",
+        "Mary Cassatt",
+        "Luis de Morales",
+        "Lovis Corinth",
+        "Jozef Teodor Mousson",
+        "Władysław Podkowiński",
+        "Konrad Witz",
+        "Diószeghy László"
+      ],
+      "6": [
+        "Harriet Backer",
+        "Ștefan Luchian",
+        "Vlaho Bukovac",
+        "Rihard Jakopič",
+        "Nazmi Ziya Güran",
+        "Ivan Grohar",
+        "Hoca Ali Rıza",
+        "Ion Andreescu",
+        "Deák Nándor",
+        "Ramón Pichot",
+        "Wanyek Tivadar",
+        "Antonín Slavíček",
+        "James McNeill Whistler"
+      ],
+      "7": [
+        "Nicholas Hilliard",
+        "Alfred Sisley",
+        "Hüseyin Avni Lifij",
+        "Olga Wisinger-Florian"
+      ]
+    },
+    "kviz_zeneszerzo": {
+      "1": [],
+      "2": [
+        "Auer Lipót",
+        "Ludwig van Beethoven",
+        "Aggházy Károly",
+        "Max Bruch",
+        "Ábrahám Pál"
+      ],
+      "3": [
+        "Antalffy-Zsiross Dezső",
+        "Carl Philipp Emanuel Bach",
+        "Johann Christian Bach"
+      ],
+      "4": [
+        "Johann Sebastian Bach",
+        "Johannes Brahms",
+        "Philipp Allfeld",
+        "Ábrányi Kornél",
+        "Ág Tibor"
+      ],
+      "5": [
+        "Andorka Péter",
+        "Ács Enikő",
+        "Karl Allmendinger",
+        "Theodor Adorno",
+        "Christoph Brüx",
+        "Bágya András",
+        "Ábrányi Emil",
+        "Ács Dominika",
+        "Allaga Géza",
+        "Adler György",
+        "Bachó István",
+        "Klaus Badelt",
+        "Ákom Lajos",
+        "Angyal László",
+        "Arnold György",
+        "Adler Tibor"
+      ],
+      "6": [
+        "Franz Abt",
+        "Árvai György",
+        "Aldobolyi Nagy György",
+        "Antos Kálmán",
+        "Johann Michael Bach III",
+        "Amtmann Prosper",
+        "Anhalt István",
+        "Anda Géza",
+        "Alle Farben",
+        "Arma Paul",
+        "Carl Friedrich Abel",
+        "Wilhelm Friedemann Bach",
+        "Au Alajos",
+        "Leopold August Abel",
+        "Johann Bach",
+        "Adorján Jenő",
+        "Adler Vince",
+        "Johann Ernst Bach II",
+        "Johann Nepomuk Ahle",
+        "Bachrich Zsigmond",
+        "Wilhelm Friedrich Ernst Bach",
+        "Dieter Acker",
+        "Johann Ludwig Bach",
+        "Adelburg Ágost",
+        "Adler Ignác",
+        "Amadé Tádé"
+      ],
+      "7": [
+        "Ádám Jenő",
+        "András Béla",
+        "Arató István",
+        "Johann Michael Bach I",
+        "Johann Christoph Friedrich Bach",
+        "Johann Bernhard Bach I",
+        "Heinrich Bach I",
+        "Georg Böhm",
+        "Johann Philipp Bach",
+        "Johann Elias Bach",
+        "Christoph Bach",
+        "Johann Bernhard Bach II",
+        "Johann Lorenz Bach",
+        "Johann Georg Bach I",
+        "Jakob Adlung",
+        "Johann Christoph Bach III",
+        "Johann Christoph Bach I",
+        "Johann Aegidius Bach",
+        "Martin Agricola",
+        "Johan Agrell"
+      ]
+    },
+    "kviz_egitest": {
+      "1": [],
+      "2": [],
+      "3": [
+        "Csillag"
+      ],
+      "4": [
+        "Capella",
+        "Betelgeuze",
+        "Fehér törpe",
+        "Canopus",
+        "Gamma Crucis",
+        "Antares",
+        "Achernar",
+        "Aldebaran"
+      ],
+      "5": [
+        "Béta Centauri",
+        "Béta Crucis",
+        "Castor",
+        "DH Microscopii",
+        "Gliese 710",
+        "Kepler-11",
+        "Fekete törpe",
+        "Barnard-csillag",
+        "Altair"
+      ],
+      "6": [
+        "Arcturus",
+        "Alpheratz",
+        "HD 269810",
+        "HD 93129A",
+        "Delta Canis Majoris",
+        "Albireo",
+        "51 Pegasi",
+        "AE Aurigae",
+        "Hiperóriás",
+        "Epszilon Eridani",
+        "HE 1523-0901",
+        "HD 7977",
+        "HD 283271",
+        "6 Cassiopeiae"
+      ],
+      "7": [
+        "Csillagkatalógus",
+        "Népi csillagnevek",
+        "Állócsillag",
+        "HD 10180",
+        "Gliese 581",
+        "Alfa Pegasi",
+        "Báriumcsillag",
+        "Calvera"
+      ]
+    }
   },
+  "dynamicTopics": [
+    {
+      "id": "wiki_hu_olimpikon",
+      "group": "magyarorszag",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "Magyar olimpiai bajnok",
+      "hint": "📚 Wikipédia-téma: bármely magyar nyári vagy téli olimpiai aranyérmes sportoló",
+      "wikiHints": [
+        "magyar olimpiai bajnok",
+        "olimpiai bajnok",
+        "magyar sportolo",
+        "uszo",
+        "vivo",
+        "kajak",
+        "vizilabdazo",
+        "tornasz",
+        "birkozo"
+      ],
+      "enWikiHints": [],
+      "tiers": {
+        "1": "Egerszegi Krisztina|Hosszú Katinka|Milák Kristóf|Papp László|Gerevich Aladár|Hajós Alfréd",
+        "2": "Darnyi Tamás|Kovács Katalin|Janics Natasa|Gyurta Dániel|Szilágyi Áron|Keleti Ágnes|Kárpáti Rudolf",
+        "3": "Kozák Danuta|Kammerer Zoltán|Storcz Botond|Balczó András|Németh Miklós|Kulcsár Győző|Kovács Pál|Bárány István|Csik Ferenc|Gyarmati Dezső|Biros Péter|Bene Ferenc|Faragó Tamás|Buzánszky Jenő",
+        "4": "Fenyvesi Csaba|Rejtő Ildikó|Tordasi Ildikó|Nagy Tímea|Szász Emese|Kovács Antal|Varga Zoltán|Magyar Zoltán|Borkai Zsolt|Ónodi Henrietta|Benedek Tibor|Dalnoki Jenő|Fuchs Jenő|Halassy Olivér|Halmay Zoltán|Budai László|Farkas Péter|Dömötör Zoltán|Gyenge Valéria|Bolvári Antal|Berczelly Tibor|Dömölky Lídia|Bozsi Mihály|Ábrahám Attila",
+        "5": "Berki Krisztián|Pars Krisztián|Risztov Éva|Vajda Attila|Kőbán Rita|Szabó Bence|Nébald György|Gedó György|Török Ferenc|Török Gyula|Csordás Lajos|Brandi Jenő|Boros Ottó|Ambrus Miklós|Bauer Rudolf|Csermák József|Csík Tibor|Ágoston Judit|Csernai Tibor|Halasy Gyula|Barta István|Fábián Dezső|Harangi Imre|Hazai Kálmán|Berty László|Bródy György|Énekes István|Glykais Gyula|Gombos Sándor|Földes Dezső",
+        "6": "Liu Shaolin Sándor|Liu Shaoang|Burján Csaba|Knoch Viktor|Lőrincz Tamás|Tótka Sándor|Kopasz Bálint|Rasovszky Kristóf|Kós Hubert|Márton Viviana|Fodor Rajmund|Delneky Gábor|Antal Róbert",
+        "7": "Kabos Endre|Petschauer Attila|Rády József|Fülöp Mihály|Elek Ilona|Csák Ibolya|Bozsik József|Grosics Gyula|Hidegkuti Nándor|Kocsis Sándor|Czibor Zoltán|Sándor Károly|Zombori Ödön|Lőrincz Márton|Kárpáti Károly|Hódos Imre|Kozma István|Bodnár András|Bóbis Gyula|Cservenyák Tibor"
+      },
+      "aliases": {
+        "egerszegi": "Egerszegi Krisztina",
+        "hosszu": "Hosszú Katinka",
+        "milak": "Milák Kristóf",
+        "gerevich": "Gerevich Aladár",
+        "szilagyi aron": "Szilágyi Áron",
+        "kopasz": "Kopasz Bálint"
+      }
+    },
+    {
+      "id": "wiki_hu_19sz_iro",
+      "group": "magyarorszag",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "XIX. századi magyar író vagy költő",
+      "hint": "📚 Wikipédia-téma: a magyar reformkor és a 19. század neves költője vagy írója",
+      "wikiHints": [
+        "magyar kolto",
+        "magyar iro",
+        "19. szazadi magyar",
+        "irodalom",
+        "regenyiro",
+        "dramairo"
+      ],
+      "enWikiHints": [],
+      "tiers": {
+        "1": "Petőfi Sándor|Arany János|Jókai Mór|Vörösmarty Mihály|Kölcsey Ferenc",
+        "2": "Mikszáth Kálmán|Madách Imre|Katona József|Berzsenyi Dániel|Bajza József|Toldy Ferenc",
+        "3": "Vajda János|Tompa Mihály|Reviczky Gyula|Komjáthy Jenő|Eötvös József|Kemény Zsigmond|Csiky Gergely",
+        "4": "Garay János|Czuczor Gergely|Fáy András|Jósika Miklós|Kisfaludy Károly|Kisfaludy Sándor|Vachott Sándor|Szigligeti Ede",
+        "5": "Pálffy Albert|Vas Gereben|Gáspár János|Liszkay József|Tóth Kálmán|Szász Károly|Gyulai Pál|Lévay József|Arany László",
+        "6": "Petelei István|Gojdu Elek|Szana Tamás|Baksay Sándor|Kuthy Lajos|Nagy Ignác|Petrichevich Horváth Lázár|Czakó Zsigmond|Obernyik Károly",
+        "7": "Sárosy Gyula|Kertbeny Károly|Kriza János|Erdélyi János|Tárkányi Béla|Riedl Frigyes|Beöthy Zsolt|Kőváry László|Kazinczy Gábor|Gaal József"
+      },
+      "aliases": {
+        "petofi": "Petőfi Sándor",
+        "arany": "Arany János",
+        "jokai": "Jókai Mór",
+        "vorosmarty": "Vörösmarty Mihály",
+        "kolcsey": "Kölcsey Ferenc",
+        "mikszath": "Mikszáth Kálmán",
+        "madach": "Madách Imre"
+      }
+    },
+    {
+      "id": "wiki_hu_feltalalo_tudos",
+      "group": "magyarorszag",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "Magyar tudós, feltaláló vagy Nobel-díjas",
+      "hint": "📚 Wikipédia-téma: magyar származású kutató, matematikus, orvos vagy feltaláló",
+      "wikiHints": [
+        "magyar feltalalo",
+        "magyar fizikus",
+        "magyar kemikus",
+        "magyar matematikus",
+        "magyar mernok",
+        "magyar orvos",
+        "nobel-dijas"
+      ],
+      "enWikiHints": [],
+      "tiers": {
+        "1": "Semmelweis Ignác|Szent-Györgyi Albert|Rubik Ernő|Neumann János|Teller Ede|Bíró László József",
+        "2": "Jedlik Ányos|Puskás Tivadar|Karikó Katalin|Krausz Ferenc|Szilárd Leó|Wigner Jenő|Bolyai János",
+        "3": "Eötvös Loránd|Kandó Kálmán|Bánki Donát|Csonka János|Gábor Dénes|Oláh György|Békésy György|Harsányi János",
+        "4": "Irinyi János|Déri Miksa|Bláthy Ottó Titusz|Zipernowsky Károly|Galamb József|Asbóth Oszkár|Fonó Albert|Kármán Tódor|Erdős Pál|Holakovszky László|Csorba György|Haggenmacher Károly|Bermann Miksa|Huszár Viktor|Huták Antal|Farbaky István|Feszty Adolf|Frommer Rudolf|Ferenczy Károly|Ganz Ábrahám|Batthyány Tódor|Huszty Dénes|Dulovits Jenő",
+        "5": "Bolyai Farkas|Kempelen Farkas|Hell József Károly|Segner János András|Riesz Frigyes|Fejér Lipót|Haar Alfréd|Lovász László|Szemerédi Endre|Gestetner Dávid|Hanaman Ferenc|Bucsánszki Csaba|Adorján János|Dán Klára|Goldmark Péter Károly|Gróf Béla|Heller László|Bejczy Antal|Horváth Csaba|Glück Tibor|Csefkó Pál Tamás|Bors Károly|Földi Tivadar|Forgó László",
+        "6": "Bay Zoltán|Simonyi Károly|Telkes Mária|Pavlics Ferenc|Richter Gedeon|Bródy Imre|Mihály Dénes|Tihanyi Kálmán|Polányi Mihály|Csicsátka Antal|Gömöry Pál|Czimeg János|Doktorics Benő|Braun Paula|Grossmann Ignác|Horváth József|Chudy József|Bernhard Antal|Hell Máté Kornél|Halász Pál|Hatházi Dániel",
+        "7": "Pattantyús-Ábrahám Géza|Rátz László|Kőnig Gyula|Rédei László|Turán Pál|Rényi Alfréd|Marx György|Lánczos Kornél|Szentágothai János|Korányi Sándor|Hidvégi Máté|Bodor Péter|Born Gyula|Enyedi Sámuel"
+      },
+      "aliases": {
+        "semmelweis": "Semmelweis Ignác",
+        "rubik": "Rubik Ernő",
+        "neumann": "Neumann János",
+        "teller": "Teller Ede",
+        "jedlik": "Jedlik Ányos",
+        "kariko": "Karikó Katalin",
+        "krausz": "Krausz Ferenc",
+        "erdos": "Erdős Pál"
+      }
+    },
+    {
+      "id": "wiki_hu_kastely_var",
+      "group": "magyarorszag",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Magyarországi vár, kastély vagy apátság",
+      "hint": "📚 Wikipédia-téma: hazai főúri kastély, középkori vár vagy bencés/ciszterci apátság",
+      "wikiHints": [
+        "magyarorszag kastelyai",
+        "magyarorszag varai",
+        "apatsag",
+        "kastely",
+        "var",
+        "kolostor",
+        "muemlek"
+      ],
+      "enWikiHints": [],
+      "tiers": {
+        "1": "Budavári Palota|Egri vár|Pannonhalmi Főapátság|Esztergomi vár|Gödöllői Királyi Kastély",
+        "2": "Visegrádi fellegvár|Diósgyőri vár|Festetics-kastély|Eszterházy-kastély|Tihanyi apátság|Sümegi vár|Komáromi erődrendszer",
+        "3": "Boldogkő vára|Füzéri vár|Sárospataki vár|Szigetvári vár|Kőszegi vár|Gyulai vár|Brunszvik-kastély|Bory-vár|Budai Várnegyed|Citadella",
+        "4": "Cseszneki vár|Hollókői vár|Siklósi vár|Sárvári vár|Tata vára|Nádasdy-kastély|Wenckheim-kastély|Károlyi-kastély|Jáki apátság|Kinizsi-vár|Aynard vára|Jászberényi palánkvár",
+        "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Csővár vára|Gesztesi vár|Hegyesdi vár|Bátorkő|Egervári várkastély|Barbakán|Csókakő vára|Essegvár|Kisvárdai vár|Kállói vár|Gerencsérvár|Körmendi várkastély|Erdődy-kastély|Hölgykő vára|Devecseri vár|Büdy-vár|Csákánydoroszlói várkastély",
+        "6": "Simontornyai vár|Nógrádi vár|Szádvár|Márévár|Csobánc vára|Szigligeti vár|Forgách-kastély|Andrássy-kastély|Almássy-kastély|L’Huillier–Coburg-kastély|Ecsedi vár|Kula-vár|Bajoni földvár|Déli védelmi rendszer|Damásd vára|Kemend vára|Árpádvár|Kutyavár|Gara-halom|Ilonavár|Bolondvár",
+        "7": "Dégi Festetics-kastély|Tóalmási Andrássy-kastély|Fehérvárcsurgói Károlyi-kastély|Szabadkígyósi Wenckheim-kastély|Pákozd|Bánffy-kastély|Kőszegvár|Várgesztesi vár|Vitányvár|Ozorai várkastély|Nemzeti Kastélyprogram és Nemzeti Várprogram|Csonka-torony|Jakab-hegyi őskori földvár|Kantavár|Kerekvár|Domahidy-hegy|Csiklingvár"
+      },
+      "aliases": {
+        "godolloi kastely": "Gödöllői Királyi Kastély",
+        "fertodi kastely": "Eszterházy-kastély",
+        "keszthelyi kastely": "Festetics-kastély",
+        "tihany": "Tihanyi apátság",
+        "pannonhalma": "Pannonhalmi Főapátság"
+      }
+    },
+    {
+      "id": "wiki_unesco_eu",
+      "group": "altalanos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "UNESCO világörökségi helyszín Európában",
+      "hint": "📚 Wikipédia-téma: európai műemlék, történelmi városközpont vagy természeti világörökség",
+      "wikiHints": [
+        "vilagorokseg",
+        "unesco",
+        "europai",
+        "muemlek",
+        "varoskozpont",
+        "katedralis",
+        "nemzeti park"
+      ],
+      "enWikiHints": [
+        "world heritage site",
+        "unesco",
+        "historic centre",
+        "cathedral",
+        "palace"
+      ],
+      "tiers": {
+        "1": "Akropolisz|Colosseum|Eiffel-torony|Versailles|Sagrada Família|Pompeji|Velence",
+        "2": "Alhambra|Stonehenge|Dubrovnik|Prága|Krakkó|Auschwitz|Hallstatt|Schönbrunn|Pisa",
+        "3": "Mont-Saint-Michel|Notre-Dame|Kölni dóm|Tower of London|Firenze|Róma|Toledo|Delphi|Kappadókia",
+        "4": "Carcassonne|Pont du Gard|Segovia|Sintra|Plitvice|Kotor|Meteora|Knósszosz|Mükéné|Pannonhalmi Főapátság|Hollókő",
+        "5": "Český Krumlov|Kutná Hora|Szepesi vár|Wieliczka|Aacheni dóm|Bamberg|Quedlinburg|Wartburg|Santiago de Compostela|Bath",
+        "6": "Brú na Bóinne|Newgrange|Skara Brae|Évora|Chambord|Fontainebleau|Speyeri dóm|Telč|Ohrid|Rila kolostor|Hortobágy",
+        "7": "Völklingeni vasmű|Zollverein|Dortmundi|Kroměříž|Lednice|Třebíč|Sighişoara|Segesvár|Kizsi|Szolovki|Struve földmérő vonal|Alta sziklarajzai|Thingvellir|Surtsey"
+      },
+      "aliases": {
+        "eiffel": "Eiffel-torony",
+        "kolni dom": "Kölni dóm",
+        "szepesi var": "Szepesi vár",
+        "plitvice": "Plitvice",
+        "cesky krumlov": "Český Krumlov"
+      }
+    },
+    {
+      "id": "wiki_alpok_karpatok",
+      "group": "altalanos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Az Alpok vagy a Kárpátok hegycsúcsa",
+      "hint": "📚 Wikipédia-téma: magashegyi csúcs az Alpokban, a Tátrában vagy a Kárpátokban",
+      "wikiHints": [
+        "alpok",
+        "karpatok",
+        "tatra",
+        "hegycsucs",
+        "hegy",
+        "hegyseg",
+        "magassaga",
+        "m magas"
+      ],
+      "enWikiHints": [
+        "mountain in the alps",
+        "carpathians",
+        "tatras",
+        "summit",
+        "elevation"
+      ],
+      "tiers": {
+        "1": "Mont Blanc|Matterhorn|Gerlachfalvi-csúcs|Kékes|Magas-Tátra",
+        "2": "Grossglockner|Eiger|Jungfrau|Lomnici-csúcs|Rysy|Moldoveanu|Zugspitze",
+        "3": "Dufourspitze|Monte Rosa|Gran Paradiso|Mönch|Bernina|Piz Bernina|Negoiu|Hargita|Kriváň",
+        "4": "Finsteraarhorn|Weisshorn|Dom|Grand Combin|Marmolada|Dachstein|Wildspitze|Ortler|Sátán|Jég-völgyi-csúcs",
+        "5": "Aiguille du Midi|Marmolata|Piz Palü|Grivola|Triglav|Pietrosu|Nagy-Pietrosz|Omu|Hoverla|Babia Góra|Gyömbér",
+        "6": "Weissmies|Lagginhorn|Nadelhorn|Liskamm|Grandes Jorasses|Monte Viso|Viso|Watzmann|Schneeberg|Rax|Vörös-torony|Király-kő",
+        "7": "Täschhorn|Dent Blanche|Zinalrothorn|Obergabelhorn|Alphubel|Allalinhorn|Aletschhorn|Schreckhorn|Wetterhorn|Fiescherhorn|Cevedale|Monte Adamello|Presanella|Tofana di Mezzo|Civetta|Pelmo|Antelao"
+      },
+      "aliases": {
+        "gerlach": "Gerlachfalvi-csúcs",
+        "lomnici": "Lomnici-csúcs",
+        "kekesteto": "Kékes",
+        "montblanc": "Mont Blanc",
+        "krivan": "Kriváň"
+      }
+    },
+    {
+      "id": "wiki_vilag_sziget",
+      "group": "altalanos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Európán kívüli sziget vagy szigetcsoport",
+      "hint": "📚 Wikipédia-téma: óceániai, ázsiai, amerikai vagy afrikai sziget",
+      "wikiHints": [
+        "sziget",
+        "szigetcsoport",
+        "szigetallam",
+        "azsia szigetei",
+        "amerika szigetei",
+        "oceania szigetei",
+        "afrika szigetei",
+        "karib",
+        "csendes-ocean"
+      ],
+      "enWikiHints": [
+        "island",
+        "archipelago",
+        "islands of",
+        "caribbean",
+        "pacific ocean",
+        "indian ocean"
+      ],
+      "tiers": {
+        "1": "Grönland|Kuba|Madagaszkár|Tajvan|Srí Lanka|Hawaii|Bali",
+        "2": "Szumátra|Jáva|Borneó|Honsú|Hokkaidó|Jamaica|Bahamák|Fidzsi|Tahiti",
+        "3": "Új-Guinea|Tasmánia|Kjúsú|Sikoku|Puerto Rico|Hispaniola|Galápagos-szigetek|Húsvét-sziget|Bora Bora|Maldív-szigetek",
+        "4": "Szahalin|Okinava|Celebesz|Szulavézi|Luzon|Mindanao|Hainan|Tenerife|Gran Canaria|Zanzibár|Mauritius|Réunion",
+        "5": "Baffin-sziget|Ellesmere-sziget|Viktória-sziget|Vancouver-sziget|Új-Fundland|Tűzföld|Falkland-szigetek|Déli-Georgia|Barbados|Aruba|Curaçao|Trinidad|Tekong|Márvány-sziget",
+        "6": "Szokotra|Komodo|Lombok|Timor|Flores|Halmahera|Oahu|Maui|Kauai|Guam|Szamoa|Tonga|Vanuatu|Új-Kaledónia|Palau|Hormuz|Szeván-sziget",
+        "7": "Kerguelen-szigetek|Szent Ilona|Ascension|Tristan da Cunha|Sable-sziget|Chiloé|Juan Fernández-szigetek|Marajó|Novaja Zemlja|Vrangel-sziget|Kommandeur-szigetek|Kuril-szigetek|Rjukju-szigetek|Palawan|Negros|Panay|Cebu|Maszíra-sziget|Ubin|Ko Phiphidon"
+      },
+      "aliases": {
+        "zanzibár": "Zanzibár",
+        "tuzfold": "Tűzföld",
+        "galapagos": "Galápagos-szigetek",
+        "husvet-sziget": "Húsvét-sziget",
+        "gronland": "Grönland"
+      }
+    },
+    {
+      "id": "wiki_nemzeti_park_vilag",
+      "group": "altalanos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Híres nemzeti park a világból",
+      "hint": "📚 Wikipédia-téma: nemzeti park Észak-/Dél-Amerikából, Afrikából, Ázsiából vagy Európából",
+      "wikiHints": [
+        "nemzeti park",
+        "nemzeti parkja",
+        "termeszetvedelmi",
+        "vilagorokseg",
+        "rezervatum"
+      ],
+      "enWikiHints": [
+        "national park",
+        "wildlife reserve",
+        "unesco world heritage"
+      ],
+      "tiers": {
+        "1": "Yellowstone|Grand Canyon|Serengeti|Yosemite|Kruger Nemzeti Park",
+        "2": "Banff|Plitvicei-tavak|Zion|Grand Teton|Glacier|Everglades|Hortobágyi Nemzeti Park|Bükki Nemzeti Park",
+        "3": "Kilimandzsáró|Ngorongoro|Masai Mara|Etosha|Chobe|Torres del Paine|Iguazú|Tierra del Fuego|Jasper|Sequoia",
+        "4": "Bryce Canyon|Arches|Joshua Tree|Death Valley|Denali|Acadia|Olympic|Rocky Mountain|Kakadu|Fiordland|Iskul Nemzeti Park|Marojejy Nemzeti Park|Chobe Nemzeti Park",
+        "5": "Amboseli|Tsavo|Queen Elizabeth|Bwindi|Virunga|Kalahári|Namib-Naukluft|Okavango|Corcovado|Arenal|Rasz Mohammed Nemzeti Park|Niokolo-Koba Nemzeti Park",
+        "6": "Komodo Nemzeti Park|Jim Corbett|Kaziranga|Ranthambore|Sagarmatha|Chitwan|Jiuzhaigou|Zhangjiajie|Triglav|Gran Paradiso|Chambi Nemzeti Park|Malawi-tó Nemzeti Park",
+        "7": "Canyonlands|Capitol Reef|Mesa Verde|Carlsbad Caverns|Big Bend|Shenandoah|Great Smoky Mountains|Crater Lake|Redwood|Lassen Volcanic|Haleakalā|Sarek|Abisko|Padjelanta|Jostedalsbreen|Hardangervidda|Etosha Nemzeti Park|W Regionális Park|Comoé Nemzeti Park"
+      },
+      "aliases": {
+        "yellowstone": "Yellowstone",
+        "yosemite": "Yosemite",
+        "serengeti": "Serengeti",
+        "kruger": "Kruger Nemzeti Park",
+        "plitvice": "Plitvicei-tavak",
+        "banff": "Banff"
+      }
+    },
+    {
+      "id": "wiki_rock_metal",
+      "group": "jatekos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Legendás külföldi rock- vagy metalzenekar",
+      "hint": "📚 Wikipédia-téma: klasszikus vagy modern rock-, punk-, grunge- vagy metalegyüttes",
+      "wikiHints": [
+        "rockegyuttes",
+        "metalegyuttes",
+        "metalzenekar",
+        "hard rock",
+        "heavy metal",
+        "punk",
+        "grunge",
+        "brit rock",
+        "amerikai rock"
+      ],
+      "enWikiHints": [
+        "rock band",
+        "heavy metal band",
+        "hard rock",
+        "alternative rock",
+        "punk rock"
+      ],
+      "tiers": {
+        "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana",
+        "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2",
+        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith",
+        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Duran Duran|Emerson, Lake & Palmer|Blind Faith|Fleetwood Mac|Bad Company|Foreigner",
+        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Electric Light Orchestra|Gerry & The Pacemakers|Blackmore’s Night|Free|Gentle Giant|The Cross|The Hollies",
+        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|The 101ers|The Alan Parsons Project|The Damned|Foghat|Comus|The Cult|The Animals|10cc|The Darkness|Cutting Crew|British Sea Power|Geordie|Alien Sex Fiend|The Dave Clark Five|The Associates|The Firm|Bay City Rollers|Gun|Foals|Bloc Party|Faces|Fields of the Nephilim|Fudge Tunnel|Atomic Rooster|Deep End",
+        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|Chumbawamba|America|The Almighty|The Action|Herman’s Hermits|Blue Murder|Bauhaus"
+      },
+      "aliases": {
+        "beatles": "The Beatles",
+        "stones": "The Rolling Stones",
+        "rolling stones": "The Rolling Stones",
+        "gnr": "Guns N’ Roses",
+        "rhcp": "Red Hot Chili Peppers",
+        "soad": "System of a Down",
+        "ratm": "Rage Against the Machine",
+        "acdc": "AC/DC"
+      }
+    },
+    {
+      "id": "wiki_oscar_dij",
+      "group": "jatekos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Oscar-díjas film vagy rendező",
+      "hint": "📚 Wikipédia-téma: legjobb film vagy más kategória Oscar-díjas alkotása/rendezője",
+      "wikiHints": [
+        "oscar-dijas",
+        "oscar dijas",
+        "legjobb film",
+        "filmrendezo",
+        "akademia dija"
+      ],
+      "enWikiHints": [
+        "academy award",
+        "best picture",
+        "film director",
+        "oscar"
+      ],
+      "tiers": {
+        "1": "Titanic|A Gyűrűk Ura: A király visszatér|Forrest Gump|Gladiátor|Oppenheimer|Steven Spielberg",
+        "2": "Schindler listája|A bárányok hallgatnak|Casablanca|A Keresztapa|Élősködők|Martin Scorsese|James Cameron",
+        "3": "La La Land|Zöld könyv|Holdfény|Birdman|A király beszéde|Gettómilliomos|A tégla|Christopher Nolan|Peter Jackson",
+        "4": "12 év rabszolgaság|Nem vénnek való vidék|Amerikai szépség|Az élet szép|A zongorista|Amadeus|Esőember|Francis Ford Coppola|Quentin Tarantino",
+        "5": "A víz érintése|Nomádok földje|Minden, mindenhol, mindenkor|CODA|Spotlight|A bombák földjén|Száll a kakukk fészkére|Billy Wilder|Clint Eastwood",
+        "6": "Gandhi|Tűzszekerek|A szarvasvadász|Annie Hall|Kramer kontra Kramer|Francia kapcsolat|A nagy balhé|Miloš Forman|Alfonso Cuarón|Bong Joon-ho",
+        "7": "Az éjféli cowboy|In the Heat of the Night|Forró éjszakában|A híd a Kwai folyón|Arábiai Lawrence|Ben-Hur|Spartacus|Patton|A muzsika hangja|My Fair Lady|West Side Story|Legénylakás|Mindent Éváról|Elfújta a szél|Az elveszett hétvége|Rebecca"
+      },
+      "aliases": {
+        "spielberg": "Steven Spielberg",
+        "nolan": "Christopher Nolan",
+        "scorsese": "Martin Scorsese",
+        "tarantino": "Quentin Tarantino",
+        "parasite": "Élősködők"
+      }
+    },
+    {
+      "id": "wiki_anime_manga",
+      "group": "jatekos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Híres anime, manga vagy japán videójáték",
+      "hint": "📚 Wikipédia-téma: kultikus anime/manga sorozat, Ghibli-film vagy japán játékklasszikus",
+      "wikiHints": [
+        "anime",
+        "manga",
+        "animesorozat",
+        "japán videojatek",
+        "japan videojatek",
+        "studio ghibli",
+        "nintendo",
+        "sonen"
+      ],
+      "enWikiHints": [
+        "anime",
+        "manga",
+        "studio ghibli",
+        "japanese video game",
+        "shonen"
+      ],
+      "tiers": {
+        "1": "Pokémon|Naruto|Dragon Ball|Super Mario|The Legend of Zelda|One Piece|Attack on Titan",
+        "2": "Death Note|Chihiro Szellemországban|Demon Slayer|My Hero Academia|Final Fantasy|Elden Ring|Sonic the Hedgehog",
+        "3": "Fullmetal Alchemist|Bleach|Jujutsu Kaisen|Chainsaw Man|Totoro|A vándorló palota|Dark Souls|Metal Gear Solid|Resident Evil",
+        "4": "Cowboy Bebop|Neon Genesis Evangelion|Hunter x Hunter|Tokyo Ghoul|Spy x Family|Akira|Silent Hill|Persona 5|Bloodborne|Sekiro",
+        "5": "Steins;Gate|Code Geass|Mob Psycho 100|One-Punch Man|Haikyuu!!|Vinland Saga|Monster|Nauszika|A vadon hercegnője|Chrono Trigger",
+        "6": "Berserk|Vagabond|Gintama|JoJo’s Bizarre Adventure|Yu Yu Hakusho|Rurouni Kenshin|Gurren Lagann|Madoka Magica|Yakuza|Nier: Automata",
+        "7": "Serial Experiments Lain|Mushishi|Baccano!|Paranoia Agent|Paprika|Perfect Blue|Ghost in the Shell|Páncélba zárt szellem|Made in Abyss|Ping Pong the Animation|Legend of the Galactic Heroes|Tatami Galaxy|Dorohedoro|Ico|Shadow of the Colossus|Okami|Xenogears"
+      },
+      "aliases": {
+        "pokemon": "Pokémon",
+        "zelda": "The Legend of Zelda",
+        "mario": "Super Mario",
+        "aot": "Attack on Titan",
+        "chihiro": "Chihiro Szellemországban",
+        "evangelion": "Neon Genesis Evangelion",
+        "fma": "Fullmetal Alchemist",
+        "jjk": "Jujutsu Kaisen",
+        "jojo": "JoJo’s Bizarre Adventure"
+      }
+    },
+    {
+      "id": "wiki_klasszikus_mu",
+      "group": "jatekos",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Híres opera, szimfónia vagy balett",
+      "hint": "📚 Wikipédia-téma: világhírű klasszikus zenei mű, opera, szimfónia, balett vagy oratórium",
+      "wikiHints": [
+        "opera",
+        "szimfonia",
+        "balett",
+        "oratorium",
+        "zongoraverseny",
+        "hegeduverseny",
+        "zenemu",
+        "mozart",
+        "beethoven",
+        "verdi"
+      ],
+      "enWikiHints": [
+        "opera",
+        "symphony",
+        "ballet",
+        "oratorio",
+        "concerto",
+        "classical composition"
+      ],
+      "tiers": {
+        "1": "A varázsfuvola|A diótörő|Hattyúk tava|Carmen|Aida|Négy évszak|9. szimfónia",
+        "2": "Bánk bán|Hunyadi László|A kékszakállú herceg vára|Háry János|Traviata|Bohémélet|Tosca|Rigoletto|Figaro házassága",
+        "3": "Don Giovanni|A sevillai borbély|Nabucco|Pillangókisasszony|Turandot|Bolero|Carmina Burana|5. szimfónia|Újvilág-szimfónia|Peer Gynt|Acis és Galatea",
+        "4": "A bolygó hollandi|Lohengrin|Tannhäuser|Trisztán és Izolda|A walkür|A nibelung gyűrűje|Csipkerózsika|Giselle|Tűzmadár|Tavaszi áldozat|Szimfónia|8. szimfónia|Faust-szimfónia|Wellington győzelme|Hamupipőke",
+        "5": "Máté-passió|János-passió|Messiás|Teremtés|Jupiter-szimfónia|Eroica|Pasztorál-szimfónia|Befejezetlen szimfónia|Fantasztikus szimfónia|Moldva|1. szimfónia|26. szimfónia|Falusi lakodalom|Mrika",
+        "6": "A csodálatos mandarin|A fából faragott királyfi|Concerto|Psalmus Hungaricus|Kállai kettős|Orfeusz és Euridiké|Fidelio|Rózsalovag|Salome|Elektra|Wozzeck|Búcsúszimfónia|La vida breve|Természetszimfónia|Gyerekszimfónia zenekarra és játékokra|Vadászszimfónia",
+        "7": "Così fan tutte|Idomeneo|Pelleas és Melisande|Borisz Godunov|Anyegin|Jevgenyij Anyegin|Pikk dáma|Karmelita nővérek|Porgy és Bess|Peter Grimes|Lulu|L’Orfeo|A bajadér|Coppélia|Spartacus|Daphnisz és Chloé|Egy faun délutánja|Alkésztisz|Sosztakovics: 7. szimfónia|Kaddish-szimfónia"
+      },
+      "aliases": {
+        "varazsfuvola": "A varázsfuvola",
+        "diotoro": "A diótörő",
+        "hattyuk tava": "Hattyúk tava",
+        "kekszakallu": "A kékszakállú herceg vára",
+        "figaro": "Figaro házassága",
+        "sevillai borbely": "A sevillai borbély",
+        "csodalatos mandarin": "A csodálatos mandarin"
+      }
+    },
+    {
+      "id": "wiki_romai_csaszar",
+      "group": "kviz",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "Római császár vagy ókori uralkodó",
+      "hint": "📚 Wikipédia-téma: római császár, fáraó, perzsa király vagy ókori uralkodó",
+      "wikiHints": [
+        "romai csaszar",
+        "romai birodalom",
+        "farao",
+        "uralkodo",
+        "csaszar",
+        "okori",
+        "hellenisztikus"
+      ],
+      "enWikiHints": [
+        "roman emperor",
+        "pharaoh",
+        "ancient monarch",
+        "roman empire",
+        "king of"
+      ],
+      "tiers": {
+        "1": "Julius Caesar|Augustus|Nero|Caligula|Marcus Aurelius|Kleopátra|Nagy Sándor",
+        "2": "Traianus|Hadrianus|Nagy Konstantin|Constantinus|Tiberius|Claudius|Vespasianus|Tutanhamon",
+        "3": "Titus|Domitianus|Diocletianus|Justinianus|II. Ramszesz|Hammurapi|I. Dareiosz|Xerxész|Kürosz|Diocletianus római császár|Maxentius római császár|Gallienus római császár",
+        "4": "Antoninus Pius|Commodus|Septimius Severus|Caracalla|Aurelianus|Theodosius|Julianus Apostata|Hatsepszut|Ehnaton|Nofertiti|Augustus római császár|Probus római császár|Caesar|Galerius római császár|Maximianus római császár|Romulus Augustus római császár|Maximinus Thrax római császár|Vitellius római császár|Didius Iulianus római császár|Galba római császár|Licinius római császár|Trebonianus Gallus római császár|Macrinus római császár",
+        "5": "Nerva|Lucius Verus|Pertinax|Elagabalus|Alexander Severus|Maximinus Thrax|Gallienus|Probus|Constantius Chlorus|II. Nabukodonozor|Asóka|Maximinus Daia római császár|Otho római császár|Pertinax római császár|Philippus Arabs római császár|Carinus római császár|Carus római császár|Pupienus római császár|Valerianus római császár|Numerianus római császár|Aurelianus római császár|II. Claudius Gothicus római császár|Iovianus római császár|Decius római császár|Severus római császár|Pescennius Niger|Aemilianus római császár|Hostilianus római császár|Tacitus római császár",
+        "6": "Galba|Otho|Vitellius|Macrinus|Decius|Valerianus|Claudius Gothicus|Tacitus császár|Carus|Galerius|Licinius|Honorius|Romulus Augustulus|Volusianus római császár|Herennius római császár|Florianus római császár|Quintillus római császár|II. Philippus római császár|Avidius Cassius római császár|Diadumenianus római császár|Tiberius Claudius Marinus Pacatianus",
+        "7": "Didius Julianus|Geta|Philippus Arabs|Trebonianus Gallus|Aemilianus|Quintillus|Florianus|Numerianus|Maxentius|Constans|Jovianus|Valentinianus|Valens|Gratianus|Majorianus|I. Ptolemaiosz|Mithridatész|Tigranész|Assurbanapi|Septimius|Lucius Domitius Domitianus|Marcus Asinius Sabinianus"
+      },
+      "aliases": {
+        "caesar": "Julius Caesar",
+        "augustus": "Augustus",
+        "konstantin": "Nagy Konstantin",
+        "ramszesz": "II. Ramszesz",
+        "tutanhamon": "Tutanhamon",
+        "dareiosz": "I. Dareiosz"
+      }
+    },
+    {
+      "id": "wiki_nobel_termeszet",
+      "group": "kviz",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "Fizikai vagy kémiai Nobel-díjas tudós",
+      "hint": "📚 Wikipédia-téma: Nobel-díjjal kitüntetett fizikus vagy kémikus",
+      "wikiHints": [
+        "fizikai nobel-dijas",
+        "kemiai nobel-dijas",
+        "nobel-dijas",
+        "fizikus",
+        "kemikus"
+      ],
+      "enWikiHints": [
+        "nobel laureate in physics",
+        "nobel laureate in chemistry",
+        "physicist",
+        "chemist"
+      ],
+      "tiers": {
+        "1": "Albert Einstein|Marie Curie|Max Planck|Niels Bohr|Richard Feynman",
+        "2": "Wilhelm Röntgen|Pierre Curie|Ernest Rutherford|Werner Heisenberg|Erwin Schrödinger|Krausz Ferenc|Oláh György",
+        "3": "Wigner Jenő|Gábor Dénes|Lénárd Fülöp|Hevesy György|Polányi János|Zsigmondy Richárd|Paul Dirac|Enrico Fermi",
+        "4": "Hendrik Lorentz|Pieter Zeeman|Henri Becquerel|J. J. Thomson|Guglielmo Marconi|Max von Laue|Robert Millikan|Arthur Compton|Wolfgang Pauli",
+        "5": "Fritz Haber|Walther Nernst|Linus Pauling|Irène Joliot-Curie|Frédéric Joliot-Curie|Murray Gell-Mann|Peter Higgs|François Englert|John Bardeen|Roger Penrose",
+        "6": "Louis de Broglie|C. V. Raman|James Chadwick|Hideki Jukava|Sin-Itiro Tomonaga|Julian Schwinger|Lev Landau|Pjotr Kapica|Abdus Salam|Steven Weinberg|Sheldon Glashow|Kip Thorne",
+        "7": "Heike Kamerlingh Onnes|Johannes Diderik van der Waals|Gabriel Lippmann|Albert Abraham Michelson|Gustaf Dalén|Charles Édouard Guillaume|Otto Stern|Isidor Isaac Rabi|Felix Bloch|Edward Purcell|Polykarposz Kusch|Willis Lamb|Emilio Segrè|Owen Chamberlain|Donald Glaser|Rudolf Mössbauer|Ahmed Zewail|Jennifer Doudna|Emmanuelle Charpentier"
+      },
+      "aliases": {
+        "einstein": "Albert Einstein",
+        "curie": "Marie Curie",
+        "planck": "Max Planck",
+        "bohr": "Niels Bohr",
+        "feynman": "Richard Feynman",
+        "krausz": "Krausz Ferenc",
+        "wigner": "Wigner Jenő",
+        "olah": "Oláh György"
+      }
+    },
+    {
+      "id": "wiki_reneszansz_muvesz",
+      "group": "kviz",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": true,
+      "prompt": "Reneszánsz vagy barokk művész",
+      "hint": "📚 Wikipédia-téma: a reneszánsz vagy a barokk kor olasz, németalföldi, spanyol vagy német mestere",
+      "wikiHints": [
+        "reneszansz festo",
+        "barokk festo",
+        "reneszansz szobrasz",
+        "barokk szobrasz",
+        "festo",
+        "szobrasz",
+        "olasz muvesz"
+      ],
+      "enWikiHints": [
+        "renaissance painter",
+        "baroque painter",
+        "sculptor",
+        "italian renaissance",
+        "dutch golden age"
+      ],
+      "tiers": {
+        "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio",
+        "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco",
+        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Franz Anton Maulbertsch",
+        "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|M S mester|Ivan Ranger",
+        "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Johann Hiebel|Gregorius|Pierre Mignard|Luis de Morales|Konrad Witz|Anton Cebej|Georg Weikert|Erasmus Quellinus II|Laurent de La Hyre",
+        "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Paul Troger|Bernhard Keil|Daniel Gran|Pierre Puget|Justus Sustermans|Karel Škréta|Johann Rudolf Huber|Orient József|Petr Brandl|Theodoor van Thulden|Veress Mátyás",
+        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Nicholas Hilliard|Martin Johann Schmidt|Johann Michael Rottmayr"
+      },
+      "aliases": {
+        "leonardo": "Leonardo da Vinci",
+        "da vinci": "Leonardo da Vinci",
+        "michelangelo": "Michelangelo",
+        "raffaello": "Raffaello",
+        "rembrandt": "Rembrandt",
+        "rubens": "Peter Paul Rubens",
+        "botticelli": "Sandro Botticelli",
+        "durer": "Albrecht Dürer",
+        "vermeer": "Johannes Vermeer",
+        "velazquez": "Diego Velázquez",
+        "bernini": "Gian Lorenzo Bernini"
+      }
+    },
+    {
+      "id": "wiki_urmisszio",
+      "group": "kviz",
+      "isWikiTopic": true,
+      "harder": true,
+      "person": false,
+      "prompt": "Űrmisszió, űrszonda vagy űrállomás",
+      "hint": "📚 Wikipédia-téma: konkrét űrprogram, holdraszállás, űrszonda, Mars-járó vagy űrteleszkóp",
+      "wikiHints": [
+        "urszonda",
+        "urallomas",
+        "urrepules",
+        "urprogram",
+        "apollo",
+        "marsjaro",
+        "urteleszkop",
+        "nasa",
+        "esa",
+        "szojuz"
+      ],
+      "enWikiHints": [
+        "space probe",
+        "spacecraft",
+        "space station",
+        "spaceflight",
+        "rover",
+        "space telescope"
+      ],
+      "tiers": {
+        "1": "Apollo–11|Szputnyik–1|Nemzetközi Űrállomás|Voyager–1|Hubble|James Webb",
+        "2": "Apollo–13|Voyager–2|Mir|Curiosity|Perseverance|Szojuz|Vosztok–1",
+        "3": "Cassini|New Horizons|Galileo|Juno|Rosetta|Pioneer–10|Apollo–8|Skylab|Artemis I|Gemini",
+        "4": "Huygens|Philae|Opportunity|Spirit|Sojourner|Ingenuity|Pathfinder|Viking–1|Parker Solar Probe|Kepler|Tiangong",
+        "5": "Apollo–17|Apollo–10|Pioneer–11|Mariner–4|Mariner–10|Venera–7|Lunohod–1|Hayabusa|Hayabusa2|OSIRIS-REx|DART|Chandrayaan–3|Bracewell-szonda|Rakétaindítások a Hold felszínéről",
+        "6": "TESS|Spitzer|Chandra|Gaia|Euclid|Planck|Herschel|SOHO|BepiColombo|Juice|Dawn|Stardust|Magellan|Ulysses|Messenger|Egységekkel felszerelt űrszonda|Űrszonda|Mesterséges bolygó|JIMO",
+        "7": "Szaljut–1|Szaljut–7|Shenzhou–5|Chang’e–4|Tianwen–1|Lucy|Psyche|Europa Clipper|Vera Rubin|Akatsuki|Vega–1|Giotto|Smart–1|Mars Express|Venus Express|ExoMars|Buran|Szojuz–36|Neumann-szonda"
+      },
+      "aliases": {
+        "iss": "Nemzetközi Űrállomás",
+        "apollo 11": "Apollo–11",
+        "apollo 13": "Apollo–13",
+        "szputnyik": "Szputnyik–1",
+        "jwst": "James Webb",
+        "voyager": "Voyager–1"
+      }
+    }
+  ],
   "days": {
     "43": {
       "dayNum": 43,
       "date": "2026-12-13",
       "dateLabel": "2026. 12. 13.",
-      "featuredCategories": [
-        "kviz_kemia",
-        "hu_szinesz",
-        "kviz_csata"
+      "dynamicTopicIds": [
+        "wiki_urmisszio",
+        "wiki_hu_kastely_var"
       ],
-      "featuredTheme": "Kémiai elemek · Magyar színészek · Történelmi csaták",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 13.): Kémiai elemek, Magyar színészek, Történelmi csaták",
+      "featuredCategories": [
+        "kviz_felfedezo",
+        "hu_hataron_tul",
+        "hu_szinesz",
+        "kviz_birodalom"
+      ],
+      "featuredTheme": "Űrmisszió, űrszonda vagy űrállomás · Magyarországi vár, kastély vagy apátság",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 13.): Űrmisszió, űrszonda vagy űrállomás, Magyarországi vár, kastély vagy apátság · Bővített témák: Felfedezők és utazók, Határon túli városok, Magyar színészek, Történelmi birodalmak",
       "bonusWords": {
-        "kviz_kemia": [
-          "Hidrogén",
-          "Alumínium",
-          "Radon",
-          "Bór",
-          "Tallium",
-          "Ólom",
-          "Antimon",
-          "Livermórium",
-          "Kripton",
-          "Nitrogén",
-          "Oxigén",
-          "Germánium"
-        ],
-        "hu_szinesz": [
-          "Abonyi Tivadar",
-          "Almási István",
-          "Ádám Tamás",
-          "Abonyi Gyula",
-          "Bács Miklós",
-          "Áron László",
-          "Arday János",
-          "Alföldi Róbert",
-          "Abay Gyula",
-          "Antal D. Csaba",
-          "Aranyossy Gyula",
-          "Agárdy Gábor"
-        ],
-        "kviz_csata": [
-          "Beneventói csata",
-          "Kenyérmezei csata",
-          "Grünwaldi csata",
-          "Bannockburni csata",
-          "Jarmúki csata",
-          "Kulikovói csata",
-          "Csontmezei csata",
-          "Erie-tavi csata",
-          "Gázai csata",
-          "Koźmini csata",
-          "Jalomica menti csata",
-          "Legnicai csata"
-        ]
+        "kviz_felfedezo": {
+          "3": [
+            "Kolumbusz Kristóf"
+          ],
+          "4": [
+            "Vasco da Gama"
+          ],
+          "5": [
+            "Vámbéry Ármin",
+            "Roald Amundsen",
+            "Magellán",
+            "Marco Polo",
+            "Almásy László",
+            "Kőrösi Csoma Sándor",
+            "James Cook",
+            "Hernán Cortés"
+          ]
+        },
+        "hu_hataron_tul": {
+          "3": [
+            "Kolozsvár"
+          ],
+          "4": [
+            "Kassa",
+            "Marosvásárhely",
+            "Székelyudvarhely"
+          ],
+          "5": [
+            "Nagyvárad",
+            "Temesvár",
+            "Szabadka",
+            "Ungvár",
+            "Munkács",
+            "Brassó",
+            "Pozsony",
+            "Arad",
+            "Csíkszereda",
+            "Sepsiszentgyörgy"
+          ]
+        },
+        "hu_szinesz": {
+          "3": [
+            "Anger Zsolt",
+            "Bálint György",
+            "Bács Ferenc",
+            "Balázs Péter"
+          ],
+          "4": [
+            "Ascher Oszkár",
+            "Andics Tibor",
+            "Antal Nimród",
+            "Ádok Zoltán"
+          ],
+          "5": [
+            "Alapi Nándor",
+            "Bálint Ádám",
+            "Bálint István",
+            "Abonyi Géza",
+            "Angler Balázs"
+          ],
+          "6": [
+            "Adányi Alex"
+          ]
+        },
+        "kviz_birodalom": {
+          "3": [
+            "Osztrák–Magyar Monarchia"
+          ],
+          "4": [
+            "Oszmán Birodalom",
+            "Római Birodalom"
+          ],
+          "5": [
+            "Azték Birodalom",
+            "Mongol Birodalom",
+            "Perzsa Birodalom",
+            "Karthágó",
+            "Asszíria",
+            "Bizánci Birodalom",
+            "Inka Birodalom"
+          ]
+        }
       }
     },
     "44": {
       "dayNum": 44,
       "date": "2026-12-14",
       "dateLabel": "2026. 12. 14.",
-      "featuredCategories": [
-        "hu_var_hegy",
-        "alt_eu_fovaros",
-        "kviz_csata"
+      "dynamicTopicIds": [
+        "wiki_hu_olimpikon",
+        "wiki_nemzeti_park_vilag",
+        "wiki_reneszansz_muvesz"
       ],
-      "featuredTheme": "Magyar várak · Európai fővárosok · Történelmi csaták",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 14.): Magyar várak, Európai fővárosok, Történelmi csaták",
+      "featuredCategories": [
+        "alt_tenger_szoros",
+        "hu_irodalmi_mu",
+        "kviz_zeneszerzo",
+        "alt_vilag_varos"
+      ],
+      "featuredTheme": "Magyar olimpiai bajnok · Híres nemzeti park a világból · Reneszánsz vagy barokk művész",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 14.): Magyar olimpiai bajnok, Híres nemzeti park a világból, Reneszánsz vagy barokk művész · Bővített témák: Tengerek és szorosok, Magyar irodalmi művek, Klasszikus zeneszerzők, Európán kívüli nagyvárosok",
       "bonusWords": {
-        "hu_var_hegy": [
-          "Árpádvár",
-          "Csiklingvár",
-          "Modus Hungaricus",
-          "Sípoló-hegy",
-          "Esztergomi vár",
-          "Körmendi várkastély",
-          "Mosonmagyaróvári vár",
-          "Erdődy-kastély",
-          "Kerekvár",
-          "Kisvárdai vár",
-          "Aynard vára",
-          "Gyulai vár"
-        ],
-        "alt_eu_fovaros": [
-          "Bern",
-          "Athén",
-          "Vilnius",
-          "Berlin",
-          "Dublin",
-          "Szkopje",
-          "Koppenhága",
-          "San Marino",
-          "Stockholm",
-          "Lisszabon",
-          "Szarajevó",
-          "Madrid"
-        ],
-        "kviz_csata": [
-          "Ankarai csata",
-          "Cecorai csata",
-          "Korbávmezei csata",
-          "Halhín-goli csata",
-          "Ajn Dzsálút-i csata",
-          "Fallúdzsa eleste",
-          "Hyères-i csata",
-          "Első Marica menti csata",
-          "Bagdad ostroma",
-          "Jalomica menti csata",
-          "Koźmini csata",
-          "Eperjesi csata"
-        ]
+        "alt_tenger_szoros": {
+          "5": [
+            "Vörös-tenger",
+            "Balti-tenger",
+            "Adriai-tenger",
+            "Égei-tenger",
+            "Boszporusz",
+            "Északi-tenger",
+            "Gibraltári-szoros",
+            "Bering-szoros",
+            "Fekete-tenger",
+            "Magellán-szoros",
+            "Földközi-tenger",
+            "Szoros"
+          ],
+          "7": [
+            "Apolima-szoros",
+            "Hét tenger"
+          ]
+        },
+        "hu_irodalmi_mu": {
+          "5": [
+            "Egri csillagok",
+            "Sorstalanság",
+            "A Pál utcai fiúk",
+            "A lélek útja",
+            "Sátántangó",
+            "Utas és holdvilág",
+            "Bűn",
+            "Édes Anna",
+            "Az aranyember",
+            "Ábel a rengetegben"
+          ],
+          "6": [
+            "Harmonia cælestis",
+            "Holtak Világa – Küzdelem"
+          ],
+          "7": [
+            "Makra",
+            "A kőszívű ember fiai"
+          ]
+        },
+        "kviz_zeneszerzo": {
+          "5": [
+            "Theodor Adorno",
+            "Andorka Péter",
+            "Angyal László",
+            "Adler Tibor"
+          ],
+          "6": [
+            "Johann Bach",
+            "Adorján Jenő",
+            "Leopold August Abel",
+            "Au Alajos",
+            "Anda Géza",
+            "Amtmann Prosper",
+            "Amadé Tádé"
+          ],
+          "7": [
+            "Christoph Bach",
+            "András Béla",
+            "Martin Agricola"
+          ]
+        },
+        "alt_vilag_varos": {
+          "3": [
+            "New York"
+          ],
+          "4": [
+            "Tokió",
+            "Peking",
+            "Bangkok"
+          ],
+          "5": [
+            "Toronto",
+            "Melbourne",
+            "Oszaka",
+            "Szöul",
+            "Sanghaj",
+            "Kiotó",
+            "Chicago",
+            "Szingapúr",
+            "Los Angeles",
+            "Sydney"
+          ]
+        }
       }
     },
     "45": {
       "dayNum": 45,
       "date": "2026-12-15",
       "dateLabel": "2026. 12. 15.",
-      "featuredCategories": [
-        "kviz_kemia",
-        "kviz_csata",
-        "alt_eu_fovaros"
+      "dynamicTopicIds": [
+        "wiki_nemzeti_park_vilag",
+        "wiki_oscar_dij"
       ],
-      "featuredTheme": "Kémiai elemek · Történelmi csaták · Európai fővárosok",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 15.): Kémiai elemek, Történelmi csaták, Európai fővárosok",
+      "featuredCategories": [
+        "kviz_csata",
+        "alt_automarka",
+        "hu_bor",
+        "kviz_felfedezo"
+      ],
+      "featuredTheme": "Híres nemzeti park a világból · Oscar-díjas film vagy rendező",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 15.): Híres nemzeti park a világból, Oscar-díjas film vagy rendező · Bővített témák: Történelmi csaták, Autómárkák, Magyar borvidékek, Felfedezők és utazók",
       "bonusWords": {
-        "kviz_kemia": [
-          "Bór",
-          "Kripton",
-          "Radon",
-          "Oxigén",
-          "Antimon",
-          "Bróm",
-          "Indium",
-          "Moszkóvium",
-          "Polónium",
-          "Bizmut",
-          "Asztácium",
-          "Argon"
-        ],
-        "kviz_csata": [
-          "Dubicai csata",
-          "Grünwaldi csata",
-          "Badri csata",
-          "Hastingsi csata",
-          "Karusei csata",
-          "Jarmúki csata",
-          "Bronkhorstspruiti csata",
-          "Groix-i csata",
-          "Dubravnicai csata",
-          "Casseli csata",
-          "Fitjari csata",
-          "Nagy-Záb menti csata"
-        ],
-        "alt_eu_fovaros": [
-          "Szkopje",
-          "London",
-          "Budapest",
-          "Minszk",
-          "Szarajevó",
-          "Chișinău",
-          "Dublin",
-          "Varsó",
-          "Moszkva",
-          "Bern",
-          "Luxembourg",
-          "Vilnius"
-        ]
+        "kviz_csata": {
+          "4": [
+            "Halhín-goli csata",
+            "Bouvines-i csata",
+            "Dornachi csata",
+            "Hyères-i csata"
+          ],
+          "5": [
+            "Csáldiráni csata"
+          ],
+          "6": [
+            "Nagy-Záb menti csata",
+            "Kokkenhauseni csata",
+            "Gaujai csata",
+            "Csanádi támadás",
+            "Cecorai csata"
+          ],
+          "7": [
+            "Dubravnicai csata",
+            "Hamái csata",
+            "Beresztecskói csata",
+            "Akroinoni csata"
+          ]
+        },
+        "alt_automarka": {
+          "5": [
+            "Toyota",
+            "Mercedes-Benz",
+            "Audi",
+            "Suzuki",
+            "Opel",
+            "Ford",
+            "Ferrari",
+            "Renault",
+            "Škoda",
+            "BMW",
+            "Porsche",
+            "Volvo",
+            "Volkswagen"
+          ],
+          "6": [
+            "Peugeot"
+          ]
+        },
+        "hu_bor": {
+          "4": [
+            "Balaton-felvidéki borvidék",
+            "Kunsági borvidék"
+          ],
+          "5": [
+            "Mátrai borvidék",
+            "Csongrádi borvidék",
+            "Tolnai borvidék",
+            "Zalai borvidék"
+          ],
+          "6": [
+            "Hegyközségi tanács",
+            "Pannon borrégió",
+            "Egri borrégió",
+            "Balaton borrégió",
+            "Felső-Pannon borrégió",
+            "Duna borrégió"
+          ],
+          "7": [
+            "Mézes fehér",
+            "Somlói borvidék"
+          ]
+        },
+        "kviz_felfedezo": {
+          "3": [
+            "Kolumbusz Kristóf"
+          ],
+          "4": [
+            "Vasco da Gama"
+          ],
+          "5": [
+            "Roald Amundsen",
+            "James Cook",
+            "Magellán",
+            "Hernán Cortés",
+            "Vámbéry Ármin",
+            "Kőrösi Csoma Sándor",
+            "Almásy László",
+            "Marco Polo"
+          ]
+        }
       }
     },
     "46": {
       "dayNum": 46,
       "date": "2026-12-16",
       "dateLabel": "2026. 12. 16.",
-      "featuredCategories": [
-        "hu_var_hegy",
-        "hu_varos",
-        "alt_eu_fovaros"
+      "dynamicTopicIds": [
+        "wiki_vilag_sziget",
+        "wiki_rock_metal",
+        "wiki_hu_19sz_iro"
       ],
-      "featuredTheme": "Magyar várak · Magyar városok · Európai fővárosok",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 16.): Magyar várak, Magyar városok, Európai fővárosok",
+      "featuredCategories": [
+        "kviz_csata",
+        "alt_del_amerika",
+        "kviz_felfedezo",
+        "alt_afrika_azsia"
+      ],
+      "featuredTheme": "Európán kívüli sziget vagy szigetcsoport · Legendás külföldi rock- vagy metalzenekar · XIX. századi magyar író vagy költő",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 16.): Európán kívüli sziget vagy szigetcsoport, Legendás külföldi rock- vagy metalzenekar, XIX. századi magyar író vagy költő · Bővített témák: Történelmi csaták, Dél- és közép-amerikai országok, Felfedezők és utazók, Afrikai és ázsiai országok",
       "bonusWords": {
-        "hu_var_hegy": [
-          "Kőszegi vár",
-          "Püspökvár",
-          "Bajoni földvár",
-          "Bolondvár",
-          "Rezi vár",
-          "Kállói vár",
-          "Körmendi várkastély",
-          "Kutyavár",
-          "Salamon-torony",
-          "Egervári várkastély",
-          "Szabolcsi földvár",
-          "Esztergomi vár"
-        ],
-        "hu_varos": [
-          "Dunaföldvár",
-          "Borsodnádasd",
-          "Békés",
-          "Demecser",
-          "Derecske",
-          "Aba",
-          "Diósd",
-          "Budakalász",
-          "Csongrád",
-          "Besenyszög",
-          "Balatonfüred",
-          "Bácsalmás"
-        ],
-        "alt_eu_fovaros": [
-          "Nicosia",
-          "Dublin",
-          "Athén",
-          "Szófia",
-          "Ljubljana",
-          "Vaduz",
-          "Tiraszpol",
-          "Zágráb",
-          "Róma",
-          "Kijev",
-          "Vilnius",
-          "Szarajevó"
-        ]
+        "kviz_csata": {
+          "2": [
+            "Nándorfehérvári diadal"
+          ],
+          "3": [
+            "Courtrai-i csata",
+            "Bannockburni csata",
+            "Kulikovói csata"
+          ],
+          "4": [
+            "Hastingsi csata",
+            "Bouvines-i csata",
+            "Fulfordi csata"
+          ],
+          "5": [
+            "Bagdad ostroma",
+            "Jarmúki csata"
+          ],
+          "6": [
+            "Cecorai csata",
+            "Fönlaki csata",
+            "Bilećai csata"
+          ],
+          "7": [
+            "Fitjari csata",
+            "Hamái csata"
+          ]
+        },
+        "alt_del_amerika": {
+          "1": [
+            "Dominikai Köztársaság",
+            "Venezuela"
+          ],
+          "2": [
+            "Belize",
+            "Guatemala",
+            "Trinidad és Tobago",
+            "Haiti",
+            "Kolumbia",
+            "Peru"
+          ],
+          "3": [
+            "Dominikai Közösség",
+            "Jamaica",
+            "Uruguay"
+          ],
+          "4": [
+            "Dél-Amerika országai",
+            "Costa Rica"
+          ],
+          "5": [
+            "Nicaragua"
+          ]
+        },
+        "kviz_felfedezo": {
+          "3": [
+            "Kolumbusz Kristóf"
+          ],
+          "4": [
+            "Vasco da Gama"
+          ],
+          "5": [
+            "James Cook",
+            "Kőrösi Csoma Sándor",
+            "Hernán Cortés",
+            "Roald Amundsen",
+            "Vámbéry Ármin",
+            "Almásy László",
+            "Marco Polo",
+            "Magellán"
+          ]
+        },
+        "alt_afrika_azsia": {
+          "1": [
+            "Irak",
+            "Nigéria",
+            "Líbia",
+            "Azerbajdzsán",
+            "Grúzia"
+          ],
+          "2": [
+            "Egyesült Arab Emírségek",
+            "Guinea",
+            "Burundi",
+            "São Tomé és Príncipe",
+            "Jemen",
+            "Ruanda"
+          ],
+          "3": [
+            "Gabon",
+            "Nyugat-Szahara"
+          ],
+          "5": [
+            "Arab államok"
+          ]
+        }
       }
     },
     "47": {
       "dayNum": 47,
       "date": "2026-12-17",
       "dateLabel": "2026. 12. 17.",
-      "featuredCategories": [
-        "hu_bor",
-        "hu_varos",
-        "hu_szinesz"
+      "dynamicTopicIds": [
+        "wiki_hu_feltalalo_tudos",
+        "wiki_klasszikus_mu"
       ],
-      "featuredTheme": "Magyar borvidékek · Magyar városok · Magyar színészek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 17.): Magyar borvidékek, Magyar városok, Magyar színészek",
+      "featuredCategories": [
+        "alt_automarka",
+        "hu_irodalmi_mu",
+        "kviz_felfedezo",
+        "jat_vilagirodalom"
+      ],
+      "featuredTheme": "Magyar tudós, feltaláló vagy Nobel-díjas · Híres opera, szimfónia vagy balett",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 17.): Magyar tudós, feltaláló vagy Nobel-díjas, Híres opera, szimfónia vagy balett · Bővített témák: Autómárkák, Magyar irodalmi művek, Felfedezők és utazók, Világirodalmi regények",
       "bonusWords": {
-        "hu_bor": [
-          "Balaton-felvidéki borvidék",
-          "Duna borrégió",
-          "Etyek–Budai borvidék",
-          "Mézes fehér",
-          "Csongrádi borvidék",
-          "Tolnai borvidék",
-          "Hegyközségi tanács",
-          "Somlói borvidék",
-          "Móri borvidék",
-          "Pannonhalmi borvidék",
-          "Balatonfüred–Csopaki borvidék",
-          "Egri borrégió"
-        ],
-        "hu_varos": [
-          "Bük",
-          "Enying",
-          "Fegyvernek",
-          "Csongrád",
-          "Dunavecse",
-          "Balassagyarmat",
-          "Alsózsolca",
-          "Balatonboglár",
-          "Baktalórántháza",
-          "Balatonlelle",
-          "Berhida",
-          "Csákvár"
-        ],
-        "hu_szinesz": [
-          "Árpa Attila",
-          "Ács János",
-          "Angyal Sándor",
-          "Andai Béla",
-          "Ajtay Andor",
-          "Alszeghy Lajos",
-          "Andrád Elek",
-          "Avar István",
-          "Alföldi Róbert",
-          "Andorai Péter",
-          "Antal Imre",
-          "Ajtai Andor György"
-        ]
+        "alt_automarka": {
+          "5": [
+            "BMW",
+            "Volkswagen",
+            "Renault",
+            "Audi",
+            "Škoda",
+            "Suzuki",
+            "Mercedes-Benz",
+            "Toyota",
+            "Volvo",
+            "Ferrari",
+            "Opel",
+            "Ford",
+            "Porsche"
+          ],
+          "6": [
+            "Peugeot"
+          ]
+        },
+        "hu_irodalmi_mu": {
+          "5": [
+            "Ábel a rengetegben",
+            "Az aranyember",
+            "Utas és holdvilág",
+            "Sátántangó",
+            "Sorstalanság",
+            "A lélek útja",
+            "Iskola a határon",
+            "Egri csillagok",
+            "A Pál utcai fiúk",
+            "Bűn"
+          ],
+          "6": [
+            "Holtak Világa – Küzdelem",
+            "Harmonia cælestis"
+          ],
+          "7": [
+            "Makra",
+            "A kőszívű ember fiai"
+          ]
+        },
+        "kviz_felfedezo": {
+          "3": [
+            "Kolumbusz Kristóf"
+          ],
+          "4": [
+            "Vasco da Gama"
+          ],
+          "5": [
+            "James Cook",
+            "Marco Polo",
+            "Almásy László",
+            "Kőrösi Csoma Sándor",
+            "Vámbéry Ármin",
+            "Hernán Cortés",
+            "Magellán",
+            "Roald Amundsen"
+          ]
+        },
+        "jat_vilagirodalom": {
+          "5": [
+            "Büszkeség és balítélet",
+            "Száz év magány",
+            "Anna Karenina",
+            "A Mester és Margarita",
+            "Don Quijote",
+            "Bűn és bűnhődés"
+          ],
+          "6": [
+            "1984"
+          ],
+          "7": [
+            "Háború és béke",
+            "A nagy Gatsby"
+          ]
+        }
       }
     },
     "48": {
       "dayNum": 48,
       "date": "2026-12-18",
       "dateLabel": "2026. 12. 18.",
-      "featuredCategories": [
-        "hu_var_hegy",
-        "hu_folyo_to",
-        "jat_nemzeti_park"
+      "dynamicTopicIds": [
+        "wiki_hu_olimpikon",
+        "wiki_alpok_karpatok",
+        "wiki_urmisszio"
       ],
-      "featuredTheme": "Magyar várak · Magyar folyók és tavak · Magyar nemzeti parkok és tájegységek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 18.): Magyar várak, Magyar folyók és tavak, Magyar nemzeti parkok és tájegységek",
+      "featuredCategories": [
+        "hu_muemlek",
+        "hu_kiraly_hadvezer",
+        "hu_varos",
+        "hu_film"
+      ],
+      "featuredTheme": "Magyar olimpiai bajnok · Az Alpok vagy a Kárpátok hegycsúcsa · Űrmisszió, űrszonda vagy űrállomás",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 18.): Magyar olimpiai bajnok, Az Alpok vagy a Kárpátok hegycsúcsa, Űrmisszió, űrszonda vagy űrállomás · Bővített témák: Magyar műemlékek és világörökség, Magyar uralkodók és hadvezérek, Magyar városok, Magyar filmek",
       "bonusWords": {
-        "hu_var_hegy": [
-          "Bolondvár",
-          "Kerekvár",
-          "Ecsedi vár",
-          "Citadella",
-          "Kinizsi-vár",
-          "Ösküi vár",
-          "Devecseri vár",
-          "Barbakán",
-          "Neszmélyi vár",
-          "Egri vár",
-          "Somlói vár",
-          "Margitszigeti érseki vár"
-        ],
-        "hu_folyo_to": [
-          "Duna",
-          "Bittva",
-          "Rába",
-          "Alsó-Válicka",
-          "Felső-Válicka",
-          "Kígyós-főcsatorna",
-          "Dráva",
-          "Koppány",
-          "Kis-Koppány",
-          "Sárvíz",
-          "Szamos",
-          "Gyöngyös"
-        ],
-        "jat_nemzeti_park": [
-          "Bácskai-síkvidék",
-          "Bodrogzug",
-          "Duna–Tisza köze",
-          "Aggteleki Nemzeti Park",
-          "Illancs",
-          "Nagykunság",
-          "Tiszántúl",
-          "Körös–Maros Nemzeti Park",
-          "Duna–Dráva Nemzeti Park",
-          "Szamoshát",
-          "Turjánvidék",
-          "Bácska"
-        ]
+        "hu_muemlek": {
+          "2": [
+            "Hollókő-Ófalu védett falurész",
+            "Pécsi ókeresztény sírkamrák"
+          ],
+          "3": [
+            "Fertő-táj",
+            "Fertő",
+            "Aggteleki Nemzeti Park",
+            "Hortobágyi Nemzeti Park"
+          ],
+          "4": [
+            "Hollókő"
+          ],
+          "5": [
+            "Hortobágy",
+            "Pannonhalma",
+            "Gloriette",
+            "Pannonhalmi Bencés Főapátság"
+          ],
+          "6": [
+            "Tisza-tavi madárrezervátum"
+          ]
+        },
+        "hu_kiraly_hadvezer": {
+          "4": [
+            "Görgei Artúr"
+          ],
+          "5": [
+            "Bethlen Gábor",
+            "Károly Róbert",
+            "Bocskai István",
+            "Szent László",
+            "Könyves Kálmán",
+            "II. Rákóczi Ferenc",
+            "Hunyadi János",
+            "Nagy Lajos"
+          ],
+          "7": [
+            "Szent István",
+            "IV. Béla",
+            "Hunyadi Mátyás"
+          ]
+        },
+        "hu_varos": {
+          "1": [
+            "Hajdúdorog",
+            "Gyula",
+            "Cigánd"
+          ],
+          "2": [
+            "Bátonyterenye",
+            "Battonya"
+          ],
+          "3": [
+            "Ercsi",
+            "Jánoshalma",
+            "Felsőzsolca",
+            "Barcs",
+            "Abony",
+            "Balatonboglár",
+            "Berettyóújfalu",
+            "Balatonföldvár"
+          ],
+          "4": [
+            "Hajdúsámson"
+          ]
+        },
+        "hu_film": {
+          "3": [
+            "Macskafogó"
+          ],
+          "5": [
+            "Kontroll",
+            "Csinibaba",
+            "Üvegtigris",
+            "Mephisto",
+            "Saul fia",
+            "Szindbád",
+            "Moszkva tér",
+            "Kincsem",
+            "Indul a bakterház"
+          ],
+          "6": [
+            "Friss levegő"
+          ],
+          "7": [
+            "A tanú",
+            "Sátántangó"
+          ]
+        }
       }
     },
     "49": {
       "dayNum": 49,
       "date": "2026-12-19",
       "dateLabel": "2026. 12. 19.",
-      "featuredCategories": [
-        "hu_folyo_to",
-        "hu_szinesz",
-        "jat_nemzeti_park"
+      "dynamicTopicIds": [
+        "wiki_hu_kastely_var",
+        "wiki_nemzeti_park_vilag"
       ],
-      "featuredTheme": "Magyar folyók és tavak · Magyar színészek · Magyar nemzeti parkok és tájegységek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 19.): Magyar folyók és tavak, Magyar színészek, Magyar nemzeti parkok és tájegységek",
+      "featuredCategories": [
+        "hu_varmegye",
+        "hu_zene",
+        "hu_iro",
+        "jat_oscar_film"
+      ],
+      "featuredTheme": "Magyarországi vár, kastély vagy apátság · Híres nemzeti park a világból",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 19.): Magyarországi vár, kastély vagy apátság, Híres nemzeti park a világból · Bővített témák: Magyar vármegyék, Magyar zenekarok, Magyar költők és írók, Oscar-díjas és klasszikus filmek",
       "bonusWords": {
-        "hu_folyo_to": [
-          "Sajó",
-          "Kerka",
-          "Belső-tó",
-          "Karcsa",
-          "Mosoni-Duna",
-          "Kösely",
-          "Ér",
-          "Keleti-főcsatorna",
-          "Tisza",
-          "Lendva-patak",
-          "Rába",
-          "Dráva"
-        ],
-        "hu_szinesz": [
-          "Abonyi Gyula",
-          "Andics Tibor",
-          "Angyal Sándor",
-          "Alszeghy Lajos",
-          "Andrási Márton",
-          "Ascher Oszkár",
-          "Alszeghy Kálmán",
-          "Almási Albert",
-          "Alföldi Róbert",
-          "Abonyi Tivadar",
-          "Andrád Elek",
-          "Bács Péter"
-        ],
-        "jat_nemzeti_park": [
-          "Tiszántúl",
-          "Bácskai-síkvidék",
-          "Aggteleki Nemzeti Park",
-          "Bükki Nemzeti Park",
-          "Balaton-felvidéki Nemzeti Park",
-          "Bodrogzug",
-          "Duna–Tisza köze",
-          "Tiszahát",
-          "Nagykunság",
-          "Kenyérmező",
-          "Matyóföld",
-          "Fertő–Hanság Nemzeti Park"
-        ]
+        "hu_varmegye": {
+          "5": [
+            "Fejér",
+            "Zala",
+            "Vas",
+            "Tolna",
+            "Heves",
+            "Békés",
+            "Bács-Kiskun",
+            "Somogy",
+            "Baranya",
+            "Veszprém"
+          ],
+          "7": [
+            "Pest",
+            "Nógrád"
+          ]
+        },
+        "hu_zene": {
+          "3": [
+            "AWS"
+          ],
+          "4": [
+            "Brain Drain",
+            "DreamFlow",
+            "Fatal Error"
+          ],
+          "5": [
+            "Grand Mexican Warlock",
+            "Fonográf",
+            "Gustave Tiger"
+          ],
+          "6": [
+            "Árnyak",
+            "Dorothy",
+            "Code Civil",
+            "Giliszta"
+          ],
+          "7": [
+            "Elon",
+            "Dirty Dance",
+            "Calandra"
+          ]
+        },
+        "hu_iro": {
+          "3": [
+            "Arany János"
+          ],
+          "4": [
+            "Baka István"
+          ],
+          "5": [
+            "Andrássy Lajos",
+            "Amade Antal",
+            "András Sándor"
+          ],
+          "6": [
+            "Andásy József Lajos",
+            "Abet Ádám",
+            "Artner Teréz",
+            "Balás Teofil Ferenc",
+            "Árvai György"
+          ],
+          "7": [
+            "Aranyosy János",
+            "Ambrózy Ágoston",
+            "Ambrus Tibor",
+            "Apponyi Balázs"
+          ]
+        },
+        "jat_oscar_film": {
+          "5": [
+            "A bárányok hallgatnak",
+            "A Keresztapa",
+            "Schindler listája",
+            "Casablanca",
+            "A víz érintése",
+            "Oppenheimer",
+            "Forrest Gump"
+          ],
+          "7": [
+            "Élősködők",
+            "Titanic",
+            "Gladiátor"
+          ]
+        }
       }
     },
     "50": {
       "dayNum": 50,
       "date": "2026-12-20",
       "dateLabel": "2026. 12. 20.",
-      "featuredCategories": [
-        "jat_nemzeti_park",
-        "kviz_kemia",
-        "hu_bor"
+      "dynamicTopicIds": [
+        "wiki_hu_feltalalo_tudos",
+        "wiki_reneszansz_muvesz",
+        "wiki_unesco_eu"
       ],
-      "featuredTheme": "Magyar nemzeti parkok és tájegységek · Kémiai elemek · Magyar borvidékek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 20.): Magyar nemzeti parkok és tájegységek, Kémiai elemek, Magyar borvidékek",
+      "featuredCategories": [
+        "hu_sportolo",
+        "alt_afrika_azsia",
+        "hu_folyo_to",
+        "kviz_egitest"
+      ],
+      "featuredTheme": "Magyar tudós, feltaláló vagy Nobel-díjas · Reneszánsz vagy barokk művész · UNESCO világörökségi helyszín Európában",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 20.): Magyar tudós, feltaláló vagy Nobel-díjas, Reneszánsz vagy barokk művész, UNESCO világörökségi helyszín Európában · Bővített témák: Magyar sportolók, Afrikai és ázsiai országok, Magyar folyók és tavak, Égitestek és csillagok",
       "bonusWords": {
-        "jat_nemzeti_park": [
-          "Duna–Ipoly Nemzeti Park",
-          "Aggteleki Nemzeti Park",
-          "Illancs",
-          "Nagykunság",
-          "Bácskai-síkvidék",
-          "Őrségi Nemzeti Park",
-          "Duna–Tisza közi homokhátság",
-          "Szamosköz",
-          "Bükki Nemzeti Park",
-          "Körös–Maros Nemzeti Park",
-          "Tiszántúl",
-          "Hortobágyi Nemzeti Park"
-        ],
-        "kviz_kemia": [
-          "Moszkóvium",
-          "Alumínium",
-          "Asztácium",
-          "Jód",
-          "Xenon",
-          "Tallium",
-          "Polónium",
-          "Kén",
-          "Bizmut",
-          "Neon",
-          "Oxigén",
-          "Oganeszon"
-        ],
-        "hu_bor": [
-          "Kunsági borvidék",
-          "Pannonhalmi borvidék",
-          "Zalai borvidék",
-          "Duna borrégió",
-          "Móri borvidék",
-          "Etyek–Budai borvidék",
-          "Balaton-felvidéki borvidék",
-          "Tolnai borvidék",
-          "Mézes fehér",
-          "Pannon borrégió",
-          "Balaton borrégió",
-          "Somlói borvidék"
-        ]
+        "hu_sportolo": {
+          "3": [
+            "Csik Ferenc",
+            "Czene Attila",
+            "Buzánszky Jenő"
+          ],
+          "4": [
+            "Dömölky Lídia",
+            "Fuchs Jenő",
+            "Csák Ibolya",
+            "Halmay Zoltán"
+          ],
+          "5": [
+            "Énekes István",
+            "Bodó Andrea",
+            "Csordás Lajos",
+            "Bauer Rudolf",
+            "Gombos Sándor",
+            "Gedó György",
+            "Garay János"
+          ]
+        },
+        "alt_afrika_azsia": {
+          "1": [
+            "Törökország",
+            "Japán",
+            "Izrael",
+            "India"
+          ],
+          "2": [
+            "Benin",
+            "Mali",
+            "Ruanda",
+            "Madagaszkár",
+            "Kamerun",
+            "Burundi",
+            "Szenegál",
+            "Dzsibuti"
+          ],
+          "3": [
+            "Nyugat-Szahara"
+          ],
+          "4": [
+            "Kirgizisztán"
+          ]
+        },
+        "hu_folyo_to": {
+          "3": [
+            "Keleti-főcsatorna"
+          ],
+          "5": [
+            "Gyöngyös",
+            "Hortobágy-Berettyó",
+            "Sugovica",
+            "Mágocs-ér",
+            "Túr",
+            "Lajta",
+            "Ér",
+            "Kraszna",
+            "Marcal"
+          ],
+          "6": [
+            "Rüdiger-tó"
+          ],
+          "7": [
+            "Kálló",
+            "Alsó-Válicka",
+            "Lapincs"
+          ]
+        },
+        "kviz_egitest": {
+          "4": [
+            "Canopus",
+            "Fehér törpe",
+            "Capella"
+          ],
+          "5": [
+            "Altair",
+            "Béta Crucis",
+            "Barnard-csillag",
+            "Kepler-11"
+          ],
+          "6": [
+            "Arcturus",
+            "51 Pegasi",
+            "HD 7977",
+            "HD 93129A"
+          ],
+          "7": [
+            "Calvera",
+            "Csillagkatalógus",
+            "Alfa Pegasi"
+          ]
+        }
       }
     },
     "51": {
       "dayNum": 51,
       "date": "2026-12-21",
       "dateLabel": "2026. 12. 21.",
-      "featuredCategories": [
-        "hu_folyo_to",
-        "hu_var_hegy",
-        "alt_eu_fovaros"
+      "dynamicTopicIds": [
+        "wiki_oscar_dij",
+        "wiki_vilag_sziget"
       ],
-      "featuredTheme": "Magyar folyók és tavak · Magyar várak · Európai fővárosok",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 21.): Magyar folyók és tavak, Magyar várak, Európai fővárosok",
+      "featuredCategories": [
+        "alt_afrika_azsia",
+        "hu_folyo_to",
+        "alt_eu_hegy_sziget",
+        "hu_hataron_tul"
+      ],
+      "featuredTheme": "Oscar-díjas film vagy rendező · Európán kívüli sziget vagy szigetcsoport",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 21.): Oscar-díjas film vagy rendező, Európán kívüli sziget vagy szigetcsoport · Bővített témák: Afrikai és ázsiai országok, Magyar folyók és tavak, Európai hegységek és szigetek, Határon túli városok",
       "bonusWords": {
-        "hu_folyo_to": [
-          "Kerka",
-          "Mágocs-ér",
-          "Kígyós-főcsatorna",
-          "Sajó",
-          "Dráva",
-          "Ronyva",
-          "Hajagos-patak",
-          "Répce",
-          "Duna",
-          "Sugovica",
-          "Ipoly",
-          "Bódva"
-        ],
-        "hu_var_hegy": [
-          "Kőszegi vár",
-          "Pécsi vár",
-          "Gyulai vár",
-          "Sibrik-vár",
-          "Oroszlánkő vára",
-          "Csobánc vára",
-          "Margitszigeti érseki vár",
-          "Szabolcsi földvár",
-          "Egri vár",
-          "Budai Várnegyed",
-          "Margitszigeti johannita vár",
-          "Simontornyai vár"
-        ],
-        "alt_eu_fovaros": [
-          "Amszterdam",
-          "Moszkva",
-          "Ljubljana",
-          "Tiraszpol",
-          "Szófia",
-          "Varsó",
-          "Helsinki",
-          "Bukarest",
-          "Valletta",
-          "Tórshavn",
-          "Nicosia",
-          "Zágráb"
-        ]
+        "alt_afrika_azsia": {
+          "1": [
+            "Egyiptom",
+            "Uganda",
+            "Eritrea"
+          ],
+          "2": [
+            "Namíbia",
+            "São Tomé és Príncipe",
+            "Mauritius",
+            "Tanzánia",
+            "Madagaszkár",
+            "Zimbabwe",
+            "Vietnám",
+            "Mali"
+          ],
+          "4": [
+            "Kirgizisztán"
+          ],
+          "5": [
+            "Afrika országainak címerei",
+            "Afrikai országok zászlóinak képtára"
+          ]
+        },
+        "hu_folyo_to": {
+          "3": [
+            "Zagyva",
+            "Által-ér"
+          ],
+          "4": [
+            "Maros",
+            "Szentendrei-Duna",
+            "Mosoni-Duna"
+          ],
+          "5": [
+            "Rábca",
+            "Mura",
+            "Bodrog",
+            "Zala",
+            "Ér"
+          ],
+          "6": [
+            "Kösely",
+            "Séd",
+            "Kis-Rába"
+          ],
+          "7": [
+            "Felső-Válicka"
+          ]
+        },
+        "alt_eu_hegy_sziget": {
+          "5": [
+            "Kréta",
+            "Rodosz",
+            "Dolomitok",
+            "Szicília",
+            "Pireneusok",
+            "Appenninek",
+            "Márvány-sziget",
+            "Korfu",
+            "Izland",
+            "Korzika",
+            "Mallorca"
+          ],
+          "7": [
+            "Szardínia",
+            "Tátra",
+            "Kampa sziget"
+          ]
+        },
+        "hu_hataron_tul": {
+          "3": [
+            "Kolozsvár"
+          ],
+          "4": [
+            "Marosvásárhely",
+            "Kassa",
+            "Székelyudvarhely"
+          ],
+          "5": [
+            "Temesvár",
+            "Szabadka",
+            "Munkács",
+            "Pozsony",
+            "Csíkszereda",
+            "Ungvár",
+            "Nagyvárad",
+            "Brassó",
+            "Sepsiszentgyörgy",
+            "Arad"
+          ]
+        }
       }
     },
     "52": {
       "dayNum": 52,
       "date": "2026-12-22",
       "dateLabel": "2026. 12. 22.",
-      "featuredCategories": [
-        "kviz_kemia",
-        "hu_folyo_to",
-        "hu_iro"
+      "dynamicTopicIds": [
+        "wiki_unesco_eu",
+        "wiki_hu_kastely_var",
+        "wiki_nobel_termeszet"
       ],
-      "featuredTheme": "Kémiai elemek · Magyar folyók és tavak · Magyar költők és írók",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 22.): Kémiai elemek, Magyar folyók és tavak, Magyar költők és írók",
+      "featuredCategories": [
+        "kviz_filozofus",
+        "alt_eu_hegy_sziget",
+        "alt_tenger_szoros",
+        "jat_videojatek"
+      ],
+      "featuredTheme": "UNESCO világörökségi helyszín Európában · Magyarországi vár, kastély vagy apátság · Fizikai vagy kémiai Nobel-díjas tudós",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 22.): UNESCO világörökségi helyszín Európában, Magyarországi vár, kastély vagy apátság, Fizikai vagy kémiai Nobel-díjas tudós · Bővített témák: Filozófusok és gondolkodók, Európai hegységek és szigetek, Tengerek és szorosok, Videójátékok",
       "bonusWords": {
-        "kviz_kemia": [
-          "Polónium",
-          "Tallium",
-          "Hélium",
-          "Bór",
-          "Klór",
-          "Argon",
-          "Radon",
-          "Bizmut",
-          "Antimon",
-          "Fluor",
-          "Bróm",
-          "Kén"
-        ],
-        "hu_folyo_to": [
-          "Keleti-főcsatorna",
-          "Túr",
-          "Ráckevei-Duna",
-          "Szentendrei-Duna",
-          "Fűzvölgyi-csatorna",
-          "Bittva",
-          "Belső-tó",
-          "Zagyva",
-          "Alsó-Válicka",
-          "Duna",
-          "Lajta",
-          "Lendva-patak"
-        ],
-        "hu_iro": [
-          "Ambrus Balázs",
-          "Arany János",
-          "Adorjáni Zoltán",
-          "Aczél Géza",
-          "Abajkovics Péter",
-          "Ady Endre",
-          "Áprily Lajos",
-          "Ágoston Ernő",
-          "Aczél János",
-          "Abonyi Andor",
-          "Anka János",
-          "Andersen György"
-        ]
+        "kviz_filozofus": {
+          "2": [
+            "Rudolf Carnap"
+          ],
+          "3": [
+            "Athéni Ariszteidész"
+          ],
+          "4": [
+            "Johann Gottlieb Fichte"
+          ],
+          "5": [
+            "Friedrich Engels",
+            "Hippodámosz"
+          ],
+          "6": [
+            "Johann Eduard Erdmann",
+            "Rudolf Christoph Eucken",
+            "Kritón"
+          ],
+          "7": [
+            "Anaxarkhosz",
+            "Thomas Abbt",
+            "Ikkosz",
+            "Diphilosz",
+            "Alexander Gottlieb Baumgarten",
+            "Kürénéi Hégésziasz"
+          ]
+        },
+        "alt_eu_hegy_sziget": {
+          "4": [
+            "Alpok"
+          ],
+          "5": [
+            "Lövész-sziget",
+            "Gyermekek szigete",
+            "Szicília",
+            "Pireneusok",
+            "Korzika",
+            "Appenninek",
+            "Kréta",
+            "Mallorca",
+            "Izland",
+            "Kárpátok",
+            "Márvány-sziget"
+          ],
+          "7": [
+            "Kampa sziget",
+            "Szardínia"
+          ]
+        },
+        "alt_tenger_szoros": {
+          "5": [
+            "Földközi-tenger",
+            "Boszporusz",
+            "Vörös-tenger",
+            "Balti-tenger",
+            "Adriai-tenger",
+            "Északi-tenger",
+            "Magellán-szoros",
+            "Bering-szoros",
+            "Gibraltári-szoros",
+            "Fekete-tenger",
+            "Szoros",
+            "Égei-tenger"
+          ],
+          "7": [
+            "Apolima-szoros",
+            "Hét tenger"
+          ]
+        },
+        "jat_videojatek": {
+          "3": [
+            "Grand Theft Auto V"
+          ],
+          "4": [
+            "Mobiltelefon-játékok"
+          ],
+          "5": [
+            "Red Dead Redemption 2",
+            "Tetris",
+            "Portal 2",
+            "Skyrim",
+            "Elden Ring",
+            "Cyberpunk 2077",
+            "The Witcher 3",
+            "Minecraft"
+          ],
+          "6": [
+            "Poppy Playtime",
+            "Half-Life 2",
+            "Videójáték"
+          ]
+        }
       }
     },
     "53": {
       "dayNum": 53,
       "date": "2026-12-23",
       "dateLabel": "2026. 12. 23.",
-      "featuredCategories": [
-        "kviz_kemia",
-        "alt_eu_fovaros",
-        "hu_bor"
+      "dynamicTopicIds": [
+        "wiki_urmisszio",
+        "wiki_rock_metal"
       ],
-      "featuredTheme": "Kémiai elemek · Európai fővárosok · Magyar borvidékek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 23.): Kémiai elemek, Európai fővárosok, Magyar borvidékek",
+      "featuredCategories": [
+        "kviz_birodalom",
+        "kviz_festo",
+        "kviz_csata",
+        "alt_eu_fovaros"
+      ],
+      "featuredTheme": "Űrmisszió, űrszonda vagy űrállomás · Legendás külföldi rock- vagy metalzenekar",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 23.): Űrmisszió, űrszonda vagy űrállomás, Legendás külföldi rock- vagy metalzenekar · Bővített témák: Történelmi birodalmak, Festők és képzőművészek, Történelmi csaták, Európai fővárosok",
       "bonusWords": {
-        "kviz_kemia": [
-          "Nitrogén",
-          "Bizmut",
-          "Argon",
-          "Indium",
-          "Asztácium",
-          "Kén",
-          "Arzén",
-          "Antimon",
-          "Ólom",
-          "Foszfor",
-          "Polónium",
-          "Klór"
-        ],
-        "alt_eu_fovaros": [
-          "Helsinki",
-          "Saint Helier",
-          "Belgrád",
-          "Douglas",
-          "Andorra la Vella",
-          "Tallinn",
-          "Luxembourg",
-          "London",
-          "Tirana",
-          "Tiraszpol",
-          "Minszk",
-          "Athén"
-        ],
-        "hu_bor": [
-          "Felső-Pannon borrégió",
-          "Etyek–Budai borvidék",
-          "Móri borvidék",
-          "Mátrai borvidék",
-          "Balaton-felvidéki borvidék",
-          "Bükki borvidék",
-          "Zalai borvidék",
-          "Tolnai borvidék",
-          "Pannonhalmi borvidék",
-          "Hegyközségi tanács",
-          "Duna borrégió",
-          "Csongrádi borvidék"
-        ]
+        "kviz_birodalom": {
+          "3": [
+            "Osztrák–Magyar Monarchia"
+          ],
+          "4": [
+            "Oszmán Birodalom",
+            "Római Birodalom"
+          ],
+          "5": [
+            "Inka Birodalom",
+            "Mongol Birodalom",
+            "Bizánci Birodalom",
+            "Azték Birodalom",
+            "Karthágó",
+            "Asszíria",
+            "Perzsa Birodalom"
+          ]
+        },
+        "kviz_festo": {
+          "4": [
+            "M S mester",
+            "Valentyin Alekszandrovics Szerov"
+          ],
+          "5": [
+            "Mary Cassatt",
+            "Diószeghy László",
+            "Jozef Teodor Mousson"
+          ],
+          "6": [
+            "Ivan Grohar",
+            "Ștefan Luchian",
+            "Nazmi Ziya Güran",
+            "Vlaho Bukovac",
+            "Ion Andreescu",
+            "Ramón Pichot",
+            "James McNeill Whistler"
+          ],
+          "7": [
+            "Nicholas Hilliard",
+            "Hüseyin Avni Lifij"
+          ]
+        },
+        "kviz_csata": {
+          "3": [
+            "Érsekújvár ostroma"
+          ],
+          "4": [
+            "Moldvabányai csata",
+            "Điện Biên Phủ-i csata",
+            "Munkács ostroma",
+            "Fulfordi csata",
+            "Morgarteni csata"
+          ],
+          "5": [
+            "Nihávandi csata",
+            "Bagdad ostroma"
+          ],
+          "6": [
+            "Casseli csata",
+            "Nagy-Záb menti csata"
+          ],
+          "7": [
+            "Hamái csata",
+            "Hundsfeldi csata",
+            "Jartei csata",
+            "Dubravnicai csata"
+          ]
+        },
+        "alt_eu_fovaros": {
+          "1": [
+            "Pozsony",
+            "Belgrád",
+            "Berlin",
+            "Moszkva"
+          ],
+          "2": [
+            "Szarajevó",
+            "Róma",
+            "Madrid",
+            "Stockholm",
+            "Vilnius"
+          ],
+          "4": [
+            "Bukarest"
+          ],
+          "5": [
+            "Monaco",
+            "Pristina",
+            "Douglas",
+            "Saint Peter Port"
+          ]
+        }
       }
     },
     "54": {
       "dayNum": 54,
       "date": "2026-12-24",
       "dateLabel": "2026. 12. 24.",
-      "featuredCategories": [
-        "hu_bor",
-        "hu_var_hegy",
-        "hu_folyo_to"
+      "dynamicTopicIds": [
+        "wiki_reneszansz_muvesz",
+        "wiki_hu_olimpikon",
+        "wiki_anime_manga"
       ],
-      "featuredTheme": "Magyar borvidékek · Magyar várak · Magyar folyók és tavak",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 24.): Magyar borvidékek, Magyar várak, Magyar folyók és tavak",
+      "featuredCategories": [
+        "alt_hangszer",
+        "alt_vilagorokseg",
+        "jat_oscar_film",
+        "jat_sorozat"
+      ],
+      "featuredTheme": "Reneszánsz vagy barokk művész · Magyar olimpiai bajnok · Híres anime, manga vagy japán videójáték",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 24.): Reneszánsz vagy barokk művész, Magyar olimpiai bajnok, Híres anime, manga vagy japán videójáték · Bővített témák: Hangszerek, UNESCO világörökségi helyszínek, Oscar-díjas és klasszikus filmek, Külföldi tévésorozatok",
       "bonusWords": {
-        "hu_bor": [
-          "Csongrádi borvidék",
-          "Móri borvidék",
-          "Tolnai borvidék",
-          "Egri borrégió",
-          "Bükki borvidék",
-          "Balatonfüred–Csopaki borvidék",
-          "Mézes fehér",
-          "Zalai borvidék",
-          "Felső-Pannon borrégió",
-          "Balaton-felvidéki borvidék",
-          "Somlói borvidék",
-          "Hegyközségi tanács"
-        ],
-        "hu_var_hegy": [
-          "Hegyesdi vár",
-          "Margitszigeti johannita vár",
-          "Püspökvár",
-          "Salgóvár",
-          "Soproni vár",
-          "Kisvárdai vár",
-          "Egervári várkastély",
-          "Bolondvár",
-          "Rezi vár",
-          "Sibrik-vár",
-          "Esztergomi vár",
-          "Ráró vára"
-        ],
-        "hu_folyo_to": [
-          "Répce",
-          "Mura",
-          "Ipoly",
-          "Hernád",
-          "Sugovica",
-          "Bódva",
-          "Túr",
-          "Keleti-főcsatorna",
-          "Ronyva",
-          "Sárvíz",
-          "Duna",
-          "Gyöngyös"
-        ]
+        "alt_hangszer": {
+          "2": [
+            "Cselló"
+          ],
+          "4": [
+            "Hegedűoktett",
+            "Fidula"
+          ],
+          "6": [
+            "Erhu",
+            "Arpeggione"
+          ],
+          "7": [
+            "Kaohu",
+            "Basszuskohu",
+            "Cellone",
+            "Gudok",
+            "Baryton",
+            "Guszle",
+            "Csunghu",
+            "Hegum",
+            "Crwth"
+          ]
+        },
+        "alt_vilagorokseg": {
+          "4": [
+            "Mont-Saint-Michel",
+            "Colosseum"
+          ],
+          "5": [
+            "Tádzs Mahal",
+            "Machu Picchu",
+            "Alhambra",
+            "Hallstatt",
+            "Petra",
+            "Akropolisz",
+            "Stonehenge"
+          ],
+          "6": [
+            "Versailles"
+          ],
+          "7": [
+            "Pompeji"
+          ]
+        },
+        "jat_oscar_film": {
+          "5": [
+            "A Keresztapa",
+            "A víz érintése",
+            "Forrest Gump",
+            "Schindler listája",
+            "Oppenheimer",
+            "A bárányok hallgatnak",
+            "Casablanca"
+          ],
+          "7": [
+            "Titanic",
+            "Élősködők",
+            "Gladiátor"
+          ]
+        },
+        "jat_sorozat": {
+          "1": [
+            "Drága testek",
+            "Büszkeség és balítélet"
+          ],
+          "3": [
+            "The Walking Dead",
+            "One Piece"
+          ],
+          "4": [
+            "Bitz és Bob",
+            "Az állatok világa"
+          ],
+          "5": [
+            "Zooniverzum – Állati kert!",
+            "Thunderbirds"
+          ],
+          "6": [
+            "Coronation Street",
+            "The Benny Hill Show"
+          ],
+          "7": [
+            "Top of the Pops",
+            "Lilli, a kis boszorkány",
+            "Ősállatok között",
+            "Ötösfogat"
+          ]
+        }
       }
     },
     "55": {
       "dayNum": 55,
       "date": "2026-12-25",
       "dateLabel": "2026. 12. 25.",
-      "featuredCategories": [
-        "alt_eu_fovaros",
-        "hu_bor",
-        "hu_folyo_to"
+      "dynamicTopicIds": [
+        "wiki_hu_kastely_var",
+        "wiki_unesco_eu"
       ],
-      "featuredTheme": "Európai fővárosok · Magyar borvidékek · Magyar folyók és tavak",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 25.): Európai fővárosok, Magyar borvidékek, Magyar folyók és tavak",
+      "featuredCategories": [
+        "jat_vilagirodalom",
+        "kviz_festo",
+        "hu_hataron_tul",
+        "alt_del_amerika"
+      ],
+      "featuredTheme": "Magyarországi vár, kastély vagy apátság · UNESCO világörökségi helyszín Európában",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 25.): Magyarországi vár, kastély vagy apátság, UNESCO világörökségi helyszín Európában · Bővített témák: Világirodalmi regények, Festők és képzőművészek, Határon túli városok, Dél- és közép-amerikai országok",
       "bonusWords": {
-        "alt_eu_fovaros": [
-          "Pozsony",
-          "Párizs",
-          "Dublin",
-          "Stockholm",
-          "Andorra la Vella",
-          "Amszterdam",
-          "Szarajevó",
-          "Brüsszel",
-          "Ankara",
-          "Vaduz",
-          "Szkopje",
-          "Belgrád"
-        ],
-        "hu_bor": [
-          "Hegyközségi tanács",
-          "Mátrai borvidék",
-          "Mézes fehér",
-          "Kunsági borvidék",
-          "Balaton borrégió",
-          "Bükki borvidék",
-          "Egri borrégió",
-          "Csongrádi borvidék",
-          "Duna borrégió",
-          "Zalai borvidék",
-          "Balatonfüred–Csopaki borvidék",
-          "Pannonhalmi borvidék"
-        ],
-        "hu_folyo_to": [
-          "Répce",
-          "Kálló",
-          "Bittva",
-          "Sugovica",
-          "Ráckevei-Duna",
-          "Rába",
-          "Felső-Válicka",
-          "Szentendrei-Duna",
-          "Kis-Rába",
-          "Rüdiger-tó",
-          "Körös-éri-főcsatorna",
-          "Kis-Koppány"
-        ]
+        "jat_vilagirodalom": {
+          "5": [
+            "Büszkeség és balítélet",
+            "Don Quijote",
+            "Száz év magány",
+            "A Mester és Margarita",
+            "Bűn és bűnhődés",
+            "Anna Karenina"
+          ],
+          "6": [
+            "1984"
+          ],
+          "7": [
+            "Háború és béke",
+            "A nagy Gatsby"
+          ]
+        },
+        "kviz_festo": {
+          "4": [
+            "M S mester",
+            "Valentyin Alekszandrovics Szerov"
+          ],
+          "5": [
+            "Konrad Witz",
+            "Diószeghy László",
+            "Mary Cassatt",
+            "Luis de Morales"
+          ],
+          "6": [
+            "Rihard Jakopič",
+            "Antonín Slavíček",
+            "Hoca Ali Rıza",
+            "Vlaho Bukovac",
+            "Deák Nándor"
+          ],
+          "7": [
+            "Olga Wisinger-Florian",
+            "Hüseyin Avni Lifij",
+            "Alfred Sisley"
+          ]
+        },
+        "hu_hataron_tul": {
+          "3": [
+            "Kolozsvár"
+          ],
+          "4": [
+            "Székelyudvarhely",
+            "Kassa",
+            "Marosvásárhely"
+          ],
+          "5": [
+            "Nagyvárad",
+            "Ungvár",
+            "Temesvár",
+            "Arad",
+            "Pozsony",
+            "Szabadka",
+            "Csíkszereda",
+            "Munkács",
+            "Sepsiszentgyörgy",
+            "Brassó"
+          ]
+        },
+        "alt_del_amerika": {
+          "1": [
+            "Dominikai Köztársaság",
+            "Argentína"
+          ],
+          "2": [
+            "Guatemala",
+            "Suriname",
+            "Bahama-szigetek",
+            "Saint Lucia",
+            "Barbados",
+            "Guyana"
+          ],
+          "3": [
+            "Grenada",
+            "Saint Vincent és a Grenadine-szigetek",
+            "Jamaica",
+            "Uruguay",
+            "Saint Kitts és Nevis"
+          ],
+          "4": [
+            "Costa Rica"
+          ]
+        }
       }
     },
     "56": {
       "dayNum": 56,
       "date": "2026-12-26",
       "dateLabel": "2026. 12. 26.",
-      "featuredCategories": [
-        "kviz_kemia",
-        "hu_iro",
-        "jat_nemzeti_park"
+      "dynamicTopicIds": [
+        "wiki_klasszikus_mu",
+        "wiki_vilag_sziget",
+        "wiki_romai_csaszar"
       ],
-      "featuredTheme": "Kémiai elemek · Magyar költők és írók · Magyar nemzeti parkok és tájegységek",
-      "bonusNote": "Napi Wikipédia-merítés (2026. 12. 26.): Kémiai elemek, Magyar költők és írók, Magyar nemzeti parkok és tájegységek",
+      "featuredCategories": [
+        "alt_afrika_azsia",
+        "jat_oscar_film",
+        "hu_varos",
+        "hu_varmegye"
+      ],
+      "featuredTheme": "Híres opera, szimfónia vagy balett · Európán kívüli sziget vagy szigetcsoport · Római császár vagy ókori uralkodó",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 26.): Híres opera, szimfónia vagy balett, Európán kívüli sziget vagy szigetcsoport, Római császár vagy ókori uralkodó · Bővített témák: Afrikai és ázsiai országok, Oscar-díjas és klasszikus filmek, Magyar városok, Magyar vármegyék",
       "bonusWords": {
-        "kviz_kemia": [
-          "Nitrogén",
-          "Xenon",
-          "Kripton",
-          "Oxigén",
-          "Indium",
-          "Alumínium",
-          "Bór",
-          "Kén",
-          "Hidrogén",
-          "Bróm",
-          "Asztácium",
-          "Neon"
-        ],
-        "hu_iro": [
-          "Abonyi Andor",
-          "Arányi Jenő",
-          "Ákon Ferenc",
-          "Ágoston Julián Imre",
-          "Ady Mariska",
-          "Amade László",
-          "Ágoston Ernő",
-          "Arany László",
-          "Ady Endre",
-          "Alaksza Ambrus",
-          "Anka János",
-          "Ancsel Éva"
-        ],
-        "jat_nemzeti_park": [
-          "Bácskai-síkvidék",
-          "Nagykunság",
-          "Matyóföld",
-          "Balaton-felvidéki Nemzeti Park",
-          "Duna–Tisza köze",
-          "Kiskunsági Nemzeti Park",
-          "Fertő–Hanság Nemzeti Park",
-          "Körös–Maros Nemzeti Park",
-          "Kiskunság",
-          "Bodrogzug",
-          "Bükki Nemzeti Park",
-          "Hernád-völgy"
-        ]
+        "alt_afrika_azsia": {
+          "1": [
+            "India",
+            "Marokkó",
+            "Uganda",
+            "Líbia",
+            "Tunézia",
+            "Thaiföld"
+          ],
+          "2": [
+            "Vietnám",
+            "Szingapúr",
+            "Kamerun",
+            "Egyesült Arab Emírségek",
+            "Kambodzsa"
+          ],
+          "3": [
+            "Gabon"
+          ],
+          "5": [
+            "Afrikai országok zászlóinak képtára"
+          ],
+          "6": [
+            "Afrikai országok légierői"
+          ]
+        },
+        "jat_oscar_film": {
+          "5": [
+            "Casablanca",
+            "A bárányok hallgatnak",
+            "Schindler listája",
+            "A Keresztapa",
+            "Oppenheimer",
+            "Forrest Gump",
+            "A víz érintése"
+          ],
+          "7": [
+            "Titanic",
+            "Gladiátor",
+            "Élősködők"
+          ]
+        },
+        "hu_varos": {
+          "1": [
+            "Cegléd",
+            "Balkány",
+            "Hajdúböszörmény",
+            "Balassagyarmat"
+          ],
+          "2": [
+            "Csongrád",
+            "Balatonalmádi",
+            "Fót",
+            "Budaörs"
+          ],
+          "3": [
+            "Balmazújváros",
+            "Füzesabony",
+            "Bicske",
+            "Ercsi",
+            "Gárdony"
+          ],
+          "4": [
+            "Csorvás"
+          ]
+        },
+        "hu_varmegye": {
+          "5": [
+            "Bács-Kiskun",
+            "Somogy",
+            "Vas",
+            "Heves",
+            "Veszprém",
+            "Baranya",
+            "Tolna",
+            "Fejér",
+            "Zala",
+            "Békés"
+          ],
+          "7": [
+            "Nógrád",
+            "Pest"
+          ]
+        }
       }
     }
   }

@@ -173,13 +173,13 @@
       hint: 'Pl. kultikus vígjáték, történelmi film vagy mai sorozat',
       person: false,
       tiers: {
-        1: 'A tanú|Indul a bakterház|Üvegtigris|Macskafogó|Valami Amerika|Mi kis falunk|A mi kis falunk',
+        1: 'A tanú|Indul a bakterház|Üvegtigris|Macskafogó|Valami Amerika|A mi kis falunk',
         2: 'Csinibaba|Kincsem|Saul fia|Egri csillagok|A Pál utcai fiúk|Sose halunk meg|Kontroll|Meseautó|Hyppolit, a lakáj',
-        3: 'Liza, a rókatündér|Moszkva tér|Aranyélet|Barátok közt|Szomszédok|Csecsebecse|Magyar vándor|Csak szex és más semmi|A miniszter félrelép|Zimmer Feri|Tizedes meg a többiek|A tizedes meg a többiek',
-        4: 'Testről és lélekről|Sorstalanság|Mephisto|Szerelem|Szindbád|Körhinta|Eldorádó|Roncsfilm|Csináljuk a fesztivált|Tüskevár|Kőszívű ember fiai|A kőszívű ember fiai|Abigél|Tenkes kapitánya|A Tenkes kapitánya',
+        3: 'Liza, a rókatündér|Moszkva tér|Aranyélet|Barátok közt|Szomszédok|Csecsebecse|Magyar vándor|Csak szex és más semmi|A miniszter félrelép|Zimmer Feri|A tizedes meg a többiek|Vuk',
+        4: 'Testről és lélekről|Sorstalanság|Mephisto|Szerelem|Szindbád|Körhinta|Eldorádó|Roncsfilm|Csináljuk a fesztivált|Tüskevár|A kőszívű ember fiai|Abigél|A Tenkes kapitánya',
         5: 'Taxidermia|Hukkle|Fehér tenyér|Fehér isten|Pál Adrienn|Rossz versek|VAN valami furcsa és megmagyarázhatatlan|Lámpaláz|Made in Hungária|BÚÉK|Toxikoma|A viszkis|Kojot|Drakulics elvtárs|Társas játék',
         6: 'Terápia|A besúgó|Tündérkert|Hunyadi|Semmelweis|Most vagy soha!|Magyarázat mindenre|Külön falka|Hat hét|Fekete pont|Sátántangó|Werckmeister harmóniák|A torinói ló|Szegénylegények|Csillagosok, katonák|Hannibál tanár úr|Bakaruhában|Apa|Szerelmesfilm|Napló gyermekeimnek',
-        7: 'Talpalatnyi föld|Valahol Európában|Két félidő a pokolban|Húsz óra|Hideg napok|Feldobott kő|Ismeri a szandi mandit?|Kopaszkutya|Kárhozat|Az én XX. századom|Meteo|Ámbár tanár úr|Kalózok|Szamba|Édes Emma, drága Böbe|Csocsó, avagy éljen május elseje!|Rokonok|Örökbefogadás|Megáll az idő|Dögkeselyű|Vuk|Szaffi|Lúdas Matyi|Hófehér|Fehérlófia|János vitéz|Daliás idők|Nyócker!'
+        7: 'Talpalatnyi föld|Valahol Európában|Két félidő a pokolban|Húsz óra|Hideg napok|Feldobott kő|Ismeri a szandi mandit?|Kopaszkutya|Kárhozat|Az én XX. századom|Meteo|Ámbár tanár úr|Kalózok|Szamba|Édes Emma, drága Böbe|Csocsó, avagy éljen május elseje!|Rokonok|Örökbefogadás|Megáll az idő|Dögkeselyű|Szaffi|Lúdas Matyi|Hófehér|Fehérlófia|János vitéz|Daliás idők|Nyócker!|Csontváry|80 huszár'
       },
       aliases: {
         'tanu': 'A tanú',
