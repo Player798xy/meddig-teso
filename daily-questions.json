@@ -1,8 +1,8 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-13T16:06:08.598Z",
+  "generatedAt": "2026-12-14T10:39:12.041Z",
   "source": "hu.wikipedia.org+fallback",
-  "startDayNum": 43,
+  "startDayNum": 44,
   "scheduleDays": 14,
   "poolMeta": {
     "hu_varos": {
@@ -202,8 +202,8 @@
     },
     "kviz_festo": {
       "label": "Festők és képzőművészek",
-      "count": 9,
-      "live": false
+      "count": 29,
+      "live": true
     },
     "kviz_zeneszerzo": {
       "label": "Klasszikus zeneszerzők",
@@ -1348,10 +1348,10 @@
         "Egyesült Arab Emírségek",
         "Dél-Szudán",
         "Mauritius",
-        "Gambia",
         "Szomália",
         "Közép-afrikai Köztársaság",
         "Sierra Leone",
+        "Gambia",
         "Szenegál",
         "Tanzánia",
         "Mauritánia",
@@ -1941,22 +1941,21 @@
     "kviz_urkutatas": {
       "1": [],
       "2": [],
-      "3": [
-        "Voyager–1"
-      ],
-      "4": [
-        "Neil Armstrong"
-      ],
+      "3": [],
+      "4": [],
       "5": [
         "Bracewell-szonda",
         "Rakétaindítások a Hold felszínéről",
         "Apollo–11",
+        "Voyager–1",
         "Voyager–2",
         "Cassini",
         "New Horizons",
+        "Hubble",
         "James Webb",
         "Farkas Bertalan",
         "Jurij Gagarin",
+        "Neil Armstrong",
         "Szputnyik–1"
       ],
       "6": [
@@ -1966,21 +1965,18 @@
         "JIMO"
       ],
       "7": [
-        "Neumann-szonda",
-        "Hubble"
+        "Neumann-szonda"
       ]
     },
     "kviz_felfedezo": {
       "1": [],
       "2": [],
-      "3": [
-        "Kolumbusz Kristóf"
-      ],
-      "4": [
-        "Vasco da Gama"
-      ],
+      "3": [],
+      "4": [],
       "5": [
+        "Kolumbusz Kristóf",
         "Marco Polo",
+        "Vasco da Gama",
         "Magellán",
         "James Cook",
         "Roald Amundsen",
@@ -1993,7 +1989,9 @@
       "7": []
     },
     "kviz_filozofus": {
-      "1": [],
+      "1": [
+        "Friedrich Engels"
+      ],
       "2": [
         "Alexandriai Hüpatia",
         "Eckhart mester",
@@ -2014,11 +2012,11 @@
         "Ludwig Andreas Feuerbach"
       ],
       "5": [
-        "Friedrich Engels",
         "Aiszara",
         "Galénosz",
         "Johann Heinrich Alsted",
         "Theodor Adorno",
+        "Alexander Gottlieb Baumgarten",
         "Wilhelm Dilthey",
         "Karl-Otto Apel",
         "Ernst Cassirer",
@@ -2038,6 +2036,7 @@
         "Franz Brentano",
         "Gottfried Achenwall",
         "Rudolf Christoph Eucken",
+        "Aphrodisziaszi Alexandrosz",
         "Arisztipposz",
         "Kuno Fischer",
         "Kelszosz",
@@ -2055,12 +2054,10 @@
         "Kritón",
         "Lazarus Bendavid",
         "Gabriel Biel",
+        "Ammóniosz",
         "Éliszi Hippiasz"
       ],
       "7": [
-        "Alexander Gottlieb Baumgarten",
-        "Aphrodisziaszi Alexandrosz",
-        "Ammóniosz",
         "Thomas Abbt",
         "Krantór",
         "Erich Adickes",
@@ -2139,20 +2136,43 @@
     "kviz_festo": {
       "1": [],
       "2": [],
-      "3": [],
-      "4": [],
-      "5": [
-        "Leonardo da Vinci",
-        "Michelangelo",
-        "Vincent van Gogh",
-        "Pablo Picasso",
-        "Claude Monet",
-        "Rembrandt",
-        "Munkácsy Mihály",
-        "Csontváry Kosztka Tivadar",
-        "Szinyei Merse Pál"
+      "3": [
+        "Nicholas Hilliard"
       ],
-      "6": [],
+      "4": [
+        "M S mester",
+        "Julian Fałat",
+        "Aleksander Gierymski",
+        "Valentyin Alekszandrovics Szerov"
+      ],
+      "5": [
+        "Gregorius",
+        "Mary Cassatt",
+        "Alfred Sisley",
+        "Luis de Morales",
+        "Lovis Corinth",
+        "Jozef Teodor Mousson",
+        "Władysław Podkowiński",
+        "Konrad Witz",
+        "Diószeghy László"
+      ],
+      "6": [
+        "Hüseyin Avni Lifij",
+        "Harriet Backer",
+        "Ștefan Luchian",
+        "Vlaho Bukovac",
+        "Rihard Jakopič",
+        "Nazmi Ziya Güran",
+        "Ivan Grohar",
+        "Olga Wisinger-Florian",
+        "Hoca Ali Rıza",
+        "Ion Andreescu",
+        "Deák Nándor",
+        "Ramón Pichot",
+        "Wanyek Tivadar",
+        "Antonín Slavíček",
+        "James McNeill Whistler"
+      ],
       "7": []
     },
     "kviz_zeneszerzo": {
@@ -2970,107 +2990,6 @@
     }
   ],
   "days": {
-    "43": {
-      "dayNum": 43,
-      "date": "2026-12-13",
-      "dateLabel": "2026. 12. 13.",
-      "dynamicTopicIds": [
-        "wiki_urmisszio",
-        "wiki_hu_kastely_var"
-      ],
-      "featuredCategories": [
-        "kviz_felfedezo",
-        "hu_hataron_tul",
-        "hu_szinesz",
-        "kviz_birodalom"
-      ],
-      "featuredTheme": "Űrmisszió, űrszonda vagy űrállomás · Magyarországi vár, kastély vagy apátság",
-      "bonusNote": "Napi Wikipédia-témák (2026. 12. 13.): Űrmisszió, űrszonda vagy űrállomás, Magyarországi vár, kastély vagy apátság · Bővített témák: Felfedezők és utazók, Határon túli városok, Magyar színészek, Történelmi birodalmak",
-      "bonusWords": {
-        "kviz_felfedezo": {
-          "3": [
-            "Kolumbusz Kristóf"
-          ],
-          "4": [
-            "Vasco da Gama"
-          ],
-          "5": [
-            "Vámbéry Ármin",
-            "Roald Amundsen",
-            "Magellán",
-            "Marco Polo",
-            "Almásy László",
-            "Kőrösi Csoma Sándor",
-            "James Cook",
-            "Hernán Cortés"
-          ]
-        },
-        "hu_hataron_tul": {
-          "3": [
-            "Kolozsvár"
-          ],
-          "4": [
-            "Kassa",
-            "Marosvásárhely",
-            "Székelyudvarhely"
-          ],
-          "5": [
-            "Nagyvárad",
-            "Temesvár",
-            "Szabadka",
-            "Ungvár",
-            "Munkács",
-            "Brassó",
-            "Pozsony",
-            "Arad",
-            "Csíkszereda",
-            "Sepsiszentgyörgy"
-          ]
-        },
-        "hu_szinesz": {
-          "3": [
-            "Anger Zsolt",
-            "Bálint György",
-            "Bács Ferenc",
-            "Balázs Péter"
-          ],
-          "4": [
-            "Ascher Oszkár",
-            "Andics Tibor",
-            "Antal Nimród",
-            "Ádok Zoltán"
-          ],
-          "5": [
-            "Alapi Nándor",
-            "Bálint Ádám",
-            "Bálint István",
-            "Abonyi Géza",
-            "Angler Balázs"
-          ],
-          "6": [
-            "Adányi Alex"
-          ]
-        },
-        "kviz_birodalom": {
-          "3": [
-            "Osztrák–Magyar Monarchia"
-          ],
-          "4": [
-            "Oszmán Birodalom",
-            "Római Birodalom"
-          ],
-          "5": [
-            "Azték Birodalom",
-            "Mongol Birodalom",
-            "Perzsa Birodalom",
-            "Karthágó",
-            "Asszíria",
-            "Bizánci Birodalom",
-            "Inka Birodalom"
-          ]
-        }
-      }
-    },
     "44": {
       "dayNum": 44,
       "date": "2026-12-14",
@@ -3263,12 +3182,6 @@
           ]
         },
         "kviz_felfedezo": {
-          "3": [
-            "Kolumbusz Kristóf"
-          ],
-          "4": [
-            "Vasco da Gama"
-          ],
           "5": [
             "Roald Amundsen",
             "James Cook",
@@ -3276,8 +3189,10 @@
             "Hernán Cortés",
             "Vámbéry Ármin",
             "Kőrösi Csoma Sándor",
+            "Kolumbusz Kristóf",
             "Almásy László",
-            "Marco Polo"
+            "Marco Polo",
+            "Vasco da Gama"
           ]
         }
       }
@@ -3355,20 +3270,16 @@
           ]
         },
         "kviz_felfedezo": {
-          "3": [
-            "Kolumbusz Kristóf"
-          ],
-          "4": [
-            "Vasco da Gama"
-          ],
           "5": [
             "James Cook",
             "Kőrösi Csoma Sándor",
+            "Marco Polo",
             "Hernán Cortés",
             "Roald Amundsen",
             "Vámbéry Ármin",
+            "Kolumbusz Kristóf",
             "Almásy László",
-            "Marco Polo",
+            "Vasco da Gama",
             "Magellán"
           ]
         },
@@ -3460,20 +3371,16 @@
           ]
         },
         "kviz_felfedezo": {
-          "3": [
-            "Kolumbusz Kristóf"
-          ],
-          "4": [
-            "Vasco da Gama"
-          ],
           "5": [
             "James Cook",
+            "Vasco da Gama",
             "Marco Polo",
             "Almásy László",
             "Kőrösi Csoma Sándor",
             "Vámbéry Ármin",
             "Hernán Cortés",
             "Magellán",
+            "Kolumbusz Kristóf",
             "Roald Amundsen"
           ]
         },
@@ -3854,7 +3761,7 @@
           "2": [
             "Seychelle-szigetek",
             "Dél-Szudán",
-            "Szomália",
+            "Közép-afrikai Köztársaság",
             "Benin",
             "Egyesült Arab Emírségek",
             "Burundi",
@@ -3959,29 +3866,29 @@
       "bonusWords": {
         "kviz_filozofus": {
           "2": [
-            "Rudolf Carnap"
+            "Albertus Magnus",
+            "Eckhart mester"
           ],
           "3": [
-            "Athéni Ariszteidész"
+            "Jakob Böhme"
           ],
           "4": [
-            "Johann Gottlieb Fichte"
+            "Ludwig Andreas Feuerbach"
           ],
           "5": [
-            "Friedrich Engels",
-            "Hippodámosz"
+            "Hannes Böhringer"
           ],
           "6": [
-            "Johann Eduard Erdmann",
-            "Rudolf Christoph Eucken",
-            "Kritón"
+            "Karneadész",
+            "Gabriel Biel",
+            "Gottfried Achenwall",
+            "Lampszakoszi Sztratón"
           ],
           "7": [
             "Anaxarkhosz",
             "Thomas Abbt",
             "Ikkosz",
             "Diphilosz",
-            "Alexander Gottlieb Baumgarten",
             "Kürénéi Hégésziasz"
           ]
         },
@@ -4088,16 +3995,27 @@
           ]
         },
         "kviz_festo": {
+          "3": [
+            "Nicholas Hilliard"
+          ],
+          "4": [
+            "Aleksander Gierymski"
+          ],
           "5": [
-            "Rembrandt",
-            "Claude Monet",
-            "Szinyei Merse Pál",
-            "Pablo Picasso",
-            "Leonardo da Vinci",
-            "Vincent van Gogh",
-            "Michelangelo",
-            "Munkácsy Mihály",
-            "Csontváry Kosztka Tivadar"
+            "Gregorius",
+            "Władysław Podkowiński",
+            "Luis de Morales",
+            "Diószeghy László"
+          ],
+          "6": [
+            "Vlaho Bukovac",
+            "Ramón Pichot",
+            "Ștefan Luchian",
+            "Hüseyin Avni Lifij",
+            "Nazmi Ziya Güran",
+            "Antonín Slavíček",
+            "Olga Wisinger-Florian",
+            "Deák Nándor"
           ]
         },
         "kviz_csata": {
@@ -4296,16 +4214,27 @@
           ]
         },
         "kviz_festo": {
+          "3": [
+            "Nicholas Hilliard"
+          ],
+          "4": [
+            "Aleksander Gierymski"
+          ],
           "5": [
-            "Csontváry Kosztka Tivadar",
-            "Pablo Picasso",
-            "Rembrandt",
-            "Michelangelo",
-            "Leonardo da Vinci",
-            "Vincent van Gogh",
-            "Szinyei Merse Pál",
-            "Claude Monet",
-            "Munkácsy Mihály"
+            "Jozef Teodor Mousson",
+            "Władysław Podkowiński",
+            "Gregorius",
+            "Mary Cassatt"
+          ],
+          "6": [
+            "James McNeill Whistler",
+            "Harriet Backer",
+            "Ion Andreescu",
+            "Rihard Jakopič",
+            "Antonín Slavíček",
+            "Hüseyin Avni Lifij",
+            "Ivan Grohar",
+            "Wanyek Tivadar"
           ]
         },
         "hu_hataron_tul": {
@@ -4456,6 +4385,117 @@
           "7": [
             "Nógrád",
             "Pest"
+          ]
+        }
+      }
+    },
+    "57": {
+      "dayNum": 57,
+      "date": "2026-12-27",
+      "dateLabel": "2026. 12. 27.",
+      "dynamicTopicIds": [
+        "wiki_hu_kastely_var",
+        "wiki_anime_manga"
+      ],
+      "featuredCategories": [
+        "alt_eu_fovaros",
+        "jat_oscar_film",
+        "hu_hataron_tul",
+        "jat_fociklub"
+      ],
+      "featuredTheme": "Magyarországi vár, kastély vagy apátság · Híres anime, manga vagy japán videójáték",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 27.): Magyarországi vár, kastély vagy apátság, Híres anime, manga vagy japán videójáték · Bővített témák: Európai fővárosok, Oscar-díjas és klasszikus filmek, Határon túli városok, Futballklubok",
+      "bonusWords": {
+        "alt_eu_fovaros": {
+          "1": [
+            "London",
+            "Berlin"
+          ],
+          "2": [
+            "Madrid",
+            "Budapest",
+            "Dublin",
+            "Koppenhága",
+            "Tallinn"
+          ],
+          "3": [
+            "Oslo",
+            "Amszterdam",
+            "Valletta"
+          ],
+          "4": [
+            "Chișinău",
+            "Podgorica"
+          ],
+          "5": [
+            "Monaco"
+          ],
+          "6": [
+            "Minszk"
+          ]
+        },
+        "jat_oscar_film": {
+          "5": [
+            "Casablanca",
+            "A bárányok hallgatnak",
+            "A víz érintése",
+            "A Keresztapa",
+            "Schindler listája",
+            "Forrest Gump",
+            "Oppenheimer"
+          ],
+          "7": [
+            "Gladiátor",
+            "Titanic",
+            "Élősködők"
+          ]
+        },
+        "hu_hataron_tul": {
+          "3": [
+            "Kolozsvár"
+          ],
+          "4": [
+            "Székelyudvarhely",
+            "Marosvásárhely",
+            "Kassa"
+          ],
+          "5": [
+            "Nagyvárad",
+            "Temesvár",
+            "Ungvár",
+            "Pozsony",
+            "Csíkszereda",
+            "Szabadka",
+            "Munkács",
+            "Sepsiszentgyörgy",
+            "Arad",
+            "Brassó"
+          ]
+        },
+        "jat_fociklub": {
+          "2": [
+            "Crawley Town FC",
+            "RC Celta de Vigo",
+            "Deportivo Alavés"
+          ],
+          "3": [
+            "Crystal Palace FC",
+            "Barakaldo CF",
+            "Brighton & Hove Albion FC",
+            "Cheltenham Town FC",
+            "CD Badajoz"
+          ],
+          "5": [
+            "Budapesti TC",
+            "Chelsea FC",
+            "Bishop’s Stortford FC",
+            "Colchester United FC"
+          ],
+          "6": [
+            "Darlington FC"
+          ],
+          "7": [
+            "Bolton Wanderers FC"
           ]
         }
       }
