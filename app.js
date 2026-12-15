@@ -320,35 +320,7 @@
   }
 
   function initTheme() {
-    const saved = MeddigEngine.SafeStorage.getItem(MeddigEngine.KEYS.THEME);
-    if (saved === 'light' || saved === 'dark') {
-      manualTheme = true;
-      applyTheme(saved);
-    } else {
-      manualTheme = false;
-      applyTheme(getHostPreferredTheme());
-    }
-
-    window.addEventListener('themechange', (e) => {
-      if (manualTheme) return;
-      if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
-        applyTheme(e.detail.theme);
-      } else {
-        applyTheme(getHostPreferredTheme());
-      }
-    });
-
-    if (window.matchMedia) {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      const onChange = () => {
-        if (!manualTheme) applyTheme(getHostPreferredTheme());
-      };
-      if (typeof mq.addEventListener === 'function') {
-        mq.addEventListener('change', onChange);
-      } else if (typeof mq.addListener === 'function') {
-        mq.addListener(onChange);
-      }
-    }
+    applyTheme('light');
   }
 
   function syncMuteButton() {
@@ -2350,7 +2322,7 @@
           MeddigEngine.clearAllLocalData();
         }
         manualTheme = false;
-        applyTheme(getHostPreferredTheme());
+        applyTheme('light');
         if (window.MeddigWiki && typeof MeddigWiki.clearCache === 'function') {
           MeddigWiki.clearCache();
         }
