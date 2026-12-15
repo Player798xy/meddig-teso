@@ -13,6 +13,7 @@ const SCRIPT_FILES = [
   'data-extra.js',
   'icons.js',
   'map-svg.js',
+  'map-3d.js',
   'audio.js',
   'engine.js',
   'wiki-api.js',

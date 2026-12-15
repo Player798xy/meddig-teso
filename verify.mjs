@@ -18,6 +18,7 @@ const CORE_FILES = [
   ...DATA_FILES,
   'icons.js',
   'map-svg.js',
+  'map-3d.js',
   'audio.js',
   'engine.js',
   'wiki-api.js'
@@ -508,6 +509,54 @@ assert.ok(svgSample.includes('>7<'));
 console.log('   OK: All MeddigMap assertions passed.');
 
 // ---------------------------------------------------------------------------
+// 3b. MeddigMap3D Tests
+// ---------------------------------------------------------------------------
+console.log('3b. Running MeddigMap3D tests...');
+
+const map3d = sandbox.MeddigMap3D;
+assert.ok(map3d && typeof map3d === 'object', 'MeddigMap3D must be defined');
+
+{
+  const up0 = map3d.getUpcomingStops(0, 3);
+  assert.equal(up0.length, 3);
+  assert.equal(up0[0].name, 'Nyíregyháza');
+  assert.equal(up0[0].remainingKm, 70);
+  assert.equal(up0[1].name, 'Debrecen');
+  assert.equal(up0[1].remainingKm, 140);
+  assert.equal(up0[2].name, 'Eger');
+  assert.equal(up0[2].remainingKm, 240);
+
+  const up156 = map3d.getUpcomingStops(156, 3);
+  assert.equal(up156.length, 3);
+  assert.equal(up156[0].name, 'Eger');
+  assert.equal(up156[0].remainingKm, 84);
+  assert.equal(up156[1].name, 'Szolnok');
+  assert.equal(up156[1].remainingKm, 184);
+  assert.equal(up156[2].name, 'Szeged');
+  assert.equal(up156[2].remainingKm, 284);
+
+  const zWorld = map3d.latLonToWorld(map.STOPS[0].lat, map.STOPS[0].lon);
+  const s0 = map3d.getSplinePointAtKm(0);
+  assert.equal(s0.wx, zWorld[0]);
+  assert.equal(s0.wy, zWorld[1]);
+
+  const sopStop = map.STOPS[map.STOPS.length - 1];
+  const sopWorld = map3d.latLonToWorld(sopStop.lat, sopStop.lon);
+  const s1200 = map3d.getSplinePointAtKm(1200);
+  assert.equal(s1200.wx, sopWorld[0]);
+  assert.equal(s1200.wy, sopWorld[1]);
+
+  const s1450 = map3d.getSplinePointAtKm(1450);
+  assert.ok(s1450.wx < sopWorld[0] && s1450.wy < sopWorld[1], 'Spline past 1200 km must extend NW from Sopron');
+
+  const proj = map3d.project3D(0, 0, 14, { tx: 0, ty: 0, dist: 500, pitch: 0.7, yaw: 0, focal: 600 }, 800, 500);
+  assert.ok(Number.isFinite(proj.sx) && Number.isFinite(proj.sy) && Number.isFinite(proj.scale), 'project3D coordinates must be finite');
+  assert.ok(proj.depth > 0, 'project3D depth must be positive');
+}
+
+console.log('   OK: All MeddigMap3D assertions passed.');
+
+// ---------------------------------------------------------------------------
 // 4. MeddigWiki Tests (80-category hints, HU + EN fallback, wrong_category)
 // ---------------------------------------------------------------------------
 console.log('4. Running MeddigWiki tests...');
@@ -743,15 +792,20 @@ assert.equal(uiEmojiRe.test(indexHtml), false, 'index.html must not contain raw 
 
 const svgWithImg = map.renderMapSvg(640, { vehicleImg: assets.getTierImgUrl(4), idPrefix: 'imgtest' });
 assert.ok(svgWithImg.includes('<image') && svgWithImg.includes('data:image/svg+xml'), 'renderMapSvg should render <image with SVG data URI');
+const svgWithTier = map.renderMapSvg(640, { vehicleTier: 7, idPrefix: 'tiertest' });
+assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehicleTier should render inline SVG icon pin');
 
 // Zero emojis across project files (plus legacy-reference regression guard)
 {
   const repoFilesToCheck = [
     'README.md',
     'index.html',
+    'styles.css',
+    'icons.js',
     'app.js',
     'engine.js',
     'map-svg.js',
+    'map-3d.js',
     'manifest.webmanifest',
     'scripts/generate-daily.mjs',
     'daily-questions.json'

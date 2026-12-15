@@ -298,6 +298,7 @@
   function renderMapSvg(km, options = {}) {
     const {
       compact = false,
+      vehicleTier = null,
       vehicleEmoji = '•',
       vehicleImg = null,
       interactive = true,
@@ -311,7 +312,7 @@
       const passed = km >= s.km;
       const isEnd = idx === 0 || idx === STOPS.length - 1;
       const showLabel = !compact || isEnd || majorNames.has(s.name);
-      const r = isEnd ? 5.5 : (passed ? 4 : 3.2);
+      const r = isEnd ? 6 : (passed ? 4.4 : 3.4);
       const safeQuip = s.quip.replace(/"/g, '&quot;');
       return `
         <g class="map-stop ${passed ? 'is-passed' : ''} ${isEnd ? 'is-endpoint' : ''}"
@@ -329,30 +330,51 @@
       `;
     }).join('');
 
-    const pinMarkup = vehicleImg
-      ? `
-        <g class="map-vehicle-pin has-img" transform="translate(${pos.x}, ${pos.y})" filter="url(#${idPrefix}-shadow)">
+    const hasInlineTier =
+      vehicleTier !== null &&
+      vehicleTier !== undefined &&
+      root.MeddigIcons &&
+      typeof root.MeddigIcons.getBadgeMarkup === 'function';
+
+    const needsClip = hasInlineTier || Boolean(vehicleImg);
+    let pinMarkup = '';
+    if (hasInlineTier) {
+      const badgeInner = root.MeddigIcons.getBadgeMarkup(vehicleTier);
+      pinMarkup = `
+        <g class="map-vehicle-pin has-svg-icon" transform="translate(${pos.x}, ${pos.y})">
+          <circle class="pin-pulse" cx="0" cy="0" r="20" />
+          <circle class="pin-shadow" cx="3" cy="3" r="16.5" />
+          <circle class="pin-bg" cx="0" cy="0" r="16.5" />
+          <g clip-path="url(#${idPrefix}-pin-clip)">
+            <g class="pin-svg-icon" transform="translate(-14, -14) scale(0.4375)">${badgeInner}</g>
+          </g>
+          <circle class="pin-ring" cx="0" cy="0" r="16.5" fill="none" />
+        </g>
+      `;
+    } else if (vehicleImg) {
+      pinMarkup = `
+        <g class="map-vehicle-pin has-img" transform="translate(${pos.x}, ${pos.y})">
           <circle class="pin-pulse" cx="0" cy="0" r="19" />
+          <circle class="pin-shadow" cx="3" cy="3" r="16" />
           <circle class="pin-bg" cx="0" cy="0" r="16" />
           <image class="pin-img" href="${vehicleImg}" x="-14" y="-14" width="28" height="28" clip-path="url(#${idPrefix}-pin-clip)" preserveAspectRatio="xMidYMid slice" />
+          <circle class="pin-ring" cx="0" cy="0" r="16" fill="none" />
         </g>
-      `
-      : `
-        <g class="map-vehicle-pin" transform="translate(${pos.x}, ${pos.y})" filter="url(#${idPrefix}-shadow)">
+      `;
+    } else {
+      pinMarkup = `
+        <g class="map-vehicle-pin" transform="translate(${pos.x}, ${pos.y})">
           <circle class="pin-pulse" cx="0" cy="0" r="15" />
-          <circle class="pin-bg" cx="0" cy="0" r="13" />
+          <circle class="pin-shadow" cx="3" cy="3" r="13.5" />
+          <circle class="pin-bg" cx="0" cy="0" r="13.5" />
           <text class="pin-emoji" x="0" y="5" text-anchor="middle">${vehicleEmoji}</text>
         </g>
       `;
+    }
 
     return `
       <svg class="hu-map-svg ${compact ? 'is-compact' : ''}" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Magyarország útvonaltérkép Záhonytól Sopronig">
-        <defs>
-          <filter id="${idPrefix}-shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.22" />
-          </filter>
-          ${vehicleImg ? `<clipPath id="${idPrefix}-pin-clip"><circle cx="0" cy="0" r="14" /></clipPath>` : ''}
-        </defs>
+        ${needsClip ? `<defs><clipPath id="${idPrefix}-pin-clip"><circle cx="0" cy="0" r="14" /></clipPath></defs>` : ''}
         <path class="map-country" d="${BORDER_PATH}" />
         <path class="map-river" d="${DANUBE_PATH}" />
         <path class="map-river" d="${TISZA_PATH}" />

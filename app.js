@@ -65,6 +65,8 @@
   let practiceDiff = 'normal'; // 'normal' | 'hard'
   let gameState = null;
   let roundState = null;
+  let activeMap3D = null;
+  let preferredCamMode = 'follow'; // 'follow' | 'overview' (used in Play & Reveal)
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -231,7 +233,10 @@
     document.body.appendChild(canvas);
     confettiCanvasEl = canvas;
 
-    const palette = ['#c82d35', '#2f6f44', '#d4a017', '#005ca9', '#f7f3ea'];
+    const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+    const palette = isDarkTheme
+      ? ['#ff6b6b', '#ffd43b', '#94d82d', '#38bdf8', '#f3eed9']
+      : ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ffffff'];
     const particles = [];
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -239,8 +244,8 @@
         y: -12 - Math.random() * 90,
         vx: (Math.random() - 0.5) * 4.4,
         vy: 2.2 + Math.random() * 4.2,
-        w: 6 + Math.random() * 6,
-        h: 4 + Math.random() * 5,
+        w: 7 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.22,
         color: palette[i % palette.length],
@@ -272,7 +277,10 @@
         c2d.translate(p.x, p.y);
         c2d.rotate(p.rot);
         c2d.fillStyle = p.color;
+        c2d.strokeStyle = '#111111';
+        c2d.lineWidth = 1.5;
         c2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        c2d.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
         c2d.restore();
       }
       confettiRafId = requestAnimationFrame(frame);
@@ -284,7 +292,10 @@
     const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', next === 'dark' ? '#151310' : '#f7f3ea');
+      themeColorMeta.setAttribute('content', next === 'dark' ? '#121216' : '#fff8dc');
+    }
+    if (activeMap3D && typeof activeMap3D.refreshTheme === 'function') {
+      activeMap3D.refreshTheme();
     }
     if (btnTheme) {
       const glyph = btnTheme.querySelector('.icon-glyph');
@@ -417,6 +428,10 @@
       document.removeEventListener('keydown', revealEnterHandler);
       revealEnterHandler = null;
     }
+    if (activeMap3D) {
+      activeMap3D.destroy();
+      activeMap3D = null;
+    }
   }
 
   function setModePill(text) {
@@ -494,16 +509,16 @@
     });
   }
 
-  function getLastPositiveVehicleImg(rounds) {
+  function getLastPositiveVehicleTier(rounds) {
     if (!Array.isArray(rounds) || rounds.length === 0) {
-      return MeddigAssets.getAssetUrl('logo');
+      return 'logo';
     }
     for (let i = rounds.length - 1; i >= 0; i--) {
       if (rounds[i].tier > 0 && MeddigEngine.TIERS[rounds[i].tier]) {
-        return MeddigAssets.getTierImgUrl(rounds[i].tier);
+        return rounds[i].tier;
       }
     }
-    return MeddigAssets.getAssetUrl('logo');
+    return 'logo';
   }
 
   function getSpeedIconName(speed) {
@@ -512,6 +527,22 @@
     if (speed.mult >= 1.1) return 'wind';
     if (speed.mult >= 0.95) return 'clock';
     return 'snail';
+  }
+
+  function getSpeedStateKey(speed) {
+    if (!speed) return 'fast';
+    if (speed.mult >= 1.25) return 'fast';
+    if (speed.mult >= 1.1) return 'good';
+    if (speed.mult >= 0.95) return 'normal';
+    return 'slow';
+  }
+
+  function getSpeedSuffix(speed) {
+    if (!speed) return 'Villám!';
+    if (speed.mult >= 1.25) return 'Villám!';
+    if (speed.mult >= 1.1) return 'Gyors';
+    if (speed.mult >= 0.95) return 'Normál';
+    return 'Lassú';
   }
 
   function getFirstSentence(text) {
@@ -533,6 +564,155 @@
     return Boolean(res && res.ok);
   }
 
+  function buildHighwaySignRowsHtml(km) {
+    const val = Math.max(0, Number(km) || 0);
+    if (val >= TARGET_KM) {
+      const extra = Math.round(val - TARGET_KM);
+      return (
+        '<div class="sign-row is-goal"><span>Sopron</span><strong>CÉL!</strong></div>' +
+        (extra > 0 ? '<div class="sign-row"><span>Bónusz út</span><strong>+' + extra + ' km</strong></div>' : '')
+      );
+    }
+    const upcoming = window.MeddigMap3D && typeof MeddigMap3D.getUpcomingStops === 'function'
+      ? MeddigMap3D.getUpcomingStops(val, 3)
+      : [];
+    if (upcoming.length === 0) {
+      return '<div class="sign-row is-goal"><span>Sopron</span><strong>CÉL!</strong></div>';
+    }
+    return upcoming.map((u) => (
+      '<div class="sign-row"><span>' + escapeHtml(u.name) + '</span><strong>' + u.remainingKm + ' km</strong></div>'
+    )).join('');
+  }
+
+  function renderMap3DShellHtml(options) {
+    const opts = options || {};
+    const km = Math.max(0, Number(opts.km) || 0);
+    const camMode = opts.mode === 'overview' ? 'overview' : 'follow';
+    const status = MeddigMap.getStopStatusForKm(km);
+    const subText = opts.locSubText || (Math.round(km) + ' km Záhonytól');
+    const hasOverlay = Boolean(opts.revealOverlayHtml);
+
+    return (
+      '<div class="map-3d-shell' + (hasOverlay ? ' has-reveal-overlay' : '') + '">' +
+        '<div class="map-3d-canvas-host"></div>' +
+        '<div class="map-hud-loc">' +
+          '<strong class="hud-loc-name">' + escapeHtml(status.milestoneName) + '</strong>' +
+          '<span class="hud-loc-sub">' + escapeHtml(subText) + '</span>' +
+        '</div>' +
+        '<div class="map-hud-sign" aria-label="Következő állomások">' +
+          buildHighwaySignRowsHtml(km) +
+        '</div>' +
+        (opts.revealOverlayHtml || '') +
+        '<div class="map-hud-cam-toggle" role="group" aria-label="Térkép nézet">' +
+          '<button type="button" class="cam-toggle-btn' + (camMode === 'follow' ? ' is-active' : '') + '" data-cam="follow" aria-pressed="' + (camMode === 'follow' ? 'true' : 'false') + '">Kamera követi</button>' +
+          '<button type="button" class="cam-toggle-btn' + (camMode === 'overview' ? ' is-active' : '') + '" data-cam="overview" aria-pressed="' + (camMode === 'overview' ? 'true' : 'false') + '">Teljes útvonal</button>' +
+        '</div>' +
+        '<div class="map-tooltip" role="status"></div>' +
+      '</div>'
+    );
+  }
+
+  function mountMap3DIn(container, options) {
+    if (!container) return null;
+    const shell = container.classList.contains('map-3d-shell')
+      ? container
+      : container.querySelector('.map-3d-shell');
+    if (!shell) return null;
+
+    const hostEl = shell.querySelector('.map-3d-canvas-host');
+    const locNameEl = shell.querySelector('.hud-loc-name');
+    const locSubEl = shell.querySelector('.hud-loc-sub');
+    const signEl = shell.querySelector('.map-hud-sign');
+    const tooltip = shell.querySelector('.map-tooltip');
+    const camBtns = shell.querySelectorAll('.cam-toggle-btn[data-cam]');
+
+    const opts = options || {};
+    const km = Math.max(0, Number(opts.km) || 0);
+    const camMode = opts.mode === 'overview' ? 'overview' : 'follow';
+    const persistMode = Boolean(opts.persistMode);
+    let pinnedIdx = null;
+
+    function updateHudForKm(curKm) {
+      const rKm = Math.round(Math.max(0, Number(curKm) || 0));
+      const status = MeddigMap.getStopStatusForKm(rKm);
+      if (locNameEl) locNameEl.textContent = status.milestoneName;
+      if (locSubEl && !opts.fixedLocSub) {
+        locSubEl.textContent = rKm + ' km Záhonytól';
+      }
+      if (signEl) {
+        signEl.innerHTML = buildHighwaySignRowsHtml(rKm);
+      }
+    }
+
+    function syncCamButtons(mode) {
+      camBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-cam') === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    if (activeMap3D) {
+      activeMap3D.destroy();
+      activeMap3D = null;
+    }
+
+    const ctrl = (window.MeddigMap3D && hostEl)
+      ? MeddigMap3D.mount(hostEl, {
+          km: km,
+          vehicleTier: opts.vehicleTier != null ? opts.vehicleTier : 'logo',
+          mode: camMode,
+          interactive: opts.interactive !== false,
+          onStopSelect(stop) {
+            if (!tooltip) return;
+            if (!stop) {
+              pinnedIdx = null;
+              tooltip.classList.remove('is-visible');
+              return;
+            }
+            if (pinnedIdx === stop.idx && tooltip.classList.contains('is-visible')) {
+              pinnedIdx = null;
+              tooltip.classList.remove('is-visible');
+              return;
+            }
+            pinnedIdx = stop.idx;
+            tooltip.innerHTML =
+              '<strong>' + escapeHtml(stop.name) + ' · ' + escapeHtml(stop.km) + ' km</strong><br>' +
+              '<span>' + escapeHtml(stop.quip || '') + '</span>';
+            tooltip.classList.add('is-visible');
+          }
+        })
+      : null;
+
+    activeMap3D = ctrl;
+
+    camBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const nextMode = btn.getAttribute('data-cam') === 'overview' ? 'overview' : 'follow';
+        if (persistMode) {
+          preferredCamMode = nextMode;
+        }
+        syncCamButtons(nextMode);
+        if (ctrl) ctrl.setMode(nextMode);
+      });
+    });
+
+    shell.addEventListener('click', (e) => {
+      if (tooltip && tooltip.classList.contains('is-visible') && !e.target.closest('.map-3d-canvas')) {
+        pinnedIdx = null;
+        tooltip.classList.remove('is-visible');
+      }
+    });
+
+    return {
+      ctrl,
+      updateHudForKm
+    };
+  }
+
   // ==================== HOME VIEW ====================
   function renderHome() {
     clearActiveEffects();
@@ -546,11 +726,9 @@
     const stats = MeddigEngine.getStats();
     const todayKm = todayResult ? todayResult.totalKm : 0;
     const todayStatus = MeddigMap.getStopStatusForKm(todayKm);
-    const homeVehicleImg = todayResult
-      ? (todayKm >= 1200
-        ? MeddigAssets.getAssetUrl('trophy')
-        : getLastPositiveVehicleImg(todayResult.rounds))
-      : MeddigAssets.getAssetUrl('logo');
+    const homeVehicleTier = todayResult
+      ? (todayKm >= 1200 ? 'trophy' : getLastPositiveVehicleTier(todayResult.rounds))
+      : 'logo';
 
     const dateHtml = escapeHtml(todayPuzzle.dateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
@@ -572,72 +750,67 @@
 
     mainView.innerHTML =
       '<section class="view-home">' +
-        '<div class="hero-card">' +
-          '<p class="route-overline">' +
-            '<span class="route-shield">' + MeddigIcons.icon('route') + ' Záhony → Sopron · 1200 km</span>' +
-            (stats.currentStreak > 0
-              ? '<span class="streak-pill">' + MeddigIcons.icon('flame') + ' ' + stats.currentStreak + ' nap</span>'
-              : '') +
-          '</p>' +
-          '<div class="hero-brand-lockup">' +
-            MeddigIcons.logoImg('hero-logo-img') +
-            '<h1 class="hero-title">Meddig, tesó?</h1>' +
+        '<div class="home-panel">' +
+          '<div class="hero-card">' +
+            '<p class="route-overline">' +
+              '<span class="route-shield">' + MeddigIcons.icon('route') + ' Záhony → Sopron · 1200 km</span>' +
+              (stats.currentStreak > 0
+                ? '<span class="streak-pill">' + MeddigIcons.icon('flame') + ' ' + stats.currentStreak + ' nap</span>'
+                : '') +
+            '</p>' +
+            '<div class="hero-brand-lockup">' +
+              MeddigIcons.logoImg('hero-logo-img') +
+              '<h1 class="hero-title">Meddig, tesó?</h1>' +
+            '</div>' +
+            '<p class="hero-sub">8 kategória, 30 mp/kör — minél ritkább a válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
+            '<div class="cta-row">' +
+              '<button type="button" class="btn btn-primary btn-sheen" id="btn-start-daily">' +
+                MeddigIcons.icon('play') + ' ' +
+                (todayResult ? 'Mai eredmény' : 'Indulás Záhonyból') +
+              '</button>' +
+              '<button type="button" class="btn btn-secondary" id="btn-start-practice">' +
+                MeddigIcons.icon('route') + ' Gyakorló menet' +
+              '</button>' +
+              '<button type="button" class="btn btn-ghost" id="btn-open-archive">' +
+                MeddigIcons.icon('map') + ' Archívum' +
+              '</button>' +
+            '</div>' +
+            '<div class="practice-diff-row" role="group" aria-label="Gyakorló menet nehézsége">' +
+              '<span class="practice-diff-label">Gyakorló mód:</span>' +
+              '<button type="button" class="diff-chip' + (practiceDiff === 'normal' ? ' is-active' : '') + '" data-diff="normal" aria-pressed="' + (practiceDiff === 'normal' ? 'true' : 'false') + '">Normál</button>' +
+              '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">' + MeddigIcons.icon('flame') + ' Nehéz</button>' +
+            '</div>' +
+            '<div class="home-feature-pills" aria-label="Játékjellemzők">' +
+              '<span class="feature-pill">' + MeddigIcons.icon('wiki') + ' 80 kategória</span>' +
+              '<span class="feature-pill">' + MeddigIcons.icon('bolt') + ' 5+25 mp</span>' +
+              '<span class="feature-pill">' + MeddigIcons.icon('compass') + ' HU/EN Wikipédia</span>' +
+            '</div>' +
           '</div>' +
-          '<p class="hero-sub">8 kategória, fordulónként 30 másodperc. Minél ritkább és kreatívabb az elfogadott válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
-          '<div class="cta-row">' +
-            '<button type="button" class="btn btn-primary btn-sheen" id="btn-start-daily">' +
-              (todayResult ? 'Mai eredmény megtekintése' : 'Indulás Záhonyból') +
-            '</button>' +
-            '<button type="button" class="btn btn-secondary" id="btn-start-practice">Gyakorló menet</button>' +
-            '<button type="button" class="btn btn-ghost" id="btn-open-archive">Archívum</button>' +
-          '</div>' +
-          '<div class="practice-diff-row" role="group" aria-label="Gyakorló menet nehézsége">' +
-            '<span class="practice-diff-label">Gyakorló mód:</span>' +
-            '<button type="button" class="diff-chip' + (practiceDiff === 'normal' ? ' is-active' : '') + '" data-diff="normal" aria-pressed="' + (practiceDiff === 'normal' ? 'true' : 'false') + '">Normál</button>' +
-            '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">' + MeddigIcons.icon('flame') + ' Nehéz</button>' +
+          '<div class="tiers-strip" aria-label="Járműszintek">' +
+            tierChipsHtml +
           '</div>' +
         '</div>' +
 
-        '<div class="map-card">' +
-          '<div class="map-card-header">' +
-            '<strong>' + (todayResult ? 'Mai út: ' + escapeHtml(todayStatus.milestoneName) + ' (' + todayKm + ' km)' : 'Mai járat · Záhony (0 km)') + '</strong>' +
-            '<span class="map-card-hint">Koppints egy városra!</span>' +
-          '</div>' +
-          '<div class="map-stage">' +
-            MeddigMap.renderMapSvg(todayKm, {
-              interactive: true,
-              idPrefix: 'home',
-              vehicleImg: homeVehicleImg
-            }) +
-            '<div class="map-tooltip" role="status"></div>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="tiers-strip" aria-label="Járműszintek">' +
-          tierChipsHtml +
-        '</div>' +
-
-        '<div class="rules-mini-grid">' +
-          '<div class="rule-mini-item" style="--stagger-idx:0">' +
-            '<h3>' + MeddigIcons.icon('wiki') + ' 80 kategória · Wikipédia-témák</h3>' +
-            '<p style="margin:0">Magyarország, Általános, Játékos és Kvíz — nehezített és élő Wikipédia-kérdésekkel.</p>' +
-          '</div>' +
-          '<div class="rule-mini-item" style="--stagger-idx:1">' +
-            '<h3>5 + 25 mp időzítő</h3>' +
-            '<p style="margin:0">Az 5 mp-es előidő alatt is beküldhetsz választ ×1,3 villámszorzóval!</p>' +
-          '</div>' +
-          '<div class="rule-mini-item" style="--stagger-idx:2">' +
-            '<h3>Ritkaság = gyorsabb jármű</h3>' +
-            '<p style="margin:0">A kézenfekvő válasz gyalogos tempó, a ritka gyöngyszem Orbán magángépe (+220 km).</p>' +
-          '</div>' +
-          '<div class="rule-mini-item" style="--stagger-idx:3">' +
-            '<h3>Magyar &amp; Angol Wikipédia API</h3>' +
-            '<p style="margin:0">Élő Wikipédia-ellenőrzés (HU + EN fallback) és saját szótár (3. szint, MÁV).</p>' +
-          '</div>' +
+        '<div class="home-map-panel">' +
+          renderMap3DShellHtml({
+            idPrefix: 'home',
+            km: todayKm,
+            mode: 'overview',
+            locSubText: todayResult
+              ? ('Mai út: ' + todayStatus.milestoneName + ' · ' + todayKm + ' km')
+              : 'Mai járat · Koppints városra'
+          }) +
         '</div>' +
       '</section>';
 
-    bindMapInteractions(mainView.querySelector('.map-card'));
+    mountMap3DIn(mainView.querySelector('.home-map-panel'), {
+      km: todayKm,
+      vehicleTier: homeVehicleTier,
+      mode: 'overview',
+      interactive: true,
+      persistMode: false,
+      fixedLocSub: true
+    });
 
     mainView.querySelectorAll('.diff-chip[data-diff]').forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -685,7 +858,6 @@
       roundIndex: 0,
       totalKm: 0,
       rounds: [],
-      minimapOpen: false,
       zeroCount: 0,
       isSavedReplay: false
     };
@@ -714,58 +886,49 @@
     const groupInfo = MeddigEngine.GROUPS[cat.group] || { label: cat.group, id: cat.group };
     const status = MeddigMap.getStopStatusForKm(gameState.totalKm);
     const pct = Math.min(100, (gameState.totalKm / TARGET_KM) * 100).toFixed(1);
-    const pinImg = getLastPositiveVehicleImg(gameState.rounds);
+    const pinTier = getLastPositiveVehicleTier(gameState.rounds);
     const isHard = Boolean(cat.hard && cat.constraint);
-
-    const toggleIconHtml = MeddigIcons.icon('map') + ' ' +
-      (gameState.minimapOpen ? 'Elrejt ' : 'Térkép ') +
-      MeddigIcons.icon(gameState.minimapOpen ? 'chevronUp' : 'chevronDown');
 
     mainView.innerHTML =
       '<section class="view-play">' +
-        '<div class="journey-bar">' +
-          '<div class="journey-meta">' +
-            '<span class="round-counter">Kör ' + (idx + 1) + '/8</span>' +
-            '<span class="journey-stops">' +
-              escapeHtml(status.reached.name) + ' → ' +
-              escapeHtml(status.next ? status.next.name : 'Sopron / Cél') +
-            '</span>' +
-            '<span class="km-counter">' + gameState.totalKm + ' km</span>' +
-            '<button type="button" class="mini-map-toggle" id="btn-toggle-minimap" aria-expanded="' + (gameState.minimapOpen ? 'true' : 'false') + '">' +
-              toggleIconHtml +
-            '</button>' +
-          '</div>' +
+        '<div class="play-map-stage">' +
+          renderMap3DShellHtml({
+            idPrefix: 'play',
+            km: gameState.totalKm,
+            mode: preferredCamMode,
+            locSubText: gameState.totalKm + ' km · Köv.: ' + (status.next ? status.next.name : 'Sopron / Cél')
+          }) +
           '<div class="journey-progress-track">' +
             '<div class="journey-progress-fill" style="width: ' + pct + '%"></div>' +
-          '</div>' +
-          '<div class="mini-map-wrap' + (gameState.minimapOpen ? ' is-open' : '') + '" id="mini-map-wrap"' + (gameState.minimapOpen ? '' : ' hidden') + '>' +
-            MeddigMap.renderMapSvg(gameState.totalKm, {
-              compact: true,
-              interactive: false,
-              idPrefix: 'mini',
-              vehicleImg: pinImg
-            }) +
           '</div>' +
         '</div>' +
 
         '<div class="question-card" id="question-card">' +
-          '<div class="question-badges">' +
-            '<span class="group-badge" data-group="' + escapeHtml(cat.group) + '">' +
-              MeddigIcons.icon(cat.group) + ' ' + escapeHtml(groupInfo.label) +
-            '</span>' +
-            (cat.isWikiTopic ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>' : '') +
-            (isHard ? '<span class="hard-badge">' + MeddigIcons.icon('flame') + ' Nehezített</span>' : '') +
+          '<div class="question-top-row">' +
+            '<div class="question-badges">' +
+              '<span class="group-badge" data-group="' + escapeHtml(cat.group) + '">' +
+                MeddigIcons.icon(cat.group) + ' ' + escapeHtml(groupInfo.label) +
+              '</span>' +
+              (cat.isWikiTopic ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>' : '') +
+              (isHard ? '<span class="hard-badge">' + MeddigIcons.icon('flame') + ' Nehezített</span>' : '') +
+            '</div>' +
+            '<div class="question-counters">' +
+              '<span class="round-counter">' + (idx + 1) + '/8 kör</span>' +
+              '<span class="km-counter">' + gameState.totalKm + ' km</span>' +
+            '</div>' +
           '</div>' +
-          '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
-          '<p class="question-hint">' + escapeHtml(cat.hint || '') + '</p>' +
+          '<div class="question-prompt-wrap">' +
+            '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
+            '<p class="question-hint">' + escapeHtml(cat.hint || '') + '</p>' +
+          '</div>' +
           (isHard
-            ? '<div class="constraint-banner">' + escapeHtml(cat.constraint.label) + '</div>'
+            ? '<div class="constraint-banner">' + MeddigIcons.icon('warning') + ' <span>' + escapeHtml(cat.constraint.label) + '</span></div>'
             : '') +
 
           '<div class="timer-wrap">' +
             '<div class="timer-header">' +
               '<span class="timer-phase-label" id="timer-phase-label" data-phase="readin">Előidő <span class="hide-xs">(már írhatsz!)</span></span>' +
-              '<span class="speed-pill" id="speed-pill">' + MeddigIcons.icon('bolt') + ' ×1,3</span>' +
+              '<span class="speed-pill" id="speed-pill" data-speed="fast">' + MeddigIcons.icon('bolt') + ' ×1,3 <span class="hide-xs">Villám!</span></span>' +
               '<span class="timer-seconds" id="timer-seconds">5 mp</span>' +
             '</div>' +
             '<div class="timer-track">' +
@@ -786,18 +949,12 @@
         '</div>' +
       '</section>';
 
-    const btnToggleMini = document.getElementById('btn-toggle-minimap');
-    const miniWrap = document.getElementById('mini-map-wrap');
-    btnToggleMini.addEventListener('click', () => {
-      MeddigAudio.unlock();
-      MeddigAudio.playUiClick();
-      gameState.minimapOpen = !gameState.minimapOpen;
-      miniWrap.hidden = !gameState.minimapOpen;
-      miniWrap.classList.toggle('is-open', gameState.minimapOpen);
-      btnToggleMini.setAttribute('aria-expanded', gameState.minimapOpen ? 'true' : 'false');
-      btnToggleMini.innerHTML = MeddigIcons.icon('map') + ' ' +
-        (gameState.minimapOpen ? 'Elrejt ' : 'Térkép ') +
-        MeddigIcons.icon(gameState.minimapOpen ? 'chevronUp' : 'chevronDown');
+    mountMap3DIn(mainView.querySelector('.play-map-stage'), {
+      km: gameState.totalKm,
+      vehicleTier: pinTier,
+      mode: preferredCamMode,
+      interactive: true,
+      persistMode: true
     });
 
     const questionCardEl = document.getElementById('question-card');
@@ -846,10 +1003,14 @@
       answerInput.focus();
     }
 
-    function setSpeedPillVisual(iconName, shortText) {
+    function setSpeedPillVisual(iconName, shortText, speed) {
       if (roundState.lastSpeedShort !== shortText) {
         roundState.lastSpeedShort = shortText;
-        speedPillEl.innerHTML = MeddigIcons.icon(iconName) + ' ' + escapeHtml(shortText);
+        const suffix = getSpeedSuffix(speed);
+        speedPillEl.setAttribute('data-speed', getSpeedStateKey(speed));
+        speedPillEl.innerHTML =
+          MeddigIcons.icon(iconName) + ' ' + escapeHtml(shortText) +
+          (suffix ? ' <span class="hide-xs">' + escapeHtml(suffix) + '</span>' : '');
         speedPillEl.classList.remove('is-pop');
         void speedPillEl.offsetWidth;
         speedPillEl.classList.add('is-pop');
@@ -870,7 +1031,7 @@
           phaseLabelEl.innerHTML = 'Előidő <span class="hide-xs">(már írhatsz!)</span>';
         }
         timerSecEl.textContent = remSec + ' mp';
-        setSpeedPillVisual('bolt', '×1,3');
+        setSpeedPillVisual('bolt', '×1,3', { mult: 1.3 });
         speedPillEl.setAttribute('title', 'Villámgyors');
         timerFillEl.classList.add('is-readin');
         timerFillEl.classList.remove('is-urgent');
@@ -907,7 +1068,7 @@
         phaseLabelEl.textContent = 'Aktív idő';
       }
       timerSecEl.textContent = remSec + ' mp';
-      setSpeedPillVisual(getSpeedIconName(speed), speed.short);
+      setSpeedPillVisual(getSpeedIconName(speed), speed.short, speed);
       speedPillEl.setAttribute('title', speed.label);
       timerFillEl.classList.remove('is-readin');
 
@@ -1275,59 +1436,6 @@
   }
 
   // ==================== REVEAL VIEW ====================
-  function animateRevealMap(mapCardEl, prevKm, newKm) {
-    const svg = mapCardEl.querySelector('.hu-map-svg');
-    if (!svg || newKm <= prevKm) return;
-
-    const pin = svg.querySelector('.map-vehicle-pin');
-    const progLine = svg.querySelector('.map-route-progress');
-    const stopNodes = svg.querySelectorAll('.map-stop[data-stop-idx]');
-
-    if (prefersReducedMotion()) {
-      const pos = MeddigMap.getPointAtKm(newKm);
-      if (pin) pin.setAttribute('transform', 'translate(' + pos.x + ', ' + pos.y + ')');
-      if (progLine) progLine.setAttribute('points', MeddigMap.getProgressPoints(newKm));
-      stopNodes.forEach((node) => {
-        if (newKm >= Number(node.getAttribute('data-stop-km'))) {
-          node.classList.add('is-passed');
-        }
-      });
-      return;
-    }
-
-    const durationMs = 780;
-    const startTime = performance.now();
-    if (pin) {
-      pin.style.transition = 'none';
-      pin.classList.add('is-moving');
-    }
-
-    function step(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const ease = 1 - Math.pow(1 - t, 3);
-      const curKm = prevKm + (newKm - prevKm) * ease;
-      const pos = MeddigMap.getPointAtKm(curKm);
-
-      if (pin) pin.setAttribute('transform', 'translate(' + pos.x + ', ' + pos.y + ')');
-      if (progLine) progLine.setAttribute('points', MeddigMap.getProgressPoints(curKm));
-      stopNodes.forEach((node) => {
-        const stopKm = Number(node.getAttribute('data-stop-km'));
-        if (curKm >= stopKm && !node.classList.contains('is-passed')) {
-          node.classList.add('is-passed', 'just-passed');
-        }
-      });
-
-      if (t < 1) {
-        revealRafId = requestAnimationFrame(step);
-      } else {
-        if (pin) pin.classList.remove('is-moving');
-        revealRafId = null;
-      }
-    }
-
-    revealRafId = requestAnimationFrame(step);
-  }
-
   function renderRevealView(round) {
     clearActiveEffects();
     setCurrentView('reveal');
@@ -1337,64 +1445,51 @@
 
     const tierInfo = MeddigEngine.TIERS[round.tier] || MeddigEngine.TIERS[0];
     const vehicleName = round.tier === 0 ? (round.jamName || tierInfo.name) : tierInfo.name;
-    let tagline = TIER_TAGLINES[round.tier] || '';
-    if (round.tier === 0 && round.reason === 'pass') {
-      tagline = 'Inkább lehúzódtál a pihenőbe, most 0 km jött össze.';
-    } else if (round.tier === 0 && round.reason === 'timeout') {
-      tagline = 'Lejárt a 25 másodperc — a piros lámpa előtt ragadtál!';
-    }
 
     const formulaHtml = round.tier === 0
-      ? '+<span class="km-earned-num">0</span> km'
-      : '+' + round.baseKm + ' km × ' + MeddigEngine.formatHuDecimal(round.mult) + ' = +<span class="km-earned-num">0</span> km';
+      ? '0 km haladás'
+      : '+' + round.baseKm + ' km × ' + MeddigEngine.formatHuDecimal(round.mult) + ' = +' + round.km + ' km';
 
-    let recapHtml = '';
+    let overlayMainTitle = '';
     if (round.tier > 0) {
-      recapHtml = 'Válaszod: <strong>' + escapeHtml(round.answer) + '</strong>';
-      if (round.isCustom) {
-        recapHtml += ' <span class="custom-tag">Saját szótár</span>';
-      } else if (round.isWiki) {
-        const viewsStr = round.wikiViews
-          ? ' · ~' + Number(round.wikiViews).toLocaleString('hu-HU') + ' havi néző'
-          : '';
-        const langBadge = round.wikiLang === 'en' ? 'Wikipédia (EN)' : 'Wikipédia';
-        recapHtml += ' <span class="wiki-badge">' + MeddigIcons.icon('wiki') + ' ' + langBadge + escapeHtml(viewsStr) + '</span>';
-      } else if (round.matchType === 'fuzzy' && round.note) {
-        recapHtml += ' <span class="custom-tag">' + escapeHtml(round.note) + '</span>';
-      }
-      if (round.isWikiTopic) {
-        recapHtml += ' <span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>';
-      }
+      overlayMainTitle = escapeHtml(round.answer) + ' · ' + escapeHtml(vehicleName);
     } else if (round.lastRejected) {
-      recapHtml = 'Utolsó tipped: <strong>' + escapeHtml(round.lastRejected) + '</strong> (nem szerepelt a szótárban)';
+      overlayMainTitle = escapeHtml(round.lastRejected) + ' · ' + escapeHtml(vehicleName);
     } else if (round.reason === 'pass') {
-      recapHtml = 'Passzoltad ezt a kategóriát.';
+      overlayMainTitle = 'Passz · ' + escapeHtml(vehicleName);
     } else {
-      recapHtml = 'Lejárt az idő (0 km).';
+      overlayMainTitle = 'Lejárt az idő · ' + escapeHtml(vehicleName);
     }
 
-    let wikiExtraHtml = '';
-    if (round.isWiki) {
-      const snippet = getFirstSentence(round.wikiExtract);
-      const safeWikiUrl =
-        typeof round.wikiUrl === 'string' &&
-        (round.wikiUrl.startsWith('https://hu.wikipedia.org/') || round.wikiUrl.startsWith('https://en.wikipedia.org/'))
-          ? round.wikiUrl
-          : '';
-      if (snippet) {
-        wikiExtraHtml += '<p class="wiki-snippet">' + escapeHtml(snippet) + '</p>';
+    let overlaySubHtml = '';
+    if (round.tier > 0) {
+      const speedText = MeddigEngine.formatHuDecimal(round.mult) + ' ' + getSpeedSuffix({ mult: round.mult });
+      overlaySubHtml =
+        '<span>~' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '% játékos</span>' +
+        '<span class="hud-dot">·</span>' +
+        '<span class="hud-speed-tag">' + MeddigIcons.icon(getSpeedIconName({ mult: round.mult })) + ' ×' + escapeHtml(speedText) + '</span>';
+      if (round.isCustom) {
+        overlaySubHtml += ' <span class="custom-tag">Saját szótár</span>';
+      } else if (round.isWiki) {
+        const langBadge = round.wikiLang === 'en' ? 'Wikipédia (EN)' : 'Wikipédia';
+        overlaySubHtml += ' <span class="wiki-badge">' + MeddigIcons.icon('wiki') + ' ' + langBadge + '</span>';
       }
-      if (safeWikiUrl) {
-        wikiExtraHtml +=
-          '<a class="wiki-link" href="' + escapeHtml(safeWikiUrl) + '" target="_blank" rel="noopener noreferrer">' +
-            'Olvasd el a Wikipédián →' +
-          '</a>';
-      }
+    } else {
+      overlaySubHtml = '<span>' + escapeHtml(round.reason === 'pass' ? 'Inkább a pihenőt választottad' : 'A piros lámpánál ragadtál') + '</span>';
     }
 
-    const rarityText = round.tier > 0
-      ? 'A játékosok ~' + MeddigEngine.formatHuDecimal(round.rarity) + '%-a írta ezt'
-      : 'Nincs haladás ebben a fordulóban';
+    const revealOverlayHtml =
+      '<div class="map-hud-reveal-pill" data-tier="' + round.tier + '">' +
+        '<div class="hud-reveal-media" aria-hidden="true">' +
+          MeddigIcons.vehicleImg(round.tier, 'hud-reveal-art') +
+        '</div>' +
+        '<div class="hud-reveal-body">' +
+          '<div class="hud-reveal-title">' + overlayMainTitle + '</div>' +
+          '<div class="hud-reveal-sub">' + overlaySubHtml + '</div>' +
+        '</div>' +
+        '<div class="hud-reveal-km">+<span class="km-earned-num">0</span> km</div>' +
+      '</div>';
+
     const rarityWidth = round.tier > 0
       ? Math.min(100, Math.max(4, round.rarity)).toFixed(1)
       : '0';
@@ -1408,10 +1503,34 @@
         MeddigAudio.playMilestone();
       }, 450);
     }
-    const quipHeading = reachedNewStop
-      ? 'Új állomás elérve: ' + newStatus.milestoneName + ' (' + round.newKm + ' km)'
-      : 'Jelenlegi pozíció: ' + newStatus.milestoneName + ' (' + round.newKm + ' km' +
-        (newStatus.next ? ' · Következő: ' + newStatus.next.name + ' ' + newStatus.next.km + ' km' : '') + ')';
+
+    let detailRightHtml = '';
+    if (round.isWiki) {
+      const snippet = getFirstSentence(round.wikiExtract);
+      const safeWikiUrl =
+        typeof round.wikiUrl === 'string' &&
+        (round.wikiUrl.startsWith('https://hu.wikipedia.org/') || round.wikiUrl.startsWith('https://en.wikipedia.org/'))
+          ? round.wikiUrl
+          : '';
+      const viewsNote = round.wikiViews
+        ? '~' + Number(round.wikiViews).toLocaleString('hu-HU') + ' havi néző'
+        : '';
+      detailRightHtml =
+        '<div class="reveal-wiki-inline">' +
+          (snippet ? '<p class="reveal-snippet-line">' + escapeHtml(snippet) + '</p>' : '') +
+          '<div class="reveal-wiki-meta">' +
+            (viewsNote ? '<span class="wiki-views-tag">' + escapeHtml(viewsNote) + '</span>' : '') +
+            (safeWikiUrl
+              ? '<a class="wiki-link" href="' + escapeHtml(safeWikiUrl) + '" target="_blank" rel="noopener noreferrer">Wikipédia →</a>'
+              : '') +
+          '</div>' +
+        '</div>';
+    } else {
+      detailRightHtml =
+        '<p class="reveal-quip-line"><strong>' +
+          escapeHtml(reachedNewStop ? 'Új állomás: ' + newStatus.milestoneName + '!' : newStatus.milestoneName) +
+        '</strong> — ' + escapeHtml(newStatus.milestoneQuip) + '</p>';
+    }
 
     const isLastRound = gameState.roundIndex >= 7;
     const nextBtnLabel = isLastRound ? 'Eredmény megtekintése →' : 'Következő kategória →';
@@ -1429,63 +1548,63 @@
 
     mainView.innerHTML =
       '<section class="view-reveal">' +
-        '<div class="reveal-card" data-tier="' + round.tier + '">' +
-          '<div class="reveal-meta-bar">' +
-            '<span>Kör ' + (gameState.roundIndex + 1) + '/8 · ' + escapeHtml(round.prompt) + '</span>' +
-            '<span>Összesen: <span class="reveal-total-km">' + round.prevKm + '</span> km</span>' +
-          '</div>' +
-          '<div class="vehicle-hero">' +
-            '<div class="vehicle-art-frame" data-tier="' + round.tier + '" aria-hidden="true">' +
-              MeddigIcons.vehicleImg(round.tier, 'vehicle-hero-art') +
-              (round.tier === 7 ? '<span class="vip-sparkles" aria-hidden="true"></span>' : '') +
-            '</div>' +
-            '<div class="reveal-vehicle-info">' +
-              '<h2 class="vehicle-name">' + escapeHtml(vehicleName) + '</h2>' +
-              '<p class="vehicle-tagline">' + escapeHtml(tagline) + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="km-formula">' + formulaHtml + '</div>' +
-          '<div class="answer-recap">' + recapHtml + '</div>' +
-          wikiExtraHtml +
-          '<div class="rarity-meter">' +
-            '<span>' + escapeHtml(rarityText) + '</span>' +
-            '<div class="rarity-bar">' +
-              '<div class="rarity-bar-fill" style="width: 0%" data-target-width="' + rarityWidth + '%"></div>' +
-            '</div>' +
-          '</div>' +
+        '<div class="reveal-map-stage">' +
+          renderMap3DShellHtml({
+            idPrefix: 'reveal',
+            km: round.prevKm,
+            mode: preferredCamMode,
+            revealOverlayHtml: revealOverlayHtml
+          }) +
         '</div>' +
 
-        '<div class="reveal-map-card">' +
-          '<div class="map-stage">' +
-            MeddigMap.renderMapSvg(round.prevKm, {
-              interactive: true,
-              idPrefix: 'reveal',
-              vehicleImg: MeddigAssets.getTierImgUrl(round.tier)
-            }) +
-            '<div class="map-tooltip" role="status"></div>' +
+        '<div class="reveal-dock" data-tier="' + round.tier + '">' +
+          '<div class="reveal-dock-top">' +
+            '<div class="reveal-round-info">' +
+              '<span class="round-counter">' + (gameState.roundIndex + 1) + '/8 kör</span>' +
+              '<h2 class="reveal-prompt-title">' + escapeHtml(round.prompt) + '</h2>' +
+            '</div>' +
+            '<span class="reveal-total-pill">Összesen: <span class="reveal-total-km">' + round.prevKm + '</span> / 1200 km</span>' +
           '</div>' +
-          '<div class="city-quip-box">' +
-            '<strong>' + escapeHtml(quipHeading) + '</strong>' +
-            '<p class="city-quip-text">' + escapeHtml(newStatus.milestoneQuip) + '</p>' +
-          '</div>' +
-        '</div>' +
 
-        '<div class="reveal-actions">' +
-          '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
-          (showMissedCustomBtn
-            ? '<button type="button" class="btn btn-secondary" id="btn-add-missed-custom"' +
-              (alreadyInCustom ? ' disabled' : '') + '>' +
-              (alreadyInCustom
-                ? MeddigIcons.icon('check') + ' Már a saját szótárban'
-                : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
-              '</button>'
-            : '') +
+          '<div class="reveal-dock-detail">' +
+            '<div class="reveal-formula-col">' +
+              '<div class="reveal-formula-text">' + escapeHtml(formulaHtml) + '</div>' +
+              '<div class="rarity-bar">' +
+                '<div class="rarity-bar-fill" style="width: 0%" data-target-width="' + rarityWidth + '%"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="reveal-note-col">' + detailRightHtml + '</div>' +
+          '</div>' +
+
+          '<div class="reveal-actions">' +
+            '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
+            (showMissedCustomBtn
+              ? '<button type="button" class="btn btn-secondary" id="btn-add-missed-custom"' +
+                (alreadyInCustom ? ' disabled' : '') + '>' +
+                (alreadyInCustom
+                  ? MeddigIcons.icon('check') + ' Már a saját szótárban'
+                  : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
+                '</button>'
+              : '') +
+          '</div>' +
         '</div>' +
       '</section>';
 
-    const mapCardEl = mainView.querySelector('.reveal-map-card');
-    bindMapInteractions(mapCardEl);
-    animateRevealMap(mapCardEl, round.prevKm, round.newKm);
+    const mapStageEl = mainView.querySelector('.reveal-map-stage');
+    const mountedMap = mountMap3DIn(mapStageEl, {
+      km: round.prevKm,
+      vehicleTier: round.tier,
+      mode: preferredCamMode,
+      interactive: true,
+      persistMode: true
+    });
+    if (mountedMap && mountedMap.ctrl) {
+      mountedMap.ctrl.animateToKm(round.prevKm, round.newKm, {
+        durationMs: 920,
+        vehicleTier: round.tier,
+        onProgress: mountedMap.updateHudForKm
+      });
+    }
 
     const earnedEl = mainView.querySelector('.km-earned-num');
     const totalEl = mainView.querySelector('.reveal-total-km');
@@ -1701,51 +1820,103 @@
         ? 'Archív napi menet (#' + puzzle.dayNum + ' · ' + escapeHtml(puzzle.dateLabel) + ')'
         : 'Gyakorló menet — nem módosítja a napi sorozatot');
 
-    const summaryVehicleImg = wonSopron
-      ? MeddigAssets.getAssetUrl('trophy')
-      : getLastPositiveVehicleImg(rounds);
+    const summaryVehicleTier = wonSopron
+      ? 'trophy'
+      : getLastPositiveVehicleTier(rounds);
 
     mainView.innerHTML =
-      '<section class="view-summary">' +
+      '<section class="view-summary" data-summary-tab="map" data-side-tab="rounds">' +
         '<div class="summary-hero' + (wonSopron ? ' is-victory' : '') + '">' +
           '<div class="summary-hero-top">' +
             (wonSopron ? MeddigIcons.trophyImg('summary-trophy-art') : '') +
             '<div class="summary-hero-headings">' +
-              '<h1 class="summary-destination">' + destHeadlineHtml + '</h1>' +
-              '<div class="summary-badge"><span class="summary-km-num">' + totalKm + '</span> / 1200 km</div>' +
+              '<div class="summary-title-row">' +
+                '<h1 class="summary-destination">' + destHeadlineHtml + '</h1>' +
+                '<div class="summary-badge"><span class="summary-km-num">' + totalKm + '</span> / 1200 km</div>' +
+              '</div>' +
+              '<p class="summary-quip">' + escapeHtml(quipText) + '</p>' +
             '</div>' +
           '</div>' +
-          '<p class="summary-quip">' + escapeHtml(quipText) + '</p>' +
           '<div class="summary-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Eredmény másolása</button>' +
-            '<button type="button" class="btn btn-secondary" id="btn-play-practice">Gyakorló menet</button>' +
-            '<button type="button" class="btn btn-text" id="btn-summary-archive">Archívum</button>' +
+            '<button type="button" class="btn btn-secondary" id="btn-play-practice">' + MeddigIcons.icon('route') + ' Gyakorló menet</button>' +
+            '<button type="button" class="btn btn-text" id="btn-summary-archive">' + MeddigIcons.icon('map') + ' Archívum</button>' +
           '</div>' +
           '<p class="countdown-note" id="midnight-countdown">' + escapeHtml(countdownText) + '</p>' +
         '</div>' +
 
-        '<div class="summary-map-card">' +
-          '<div class="map-stage">' +
-            MeddigMap.renderMapSvg(totalKm, {
-              interactive: true,
-              idPrefix: 'summary',
-              vehicleImg: summaryVehicleImg
-            }) +
-            '<div class="map-tooltip" role="status"></div>' +
+        '<div class="summary-mobile-tabs" role="tablist" aria-label="Összefoglaló nézetek">' +
+          '<button type="button" class="summary-tab-btn is-active" data-summary-tab="map" role="tab" aria-selected="true">3D Térkép</button>' +
+          '<button type="button" class="summary-tab-btn" data-summary-tab="rounds" role="tab" aria-selected="false">Fordulók (8)</button>' +
+          '<button type="button" class="summary-tab-btn" data-summary-tab="gems" role="tab" aria-selected="false">Gyöngyszemek</button>' +
+        '</div>' +
+
+        '<div class="summary-map-wrap">' +
+          renderMap3DShellHtml({
+            idPrefix: 'summary',
+            km: totalKm,
+            mode: 'overview',
+            locSubText: status.milestoneName + ' · ' + totalKm + ' km'
+          }) +
+        '</div>' +
+
+        '<div class="summary-side-panel">' +
+          '<div class="summary-desktop-tabs" role="tablist" aria-label="Részletek">' +
+            '<button type="button" class="summary-tab-btn is-active" data-side-tab="rounds" role="tab" aria-selected="true">Fordulók (8)</button>' +
+            '<button type="button" class="summary-tab-btn" data-side-tab="gems" role="tab" aria-selected="false">Magángépes gyöngyszemek</button>' +
           '</div>' +
-        '</div>' +
-
-        '<div class="rounds-list" aria-label="Fordulók részletei">' +
-          roundsHtml +
-        '</div>' +
-
-        '<div class="gems-card">' +
-          '<h3>' + MeddigIcons.icon('sparkle') + ' Magángépes gyöngyszemek</h3>' +
-          '<ul class="gems-list">' + gemsHtml + '</ul>' +
+          '<div class="summary-tab-body">' +
+            '<div class="rounds-list" aria-label="Fordulók részletei">' +
+              roundsHtml +
+            '</div>' +
+            '<div class="gems-card">' +
+              '<h3>' + MeddigIcons.icon('crown') + ' Magángépes gyöngyszemek</h3>' +
+              '<ul class="gems-list">' + gemsHtml + '</ul>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</section>';
 
-    bindMapInteractions(mainView.querySelector('.summary-map-card'));
+    const summaryRoot = mainView.querySelector('.view-summary');
+    const mountedSummaryMap = mountMap3DIn(mainView.querySelector('.summary-map-wrap'), {
+      km: totalKm,
+      vehicleTier: summaryVehicleTier,
+      mode: 'overview',
+      interactive: true,
+      persistMode: false,
+      fixedLocSub: true
+    });
+
+    mainView.querySelectorAll('.summary-mobile-tabs .summary-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const tab = btn.getAttribute('data-summary-tab') || 'map';
+        if (summaryRoot) summaryRoot.setAttribute('data-summary-tab', tab);
+        mainView.querySelectorAll('.summary-mobile-tabs .summary-tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-summary-tab') === tab;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (tab === 'map' && mountedSummaryMap && mountedSummaryMap.ctrl) {
+          mountedSummaryMap.ctrl.resize();
+        }
+      });
+    });
+
+    mainView.querySelectorAll('.summary-desktop-tabs .summary-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const tab = btn.getAttribute('data-side-tab') || 'rounds';
+        if (summaryRoot) summaryRoot.setAttribute('data-side-tab', tab);
+        mainView.querySelectorAll('.summary-desktop-tabs .summary-tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-side-tab') === tab;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      });
+    });
 
     const summaryKmEl = mainView.querySelector('.summary-km-num');
     animateNumberValue(summaryKmEl, 0, totalKm, 720, (id) => { odometerRafId = id; });
@@ -2094,14 +2265,14 @@
 
     const html =
       '<div class="stats-kpi-grid">' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + stats.played + '</strong><span style="font-size:12.5px;color:var(--text-muted)">Lejátszott</span></div>' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + stats.currentStreak + '</strong><span style="font-size:12.5px;color:var(--text-muted)">Sorozat</span></div>' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + stats.bestStreak + '</strong><span style="font-size:12.5px;color:var(--text-muted)">Legjobb sorozat</span></div>' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + avgKm + ' km</strong><span style="font-size:12.5px;color:var(--text-muted)">Átlag km</span></div>' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + stats.bestKm + ' km</strong><span style="font-size:12.5px;color:var(--text-muted)">Rekord km</span></div>' +
-        '<div class="kpi-card"><strong style="font-size:1.3rem">' + stats.sopronCount + '×</strong><span style="font-size:12.5px;color:var(--text-muted)">Sopron elérve</span></div>' +
+        '<div class="kpi-card" data-bento="coral"><strong style="font-size:1.35rem">' + stats.played + '</strong><span>Lejátszott</span></div>' +
+        '<div class="kpi-card" data-bento="yellow"><strong style="font-size:1.35rem">' + stats.currentStreak + '</strong><span>Sorozat</span></div>' +
+        '<div class="kpi-card" data-bento="lime"><strong style="font-size:1.35rem">' + stats.bestStreak + '</strong><span>Legjobb sorozat</span></div>' +
+        '<div class="kpi-card" data-bento="sky"><strong style="font-size:1.35rem">' + avgKm + ' km</strong><span>Átlag km</span></div>' +
+        '<div class="kpi-card" data-bento="yellow"><strong style="font-size:1.35rem">' + stats.bestKm + ' km</strong><span>Rekord km</span></div>' +
+        '<div class="kpi-card" data-bento="coral"><strong style="font-size:1.35rem">' + stats.sopronCount + '×</strong><span>Sopron elérve</span></div>' +
       '</div>' +
-      '<h3 style="margin:0;font-size:1rem">Járművek megoszlása</h3>' +
+      '<h3 style="margin:0;font-size:1rem;font-weight:850;text-transform:uppercase">Járművek megoszlása</h3>' +
       '<div class="tier-dist-list">' + distRows + '</div>';
 
     openModal('Statisztika', html, 'stats');

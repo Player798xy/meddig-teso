@@ -9,155 +9,167 @@
       .replace(/>/g, '&gt;');
   }
 
-  // Hand-crafted 64x64 flat-vector SVG badges (zero raster images, zero text clutter)
+  // Neo-Brutalist Pop 64x64 inline vector illustrations:
+  // thick #111111 ink outlines, flat pop colors, zero blur/gradients, zero emojis.
   const BADGE_SVGS = {
-    // Simple Hungarian emerald highway / directional road sign (forgalmi tábla)
+    // Logo: Bold Hungarian directional highway road sign (forgalmi tábla)
     logo:
-      '<rect x="2" y="2" width="60" height="60" rx="14" fill="#24663b"/>' +
-      '<rect x="6.5" y="6.5" width="51" height="51" rx="10" fill="none" stroke="#fffdf9" stroke-width="3"/>' +
-      '<path d="M21 47 V33 C21 26 25 22 32 22 H42" fill="none" stroke="#fffdf9" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<polygon points="38,13 51,22 38,31" fill="#fffdf9"/>' +
-      '<circle cx="21" cy="47" r="3.5" fill="#e5a922"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#8ac926" stroke="#111111" stroke-width="3.5"/>' +
+      '<rect x="7" y="7" width="50" height="50" rx="8" fill="none" stroke="#ffffff" stroke-width="3"/>' +
+      '<path d="M21 47 V33 C21 25.5 25.5 21.5 33 21.5 H41" fill="none" stroke="#111111" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M21 47 V33 C21 25.5 25.5 21.5 33 21.5 H41" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<polygon points="37,11.5 52,21.5 37,31.5" fill="#ffffff" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="21" cy="47" r="4.5" fill="#ff595e" stroke="#111111" stroke-width="2.2"/>',
 
-    // Tier 0: Dugó az M0-son (cars stopped with red brake lights behind work cone)
+    // Tier 0: Dugó az M0-son / terelőbója-barikád
     tier0:
-      '<rect width="64" height="64" rx="14" fill="#e5e7eb"/>' +
-      '<rect x="0" y="37" width="64" height="27" fill="#52525b"/>' +
-      '<line x1="6" y1="50" x2="20" y2="50" stroke="#e4e4e7" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<line x1="44" y1="50" x2="58" y2="50" stroke="#e4e4e7" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M10 34 L14 23 H32 L36 34 Z" fill="#64748b"/>' +
-      '<rect x="7" y="33" width="32" height="12" rx="4" fill="#475569"/>' +
-      '<rect x="9" y="36" width="6" height="4" rx="1.5" fill="#ef4444"/>' +
-      '<rect x="31" y="36" width="6" height="4" rx="1.5" fill="#ef4444"/>' +
-      '<path d="M30 37 L34 27 H50 L54 37 Z" fill="#94a3b8"/>' +
-      '<rect x="27" y="36" width="30" height="12" rx="4" fill="#64748b"/>' +
-      '<rect x="29" y="39" width="6" height="4" rx="1.5" fill="#ef4444"/>' +
-      '<rect x="49" y="39" width="6" height="4" rx="1.5" fill="#ef4444"/>' +
-      '<polygon points="32,33 25,53 39,53" fill="#f97316"/>' +
-      '<polygon points="28.5,43 35.5,43 36.8,47 27.2,47" fill="#fffdf9"/>' +
-      '<rect x="22" y="52" width="20" height="4" rx="1.5" fill="#ea580c"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fff2b8" stroke="#111111" stroke-width="3"/>' +
+      '<rect x="2" y="39" width="60" height="23" rx="0" fill="#52525b"/>' +
+      '<line x1="2" y1="39" x2="62" y2="39" stroke="#111111" stroke-width="2.5"/>' +
+      '<line x1="8" y1="51" x2="18" y2="51" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<line x1="46" y1="51" x2="56" y2="51" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>' +
+      // Stopped car behind barricade
+      '<path d="M9 31 L14 20 H34 L39 31 Z" fill="#94a3b8" stroke="#111111" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<rect x="6" y="30" width="36" height="12" rx="4" fill="#64748b" stroke="#111111" stroke-width="2.4"/>' +
+      '<rect x="9" y="33" width="7" height="5" rx="1.5" fill="#ff595e" stroke="#111111" stroke-width="1.6"/>' +
+      '<rect x="32" y="33" width="7" height="5" rx="1.5" fill="#ff595e" stroke="#111111" stroke-width="1.6"/>' +
+      // Striped roadwork barricade + cone
+      '<rect x="30" y="13" width="26" height="9" rx="2" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>' +
+      '<polygon points="34,13 40,13 36,22 30,22" fill="#ff595e"/>' +
+      '<polygon points="45,13 51,13 47,22 41,22" fill="#ff595e"/>' +
+      '<line x1="36" y1="22" x2="36" y2="33" stroke="#111111" stroke-width="2.5"/>' +
+      '<line x1="50" y1="22" x2="50" y2="33" stroke="#111111" stroke-width="2.5"/>' +
+      '<polygon points="45,27 37,51 53,51" fill="#ff595e" stroke="#111111" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<polygon points="41.2,39 48.8,39 50.2,44 39.8,44" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>' +
+      '<rect x="34" y="50" width="22" height="5" rx="1.5" fill="#ffca3a" stroke="#111111" stroke-width="2"/>',
 
-    // Tier 1: Gyalog (walking boots / stride along sunlit countryside trail)
+    // Tier 1: Gyalogos
     tier1:
-      '<rect width="64" height="64" rx="14" fill="#efe6d5"/>' +
-      '<path d="M0 44 Q24 38 64 46 V64 H0 Z" fill="#6b9e5b"/>' +
-      '<path d="M10 64 Q26 48 44 42" fill="none" stroke="#d8c39e" stroke-width="10" stroke-linecap="round"/>' +
-      '<circle cx="34" cy="17" r="5" fill="#3f3a34"/>' +
-      '<path d="M32 23 L29 36 L21 49" fill="none" stroke="#3f3a34" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M31 35 L41 43 L44 52" fill="none" stroke="#3f3a34" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M32 25 L23 32" fill="none" stroke="#57534e" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M33 25 L43 31" fill="none" stroke="#57534e" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M16 49 H24" stroke="#9a7b4f" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M40 53 H48" stroke="#9a7b4f" stroke-width="3.5" stroke-linecap="round"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fff8dc" stroke="#111111" stroke-width="3"/>' +
+      '<path d="M2 45 Q26 37 62 46 V62 H2 Z" fill="#8ac926" stroke="#111111" stroke-width="2.4"/>' +
+      '<circle cx="35" cy="16" r="5.5" fill="#ffca3a" stroke="#111111" stroke-width="2.5"/>' +
+      '<path d="M33 22 L30 35 L20 48" fill="none" stroke="#111111" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 34 L42 41 L45 52" fill="none" stroke="#111111" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M33 24 L22 31" fill="none" stroke="#1982c4" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<path d="M34 24 L45 30" fill="none" stroke="#ff595e" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<rect x="14" y="47" width="10" height="5" rx="2" fill="#ff595e" stroke="#111111" stroke-width="2"/>' +
+      '<rect x="41" y="51" width="10" height="5" rx="2" fill="#ff595e" stroke="#111111" stroke-width="2"/>',
 
-    // Tier 2: MOL Bubi (bright apple-green city rental bicycle with basket)
+    // Tier 2: MOL Bubi kerékpár
     tier2:
-      '<rect width="64" height="64" rx="14" fill="#ecfccb"/>' +
-      '<rect x="0" y="48" width="64" height="16" fill="#d9f99d"/>' +
-      '<circle cx="17" cy="42" r="10" fill="none" stroke="#365314" stroke-width="3"/>' +
-      '<circle cx="47" cy="42" r="10" fill="none" stroke="#365314" stroke-width="3"/>' +
-      '<circle cx="17" cy="42" r="2.2" fill="#365314"/>' +
-      '<circle cx="47" cy="42" r="2.2" fill="#365314"/>' +
-      '<path d="M17 42 L28 42 L39 27 L25 32 Z" fill="none" stroke="#65a30d" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M25 25 L28 42 M47 42 L39 22 H45" fill="none" stroke="#65a30d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M21 24 H29" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M43 24 H52 L50 32 H44 Z" fill="#475569"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#ecfccb" stroke="#111111" stroke-width="3"/>' +
+      '<rect x="2" y="49" width="60" height="13" fill="#8ac926"/>' +
+      '<line x1="2" y1="49" x2="62" y2="49" stroke="#111111" stroke-width="2.4"/>' +
+      '<circle cx="17" cy="41" r="10.5" fill="#ffffff" stroke="#111111" stroke-width="3.2"/>' +
+      '<circle cx="47" cy="41" r="10.5" fill="#ffffff" stroke="#111111" stroke-width="3.2"/>' +
+      '<circle cx="17" cy="41" r="2.6" fill="#111111"/>' +
+      '<circle cx="47" cy="41" r="2.6" fill="#111111"/>' +
+      '<path d="M17 41 L29 41 L40 26 L25 30 Z" fill="none" stroke="#111111" stroke-width="4.2" stroke-linejoin="round"/>' +
+      '<path d="M17 41 L29 41 L40 26 L25 30 Z" fill="none" stroke="#8ac926" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24 23 L29 41 M47 41 L39 20 H46" fill="none" stroke="#111111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="19" y="20" width="11" height="4.5" rx="2" fill="#111111"/>' +
+      '<polygon points="43,23 54,23 52,32 44,32" fill="#ffca3a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>',
 
-    // Tier 3: MÁV (Hungarian royal-blue & yellow electric train)
+    // Tier 3: MÁV vonat
     tier3:
-      '<rect width="64" height="64" rx="14" fill="#dbeafe"/>' +
-      '<path d="M10 56 L22 44 H42 L54 56" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<line x1="15" y1="52" x2="49" y2="52" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M26 12 L32 8 L38 12 L32 16 Z" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<rect x="17" y="16" width="30" height="31" rx="7" fill="#005ca9"/>' +
-      '<rect x="21" y="21" width="22" height="11" rx="3" fill="#0f172a"/>' +
-      '<rect x="17" y="35" width="30" height="6" fill="#f5b800"/>' +
-      '<circle cx="24" cy="43" r="2.5" fill="#fef08a"/>' +
-      '<circle cx="40" cy="43" r="2.5" fill="#fef08a"/>' +
-      '<rect x="28" y="42" width="8" height="3" rx="1" fill="#e2e8f0"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#dbeafe" stroke="#111111" stroke-width="3"/>' +
+      '<path d="M9 56 L22 45 H42 L55 56" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="14" y1="52" x2="50" y2="52" stroke="#111111" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M25 12 L32 7 L39 12 L32 16 Z" fill="none" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<rect x="16" y="16" width="32" height="32" rx="7" fill="#1982c4" stroke="#111111" stroke-width="2.8"/>' +
+      '<rect x="20" y="20" width="24" height="12" rx="3" fill="#111111"/>' +
+      '<rect x="22" y="22" width="8" height="4" rx="1" fill="#38bdf8" opacity="0.7"/>' +
+      '<rect x="16" y="35" width="32" height="6.5" fill="#ffca3a" stroke="#111111" stroke-width="2"/>' +
+      '<circle cx="23" cy="44" r="2.8" fill="#ffca3a" stroke="#111111" stroke-width="1.5"/>' +
+      '<circle cx="41" cy="44" r="2.8" fill="#ffca3a" stroke="#111111" stroke-width="1.5"/>' +
+      '<rect x="28" y="43" width="8" height="3.5" rx="1" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>',
 
-    // Tier 4: Ikarus / Volánbusz (classic yellow Hungarian bus front/3-4)
+    // Tier 4: Ikarus / Volánbusz
     tier4:
-      '<rect width="64" height="64" rx="14" fill="#fef3c7"/>' +
-      '<rect x="0" y="48" width="64" height="16" fill="#fde68a"/>' +
-      '<rect x="12" y="14" width="40" height="34" rx="6" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>' +
-      '<rect x="16" y="19" width="32" height="13" rx="2.5" fill="#1e293b"/>' +
-      '<line x1="32" y1="19" x2="32" y2="32" stroke="#eab308" stroke-width="2"/>' +
-      '<rect x="23" y="36" width="18" height="7" rx="1.5" fill="#334155"/>' +
-      '<circle cx="18" cy="40" r="2.6" fill="#fffbeb"/>' +
-      '<circle cx="46" cy="40" r="2.6" fill="#fffbeb"/>' +
-      '<rect x="15" y="47" width="6" height="5" rx="1.5" fill="#1f2937"/>' +
-      '<rect x="43" y="47" width="6" height="5" rx="1.5" fill="#1f2937"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fff2b8" stroke="#111111" stroke-width="3"/>' +
+      '<rect x="2" y="49" width="60" height="13" fill="#ffe58f"/>' +
+      '<line x1="2" y1="49" x2="62" y2="49" stroke="#111111" stroke-width="2.4"/>' +
+      '<rect x="11" y="13" width="42" height="36" rx="6" fill="#ffca3a" stroke="#111111" stroke-width="2.8"/>' +
+      '<rect x="15" y="18" width="34" height="14" rx="2.5" fill="#111111"/>' +
+      '<line x1="32" y1="18" x2="32" y2="32" stroke="#ffca3a" stroke-width="2.4"/>' +
+      '<rect x="23" y="36" width="18" height="7" rx="1.5" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>' +
+      '<circle cx="17.5" cy="40" r="3" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>' +
+      '<circle cx="46.5" cy="40" r="3" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>' +
+      '<rect x="14" y="48" width="7" height="6" rx="1.5" fill="#111111"/>' +
+      '<rect x="43" y="48" width="7" height="6" rx="1.5" fill="#111111"/>',
 
-    // Tier 5: Villogó fehér furgon (white express courier van + amber roof beacon + speed lines)
+    // Tier 5: Villogó fehér furgon
     tier5:
-      '<rect width="64" height="64" rx="14" fill="#ffedd5"/>' +
-      '<line x1="5" y1="25" x2="15" y2="25" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<line x1="3" y1="32" x2="13" y2="32" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<line x1="6" y1="39" x2="15" y2="39" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<rect x="33" y="14" width="10" height="5" rx="2" fill="#f59e0b"/>' +
-      '<path d="M31 12 L27 9 M38 11 V7 M45 12 L49 9" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M16 20 H39 L53 31 V44 H16 Z" fill="#ffffff" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>' +
-      '<path d="M37 22 H40 L49 30 H37 Z" fill="#1e293b"/>' +
-      '<rect x="16" y="38" width="37" height="4" fill="#cbd5e1"/>' +
-      '<circle cx="24" cy="45" r="5.5" fill="#1e293b"/>' +
-      '<circle cx="24" cy="45" r="2.2" fill="#e2e8f0"/>' +
-      '<circle cx="44" cy="45" r="5.5" fill="#1e293b"/>' +
-      '<circle cx="44" cy="45" r="2.2" fill="#e2e8f0"/>',
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#ffedd5" stroke="#111111" stroke-width="3"/>' +
+      '<line x1="5" y1="26" x2="14" y2="26" stroke="#ff595e" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="4" y1="33" x2="13" y2="33" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<line x1="6" y1="40" x2="14" y2="40" stroke="#ff595e" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="31" y="12" width="12" height="6" rx="2" fill="#ff595e" stroke="#111111" stroke-width="2.2"/>' +
+      '<path d="M29 10 L25 7 M37 9 V5 M45 10 L49 7" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M16 19 H40 L54 31 V44 H16 Z" fill="#ffffff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M37 22 H40 L50 30 H37 Z" fill="#1982c4" stroke="#111111" stroke-width="2"/>' +
+      '<rect x="16" y="38" width="38" height="4.5" fill="#ffca3a" stroke="#111111" stroke-width="1.6"/>' +
+      '<circle cx="24" cy="46" r="5.8" fill="#111111"/>' +
+      '<circle cx="24" cy="46" r="2.2" fill="#ffffff"/>' +
+      '<circle cx="44" cy="46" r="5.8" fill="#111111"/>' +
+      '<circle cx="44" cy="46" r="2.2" fill="#ffffff"/>',
 
-    // Tier 6: Wizz Air (magenta, navy, white airliner climbing upward)
+    // Tier 6: Wizz Air utasszállító repülő
     tier6:
-      '<rect width="64" height="64" rx="14" fill="#fce7f3"/>' +
-      '<circle cx="49" cy="18" r="7" fill="#fffdf9" opacity="0.8"/>' +
-      '<circle cx="15" cy="48" r="6" fill="#fffdf9" opacity="0.75"/>' +
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fce7f3" stroke="#111111" stroke-width="3"/>' +
+      '<circle cx="49" cy="17" r="6" fill="#ffffff" stroke="#111111" stroke-width="2"/>' +
+      '<circle cx="15" cy="48" r="5.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>' +
       '<g transform="translate(32 32) rotate(-32) translate(-32 -32)">' +
-        '<path d="M12 31 H44 C51 31 55 33 55 35 C55 37 50 38 43 38 H14 Z" fill="#1e3a8a"/>' +
-        '<path d="M12 31 H42 C48 31 53 32.5 54 34 H13 Z" fill="#ffffff"/>' +
-        '<path d="M11 31 L17 20 H23 L20 31 Z" fill="#c6007e"/>' +
-        '<path d="M26 36 L17 50 H24 L37 36 Z" fill="#c6007e"/>' +
-        '<path d="M28 31 L22 21 H28 L37 31 Z" fill="#db2777"/>' +
+        '<path d="M11 31 L17 19 H23 L20 31 Z" fill="#e6007a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M28 31 L22 21 H28 L37 31 Z" fill="#e6007a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M12 31 H44 C51 31 55 33 55 35 C55 37 50 38 43 38 H14 Z" fill="#ffffff" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M13 35 H54 C52 37 48 38 43 38 H14 Z" fill="#1982c4"/>' +
+        '<path d="M26 36 L17 50 H24 L37 36 Z" fill="#e6007a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
       '</g>',
 
-    // Tier 7: Orbán magángépe (VIP pearl-white & gold private jet on deep emerald backdrop)
+    // Tier 7: Orbán magángépe (VIP private jet)
     tier7:
-      '<rect width="64" height="64" rx="14" fill="#0f766e"/>' +
-      '<rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#d4a017" stroke-width="2"/>' +
-      '<path d="M10 49 L25 41" stroke="#facc15" stroke-width="2" stroke-linecap="round" opacity="0.85"/>' +
-      '<path d="M14 54 L28 46" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>' +
-      '<polygon points="18,16 19.6,20.4 24,22 19.6,23.6 18,28 16.4,23.6 12,22 16.4,20.4" fill="#fde047"/>' +
-      '<polygon points="48,44 49.2,47.2 52.4,48.4 49.2,49.6 48,52.8 46.8,49.6 43.6,48.4 46.8,47.2" fill="#facc15"/>' +
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#1982c4" stroke="#111111" stroke-width="3"/>' +
+      '<rect x="6" y="6" width="52" height="52" rx="8" fill="none" stroke="#ffca3a" stroke-width="2.4"/>' +
+      '<polygon points="18,14 20,19 25,21 20,23 18,28 16,23 11,21 16,19" fill="#ffca3a" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<polygon points="48,43 49.5,46.5 53,48 49.5,49.5 48,53 46.5,49.5 43,48 46.5,46.5" fill="#ffca3a" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/>' +
       '<g transform="translate(33 31) rotate(-32) translate(-33 -31)">' +
-        '<path d="M12 30 H45 C52 30 56 32 56 33.5 C56 35 51 36.5 44 36.5 H14 Z" fill="#fffdf9"/>' +
-        '<path d="M14 34 H52 C54 34 55 34.5 55 35 C52 36 47 36.5 43 36.5 H14 Z" fill="#d4a017"/>' +
-        '<path d="M12 30 L17 19 H22 L20 30 Z" fill="#d4a017"/>' +
-        '<path d="M27 35 L16 50 H23 L38 35 Z" fill="#facc15"/>' +
-        '<path d="M29 30 L22 20 H27 L36 30 Z" fill="#fde047"/>' +
+        '<path d="M12 30 L17 18 H22 L20 30 Z" fill="#ffca3a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M29 30 L22 20 H27 L36 30 Z" fill="#ffca3a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M12 30 H45 C52 30 56 32 56 33.8 C56 35.5 51 36.8 44 36.8 H14 Z" fill="#ffffff" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M14 34 H54 C51 36 47 36.8 43 36.8 H14 Z" fill="#ffca3a"/>' +
+        '<path d="M27 35 L16 50 H23 L38 35 Z" fill="#ffca3a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
       '</g>',
 
     // Victory Sopron Tűztorony emblem
     trophy:
-      '<rect width="64" height="64" rx="14" fill="#1e5631"/>' +
-      '<rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#d4a017" stroke-width="2"/>' +
-      '<path d="M18 50 C11 42 11 26 19 18" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M46 50 C53 42 53 26 45 18" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>' +
-      '<polygon points="32,8 33.8,13 32,14 30.2,13" fill="#facc15"/>' +
-      '<path d="M29 22 L32 11 L35 22 Z" fill="#5eead4"/>' +
-      '<path d="M25 27 C25 22 39 22 39 27 Z" fill="#4db6ac"/>' +
-      '<rect x="26" y="27" width="12" height="10" fill="#f7f3ea"/>' +
-      '<circle cx="32" cy="31" r="2.2" fill="#d4a017"/>' +
-      '<rect x="23" y="37" width="18" height="3" rx="1" fill="#eab308"/>' +
-      '<rect x="26" y="40" width="12" height="14" fill="#ede4d3"/>' +
-      '<rect x="30" y="47" width="4" height="7" rx="2" fill="#78350f"/>'
+      '<rect x="2" y="2" width="60" height="60" rx="12" fill="#ffca3a" stroke="#111111" stroke-width="3"/>' +
+      '<rect x="6" y="6" width="52" height="52" rx="8" fill="none" stroke="#111111" stroke-width="2"/>' +
+      '<path d="M17 50 C10 42 10 26 18 18" fill="none" stroke="#8ac926" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<path d="M47 50 C54 42 54 26 46 18" fill="none" stroke="#8ac926" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<polygon points="32,8 34.5,14 32,15 29.5,14" fill="#ff595e" stroke="#111111" stroke-width="1.5"/>' +
+      '<path d="M28 23 L32 11 L36 23 Z" fill="#8ac926" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M24 28 C24 22 40 22 40 28 Z" fill="#1982c4" stroke="#111111" stroke-width="2"/>' +
+      '<rect x="25" y="28" width="14" height="10" fill="#ffffff" stroke="#111111" stroke-width="2"/>' +
+      '<circle cx="32" cy="33" r="2.2" fill="#ffca3a" stroke="#111111" stroke-width="1.3"/>' +
+      '<rect x="22" y="38" width="20" height="4" rx="1" fill="#ff595e" stroke="#111111" stroke-width="1.8"/>' +
+      '<rect x="25" y="42" width="14" height="13" fill="#ffffff" stroke="#111111" stroke-width="2"/>' +
+      '<rect x="29.5" y="48" width="5" height="7" rx="2.5" fill="#111111"/>'
   };
 
   function resolveKey(keyOrTier) {
     const raw = String(keyOrTier == null ? '' : keyOrTier).trim();
     if (BADGE_SVGS[raw]) return raw;
+    if (/^[0-7]$/.test(raw)) return 'tier' + raw;
     if (raw.includes('logo')) return 'logo';
     if (raw.includes('trophy')) return 'trophy';
     const tierMatch = raw.match(/tier-?([0-7])/i);
     if (tierMatch) return 'tier' + tierMatch[1];
     return 'logo';
+  }
+
+  function getBadgeMarkup(keyOrTier) {
+    return BADGE_SVGS[resolveKey(keyOrTier)];
   }
 
   function svgToDataUri(innerMarkup) {
@@ -169,8 +181,7 @@
   }
 
   function getAssetUrl(key) {
-    const resolved = resolveKey(key);
-    return svgToDataUri(BADGE_SVGS[resolved]);
+    return svgToDataUri(getBadgeMarkup(key));
   }
 
   function getTierImgUrl(tier) {
@@ -296,6 +307,9 @@
       '<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>' +
       '<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>' +
       '<path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>',
+    crown:
+      '<path d="M3 18h18v2H3z"></path>' +
+      '<path d="M4 15l2-9 6 4 6-4 2 9H4z"></path>',
     spinner:
       '<path d="M21 12a9 9 0 1 1-6.219-8.56"></path>',
     share:
@@ -316,7 +330,7 @@
     const cls = ['ui-icon', 'ui-icon-' + name, className].filter(Boolean).join(' ');
     return (
       '<svg class="' + escapeAttr(cls) + '" width="18" height="18" viewBox="0 0 24 24" ' +
-      'fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" ' +
+      'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
       'stroke-linejoin="round" aria-hidden="true">' + body + '</svg>'
     );
   }
@@ -330,6 +344,7 @@
   root.MeddigIcons = {
     BADGE_SVGS,
     SVG_PATHS,
+    getBadgeMarkup,
     icon,
     vehicleImg,
     logoImg,
