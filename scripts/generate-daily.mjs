@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EXTRA_DYNAMIC_TOPIC_SPECS } from './dynamic-topics-extra.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
@@ -403,8 +404,8 @@ const POOL_SPECS = [
   }
 ];
 
-// 16 mixed knowledge + modern dynamic Wikipedia Special Topics (4 per group)
-const DYNAMIC_TOPIC_SPECS = [
+// 56 mixed knowledge + modern dynamic Wikipedia Special Topics (14 per group)
+const BASE_DYNAMIC_TOPIC_SPECS = [
   // Magyarorszag (4)
   {
     id: 'wiki_hu_olimpikon',
@@ -816,6 +817,29 @@ const DYNAMIC_TOPIC_SPECS = [
   }
 ];
 
+const BASE_DYNAMIC_TOPIC_TAGS = {
+  wiki_hu_olimpikon: 'sport',
+  wiki_hu_19sz_iro: 'literature',
+  wiki_hu_feltalalo_tudos: 'scientist',
+  wiki_hu_kastely_var: 'castle',
+  wiki_unesco_eu: 'monument',
+  wiki_alpok_karpatok: 'mountain',
+  wiki_vilag_sziget: 'island',
+  wiki_nemzeti_park_vilag: 'park',
+  wiki_rock_metal: 'music',
+  wiki_oscar_dij: 'film',
+  wiki_anime_manga: 'animation',
+  wiki_klasszikus_mu: 'classical_music',
+  wiki_romai_csaszar: 'royalty',
+  wiki_nobel_termeszet: 'nobel',
+  wiki_reneszansz_muvesz: 'art',
+  wiki_urmisszio: 'space'
+};
+
+const DYNAMIC_TOPIC_SPECS = BASE_DYNAMIC_TOPIC_SPECS
+  .map(spec => ({ ...spec, topicTag: spec.topicTag || BASE_DYNAMIC_TOPIC_TAGS[spec.id] || spec.id }))
+  .concat(EXTRA_DYNAMIC_TOPIC_SPECS);
+
 function normalizeKey(str) {
   return String(str || '')
     .trim()
@@ -1204,6 +1228,7 @@ async function buildDynamicTopics(pvCache, pvRange) {
     dynamicTopics.push({
       id: spec.id,
       group: spec.group,
+      topicTag: spec.topicTag || spec.id,
       isWikiTopic: true,
       harder: true,
       person: spec.person,
@@ -1239,6 +1264,7 @@ function pickTieredSubsetFromPool(tieredPool, count, seedStr) {
 function buildSchedule(wikiPools, dynamicTopics, startDayNum) {
   const days = {};
   const poolIds = Object.keys(wikiPools);
+  const lastUsedTopicDay = new Map();
 
   for (let offset = 0; offset < SCHEDULE_DAYS; offset++) {
     const dayNum = startDayNum + offset;
@@ -1246,12 +1272,21 @@ function buildSchedule(wikiPools, dynamicTopics, startDayNum) {
 
     const desiredDynamicCount = (dayNum % 2 === 0) ? 3 : 2;
     const shuffledTopics = pickDeterministic(dynamicTopics, dynamicTopics.length, `daily-topics:${dayNum}`);
+    const eligibleTopics = shuffledTopics.filter(t => {
+      const prev = lastUsedTopicDay.get(t.id);
+      return prev === undefined || (dayNum - prev) >= 20;
+    });
+    const candidateTopics = eligibleTopics.length >= desiredDynamicCount ? eligibleTopics : shuffledTopics;
     const chosenTopics = [];
     const usedTopicGroups = new Set();
-    for (const t of shuffledTopics) {
+    const usedTopicTags = new Set();
+    for (const t of candidateTopics) {
       if (usedTopicGroups.has(t.group)) continue;
+      if (t.topicTag && usedTopicTags.has(t.topicTag)) continue;
       usedTopicGroups.add(t.group);
+      if (t.topicTag) usedTopicTags.add(t.topicTag);
       chosenTopics.push(t);
+      lastUsedTopicDay.set(t.id, dayNum);
       if (chosenTopics.length >= desiredDynamicCount) break;
     }
     const dynamicTopicIds = chosenTopics.map(t => t.id);

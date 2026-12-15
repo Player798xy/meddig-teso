@@ -8,9 +8,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const DATA_FILES = [
   'data-magyarorszag.js',
+  'data-magyarorszag-2.js',
   'data-altalanos.js',
+  'data-altalanos-2.js',
   'data-jatekos.js',
+  'data-jatekos-2.js',
   'data-kviz.js',
+  'data-kviz-2.js',
   'data-extra.js'
 ];
 
@@ -90,21 +94,29 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (80 categories: 20 per group)
+// 1. Category & Data Integrity Tests (168 categories: 42 per group)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 80 categories, TIERS[7], & data integrity...');
+console.log('1. Checking 168 categories, trademark-free TIERS, & data integrity...');
 
-assert.equal(engine.TIERS[7].name, 'Orbán magángépe', 'TIERS[7].name must be Orbán magángépe');
+assert.equal(engine.TIERS[0].name, 'Dugó az M0-son');
+assert.equal(engine.TIERS[1].name, 'Gyalog');
+assert.equal(engine.TIERS[2].name, 'Városi bringa');
+assert.equal(engine.TIERS[3].name, 'Személyvonat');
+assert.equal(engine.TIERS[4].name, 'Távolsági busz');
+assert.equal(engine.TIERS[5].name, 'Villogó fehér furgon');
+assert.equal(engine.TIERS[6].name, 'Fapados repülő');
+assert.equal(engine.TIERS[7].name, 'VIP magánjet', 'TIERS[7].name must be VIP magánjet');
 assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
-assert.equal(categories.length, 80, `Expected 80 categories, got ${categories.length}`);
+assert.ok(categories.length >= 160, `Expected >= 160 categories, got ${categories.length}`);
+assert.equal(categories.length, 168, `Expected 168 categories, got ${categories.length}`);
 
 const expectedGroups = {
-  magyarorszag: 20,
-  altalanos: 20,
-  jatekos: 20,
-  kviz: 20
+  magyarorszag: 42,
+  altalanos: 42,
+  jatekos: 42,
+  kviz: 42
 };
 
 const groupCounts = {
@@ -129,6 +141,7 @@ for (const cat of categories) {
 
   assert.ok(cat.prompt && typeof cat.prompt === 'string', `Missing prompt on ${cat.id}`);
   assert.ok(cat.hint && typeof cat.hint === 'string', `Missing hint on ${cat.id}`);
+  assert.ok(cat.topicTag && typeof cat.topicTag === 'string', `Missing topicTag on ${cat.id}`);
   assert.equal(typeof cat.person, 'boolean', `person flag must be boolean on ${cat.id}`);
   assert.ok(cat.tiers && typeof cat.tiers === 'object', `Missing tiers on ${cat.id}`);
 
@@ -157,7 +170,7 @@ for (const cat of categories) {
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 80 categories (20 per group), TIERS[7] = Orbán magángépe, unique IDs, all 7 tiers populated, 0 duplicates.');
+console.log('   OK: 168 categories (42 per group), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -341,9 +354,64 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(acc.canonical, 'Budapest');
 }
 
-// 2h. Daily puzzle rotation, basic category cap (<=1/day), & harder constrained rounds satisfiability
+// 2g2. Hungarian morphology, compact spacing, numerals, & canonicalKey
 {
-  for (let day = 1; day <= 30; day++) {
+  const catEtel = byId.get('hu_etel');
+  const rCompact = engine.evaluateAnswer(catEtel, 'rakottkrumpli', []);
+  assert.equal(rCompact.ok, true);
+  assert.equal(rCompact.canonical, 'Rakott krumpli');
+  assert.equal(rCompact.canonicalKey, 'norm:rakott krumpli');
+
+  const catFoci = byId.get('jat_fociklub');
+  const rFociSpace = engine.evaluateAnswer(catFoci, 'ferenc varos', []);
+  assert.equal(rFociSpace.ok, true);
+  const rFociSuffix = engine.evaluateAnswer(catFoci, 'Ferencváros FC', []);
+  assert.equal(rFociSuffix.ok, true);
+  assert.equal(rFociSpace.canonicalKey, rFociSuffix.canonicalKey);
+
+  const catVarmegye = byId.get('hu_varmegye');
+  const rMegye = engine.evaluateAnswer(catVarmegye, 'Pest vármegye', []);
+  assert.equal(rMegye.ok, true);
+  assert.equal(rMegye.canonical, 'Pest');
+
+  const catFolyo = byId.get('hu_folyo_to');
+  const rFolyo = engine.evaluateAnswer(catFolyo, 'Duna folyó', []);
+  assert.equal(rFolyo.ok, true);
+  assert.equal(rFolyo.canonical, 'Duna');
+
+  const catGyumolcs = byId.get('alt_gyumolcs_zoldseg');
+  const rPlural1 = engine.evaluateAnswer(catGyumolcs, 'almák', []);
+  assert.equal(rPlural1.ok, true);
+  assert.equal(rPlural1.canonical, 'Alma');
+
+  const catAllat = byId.get('alt_allat');
+  const rPlural2 = engine.evaluateAnswer(catAllat, 'tigrisek', []);
+  assert.equal(rPlural2.ok, true);
+  assert.equal(rPlural2.canonical, 'Tigris');
+
+  const catKiraly = byId.get('hu_kiraly_hadvezer');
+  const rRoman1 = engine.evaluateAnswer(catKiraly, '2. Rákóczi Ferenc', []);
+  assert.equal(rRoman1.ok, true);
+  assert.equal(rRoman1.canonical, 'II. Rákóczi Ferenc');
+
+  const rRoman2 = engine.evaluateAnswer(catKiraly, '4. Béla', []);
+  assert.equal(rRoman2.ok, true);
+  assert.equal(rRoman2.canonical, 'IV. Béla');
+
+  const catUr = byId.get('kviz_urkutatas');
+  const rApollo = engine.evaluateAnswer(catUr, 'Apollo 11', []);
+  assert.equal(rApollo.ok, true);
+  assert.equal(rApollo.canonical, 'Apollo–11');
+
+  // stripParens defense in checkConstraint
+  assert.equal(engine.checkConstraint('Mór (település)', { type: 'minLength', min: 9 }).ok, false);
+  assert.equal(engine.checkConstraint('Székesfehérvár (település)', { type: 'minLength', min: 9 }).ok, true);
+}
+
+// 2h. Daily puzzle 20-day anti-repeat, topicTag uniqueness, basic cap (<=1/day), & hard rounds
+{
+  const lastSeenDay = new Map();
+  for (let day = 1; day <= 60; day++) {
     const puzzle = engine.getDailyPuzzle(day);
     assert.equal(puzzle.dayNum, day);
     assert.equal(puzzle.categories.length, 8, `Day ${day} should have 8 categories`);
@@ -351,6 +419,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
 
     const dayGroupCounts = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
     const dayIds = new Set();
+    const dayTags = new Set();
     let hardCount = 0;
     let basicCount = 0;
 
@@ -360,6 +429,15 @@ const byId = new Map(categories.map(c => [c.id, c]));
       if (c.basic) basicCount += 1;
       assert.ok(!dayIds.has(c.id), `Duplicate category ${c.id} within day ${day}`);
       dayIds.add(c.id);
+      if (c.topicTag) {
+        assert.ok(!dayTags.has(c.topicTag), `Duplicate topicTag "${c.topicTag}" within day ${day}`);
+        dayTags.add(c.topicTag);
+      }
+      if (lastSeenDay.has(c.id)) {
+        const gap = day - lastSeenDay.get(c.id);
+        assert.ok(gap >= 20, `Category ${c.id} repeated too soon on day ${day} (gap=${gap}, expected >= 20)`);
+      }
+      lastSeenDay.set(c.id, day);
       assert.ok(puzzle.gems[i] && puzzle.gems[i].answer, `Missing gem for ${c.id} on day ${day}`);
 
       if (c.hard || c.constraint) {
@@ -384,12 +462,20 @@ const byId = new Map(categories.map(c => [c.id, c]));
   }
 }
 
-// 2i. Practice puzzle normal vs hard
+// 2i. Practice puzzle normal vs hard + anti-repeat ring buffer
 {
+  engine.SafeStorage.removeItem(engine.KEYS.RECENT_PRACTICE);
   const normalPractice = engine.getPracticePuzzle('normal');
   assert.equal(normalPractice.difficulty, 'normal');
   assert.equal(normalPractice.categories.length, 8);
   assert.equal(normalPractice.categories.filter(c => c.hard && c.constraint).length, 2);
+  const recentAfter1 = engine.SafeStorage.getJSON(engine.KEYS.RECENT_PRACTICE, []);
+  assert.equal(recentAfter1.length, 8, 'Practice ring buffer should record 8 category IDs');
+
+  const normalPractice2 = engine.getPracticePuzzle('normal');
+  const set1 = new Set(normalPractice.categories.map(c => c.id));
+  const overlap = normalPractice2.categories.filter(c => set1.has(c.id));
+  assert.equal(overlap.length, 0, 'Consecutive practice puzzles must not repeat categories while fresh pool exists');
 
   const hardPractice = engine.getPracticePuzzle('hard');
   assert.equal(hardPractice.difficulty, 'hard');
@@ -410,14 +496,14 @@ const byId = new Map(categories.map(c => [c.id, c]));
   }
 }
 
-// 2j. External daily-questions.json v3 integration (pools + dynamic Wikipedia topics)
+// 2j. External daily-questions.json v3 integration (pools + 56 dynamic Wikipedia topics + 20-day anti-repeat)
 {
   const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
   if (fs.existsSync(dailyJsonPath)) {
     const dailyJson = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
     assert.equal(dailyJson.version, 3, 'daily-questions.json must be version 3');
     assert.ok(dailyJson.wikiPools && Object.keys(dailyJson.wikiPools).length >= 30, 'daily-questions.json must have >= 30 wikiPools');
-    assert.ok(Array.isArray(dailyJson.dynamicTopics) && dailyJson.dynamicTopics.length >= 16, 'daily-questions.json must have >= 16 dynamicTopics');
+    assert.ok(Array.isArray(dailyJson.dynamicTopics) && dailyJson.dynamicTopics.length >= 48, `daily-questions.json must have >= 48 dynamicTopics, got ${dailyJson.dynamicTopics && dailyJson.dynamicTopics.length}`);
     assert.ok(dailyJson.days && Object.keys(dailyJson.days).length >= 14, 'daily-questions.json must have >= 14 scheduled days');
 
     engine.registerExternalDailyData(dailyJson);
@@ -428,6 +514,19 @@ const byId = new Map(categories.map(c => [c.id, c]));
     const topicCount = extPuzzle.categories.filter(c => c.isWikiTopic).length;
     assert.ok(topicCount >= 2 && topicCount <= 3, `Daily puzzle expected 2-3 dynamic Wikipedia topics, got ${topicCount}`);
     assert.ok(extPuzzle.categories.filter(c => c.basic).length <= 1, 'Daily puzzle must cap basic categories at <= 1');
+
+    // Verify 20-day anti-repeat WITH external dynamic topics enabled across 45 days
+    const extLastSeen = new Map();
+    for (let d = 1; d <= 45; d++) {
+      const p = engine.getDailyPuzzle(d);
+      for (const c of p.categories) {
+        if (extLastSeen.has(c.id)) {
+          const gap = d - extLastSeen.get(c.id);
+          assert.ok(gap >= 20, `With external data, ${c.id} repeated on day ${d} (gap=${gap}, expected >= 20)`);
+        }
+        extLastSeen.set(c.id, d);
+      }
+    }
 
     const pNorm = engine.getPracticePuzzle('normal');
     const pHard = engine.getPracticePuzzle('hard');
@@ -500,7 +599,7 @@ assert.ok(p1500.x < p1350.x && p1500.y < p1350.y, 'km 1500 should extend further
 assert.ok(p1500.x > 0 && p1500.y > 0, 'Extended pin at 1500 km must stay inside viewBox');
 
 const alpokStatus = map.getStopStatusForKm(1500);
-assert.ok(alpokStatus.milestoneQuip.includes('magángép'), 'Alpok milestone quip should reference Orbán magángépe');
+assert.ok(alpokStatus.milestoneQuip.includes('magánjet'), 'Alpok milestone quip should reference VIP magánjet');
 
 const svgSample = map.renderMapSvg(500, { vehicleEmoji: '7', idPrefix: 'test' });
 assert.ok(svgSample.includes('viewBox="0 0 680 420"'));
@@ -557,13 +656,13 @@ assert.ok(map3d && typeof map3d === 'object', 'MeddigMap3D must be defined');
 console.log('   OK: All MeddigMap3D assertions passed.');
 
 // ---------------------------------------------------------------------------
-// 4. MeddigWiki Tests (80-category hints, HU + EN fallback, wrong_category)
+// 4. MeddigWiki Tests (168-category hints, Wikidata hybrid, clshow=!hidden, stripParens)
 // ---------------------------------------------------------------------------
 console.log('4. Running MeddigWiki tests...');
 
 assert.ok(wiki.WIKI_CATEGORY_HINTS && typeof wiki.WIKI_CATEGORY_HINTS === 'object');
 const hintKeys = Object.keys(wiki.WIKI_CATEGORY_HINTS);
-assert.equal(hintKeys.length, 80, `Expected 80 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
+assert.equal(hintKeys.length, 168, `Expected 168 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
 
 for (const cat of categories) {
   const hints = wiki.WIKI_CATEGORY_HINTS[cat.id];
@@ -741,6 +840,128 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
   assert.equal(blocked.ok, false);
   assert.equal(blocked.reason, 'constraint_failed');
 
+  // New v4 Wiki tests: clshow=!hidden, stripParens before checkConstraint, Wikidata alias hit, session cache
+  let seenClShowHidden = false;
+  let fetchCalls = 0;
+  const hybridSandbox = createSandbox({
+    fetch: async (url) => {
+      fetchCalls += 1;
+      const sUrl = String(url);
+      if (sUrl.includes('hu.wikipedia.org/w/api.php')) {
+        assert.ok(sUrl.includes('clshow=!hidden'), 'Wikipedia query must include clshow=!hidden');
+        seenClShowHidden = true;
+        if (sUrl.includes('M%C3%B3r')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '777': {
+                      pageid: 777,
+                      ns: 0,
+                      index: 1,
+                      title: 'Mór (település)',
+                      length: 9500,
+                      pageprops: { wikibase_item: 'Q854994' },
+                      extract: 'Mór város Fejér vármegyében.',
+                      categories: [{ title: 'Kategória:Magyarország városai' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Ferencv%C3%A1rosi')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '888': {
+                      pageid: 888,
+                      ns: 0,
+                      index: 1,
+                      title: 'Ferencvárosi TC',
+                      length: 25000,
+                      pageprops: { wikibase_item: 'Q208396' },
+                      extract: 'A Ferencvárosi Torna Club magyar sportegyesület és futballklub.',
+                      categories: [{ title: 'Kategória:Magyar labdarúgócsapatok' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('www.wikidata.org/w/api.php')) {
+        if (sUrl.includes('wbsearchentities')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                search: [{ id: 'Q208396', label: 'Ferencvárosi TC', aliases: ['Fradi', 'FTC'] }]
+              };
+            }
+          };
+        }
+        if (sUrl.includes('wbgetentities')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                entities: {
+                  Q208396: {
+                    id: 'Q208396',
+                    sitelinks: { huwiki: { title: 'Ferencvárosi TC' } },
+                    claims: {
+                      P31: [{ mainsnak: { datavalue: { value: { id: 'Q476028' } } } }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+      }
+      if (sUrl.includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+        return { ok: true, async json() { return { items: [{ views: 900 }] }; } };
+      }
+      throw new Error('Unexpected hybrid fetch url: ' + url);
+    }
+  });
+
+  // stripParens before minLength constraint ("Mór (település)" -> "Mór", 3 chars < 9!)
+  const morBlocked = await hybridSandbox.MeddigWiki.lookupAnswer(
+    { ...catVaros, hard: true, constraint: { type: 'minLength', min: 9 } },
+    'Mór'
+  );
+  assert.equal(morBlocked.ok, false, 'Mór (település) must fail minLength: 9 after stripping parens');
+  assert.equal(morBlocked.reason, 'constraint_failed');
+  assert.equal(morBlocked.canonical, 'Mór');
+
+  const morOk = await hybridSandbox.MeddigWiki.lookupAnswer(catVaros, 'Mór');
+  assert.equal(morOk.ok, true);
+  assert.equal(morOk.canonical, 'Mór');
+  assert.equal(morOk.canonicalKey, 'wd:Q854994');
+  assert.equal(seenClShowHidden, true);
+
+  // Wikidata alias match ("Fradi" -> Q208396 -> "Ferencvárosi TC")
+  const fradiRes = await hybridSandbox.MeddigWiki.lookupAnswer(byId.get('jat_fociklub'), 'Fradi');
+  assert.equal(fradiRes.ok, true, 'Wikidata alias "Fradi" should resolve to Ferencvárosi TC');
+  assert.equal(fradiRes.canonical, 'Ferencvárosi TC');
+  assert.equal(fradiRes.canonicalKey, 'wd:Q208396');
+
+  // Session cache check: second call must not trigger any fetch
+  const callsBeforeCache = fetchCalls;
+  const fradiCached = await hybridSandbox.MeddigWiki.lookupAnswer(byId.get('jat_fociklub'), 'Fradi');
+  assert.equal(fradiCached.canonical, 'Ferencvárosi TC');
+  assert.equal(fetchCalls, callsBeforeCache, 'Cached lookup must not make network calls');
+
   const offlineSandbox = createSandbox({
     fetch: async () => {
       throw new Error('Network offline');
@@ -795,19 +1016,31 @@ assert.ok(svgWithImg.includes('<image') && svgWithImg.includes('data:image/svg+x
 const svgWithTier = map.renderMapSvg(640, { vehicleTier: 7, idPrefix: 'tiertest' });
 assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehicleTier should render inline SVG icon pin');
 
-// Zero emojis across project files (plus legacy-reference regression guard)
+// Zero emojis across project files (plus legacy-reference & trademark regression guards)
 {
   const repoFilesToCheck = [
     'README.md',
+    'PRIVACY.md',
+    'LICENSE',
     'index.html',
     'styles.css',
     'icons.js',
     'app.js',
     'engine.js',
+    'wiki-api.js',
     'map-svg.js',
     'map-3d.js',
     'manifest.webmanifest',
+    'data-magyarorszag-2.js',
+    'data-altalanos-2.js',
+    'data-jatekos-2.js',
+    'data-kviz-2.js',
+    'worker/index.js',
+    'migrations/0001_init.sql',
+    'wrangler.jsonc',
     'scripts/generate-daily.mjs',
+    'scripts/dynamic-topics-extra.mjs',
+    'scripts/build-cf.mjs',
     'daily-questions.json'
   ];
   const anyEmojiRe = /\p{Extended_Pictographic}|\u200d|\ufe0f/u;
@@ -816,6 +1049,13 @@ assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehic
     const content = fs.readFileSync(path.join(__dirname, rel), 'utf8');
     assert.equal(legacyRefRe.test(content), false, `${rel} must not contain external game clone references`);
     assert.equal(anyEmojiRe.test(content), false, `${rel} must not contain emoji characters`);
+  }
+
+  const trademarkFreeFiles = ['engine.js', 'app.js', 'map-svg.js', 'icons.js', 'README.md', 'PRIVACY.md', 'LICENSE'];
+  const bannedTermsRe = /MOL Bubi|\bMÁV\b|Ikarus|Volánbusz|Wizz Air|Orbán magángép/i;
+  for (const rel of trademarkFreeFiles) {
+    const content = fs.readFileSync(path.join(__dirname, rel), 'utf8');
+    assert.equal(bannedTermsRe.test(content), false, `${rel} must not contain trademarked or political vehicle names`);
   }
 }
 
@@ -925,4 +1165,154 @@ assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehic
 }
 
 console.log('   OK: Artwork assets, MeddigIcons, no-flag shell, & MeddigAudio assertions passed.');
+
+// ---------------------------------------------------------------------------
+// 6. Cloudflare Worker (worker/index.js) & EU D1 SQL Schema Tests
+// ---------------------------------------------------------------------------
+console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
+{
+  const sqlContent = fs.readFileSync(path.join(__dirname, 'migrations', '0001_init.sql'), 'utf8');
+  assert.ok(sqlContent.includes('daily_answers'), '0001_init.sql must define daily_answers');
+  assert.ok(sqlContent.includes('daily_category_totals'), '0001_init.sql must define daily_category_totals');
+  assert.ok(!/ip_address|user_agent/i.test(sqlContent), '0001_init.sql must not store PII columns');
+
+  const workerMod = await import('./worker/index.js');
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://hu.wikipedia.org/w/api.php?action=query'), true);
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://en.wikipedia.org/w/api.php?action=query'), true);
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://www.wikidata.org/w/api.php?action=wbsearchentities'), true);
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/hu.wikipedia/all-access/user/Test/monthly/20261101/20261130'), true);
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://evil.example.com/w/api.php'), false);
+  assert.equal(workerMod.isAllowedWikimediaUrl('http://hu.wikipedia.org/w/api.php'), false);
+  assert.equal(workerMod.isAllowedWikimediaUrl('https://wikimedia.org/api/rest_v1/metrics/pageviews/../../secret'), false);
+
+  // Bayesian smoothing math check
+  const bayes1 = workerMod.computeBayesianRarity(1, 1, 5.0, 20);
+  assert.equal(bayes1, 9.5); // (1 + 20*0.05) / (1 + 20) * 100 = 2 / 21 * 100 = 9.52 -> 9.5
+  const bayesHigh = workerMod.computeBayesianRarity(50, 100, 5.0, 20);
+  assert.equal(bayesHigh, 42.5); // (50 + 1) / 120 * 100 = 42.5
+
+  // Mock /api/wiki-proxy: verify UA sent and CF-Connecting-IP NOT forwarded
+  let forwardedHeaders = null;
+  const proxyReq = new Request(
+    'https://meddig-teso.workers.dev/api/wiki-proxy?url=' + encodeURIComponent('https://hu.wikipedia.org/w/api.php?action=query&format=json'),
+    { headers: { 'CF-Connecting-IP': '203.0.113.42', 'X-Forwarded-For': '203.0.113.42' } }
+  );
+  const proxyResp = await workerMod.handleRequest(proxyReq, {}, { waitUntil() {} }, {
+    fetch: async (_url, opts) => {
+      forwardedHeaders = opts && opts.headers;
+      return new Response(JSON.stringify({ query: { ok: true } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+  });
+  assert.equal(proxyResp.status, 200);
+  assert.ok(forwardedHeaders && forwardedHeaders['User-Agent'] && forwardedHeaders['User-Agent'].includes('MeddigTeso'));
+  assert.equal(forwardedHeaders['CF-Connecting-IP'], undefined, 'Worker must never forward CF-Connecting-IP');
+  assert.equal(forwardedHeaders['X-Forwarded-For'], undefined, 'Worker must never forward X-Forwarded-For');
+
+  const badProxyResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/wiki-proxy?url=' + encodeURIComponent('https://evil.example/foo')),
+    {},
+    { waitUntil() {} }
+  );
+  assert.equal(badProxyResp.status, 400);
+
+  // Mock EU D1 binding for /api/rarity/submit and /api/rarity/stats
+  const answerCounts = new Map();
+  const totalCounts = new Map();
+  const mockDb = {
+    prepare(sql) {
+      return {
+        sql,
+        args: [],
+        bind(...args) {
+          this.args = args;
+          return this;
+        }
+      };
+    },
+    async batch(stmts) {
+      const out = [];
+      for (const st of stmts) {
+        if (st.sql.startsWith('INSERT INTO daily_answers')) {
+          const [d, cat, key, label] = st.args;
+          const k = `${d}|${cat}|${key}`;
+          const prev = answerCounts.get(k) || { day_num: d, category_id: cat, canonical_key: key, display_label: label, hits: 0 };
+          prev.hits += 1;
+          answerCounts.set(k, prev);
+          out.push({ results: [] });
+        } else if (st.sql.startsWith('INSERT INTO daily_category_totals')) {
+          const [d, cat] = st.args;
+          const k = `${d}|${cat}`;
+          const prev = totalCounts.get(k) || { day_num: d, category_id: cat, total_submissions: 0 };
+          prev.total_submissions += 1;
+          totalCounts.set(k, prev);
+          out.push({ results: [] });
+        } else if (st.sql.includes('SELECT hits FROM daily_answers')) {
+          const [d, cat, key] = st.args;
+          const row = answerCounts.get(`${d}|${cat}|${key}`);
+          out.push({ results: row ? [{ hits: row.hits }] : [] });
+        } else if (st.sql.includes('SELECT total_submissions FROM daily_category_totals')) {
+          const [d, cat] = st.args;
+          const row = totalCounts.get(`${d}|${cat}`);
+          out.push({ results: row ? [{ total_submissions: row.total_submissions }] : [] });
+        } else if (st.sql.includes('SELECT category_id, total_submissions')) {
+          const [d] = st.args;
+          out.push({ results: [...totalCounts.values()].filter(r => r.day_num === d) });
+        } else if (st.sql.includes('SELECT category_id, canonical_key')) {
+          const [d] = st.args;
+          out.push({ results: [...answerCounts.values()].filter(r => r.day_num === d) });
+        }
+      }
+      return out;
+    }
+  };
+
+  const fixedNow = new Date('2026-12-15T12:00:00Z');
+  const todayDayNum = workerMod.getCurrentBudapestDayNum(fixedNow);
+  const submitReq = new Request('https://meddig-teso.workers.dev/api/rarity/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      dayNum: todayDayNum,
+      categoryId: 'hu_varos',
+      canonicalKey: 'norm:budapest',
+      displayLabel: 'Budapest',
+      priorPct: 40.0
+    })
+  });
+  const submitResp = await workerMod.handleRequest(submitReq, { DB: mockDb }, { waitUntil() {} }, { now: fixedNow });
+  assert.equal(submitResp.status, 200);
+  const submitJson = await submitResp.json();
+  assert.equal(submitJson.ok, true);
+  assert.equal(submitJson.hits, 1);
+  assert.equal(submitJson.totalSubmissions, 1);
+  assert.equal(submitJson.effectivePct, workerMod.computeBayesianRarity(1, 1, 40.0, 20));
+
+  const staleReq = new Request('https://meddig-teso.workers.dev/api/rarity/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      dayNum: todayDayNum + 10,
+      categoryId: 'hu_varos',
+      canonicalKey: 'norm:budapest',
+      displayLabel: 'Budapest'
+    })
+  });
+  const staleResp = await workerMod.handleRequest(staleReq, { DB: mockDb }, { waitUntil() {} }, { now: fixedNow });
+  assert.equal(staleResp.status, 400);
+
+  const statsResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=' + todayDayNum),
+    { DB: mockDb },
+    { waitUntil() {} }
+  );
+  assert.equal(statsResp.status, 200);
+  const statsJson = await statsResp.json();
+  assert.equal(statsJson.ok, true);
+  assert.equal(statsJson.totals.length, 1);
+  assert.equal(statsJson.answers.length, 1);
+}
+console.log('   OK: Cloudflare Worker & EU D1 schema assertions passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

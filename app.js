@@ -5,15 +5,25 @@
   const ACTIVE_MS = 25000;
   const TARGET_KM = 1200;
 
+  // Opcionális, statikus támogatói link (csak sima <a> hivatkozás, külső script/iframe nélkül)
+  const DONATION_URL = '';
+  const OPERATOR_INFO = {
+    project: 'Meddig, tesó? — nyílt forráskódú, nem kereskedelmi hobbi projekt',
+    maintainer: 'Player798xy (üzemeltetői adatok éles induláskor testreszabhatók)',
+    repoUrl: 'https://github.com/Player798xy/meddig-teso',
+    contactEmail: 'kapcsolat@meddig-teso.example',
+    hostProvider: 'Cloudflare, Inc. — EU Edge & EU D1 adatbázis'
+  };
+
   const TIER_TAGLINES = {
     0: 'Áll a sor a belső sávban, most sajnos egy centit sem mozdult a mutató.',
     1: 'Lassan, de biztosan — minden lépés számít Záhony és Sopron között!',
     2: 'Két keréken, csengővel az alagútban — megvan a lendület!',
     3: 'Kattognak a sínek, a kalauz már lyukasztja a jegyedet.',
-    4: 'Klasszikus sárga harmonika, megbízható vidéki tempó!',
+    4: 'Klasszikus távolsági járat, megbízható vidéki tempó!',
     5: 'Mindenki húzódjon le a külsőbe, jön a csomagfutár!',
     6: 'Csak kézipoggyásszal, de máris a felhők felett hasítasz!',
-    7: 'Orbán magángépe, VIP légtér-engedély! Záhonyból egyenesen a felhők fölött!'
+    7: 'VIP magánjet, elsőbbségi légtér-engedély! Záhonyból egyenesen a felhők fölött!'
   };
 
   const mainView = document.getElementById('main-view');
@@ -24,6 +34,7 @@
   const btnCustomDict = document.getElementById('btn-custom-dict');
   const customDictCountEl = document.getElementById('custom-dict-count');
   const btnRules = document.getElementById('btn-rules');
+  const btnLegal = document.getElementById('btn-legal');
   const btnWikiToggle = document.getElementById('btn-wiki-toggle');
   const btnMute = document.getElementById('btn-mute');
   const btnTheme = document.getElementById('btn-theme');
@@ -713,6 +724,16 @@
     };
   }
 
+  function renderDonationLinkHtml(extraClass) {
+    const url = typeof DONATION_URL === 'string' ? DONATION_URL.trim() : '';
+    if (!url || !/^https:\/\//i.test(url)) return '';
+    return (
+      '<a class="' + escapeHtml(extraClass || 'legal-micro-link') + '" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+        MeddigIcons.icon('heart') + ' Kávé / Támogatás' +
+      '</a>'
+    );
+  }
+
   // ==================== HOME VIEW ====================
   function renderHome() {
     clearActiveEffects();
@@ -729,6 +750,7 @@
     const homeVehicleTier = todayResult
       ? (todayKm >= 1200 ? 'trophy' : getLastPositiveVehicleTier(todayResult.rounds))
       : 'logo';
+    const catCount = (window.MEDDIG_CATEGORIES || []).length || 168;
 
     const dateHtml = escapeHtml(todayPuzzle.dateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
@@ -781,13 +803,21 @@
               '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">' + MeddigIcons.icon('flame') + ' Nehéz</button>' +
             '</div>' +
             '<div class="home-feature-pills" aria-label="Játékjellemzők">' +
-              '<span class="feature-pill">' + MeddigIcons.icon('wiki') + ' 80 kategória</span>' +
+              '<span class="feature-pill">' + MeddigIcons.icon('wiki') + ' ' + catCount + ' kategória</span>' +
               '<span class="feature-pill">' + MeddigIcons.icon('bolt') + ' 5+25 mp</span>' +
-              '<span class="feature-pill">' + MeddigIcons.icon('compass') + ' HU/EN Wikipédia</span>' +
+              '<span class="feature-pill">' + MeddigIcons.icon('compass') + ' Wikipédia + Wikidata</span>' +
             '</div>' +
           '</div>' +
           '<div class="tiers-strip" aria-label="Járműszintek">' +
             tierChipsHtml +
+          '</div>' +
+          '<div class="home-legal-bar">' +
+            '<button type="button" class="legal-micro-btn" id="btn-home-legal">' +
+              MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum' +
+            '</button>' +
+            '<span class="legal-micro-sep" aria-hidden="true">·</span>' +
+            '<span class="legal-micro-note">0 süti · Wikipédia (CC BY-SA 4.0) · Wikidata (CC0)</span>' +
+            renderDonationLinkHtml('legal-micro-link') +
           '</div>' +
         '</div>' +
 
@@ -827,11 +857,14 @@
 
     document.getElementById('btn-start-daily').addEventListener('click', () => {
       MeddigAudio.unlock();
-      if (todayResult) {
+      const freshDay = MeddigEngine.getDayNumber();
+      const freshPuzzle = MeddigEngine.getDailyPuzzle(freshDay);
+      const freshResult = MeddigEngine.getDailyResult(freshDay);
+      if (freshResult) {
         MeddigAudio.playUiClick();
-        openSummaryFromSaved('daily', todayPuzzle, todayResult);
+        openSummaryFromSaved('daily', freshPuzzle, freshResult);
       } else {
-        startGame('daily', todayPuzzle);
+        startGame('daily', freshPuzzle);
       }
     });
 
@@ -845,6 +878,15 @@
       MeddigAudio.playUiClick();
       openArchiveModal();
     });
+
+    const btnHomeLegal = document.getElementById('btn-home-legal');
+    if (btnHomeLegal) {
+      btnHomeLegal.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        openLegalModal();
+      });
+    }
   }
 
   // ==================== GAME FLOW ====================
@@ -1354,45 +1396,97 @@
     const cat = roundState.cat;
     const prevKm = gameState.totalKm;
 
-    let roundRecord;
-    if (evalResult && evalResult.ok) {
-      const tier = evalResult.tier;
-      const baseKm = MeddigEngine.TIERS[tier].km;
-      const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
-      const earnedKm = Math.round(baseKm * speed.mult);
-      const rarity = MeddigEngine.computeRarityPercent(cat.id, evalResult.canonical, tier);
+    function finalizeAndReveal(roundRecord) {
+      gameState.rounds.push(roundRecord);
+      renderRevealView(roundRecord);
+    }
 
-      gameState.totalKm += earnedKm;
-      roundRecord = {
-        catId: cat.id,
-        prompt: cat.prompt,
-        hard: Boolean(cat.hard),
-        constraint: cat.constraint || null,
-        constraintLabel: (cat.constraint && cat.constraint.label) || null,
-        answer: evalResult.canonical,
-        userInput: rawUserInput || evalResult.canonical,
-        tier: tier,
-        km: earnedKm,
-        baseKm: baseKm,
-        mult: speed.mult,
-        speedIcon: speed.icon,
-        speedShort: speed.short,
-        rarity: rarity,
-        isCustom: Boolean(evalResult.isCustom),
-        isWiki: Boolean(evalResult.isWiki),
-        isWikiTopic: Boolean(cat.isWikiTopic),
-        wikiLang: evalResult.wikiLang || 'hu',
-        wikiExtract: evalResult.wikiExtract || '',
-        wikiViews: typeof evalResult.wikiViews === 'number' ? evalResult.wikiViews : null,
-        wikiUrl: evalResult.wikiUrl || '',
-        matchType: evalResult.matchType || 'exact',
-        note: evalResult.note || null,
-        reason: 'ok',
-        prevKm: prevKm,
-        newKm: gameState.totalKm,
-        rejectedAttempts: roundState.rejectedAttempts.slice(),
-        lastRejected: ''
+    if (evalResult && evalResult.ok) {
+      const priorTier = evalResult.tier;
+      const priorRarity = MeddigEngine.computeRarityPercent(cat.id, evalResult.canonical, priorTier);
+      const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
+      const canonicalKey =
+        evalResult.canonicalKey ||
+        (typeof MeddigEngine.getCanonicalKey === 'function'
+          ? MeddigEngine.getCanonicalKey(cat.id, evalResult.canonical, evalResult.wikidataId || null)
+          : 'norm:' + MeddigEngine.normalizeText(evalResult.canonical, true));
+
+      const buildRecord = (finalTier, finalRarity, isCommunityRarity, communitySubmissions) => {
+        const baseKm = MeddigEngine.TIERS[finalTier].km;
+        const earnedKm = Math.round(baseKm * speed.mult);
+        gameState.totalKm += earnedKm;
+        return {
+          catId: cat.id,
+          prompt: cat.prompt,
+          hard: Boolean(cat.hard),
+          constraint: cat.constraint || null,
+          constraintLabel: (cat.constraint && cat.constraint.label) || null,
+          answer: evalResult.canonical,
+          canonicalKey: canonicalKey,
+          userInput: rawUserInput || evalResult.canonical,
+          tier: finalTier,
+          km: earnedKm,
+          baseKm: baseKm,
+          mult: speed.mult,
+          speedIcon: speed.icon,
+          speedShort: speed.short,
+          rarity: finalRarity,
+          isCommunityRarity: Boolean(isCommunityRarity),
+          communitySubmissions: communitySubmissions || 0,
+          isCustom: Boolean(evalResult.isCustom),
+          isWiki: Boolean(evalResult.isWiki),
+          isWikiTopic: Boolean(cat.isWikiTopic),
+          wikiLang: evalResult.wikiLang || 'hu',
+          wikiExtract: evalResult.wikiExtract || '',
+          wikiViews: typeof evalResult.wikiViews === 'number' ? evalResult.wikiViews : null,
+          wikiUrl: evalResult.wikiUrl || '',
+          matchType: evalResult.matchType || 'exact',
+          note: evalResult.note || null,
+          reason: 'ok',
+          prevKm: prevKm,
+          newKm: gameState.totalKm,
+          rejectedAttempts: roundState.rejectedAttempts.slice(),
+          lastRejected: ''
+        };
       };
+
+      const isLiveDaily =
+        gameState.mode === 'daily' &&
+        gameState.puzzle &&
+        gameState.puzzle.dayNum === MeddigEngine.getDayNumber();
+
+      if (
+        isLiveDaily &&
+        !evalResult.isCustom &&
+        window.MeddigWiki &&
+        typeof MeddigWiki.submitCommunityRarity === 'function'
+      ) {
+        const activeGame = gameState;
+        MeddigWiki.submitCommunityRarity({
+          dayNum: gameState.puzzle.dayNum,
+          categoryId: cat.id,
+          canonicalKey: canonicalKey,
+          displayLabel: evalResult.canonical,
+          priorPct: priorRarity
+        }, 600).then((comm) => {
+          if (gameState !== activeGame) return;
+          if (comm && comm.ok && typeof comm.effectivePct === 'number') {
+            const cTier = (typeof comm.communityTier === 'number' && comm.communityTier >= 1 && comm.communityTier <= 7)
+              ? comm.communityTier
+              : priorTier;
+            finalizeAndReveal(buildRecord(cTier, comm.effectivePct, true, comm.totalSubmissions || 1));
+          } else {
+            finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+          }
+        }).catch(() => {
+          if (gameState !== activeGame) return;
+          finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+        });
+        return;
+      }
+
+      finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+      return;
     } else {
       const alts = MeddigEngine.TIERS[0].alts;
       const jamName = alts[gameState.zeroCount % alts.length];
@@ -1400,7 +1494,7 @@
       const rejectedList = roundState.rejectedAttempts.slice();
       const lastRejected = rawUserInput || (rejectedList.length > 0 ? rejectedList[rejectedList.length - 1] : '');
 
-      roundRecord = {
+      const roundRecord = {
         catId: cat.id,
         prompt: cat.prompt,
         hard: Boolean(cat.hard),
@@ -1413,6 +1507,8 @@
         baseKm: 0,
         mult: 1,
         rarity: 0,
+        isCommunityRarity: false,
+        communitySubmissions: 0,
         isCustom: false,
         isWiki: false,
         isWikiTopic: Boolean(cat.isWikiTopic),
@@ -1429,10 +1525,9 @@
         rejectedAttempts: rejectedList,
         lastRejected: lastRejected
       };
+      finalizeAndReveal(roundRecord);
+      return;
     }
-
-    gameState.rounds.push(roundRecord);
-    renderRevealView(roundRecord);
   }
 
   // ==================== REVEAL VIEW ====================
@@ -1464,8 +1559,11 @@
     let overlaySubHtml = '';
     if (round.tier > 0) {
       const speedText = MeddigEngine.formatHuDecimal(round.mult) + ' ' + getSpeedSuffix({ mult: round.mult });
+      const rarityLabel = round.isCommunityRarity
+        ? 'A játékosok ' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '%-a írta ezt ma'
+        : '~' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '% játékos';
       overlaySubHtml =
-        '<span>~' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '% játékos</span>' +
+        '<span>' + rarityLabel + '</span>' +
         '<span class="hud-dot">·</span>' +
         '<span class="hud-speed-tag">' + MeddigIcons.icon(getSpeedIconName({ mult: round.mult })) + ' ×' + escapeHtml(speedText) + '</span>';
       if (round.isCustom) {
@@ -1523,6 +1621,7 @@
             (safeWikiUrl
               ? '<a class="wiki-link" href="' + escapeHtml(safeWikiUrl) + '" target="_blank" rel="noopener noreferrer">Wikipédia →</a>'
               : '') +
+            '<span class="wiki-attribution">Forrás: Wikipédia (CC BY-SA 4.0) · Wikidata (CC0)</span>' +
           '</div>' +
         '</div>';
     } else {
@@ -1841,6 +1940,7 @@
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Eredmény másolása</button>' +
             '<button type="button" class="btn btn-secondary" id="btn-play-practice">' + MeddigIcons.icon('route') + ' Gyakorló menet</button>' +
             '<button type="button" class="btn btn-text" id="btn-summary-archive">' + MeddigIcons.icon('map') + ' Archívum</button>' +
+            renderDonationLinkHtml('btn btn-ghost btn-donation-link') +
           '</div>' +
           '<p class="countdown-note" id="midnight-countdown">' + escapeHtml(countdownText) + '</p>' +
         '</div>' +
@@ -1863,14 +1963,17 @@
         '<div class="summary-side-panel">' +
           '<div class="summary-desktop-tabs" role="tablist" aria-label="Részletek">' +
             '<button type="button" class="summary-tab-btn is-active" data-side-tab="rounds" role="tab" aria-selected="true">Fordulók (8)</button>' +
-            '<button type="button" class="summary-tab-btn" data-side-tab="gems" role="tab" aria-selected="false">Magángépes gyöngyszemek</button>' +
+            '<button type="button" class="summary-tab-btn" data-side-tab="gems" role="tab" aria-selected="false">VIP magánjet gyöngyszemek</button>' +
           '</div>' +
           '<div class="summary-tab-body">' +
             '<div class="rounds-list" aria-label="Fordulók részletei">' +
               roundsHtml +
+              (rounds.some(r => r.isWiki || r.isWikiTopic)
+                ? '<p class="wiki-attribution summary-wiki-attr">Forrás: Wikipédia (CC BY-SA 4.0) · Wikidata (CC0)</p>'
+                : '') +
             '</div>' +
             '<div class="gems-card">' +
-              '<h3>' + MeddigIcons.icon('crown') + ' Magángépes gyöngyszemek</h3>' +
+              '<h3>' + MeddigIcons.icon('crown') + ' VIP magánjet gyöngyszemek</h3>' +
               '<ul class="gems-list">' + gemsHtml + '</ul>' +
             '</div>' +
           '</div>' +
@@ -2115,15 +2218,16 @@
         '</button>' +
         '<div class="settings-row">' +
           '<div class="settings-row-text">' +
-            '<strong>' + MeddigIcons.icon('wiki') + ' Élő Wikipédia ellenőrzés</strong>' +
-            '<span>Ritka, szótáron kívüli válaszok élő elbírálása</span>' +
+            '<strong>' + MeddigIcons.icon('wiki') + ' Élő Wikipédia + Wikidata ellenőrzés</strong>' +
+            '<span>Kikapcsolva: Csak helyi szótár (100% offline mód)</span>' +
           '</div>' +
           '<button type="button" class="toggle-switch" id="setting-wiki-toggle" role="switch" aria-checked="' + (wikiEnabled ? 'true' : 'false') + '" aria-label="Élő Wikipédia ellenőrzés">' +
             '<span class="toggle-knob"></span>' +
           '</button>' +
         '</div>' +
       '</div>' +
-      '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>';
+      '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>' +
+      '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-legal">' + MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum</button>';
 
     openModal('Beállítások', html);
 
@@ -2189,6 +2293,74 @@
     const rulesBtn = document.getElementById('setting-open-rules');
     if (rulesBtn) {
       rulesBtn.addEventListener('click', openRulesModal);
+    }
+
+    const legalBtn = document.getElementById('setting-open-legal');
+    if (legalBtn) {
+      legalBtn.addEventListener('click', openLegalModal);
+    }
+  }
+
+  function openLegalModal() {
+    const html =
+      '<div class="legal-modal-content">' +
+        '<div class="legal-section">' +
+          '<h3>Impresszum (hobbi / nem kereskedelmi projekt)</h3>' +
+          '<ul class="rules-list">' +
+            '<li><strong>Projekt:</strong> ' + escapeHtml(OPERATOR_INFO.project) + ' — reklámmentes, szabadidős és nyílt forráskódú webes játék.</li>' +
+            '<li><strong>Üzemeltető / Fejlesztő:</strong> ' + escapeHtml(OPERATOR_INFO.maintainer) + '</li>' +
+            '<li><strong>Forráskód &amp; kapcsolat:</strong> <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <span>' + escapeHtml(OPERATOR_INFO.contactEmail) + '</span></li>' +
+            '<li><strong>Tárhelyszolgáltató:</strong> ' + escapeHtml(OPERATOR_INFO.hostProvider) + '</li>' +
+            '<li><strong>Önkéntes támogatás:</strong> Az esetleges támogatói link kizárólag önkéntes hozzájárulás, nem minősül ellenérték fejében nyújtott szolgáltatásnak, és külső követőkódot nem tartalmaz.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="legal-section">' +
+          '<h3>Adatkezelés &amp; ePrivacy (0 süti / 0 tracker)</h3>' +
+          '<ul class="rules-list">' +
+            '<li><strong>Nincs cookie és nincs követés:</strong> Az oldal semmilyen analitikai, reklám- vagy marketing sütit nem használ, így az ePrivacy 5. cikk (3) alapján nincs szükség cookie-bannerre.</li>' +
+            '<li><strong>Helyi adattárolás:</strong> A játékállás, archívum, statisztika, saját szótár és beállítások kizárólag a saját eszközödön (<code>localStorage</code>) tárolódnak.</li>' +
+            '<li><strong>Közösségi ritkaság (EU D1):</strong> Cloudflare-en a napi menet érvényes válaszai kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül.</li>' +
+            '<li><strong>Élő Wikipédia &amp; Wikidata:</strong> Cloudflare-en EU-s szerveroldali proxyn keresztül fut (a játékos IP-címe nem kerül át a Wikimediához). Közvetlen/statikus módban a Beállításokban bármikor bekapcsolható a <strong>„Csak helyi szótár (100% offline)”</strong> mód.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="legal-section">' +
+          '<h3>Licenc &amp; Attribúció</h3>' +
+          '<ul class="rules-list">' +
+            '<li><strong>Forráskód:</strong> MIT licenc.</li>' +
+            '<li><strong>Enciklopédiai tartalmak:</strong> Forrás: <a class="wiki-link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Wikipédia (CC BY-SA 4.0)</a> · <a class="wiki-link" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Wikidata (CC0)</a>.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="legal-actions-row">' +
+          '<button type="button" class="btn btn-danger-outline" id="btn-erase-local-data" data-confirm="0">Minden helyi adatom törlése</button>' +
+          renderDonationLinkHtml('btn btn-secondary') +
+        '</div>' +
+      '</div>';
+
+    openModal('Adatvédelem, Licenc & Impresszum', html);
+
+    const btnErase = document.getElementById('btn-erase-local-data');
+    if (btnErase) {
+      btnErase.addEventListener('click', () => {
+        if (btnErase.getAttribute('data-confirm') !== '1') {
+          btnErase.setAttribute('data-confirm', '1');
+          btnErase.textContent = 'Biztosan törlöd? Kattints még egyszer!';
+          return;
+        }
+        if (typeof MeddigEngine.clearAllLocalData === 'function') {
+          MeddigEngine.clearAllLocalData();
+        }
+        manualTheme = false;
+        applyTheme(getHostPreferredTheme());
+        if (window.MeddigWiki && typeof MeddigWiki.clearCache === 'function') {
+          MeddigWiki.clearCache();
+        }
+        syncMuteButton();
+        syncWikiButton();
+        updateCustomDictBadge();
+        closeModal();
+        renderHome();
+        showToast('Minden helyi adat törölve az eszközről!');
+      });
     }
   }
 
@@ -2292,7 +2464,7 @@
     const entries = Object.entries(dict).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
     if (entries.length === 0) {
       modalBody.innerHTML =
-        '<p>Még nincs egyetlen saját szavad sem. Ha játék közben nem ismerünk fel egy érvényes válaszodat, a „+ Felveszem a saját szótáramba” gombbal bármikor felveheted (3. szint, MÁV értékkel).</p>';
+        '<p>Még nincs egyetlen saját szavad sem. Ha játék közben nem ismerünk fel egy érvényes válaszodat, a „+ Felveszem a saját szótáramba” gombbal bármikor felveheted (3. szint, Személyvonat értékkel).</p>';
       return;
     }
 
@@ -2363,14 +2535,15 @@
       '<li><strong>' + escapeHtml(s.name) + '</strong> · ' + s.km + ' km</li>'
     )).join('');
 
+    const totalCatCount = (window.MEDDIG_CATEGORIES || []).length || 168;
     const html =
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li><strong>80 kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong> és <strong>' + MeddigIcons.icon('flame') + ' nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
+          '<li><strong>' + totalCatCount + ' kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, garantált 20 napos ismétlődésmentes rotációval, napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong> és <strong>' + MeddigIcons.icon('flame') + ' nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
           '<li><strong>Időmérés:</strong> 5 mp olvasási előidő (már ekkor is küldhetsz választ!), majd 25 mp aktív idő.</li>' +
-          '<li><strong>Elfogadás &amp; Élő Wikipédia API:</strong> Ékezetfüggetlen, apró elgépeléseket elfogad, és ha nincs a helyi szótárban, élőben ellenőrzi a magyar és (nemzetközi témáknál) angol Wikipédián — a havi nézettség dönt a járműről!</li>' +
-          '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű MÁV érték).</li>' +
+          '<li><strong>Elfogadás &amp; Élő Wikipédia + Wikidata:</strong> Ékezet-, elgépelés-, egybeírás- és toldaléktűrő; ha nincs a helyi szótárban, élőben ellenőrzi a magyar/angol Wikipédián és a Wikidatán — a ritkaság dönt a járműről!</li>' +
+          '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +
         '</ul>' +
       '</div>' +
       '<div>' +
@@ -2394,13 +2567,30 @@
     openModal('Szabályok & Útvonal', html, 'rules');
   }
 
-  function fetchExternalDailyData() {
+  function preloadCachedDailyData() {
     if (
       window.MEDDIG_BUNDLED_DAILY &&
       typeof window.MEDDIG_BUNDLED_DAILY === 'object' &&
       typeof MeddigEngine.registerExternalDailyData === 'function'
     ) {
       MeddigEngine.registerExternalDailyData(window.MEDDIG_BUNDLED_DAILY);
+      return true;
+    }
+    if (MeddigEngine.KEYS && MeddigEngine.KEYS.DAILY_CACHE && typeof MeddigEngine.registerExternalDailyData === 'function') {
+      const cached = MeddigEngine.SafeStorage.getJSON(MeddigEngine.KEYS.DAILY_CACHE, null);
+      if (cached && typeof cached === 'object' && Array.isArray(cached.dynamicTopics)) {
+        MeddigEngine.registerExternalDailyData(cached);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function fetchExternalDailyData() {
+    if (
+      window.MEDDIG_BUNDLED_DAILY &&
+      typeof window.MEDDIG_BUNDLED_DAILY === 'object'
+    ) {
       return;
     }
     if (typeof fetch !== 'function') return;
@@ -2411,15 +2601,20 @@
       if (controller) {
         timer = setTimeout(() => {
           try { controller.abort(); } catch (_) {}
-        }, 1200);
+        }, 3000);
       }
       fetch('./daily-questions.json', controller ? { signal: controller.signal } : undefined)
         .then((res) => (res && res.ok ? res.json() : null))
         .then((json) => {
-          if (json && typeof json === 'object' && typeof MeddigEngine.registerExternalDailyData === 'function') {
-            MeddigEngine.registerExternalDailyData(json);
-            if (currentView === 'home') {
-              renderHome();
+          if (json && typeof json === 'object' && Array.isArray(json.dynamicTopics)) {
+            if (MeddigEngine.KEYS && MeddigEngine.KEYS.DAILY_CACHE) {
+              MeddigEngine.SafeStorage.setJSON(MeddigEngine.KEYS.DAILY_CACHE, json);
+            }
+            if (!gameState && typeof MeddigEngine.registerExternalDailyData === 'function') {
+              MeddigEngine.registerExternalDailyData(json);
+              if (currentView === 'home' && (!modalBackdrop || !modalBackdrop.classList.contains('is-open'))) {
+                renderHome();
+              }
             }
           }
         })
@@ -2448,6 +2643,9 @@
     btnStats.addEventListener('click', openStatsModal);
     btnCustomDict.addEventListener('click', openCustomDictModal);
     btnRules.addEventListener('click', openRulesModal);
+    if (btnLegal) {
+      btnLegal.addEventListener('click', openLegalModal);
+    }
 
     if (btnWikiToggle) {
       btnWikiToggle.addEventListener('click', () => {
@@ -2526,6 +2724,7 @@
       }
     });
 
+    preloadCachedDailyData();
     renderHome();
     fetchExternalDailyData();
   }

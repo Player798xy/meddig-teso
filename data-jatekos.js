@@ -4,6 +4,7 @@
     {
       id: 'jat_strand',
       group: 'jatekos',
+      topicTag: 'beach',
       basic: true,
       prompt: 'Dolog, amit magaddal viszel a strandra',
       hint: 'Pl. törölköző, naptej, játék vagy ennivaló',
@@ -38,6 +39,7 @@
     {
       id: 'jat_huto',
       group: 'jatekos',
+      topicTag: 'fridge',
       basic: true,
       prompt: 'Dolog, ami a hűtőben szokott lenni',
       hint: 'Pl. tejtermék, felvágott, szósz, ital vagy maradék',
@@ -69,6 +71,7 @@
     {
       id: 'jat_keresztnev',
       group: 'jatekos',
+      topicTag: 'given_name',
       basic: true,
       prompt: 'Magyar keresztnév',
       hint: 'Pl. hagyományos vagy modern férfi/női utónév',
@@ -108,6 +111,7 @@
     {
       id: 'jat_videojatek',
       group: 'jatekos',
+      topicTag: 'gaming',
       prompt: 'Videójáték vagy játékkarakter',
       hint: 'Pl. klasszikus cím, modern RPG vagy ikonikus hős',
       person: false,
@@ -146,6 +150,7 @@
     {
       id: 'jat_karakter',
       group: 'jatekos',
+      topicTag: 'character',
       prompt: 'Kitalált karakter (könyv, film, képregény)',
       hint: 'Pl. regényhős, filmszereplő vagy sorozatkarakter',
       person: false,
@@ -179,6 +184,7 @@
     {
       id: 'jat_tarsas',
       group: 'jatekos',
+      topicTag: 'boardgame',
       prompt: 'Társasjáték vagy kártyajáték',
       hint: 'Pl. klasszikus táblás játék, parti játék vagy kártyajáték',
       person: false,
@@ -211,6 +217,7 @@
     {
       id: 'jat_szuperhos',
       group: 'jatekos',
+      topicTag: 'superhero',
       prompt: 'Szuperhős vagy gonosztevő',
       hint: 'Pl. Marvel-, DC- vagy egyéb képregénykarakter',
       person: false,
@@ -246,6 +253,7 @@
     {
       id: 'jat_fuszer',
       group: 'jatekos',
+      topicTag: 'spice',
       prompt: 'Fűszer vagy ízesítő',
       hint: 'Pl. zöldfűszer, borsféle, csípős szósz vagy magféle',
       person: false,
@@ -273,6 +281,7 @@
     {
       id: 'jat_ital',
       group: 'jatekos',
+      topicTag: 'drink',
       basic: true,
       prompt: 'Ital (alkoholos vagy alkoholmentes)',
       hint: 'Pl. üdítő, kávé, tea, koktél, bor vagy rövidital',
@@ -310,6 +319,7 @@
     {
       id: 'jat_kozlekedes',
       group: 'jatekos',
+      topicTag: 'transport',
       prompt: 'Közlekedési eszköz',
       hint: 'Pl. szárazföldi, vízi, légi vagy kötöttpályás jármű',
       person: false,
@@ -343,6 +353,7 @@
     {
       id: 'jat_kutya',
       group: 'jatekos',
+      topicTag: 'dog',
       basic: true,
       prompt: 'Kutyafajta',
       hint: 'Pl. magyar kutyafajta, népszerű házikedvenc vagy munkakutya',
@@ -380,6 +391,7 @@
     {
       id: 'jat_unnep',
       group: 'jatekos',
+      topicTag: 'holiday',
       basic: true,
       prompt: 'Ünnep vagy jeles nap',
       hint: 'Pl. egyházi, állami, magyar nemzeti vagy népszokásos nap',
@@ -414,6 +426,7 @@
     {
       id: 'jat_edesseg',
       group: 'jatekos',
+      topicTag: 'candy',
       basic: true,
       prompt: 'Édesség, csoki vagy nasi',
       hint: 'Pl. magyar klasszikus, szeletes csoki, keksz vagy sós rágcsa',
@@ -449,6 +462,7 @@
     {
       id: 'jat_hobbi',
       group: 'jatekos',
+      topicTag: 'hobby',
       basic: true,
       prompt: 'Hobbi vagy szabadidős tevékenység',
       hint: 'Pl. kreatív elfoglaltság, gyűjtés, sportos vagy kinti hobbi',

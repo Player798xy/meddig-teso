@@ -287,7 +287,7 @@
     let milestoneQuip = reached.quip;
     if (km >= 1450) {
       milestoneName = 'Alpok (határon túl!)';
-      milestoneQuip = 'Te már Orbán magángépével sem álltál meg Sopronban — irány az Alpok csúcsa!';
+      milestoneQuip = 'Te már VIP magánjettel sem álltál meg Sopronban — irány az Alpok csúcsa!';
     } else if (km >= 1300) {
       milestoneName = 'Bécs (határon túl!)';
       milestoneQuip = 'Hoppá, tesó, átszaladtál a határon! Egy gyors bécsi szelet a Práter mellett?';

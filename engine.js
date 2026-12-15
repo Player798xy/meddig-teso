@@ -13,7 +13,7 @@
       tier: 0,
       km: 0,
       name: 'Dugó az M0-son',
-      alts: ['Dugó az M0-son', 'MÁV felsővezeték-szakadás', 'Útépítés az M7-esen'],
+      alts: ['Dugó az M0-son', 'Felsővezeték-szakadás', 'Terelés az M7-esen'],
       icon: '0',
       emoji: '0',
       color: '#71717a',
@@ -31,7 +31,7 @@
     2: {
       tier: 2,
       km: 30,
-      name: 'MOL Bubi',
+      name: 'Városi bringa',
       icon: '2',
       emoji: '2',
       color: '#65a30d',
@@ -40,7 +40,7 @@
     3: {
       tier: 3,
       km: 54,
-      name: 'MÁV',
+      name: 'Személyvonat',
       icon: '3',
       emoji: '3',
       color: '#005ca9',
@@ -49,7 +49,7 @@
     4: {
       tier: 4,
       km: 84,
-      name: 'Ikarus / Volánbusz',
+      name: 'Távolsági busz',
       icon: '4',
       emoji: '4',
       color: '#d97706',
@@ -67,7 +67,7 @@
     6: {
       tier: 6,
       km: 150,
-      name: 'Wizz Air',
+      name: 'Fapados repülő',
       icon: '6',
       emoji: '6',
       color: '#c6007e',
@@ -76,7 +76,7 @@
     7: {
       tier: 7,
       km: 220,
-      name: 'Orbán magángépe',
+      name: 'VIP magánjet',
       icon: '7',
       emoji: '7',
       color: '#0f766e',
@@ -126,6 +126,135 @@
       } catch (_) {}
     }
   };
+
+  function stripParens(str) {
+    return String(str || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  }
+
+  const ROMAN_TO_ARABIC = {
+    i: '1', ii: '2', iii: '3', iv: '4', v: '5',
+    vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
+    xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15',
+    xvi: '16', xvii: '17', xviii: '18', xix: '19', xx: '20'
+  };
+
+  function normalizeNumerals(normStr) {
+    if (!normStr) return '';
+    const words = String(normStr).split(' ').filter(Boolean);
+    if (words.length < 2) return normStr;
+    let changed = false;
+    const mapped = words.map((w, idx) => {
+      if ((idx === 0 || idx === words.length - 1) && Object.prototype.hasOwnProperty.call(ROMAN_TO_ARABIC, w)) {
+        changed = true;
+        return ROMAN_TO_ARABIC[w];
+      }
+      return w;
+    });
+    return changed ? mapped.join(' ') : normStr;
+  }
+
+  function stripLeadingRegnal(normStr) {
+    if (!normStr) return '';
+    const words = String(normStr).split(' ').filter(Boolean);
+    if (words.length < 2) return '';
+    const first = words[0];
+    if (Object.prototype.hasOwnProperty.call(ROMAN_TO_ARABIC, first) || /^(?:[1-9]|1[0-9]|20)$/.test(first)) {
+      return words.slice(1).join(' ');
+    }
+    return '';
+  }
+
+  const GEO_MULTI_SUFFIXES = ['nemzeti park'];
+  const GEO_WORD_SUFFIXES = [
+    'varmegye', 'megye', 'varosa', 'varos', 'kozseg', 'telepules',
+    'folyo', 'patak', 'hegyseg', 'hegycsucs', 'szigetek', 'sziget',
+    'tava', 'to', 'borvidek', 'vara', 'var', 'kastely', 'apatsag',
+    'szoros', 'tenger', 'ocean', 'obol'
+  ];
+  const GEO_COMPOUND_SUFFIXES = [
+    'varmegye', 'megye', 'varosa', 'varos', 'kozseg', 'folyo',
+    'patak', 'hegyseg', 'szigetek', 'sziget', 'borvidek', 'kastely', 'apatsag'
+  ];
+  const CULTURE_WORD_SUFFIXES = [
+    'kiraly', 'fejedelem', 'herceg', 'csaszar', 'csataja', 'csata',
+    'ostroma', 'ostrom', 'diadal', 'utkozet', 'egyuttes', 'zenekar',
+    'band', 'fc', 'sc', 'tc', 'se', 'ac', 'fk', 'cf', 'afc', 'sk', 'vsc'
+  ];
+
+  function stripCategorySuffixes(normStr, cat) {
+    if (!normStr) return [];
+    const out = [];
+    const seen = new Set([normStr]);
+    function pushCandidate(s) {
+      const clean = String(s || '').trim();
+      if (clean.length >= 2 && !seen.has(clean)) {
+        seen.add(clean);
+        out.push(clean);
+      }
+    }
+
+    const words = normStr.split(' ').filter(Boolean);
+
+    // 1. Multi-word suffixes (e.g. "aggteleki nemzeti park" -> "aggteleki")
+    for (const ms of GEO_MULTI_SUFFIXES) {
+      if (normStr.endsWith(' ' + ms)) {
+        const stem = normStr.slice(0, -(ms.length + 1)).trim();
+        if (stem.length >= 3) pushCandidate(stem);
+      }
+    }
+
+    // 2. Trailing word suffixes (geography & history/culture/sport)
+    if (words.length >= 2) {
+      const last = words[words.length - 1];
+      const rest = words.slice(0, -1).join(' ');
+      if (rest.length >= 3 && (GEO_WORD_SUFFIXES.includes(last) || CULTURE_WORD_SUFFIXES.includes(last))) {
+        pushCandidate(rest);
+        // Also try stripping regnal numeral from remaining person/monarch stem
+        const noRegnal = stripLeadingRegnal(rest);
+        if (noRegnal && noRegnal.length >= 3) pushCandidate(noRegnal);
+      }
+      // Leading regnal numeral strip ("2 rakoczi ferenc" -> "rakoczi ferenc")
+      const noReg = stripLeadingRegnal(normStr);
+      if (noReg && noReg.length >= 3) pushCandidate(noReg);
+    }
+
+    // 3. Compound attached geography suffixes ("pestvarmegye" -> "pest", "dunafolyo" -> "duna")
+    const lastWord = words[words.length - 1];
+    const prefix = words.length > 1 ? words.slice(0, -1).join(' ') + ' ' : '';
+    for (const cs of GEO_COMPOUND_SUFFIXES) {
+      if (lastWord.length > cs.length + 2 && lastWord.endsWith(cs)) {
+        const stem = (prefix + lastWord.slice(0, -cs.length)).trim();
+        if (stem.length >= 3) pushCandidate(stem);
+      }
+    }
+    if (lastWord.length >= 6 && lastWord.endsWith('to')) {
+      const stem = (prefix + lastWord.slice(0, -2)).trim();
+      if (stem.length >= 4) pushCandidate(stem);
+    }
+
+    // 4. Careful Hungarian plural de-inflection for non-person categories
+    if (!cat || !cat.person) {
+      const pluralEndings = ['ok', 'ek', 'ak', 'k'];
+      for (const end of pluralEndings) {
+        if (lastWord.length >= end.length + 3 && lastWord.endsWith(end)) {
+          const stemWord = lastWord.slice(0, -end.length);
+          const candidate = (prefix + stemWord).trim();
+          if (candidate.length >= 3) pushCandidate(candidate);
+        }
+      }
+    }
+
+    return out;
+  }
+
+  function getCanonicalKey(catId, canonical, wikidataId) {
+    if (wikidataId && /^Q\d+$/i.test(String(wikidataId).trim())) {
+      return 'wd:' + String(wikidataId).trim().toUpperCase();
+    }
+    const clean = stripParens(canonical) || String(canonical || '');
+    const norm = normalizeText(clean, true) || normalizeText(clean, false);
+    return 'norm:' + (norm || String(catId || 'unknown'));
+  }
 
   function normalizeText(str, stripArticle = true) {
     if (!str) return '';
@@ -254,9 +383,28 @@
     if (indexCache.has(cat)) return indexCache.get(cat);
 
     const exactMap = new Map(); // norm -> { canonical, tier }
+    const numeralMap = new Map(); // normalizeNumerals(norm) -> { canonical, tier }
+    const compactMap = new Map(); // norm.replace(/\s+/g,'') -> { canonical, tier }
     const canonicalTierMap = new Map(); // norm(canonical) -> { canonical, tier }
     const allItems = []; // [{ canonical, norm, tier }]
     const aliasEntries = []; // [{ norm, canonical, tier }]
+
+    function registerKey(key, entry) {
+      if (!key) return;
+      if (!exactMap.has(key)) exactMap.set(key, entry);
+      const numKey = normalizeNumerals(key);
+      if (numKey && !numeralMap.has(numKey)) numeralMap.set(numKey, entry);
+      const compactKey = key.replace(/\s+/g, '');
+      if (compactKey.length >= 4 && !compactMap.has(compactKey)) {
+        compactMap.set(compactKey, entry);
+      }
+      if (numKey && numKey !== key) {
+        const compactNum = numKey.replace(/\s+/g, '');
+        if (compactNum.length >= 4 && !compactMap.has(compactNum)) {
+          compactMap.set(compactNum, entry);
+        }
+      }
+    }
 
     for (let t = 1; t <= 7; t++) {
       const raw = (cat.tiers && cat.tiers[t]) || '';
@@ -264,16 +412,16 @@
       for (const canonical of parts) {
         const n = normalizeText(canonical, true);
         if (!n) continue;
-        if (!exactMap.has(n)) {
+        if (!canonicalTierMap.has(n)) {
           const entry = { canonical, tier: t };
-          exactMap.set(n, entry);
+          registerKey(n, entry);
           canonicalTierMap.set(n, entry);
           allItems.push({ canonical, norm: n, tier: t });
         }
         // Also store without article stripping if different
         const nRaw = normalizeText(canonical, false);
-        if (nRaw && nRaw !== n && !exactMap.has(nRaw)) {
-          exactMap.set(nRaw, { canonical, tier: t });
+        if (nRaw && nRaw !== n) {
+          registerKey(nRaw, { canonical, tier: t });
         }
       }
     }
@@ -288,27 +436,31 @@
           const entry = found
             ? { canonical: found.canonical, tier: found.tier }
             : { canonical: targetName, tier: 4 };
-          exactMap.set(normKey, entry);
+          registerKey(normKey, entry);
           aliasEntries.push({ norm: normKey, canonical: entry.canonical, tier: entry.tier });
         }
       }
     }
 
-    // Person name support: reversed 2-word names & unambiguous surname extraction
+    // Person name support: reversed 2-word names, regnal-stripped names & unambiguous surname extraction
     if (cat.person) {
       const surnameCandidates = new Map(); // token -> Array<{ canonical, tier }>
+      const regnalCandidates = new Map(); // stripped -> Array<{ canonical, tier }>
       for (const item of allItems) {
+        const noReg = stripLeadingRegnal(item.norm);
+        if (noReg && noReg.length >= 4) {
+          if (!regnalCandidates.has(noReg)) regnalCandidates.set(noReg, []);
+          regnalCandidates.get(noReg).push({ canonical: item.canonical, tier: item.tier });
+        }
+
         const words = item.norm.split(' ').filter(Boolean);
         if (words.length >= 2) {
           // Swapped order for 2-word names ("Sandor Petofi" -> "Petőfi Sándor")
           if (words.length === 2) {
             const swapped = words[1] + ' ' + words[0];
-            if (!exactMap.has(swapped)) {
-              exactMap.set(swapped, { canonical: item.canonical, tier: item.tier });
-            }
+            registerKey(swapped, { canonical: item.canonical, tier: item.tier });
           }
           // Surname token candidate:
-          // Hungarian order uses first word for hu_* or when trailing token is clearly a given name (e.g. "Bartók Béla", "Karikó Katalin").
           const isHuGroup = cat.group === 'magyarorszag';
           const first = words[0];
           const last = words[words.length - 1];
@@ -324,13 +476,19 @@
       }
       for (const [token, list] of surnameCandidates.entries()) {
         if (list.length === 1 && !exactMap.has(token)) {
-          exactMap.set(token, list[0]);
+          registerKey(token, list[0]);
           aliasEntries.push({ norm: token, canonical: list[0].canonical, tier: list[0].tier });
+        }
+      }
+      for (const [stripped, list] of regnalCandidates.entries()) {
+        if (list.length === 1 && !exactMap.has(stripped)) {
+          registerKey(stripped, list[0]);
+          aliasEntries.push({ norm: stripped, canonical: list[0].canonical, tier: list[0].tier });
         }
       }
     }
 
-    const built = { exactMap, allItems, aliasEntries };
+    const built = { exactMap, numeralMap, compactMap, allItems, aliasEntries };
     indexCache.set(cat, built);
     return built;
   }
@@ -344,7 +502,8 @@
 
   function checkConstraint(canonical, constraint) {
     if (!constraint) return { ok: true };
-    const norm = normalizeText(canonical, true);
+    const clean = stripParens(canonical) || String(canonical || '');
+    const norm = normalizeText(clean, true);
     if (constraint.type === 'startsWith') {
       const target = normalizeText(constraint.letter || '', true);
       const expectedChar = target ? target[0] : '';
@@ -369,11 +528,11 @@
     }
     if (constraint.type === 'exclude') {
       const banned = Array.isArray(constraint.banned) ? constraint.banned : [];
-      const isBanned = banned.some(b => normalizeText(b, true) === norm);
+      const isBanned = banned.some(b => normalizeText(stripParens(b), true) === norm);
       if (isBanned) {
         return {
           ok: false,
-          msg: 'A(z) „' + canonical + '” most tiltólistán van — gondolj ritkábbra!'
+          msg: 'A(z) „' + clean + '” most tiltólistán van — gondolj ritkábbra!'
         };
       }
       return { ok: true };
@@ -385,6 +544,9 @@
     const trimmed = String(rawInput || '').trim();
     const norm = normalizeText(trimmed, true);
     const normNoStrip = normalizeText(trimmed, false);
+    const numNorm = normalizeNumerals(norm);
+    const compactNorm = norm.replace(/\s+/g, '');
+    const compactNumNorm = numNorm.replace(/\s+/g, '');
 
     if (!norm || norm.length < 1) {
       return { ok: false, reason: 'empty', suggestion: null, canAddCustom: false };
@@ -392,35 +554,60 @@
 
     const idx = buildCategoryIndex(cat);
 
-    // 1. Exact built-in / alias match
-    const exact = idx.exactMap.get(norm) || idx.exactMap.get(normNoStrip);
-    if (exact) {
-      const cCheck = checkConstraint(exact.canonical, cat.constraint);
+    function acceptMatched(entry, matchType, noteOverride) {
+      const cCheck = checkConstraint(entry.canonical, cat.constraint);
       if (!cCheck.ok) {
         return {
           ok: false,
           reason: 'constraint_failed',
           constraintMsg: cCheck.msg,
-          canonical: exact.canonical,
+          canonical: entry.canonical,
           suggestion: null,
           canAddCustom: false
         };
       }
-      const sameCase = normalizeText(exact.canonical, false) === normNoStrip;
+      const sameCase = normalizeText(entry.canonical, false) === normNoStrip;
       return {
         ok: true,
-        canonical: exact.canonical,
-        tier: exact.tier,
-        matchType: 'exact',
+        canonical: entry.canonical,
+        canonicalKey: getCanonicalKey(cat.id, entry.canonical, null),
+        tier: entry.tier,
+        matchType: matchType || 'exact',
         isCustom: false,
-        note: sameCase ? null : 'Elfogadva'
+        note: noteOverride !== undefined ? noteOverride : (sameCase ? null : 'Elfogadva')
       };
+    }
+
+    // 1. Exact built-in / alias / numeral / compact match
+    const exact =
+      idx.exactMap.get(norm) ||
+      idx.exactMap.get(normNoStrip) ||
+      idx.numeralMap.get(numNorm) ||
+      (compactNorm.length >= 4 ? idx.compactMap.get(compactNorm) : null) ||
+      (compactNumNorm.length >= 4 ? idx.compactMap.get(compactNumNorm) : null);
+    if (exact) {
+      return acceptMatched(exact, 'exact');
+    }
+
+    // 1b. Category-aware Hungarian suffix stripping & careful plural de-inflection (exact stem hit only)
+    const strippedCandidates = stripCategorySuffixes(norm, cat);
+    for (const cand of strippedCandidates) {
+      const candNum = normalizeNumerals(cand);
+      const candCompact = cand.replace(/\s+/g, '');
+      const hit =
+        idx.exactMap.get(cand) ||
+        idx.numeralMap.get(candNum) ||
+        (candCompact.length >= 4 ? idx.compactMap.get(candCompact) : null);
+      if (hit) {
+        return acceptMatched(hit, 'morphology', 'Elfogadva: ' + hit.canonical);
+      }
     }
 
     // 2. Check player's local custom dictionary for this category
     if (Array.isArray(customWordsForCat) && customWordsForCat.length > 0) {
       for (const word of customWordsForCat) {
-        if (normalizeText(word, true) === norm) {
+        const wNorm = normalizeText(word, true);
+        if (wNorm === norm || (compactNorm.length >= 4 && wNorm.replace(/\s+/g, '') === compactNorm)) {
           const cCheck = checkConstraint(word, cat.constraint);
           if (!cCheck.ok) {
             return {
@@ -435,6 +622,7 @@
           return {
             ok: true,
             canonical: word,
+            canonicalKey: getCanonicalKey(cat.id, word, null),
             tier: 3,
             matchType: 'custom',
             isCustom: true,
@@ -475,25 +663,7 @@
         }
       }
       if (best) {
-        const cCheck = checkConstraint(best.canonical, cat.constraint);
-        if (!cCheck.ok) {
-          return {
-            ok: false,
-            reason: 'constraint_failed',
-            constraintMsg: cCheck.msg,
-            canonical: best.canonical,
-            suggestion: null,
-            canAddCustom: false
-          };
-        }
-        return {
-          ok: true,
-          canonical: best.canonical,
-          tier: best.tier,
-          matchType: 'fuzzy',
-          isCustom: false,
-          note: 'Elfogadva: ' + best.canonical
-        };
+        return acceptMatched(best, 'fuzzy', 'Elfogadva: ' + best.canonical);
       }
     }
 
@@ -627,6 +797,27 @@
     return Number(val.toFixed(1));
   }
 
+  function computeBayesianRarity(hits, totalSubmissions, priorPct, priorWeight = 20) {
+    const h = Math.max(0, Number(hits) || 0);
+    const total = Math.max(0, Number(totalSubmissions) || 0);
+    const prior = Math.max(0.1, Math.min(100, Number(priorPct) || 5.0));
+    const w = Math.max(1, Number(priorWeight) || 20);
+    const pct = ((h + w * (prior / 100)) / (total + w)) * 100;
+    return Number(Math.max(0.1, Math.min(99.9, pct)).toFixed(1));
+  }
+
+  function mapRarityPctToTier(pct) {
+    const p = Number(pct);
+    if (!Number.isFinite(p) || p <= 0) return 0;
+    if (p <= 0.6) return 7;
+    if (p <= 1.7) return 6;
+    if (p <= 3.9) return 5;
+    if (p <= 7.9) return 4;
+    if (p <= 14.9) return 3;
+    if (p <= 27.9) return 2;
+    return 1;
+  }
+
   function getSpeedInfo(activeElapsedSec) {
     const t = Math.max(0, Number(activeElapsedSec) || 0);
     if (t <= 5.0) {
@@ -693,6 +884,23 @@
   ]);
 
   let externalDailyData = null;
+  let dailyPlanCache = {
+    extRef: null,
+    catCount: 0,
+    maxDay: 0,
+    plans: new Map(), // dayNum -> Array<category>
+    lastUsedDay: new Map() // catId -> dayNum
+  };
+
+  function resetDailyPlanCache() {
+    dailyPlanCache = {
+      extRef: externalDailyData,
+      catCount: (root.MEDDIG_CATEGORIES || []).length,
+      maxDay: 0,
+      plans: new Map(),
+      lastUsedDay: new Map()
+    };
+  }
 
   function registerExternalDailyData(data) {
     if (data && typeof data === 'object') {
@@ -700,6 +908,7 @@
     } else {
       externalDailyData = null;
     }
+    resetDailyPlanCache();
     return externalDailyData;
   }
 
@@ -1013,37 +1222,153 @@
     return new Set(chosen);
   }
 
-  function getDailyPuzzle(dayNum) {
-    const byGroup = getCategoriesByGroup();
-    const d = Math.max(1, Math.floor(dayNum));
-    const groupSize = (byGroup.magyarorszag && byGroup.magyarorszag.length) || 20;
-    const slotsPerCycle = Math.max(1, Math.floor(groupSize / 2));
-    const cycle = Math.floor((d - 1) / slotsPerCycle);
-    const slot = (d - 1) % slotsPerCycle;
+  const ANTI_REPEAT_DAYS = 20;
 
-    let picked = [];
-    const groupOrder = ['magyarorszag', 'altalanos', 'jatekos', 'kviz'];
-    groupOrder.forEach((gKey, gIdx) => {
-      const list = byGroup[gKey];
-      const rng = mulberry32(hashString(`cycle:${cycle}:group:${gKey}:v3`) ^ (gIdx * 2654435761));
-      const shuffled = seededShuffle(list, rng);
-      const start = (slot * 2) % shuffled.length;
-      picked.push(shuffled[start], shuffled[(start + 1) % shuffled.length]);
+  function pickWeightedLruCandidate(candidates, lastUsedDay, dayNum, rng) {
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
+    // Sort oldest-used first so we never starve any item, with deterministic randomness among the stalest candidates
+    const scored = candidates.map((c) => {
+      const prev = lastUsedDay.has(c.id) ? lastUsedDay.get(c.id) : -9999;
+      return { cat: c, prev, tie: rng() };
     });
+    scored.sort((a, b) => {
+      // Bucketize by staleness: never-used (-9999) vs age >= 24 vs age 20..23
+      const ageA = a.prev < 0 ? 1000 : (dayNum - a.prev);
+      const ageB = b.prev < 0 ? 1000 : (dayNum - b.prev);
+      const bucketA = ageA >= 24 ? 2 : (ageA >= ANTI_REPEAT_DAYS ? 1 : 0);
+      const bucketB = ageB >= 24 ? 2 : (ageB >= ANTI_REPEAT_DAYS ? 1 : 0);
+      if (bucketA !== bucketB) return bucketB - bucketA;
+      if (bucketA === 1 && a.prev !== b.prev) return a.prev - b.prev;
+      return a.tie - b.tie;
+    });
+    return scored[0].cat;
+  }
 
-    const dayRng = mulberry32(hashString(`dayorder:${d}:meddigteso:v3`));
-    picked = enforceBasicCap(picked, byGroup, dayRng, 1);
+  function ensureDailyPlanUpTo(targetDay) {
+    const catCount = (root.MEDDIG_CATEGORIES || []).length;
+    if (dailyPlanCache.extRef !== externalDailyData || dailyPlanCache.catCount !== catCount) {
+      resetDailyPlanCache();
+    }
+    if (dailyPlanCache.maxDay >= targetDay) return;
 
+    const byGroup = getCategoriesByGroup();
+    const dynamicTopics = (externalDailyData && Array.isArray(externalDailyData.dynamicTopics))
+      ? externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers)
+      : [];
+    const dynamicById = new Map(dynamicTopics.map(t => [t.id, t]));
+    const lastUsedDay = dailyPlanCache.lastUsedDay;
+    const groupOrder = ['altalanos', 'jatekos', 'magyarorszag', 'kviz'];
+
+    for (let d = dailyPlanCache.maxDay + 1; d <= targetDay; d++) {
+      const dayRng = mulberry32(hashString(`daily-plan-v4:${d}:meddigteso`));
+      const isEligible = (id) => {
+        const prev = lastUsedDay.get(id);
+        return prev === undefined || (d - prev) >= ANTI_REPEAT_DAYS;
+      };
+
+      const picked = [];
+      const usedIds = new Set();
+      const usedTags = new Set();
+      const groupCount = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
+      let basicCount = 0;
+
+      // 1. Dynamic Wikipedia topics (2 on odd days, 3 on even days) — strictly respecting 20-day anti-repeat & topicTag
+      if (dynamicTopics.length > 0) {
+        const desiredTopics = (d % 2 === 0) ? 3 : 2;
+        const dayExt = externalDailyData && externalDailyData.days
+          ? externalDailyData.days[String(d)] || null
+          : null;
+        const prefIds = dayExt && Array.isArray(dayExt.dynamicTopicIds) ? dayExt.dynamicTopicIds : [];
+        const usedDynGroups = new Set();
+
+        for (const tid of prefIds) {
+          if (picked.length >= desiredTopics) break;
+          const rawTopic = dynamicById.get(tid);
+          if (!rawTopic || usedIds.has(rawTopic.id) || usedDynGroups.has(rawTopic.group)) continue;
+          if (!isEligible(rawTopic.id)) continue;
+          if (rawTopic.topicTag && usedTags.has(rawTopic.topicTag)) continue;
+          const topic = { ...rawTopic, isWikiTopic: true, basic: false, harder: true };
+          picked.push(topic);
+          usedIds.add(topic.id);
+          usedDynGroups.add(topic.group);
+          groupCount[topic.group] += 1;
+          if (topic.topicTag) usedTags.add(topic.topicTag);
+        }
+
+        while (picked.length < desiredTopics) {
+          // Prefer groups that have the most eligible dynamic topics remaining
+          const eligibleDyn = dynamicTopics.filter(t =>
+            !usedIds.has(t.id) &&
+            !usedDynGroups.has(t.group) &&
+            isEligible(t.id) &&
+            (!t.topicTag || !usedTags.has(t.topicTag))
+          );
+          const pool = eligibleDyn.length > 0
+            ? eligibleDyn
+            : dynamicTopics.filter(t => !usedIds.has(t.id) && !usedDynGroups.has(t.group) && isEligible(t.id));
+          if (pool.length === 0) break;
+
+          const chosenRaw = pickWeightedLruCandidate(pool, lastUsedDay, d, dayRng);
+          if (!chosenRaw) break;
+          const topic = { ...chosenRaw, isWikiTopic: true, basic: false, harder: true };
+          picked.push(topic);
+          usedIds.add(topic.id);
+          usedDynGroups.add(topic.group);
+          groupCount[topic.group] += 1;
+          if (topic.topicTag) usedTags.add(topic.topicTag);
+        }
+      }
+
+      // 2. Fill remaining slots per group (2 total per group) strictly from 20-day-eligible static pool
+      for (const gKey of groupOrder) {
+        const list = byGroup[gKey] || [];
+        while (groupCount[gKey] < 2) {
+          const baseEligible = list.filter(c => !usedIds.has(c.id) && isEligible(c.id));
+          let pool = baseEligible.filter(c =>
+            (!c.basic || basicCount < 1) &&
+            (!c.topicTag || !usedTags.has(c.topicTag))
+          );
+          if (pool.length === 0) {
+            pool = baseEligible.filter(c => !c.basic || basicCount < 1);
+          }
+          if (pool.length === 0) {
+            pool = baseEligible;
+          }
+          if (pool.length === 0) {
+            // Extreme fallback only if category pool itself has < 40 items
+            pool = list.filter(c => !usedIds.has(c.id));
+          }
+          const chosen = pickWeightedLruCandidate(pool, lastUsedDay, d, dayRng);
+          if (!chosen) break;
+          picked.push(chosen);
+          usedIds.add(chosen.id);
+          groupCount[gKey] += 1;
+          if (chosen.basic) basicCount += 1;
+          if (chosen.topicTag) usedTags.add(chosen.topicTag);
+        }
+      }
+
+      // Record final 8 IDs in anti-repeat history
+      for (const c of picked) {
+        lastUsedDay.set(c.id, d);
+      }
+      dailyPlanCache.plans.set(d, picked);
+    }
+
+    dailyPlanCache.maxDay = targetDay;
+  }
+
+  function getDailyPuzzle(dayNum) {
+    const d = Math.max(1, Math.floor(dayNum));
+    ensureDailyPlanUpTo(d);
+    const picked = (dailyPlanCache.plans.get(d) || []).slice();
+
+    const dayRng = mulberry32(hashString(`dayorder:${d}:meddigteso:v4`));
     const dayExt = externalDailyData && externalDailyData.days
       ? externalDailyData.days[String(d)] || null
       : null;
-
-    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
-      const desiredTopics = (d % 2 === 0) ? 3 : 2;
-      const prefIds = dayExt && Array.isArray(dayExt.dynamicTopicIds) ? dayExt.dynamicTopicIds : null;
-      const wikiRng = mulberry32(hashString(`wikitopics:${d}:v3`));
-      picked = injectDynamicWikiTopics(picked, externalDailyData.dynamicTopics, desiredTopics, prefIds, wikiRng);
-    }
 
     const ordered = seededShuffle(picked, dayRng);
 
@@ -1079,49 +1404,90 @@
     };
   }
 
+  const PRACTICE_RING_LIMIT = 56;
+
   function getPracticePuzzle(difficulty = 'normal') {
     const diff = difficulty === 'hard' ? 'hard' : 'normal';
     const byGroup = getCategoriesByGroup();
-    let picked = [];
     const rng = mulberry32((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
-    for (const gKey of ['magyarorszag', 'altalanos', 'jatekos', 'kviz']) {
-      const list = byGroup[gKey];
-      if (diff === 'hard') {
-        const harderList = list.filter(c => !c.basic && (c.harder || HARD_CATEGORY_IDS.has(c.id)));
-        const otherNonBasic = list.filter(c => !c.basic && !c.harder && !HARD_CATEGORY_IDS.has(c.id));
-        const basicList = list.filter(c => c.basic);
-        const weightedHard = [];
-        for (const c of harderList) {
-          weightedHard.push(c);
-          if (c.harder) weightedHard.push(c);
-        }
-        const pool = seededShuffle(weightedHard, rng)
-          .concat(seededShuffle(otherNonBasic, rng))
-          .concat(seededShuffle(basicList, rng));
-        const chosenForGroup = [];
-        const seenGroupIds = new Set();
-        for (const c of pool) {
-          if (!seenGroupIds.has(c.id)) {
-            seenGroupIds.add(c.id);
-            chosenForGroup.push(c);
-            if (chosenForGroup.length === 2) break;
-          }
-        }
-        picked.push(...chosenForGroup);
-      } else {
-        const shuffled = seededShuffle(list, rng);
-        picked.push(shuffled[0], shuffled[1]);
+    const rawRecent = SafeStorage.getJSON(KEYS.RECENT_PRACTICE, []);
+    const recentList = Array.isArray(rawRecent) ? rawRecent.filter(id => typeof id === 'string') : [];
+    const recentSet = new Set(recentList);
+    const recentOrder = new Map();
+    recentList.forEach((id, idx) => recentOrder.set(id, idx));
+
+    const picked = [];
+    const usedIds = new Set();
+    const usedTags = new Set();
+    const groupCount = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
+    let basicCount = 0;
+
+    // 1. Optional 1-2 dynamic Wikipedia topics (preferring not recently played)
+    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
+      const desiredTopics = rng() < 0.5 ? 1 : 2;
+      const dynPool = externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers);
+      const freshDyn = seededShuffle(dynPool.filter(t => !recentSet.has(t.id)), rng);
+      const staleDyn = dynPool
+        .filter(t => recentSet.has(t.id))
+        .sort((a, b) => (recentOrder.get(a.id) || 0) - (recentOrder.get(b.id) || 0));
+      const orderedDyn = freshDyn.concat(staleDyn);
+      const usedDynGroups = new Set();
+
+      for (const rawTopic of orderedDyn) {
+        if (picked.length >= desiredTopics) break;
+        if (usedIds.has(rawTopic.id) || usedDynGroups.has(rawTopic.group)) continue;
+        if (rawTopic.topicTag && usedTags.has(rawTopic.topicTag)) continue;
+        const topic = { ...rawTopic, isWikiTopic: true, basic: false, harder: true };
+        picked.push(topic);
+        usedIds.add(topic.id);
+        usedDynGroups.add(topic.group);
+        groupCount[topic.group] += 1;
+        if (topic.topicTag) usedTags.add(topic.topicTag);
       }
     }
 
-    if (diff === 'normal') {
-      picked = enforceBasicCap(picked, byGroup, rng, 1);
-    }
+    // 2. Fill remaining static slots per group (preferring not in recentSet & unique topicTag)
+    for (const gKey of ['altalanos', 'jatekos', 'magyarorszag', 'kviz']) {
+      const list = byGroup[gKey] || [];
+      while (groupCount[gKey] < 2) {
+        const remaining = list.filter(c => !usedIds.has(c.id));
+        const fresh = remaining.filter(c => !recentSet.has(c.id));
+        const stale = remaining
+          .filter(c => recentSet.has(c.id))
+          .sort((a, b) => (recentOrder.get(a.id) || 0) - (recentOrder.get(b.id) || 0));
 
-    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
-      const desiredTopics = rng() < 0.5 ? 1 : 2;
-      picked = injectDynamicWikiTopics(picked, externalDailyData.dynamicTopics, desiredTopics, null, rng);
+        function orderByDiff(arr) {
+          if (diff !== 'hard') return seededShuffle(arr, rng);
+          const harderList = arr.filter(c => !c.basic && (c.harder || HARD_CATEGORY_IDS.has(c.id)));
+          const otherNonBasic = arr.filter(c => !c.basic && !c.harder && !HARD_CATEGORY_IDS.has(c.id));
+          const basicList = arr.filter(c => c.basic);
+          return seededShuffle(harderList, rng)
+            .concat(seededShuffle(otherNonBasic, rng))
+            .concat(seededShuffle(basicList, rng));
+        }
+
+        const orderedCandidates = orderByDiff(fresh).concat(stale);
+        const maxBasic = diff === 'hard' ? 0 : 1;
+
+        let chosen = orderedCandidates.find(c =>
+          (!c.basic || basicCount < maxBasic) &&
+          (!c.topicTag || !usedTags.has(c.topicTag))
+        );
+        if (!chosen) {
+          chosen = orderedCandidates.find(c => !c.basic || basicCount < Math.max(1, maxBasic));
+        }
+        if (!chosen) {
+          chosen = orderedCandidates[0];
+        }
+        if (!chosen) break;
+
+        picked.push(chosen);
+        usedIds.add(chosen.id);
+        groupCount[gKey] += 1;
+        if (chosen.basic) basicCount += 1;
+        if (chosen.topicTag) usedTags.add(chosen.topicTag);
+      }
     }
 
     const ordered = seededShuffle(picked, rng);
@@ -1143,6 +1509,10 @@
       return mergeExternalWordsIntoCategory(cat, externalDailyData.wikiPools[cat.id], null, null);
     });
 
+    // Update ring buffer of recent practice category IDs
+    const nextRecent = recentList.concat(finalCategories.map(c => c.id)).slice(-PRACTICE_RING_LIMIT);
+    SafeStorage.setJSON(KEYS.RECENT_PRACTICE, nextRecent);
+
     return {
       dayNum: null,
       difficulty: diff,
@@ -1159,8 +1529,31 @@
     DAILY_HISTORY: 'meddig_daily_history_v1',
     THEME: 'meddig_theme_v1',
     MUTED: 'meddig_muted_v1',
-    WIKI_ENABLED: 'meddig_wiki_enabled_v1'
+    WIKI_ENABLED: 'meddig_wiki_enabled_v1',
+    RECENT_PRACTICE: 'meddig_recent_practice_cats_v1',
+    DAILY_CACHE: 'meddig_daily_cache_v1'
   };
+
+  function clearAllLocalData() {
+    for (const k of Object.values(KEYS)) {
+      SafeStorage.removeItem(k);
+    }
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.length === 'number') {
+        const toDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('meddig_')) toDelete.push(key);
+        }
+        for (const k of toDelete) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (_) {}
+    for (const k of Object.keys(memoryStore)) {
+      if (k.startsWith('meddig_')) delete memoryStore[k];
+    }
+  }
 
   function getCustomDict() {
     const d = SafeStorage.getJSON(KEYS.CUSTOM_DICT, {});
@@ -1324,6 +1717,10 @@
     TIERS,
     KEYS,
     SafeStorage,
+    stripParens,
+    normalizeNumerals,
+    stripCategorySuffixes,
+    getCanonicalKey,
     normalizeText,
     levenshtein,
     damerauLevenshtein,
@@ -1332,6 +1729,8 @@
     applyHardConstraint,
     evaluateAnswer,
     computeRarityPercent,
+    computeBayesianRarity,
+    mapRarityPctToTier,
     getSpeedInfo,
     formatHuDecimal,
     formatHuDate,
@@ -1348,6 +1747,7 @@
     addCustomWord,
     removeCustomWord,
     clearCustomDict,
+    clearAllLocalData,
     getStats,
     getDailyHistory,
     getDailyResult,

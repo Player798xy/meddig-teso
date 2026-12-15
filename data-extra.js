@@ -4,6 +4,7 @@
     {
       id: 'hu_varmegye',
       group: 'magyarorszag',
+      topicTag: 'county',
       harder: true,
       prompt: 'Történelmi vagy mai magyar vármegye',
       hint: 'Pl. mai vármegye vagy történelmi vármegye a Kárpát-medencéből',
@@ -56,6 +57,7 @@
     {
       id: 'hu_szinesz',
       group: 'magyarorszag',
+      topicTag: 'actor',
       harder: true,
       prompt: 'Magyar színész vagy színésznő',
       hint: 'Pl. legendás magyar film- vagy színházi színész, színésznő',
@@ -94,6 +96,7 @@
     {
       id: 'alt_del_amerika',
       group: 'altalanos',
+      topicTag: 'country',
       harder: true,
       prompt: 'Dél- vagy közép-amerikai ország vagy város',
       hint: 'Pl. dél- vagy közép-amerikai állam, főváros vagy nagyváros',
@@ -131,6 +134,7 @@
     {
       id: 'alt_eu_hegy_sziget',
       group: 'altalanos',
+      topicTag: 'mountain',
       harder: true,
       prompt: 'Európai hegység, hegycsúcs vagy sziget',
       hint: 'Pl. magashegység, vulkán, görög, olasz vagy északi sziget',
@@ -177,6 +181,7 @@
     {
       id: 'jat_vilag_zenekar',
       group: 'jatekos',
+      topicTag: 'music',
       harder: true,
       prompt: 'Külföldi zenekar vagy világsztár énekes',
       hint: 'Pl. klasszikus rockbanda, popsztár, rapper vagy elektronikus előadó',
@@ -217,6 +222,7 @@
     {
       id: 'jat_nemzeti_park',
       group: 'jatekos',
+      topicTag: 'park',
       harder: true,
       prompt: 'Magyar nemzeti park vagy tájegység',
       hint: 'Pl. a 10 magyar nemzeti park egyike vagy ismert hazai tájegység',
@@ -255,6 +261,7 @@
     {
       id: 'kviz_csata',
       group: 'kviz',
+      topicTag: 'battle',
       harder: true,
       prompt: 'Híres történelmi csata vagy háború',
       hint: 'Pl. magyar szabadságharc, világtörténelmi ütközet vagy háború',
@@ -302,6 +309,7 @@
     {
       id: 'kviz_muveszet',
       group: 'kviz',
+      topicTag: 'art_style',
       harder: true,
       prompt: 'Művészeti korszak, stílus vagy irodalmi műfaj',
       hint: 'Pl. művészettörténeti stílus, irányzat, filozófia vagy irodalmi műfaj',
@@ -339,6 +347,7 @@
     {
       id: 'hu_kiraly_hadvezer',
       group: 'magyarorszag',
+      topicTag: 'royalty',
       harder: true,
       prompt: 'Magyar király, fejedelem vagy hadvezér',
       hint: 'Pl. Árpád-házi vagy vegyesházi király, erdélyi fejedelem, szabadságharcos hadvezér',
@@ -368,6 +377,7 @@
     {
       id: 'hu_muemlek',
       group: 'magyarorszag',
+      topicTag: 'monument',
       harder: true,
       prompt: 'Magyar műemlék, templom vagy világörökségi helyszín',
       hint: 'Pl. híres bazilika, apátság, UNESCO-helyszín, palota vagy múzeum',
@@ -396,6 +406,7 @@
     {
       id: 'hu_irodalmi_mu',
       group: 'magyarorszag',
+      topicTag: 'book',
       harder: true,
       prompt: 'Magyar regény, dráma vagy híres vers',
       hint: 'Pl. kötelező olvasmány, klasszikus magyar regény, színdarab vagy költemény',
@@ -423,6 +434,7 @@
     {
       id: 'hu_hataron_tul',
       group: 'magyarorszag',
+      topicTag: 'borderlands',
       harder: true,
       prompt: 'Határon túli magyar város vagy történelmi vidék',
       hint: 'Pl. erdélyi, felvidéki, vajdasági, kárpátaljai vagy muravidéki település/táj',
@@ -452,6 +464,7 @@
     {
       id: 'alt_eu_folyo',
       group: 'altalanos',
+      topicTag: 'water',
       harder: true,
       prompt: 'Európai folyó',
       hint: 'Pl. nagy európai folyam, mellékfolyó vagy történelmi vízfolyás',
@@ -484,6 +497,7 @@
     {
       id: 'alt_vilag_varos',
       group: 'altalanos',
+      topicTag: 'city',
       harder: true,
       prompt: 'Európán kívüli nagyváros vagy főváros',
       hint: 'Pl. ázsiai, amerikai, afrikai vagy óceániai metropolisz és főváros',
@@ -518,6 +532,7 @@
     {
       id: 'alt_tenger_szoros',
       group: 'altalanos',
+      topicTag: 'sea',
       harder: true,
       prompt: 'Tenger, óceán, öböl vagy tengerszoros',
       hint: 'Pl. óceán, beltenger, szoros, csatorna vagy nagy tengeröböl',
@@ -547,6 +562,7 @@
     {
       id: 'alt_vilagorokseg',
       group: 'altalanos',
+      topicTag: 'monument',
       harder: true,
       prompt: 'UNESCO világörökségi helyszín a világból',
       hint: 'Pl. híres történelmi műemlék, nemzeti park, ókori romváros vagy természeti csoda',
@@ -576,6 +592,7 @@
     {
       id: 'jat_oscar_film',
       group: 'jatekos',
+      topicTag: 'film',
       harder: true,
       prompt: 'Külföldi filmklasszikus vagy Oscar-díjas film',
       hint: 'Pl. kultikus mozifilm, többszörös Oscar-nyertes vagy klasszikus',
@@ -609,6 +626,7 @@
     {
       id: 'jat_sorozat',
       group: 'jatekos',
+      topicTag: 'series',
       harder: true,
       prompt: 'Külföldi tévésorozat',
       hint: 'Pl. népszerű dráma, szitkom, krimi, sci-fi vagy animációs sorozat',
@@ -642,6 +660,7 @@
     {
       id: 'jat_vilagirodalom',
       group: 'jatekos',
+      topicTag: 'book',
       harder: true,
       prompt: 'Világirodalmi regény vagy klasszikus mű',
       hint: 'Pl. világhírű regény, dráma, eposz vagy modern irodalmi remekmű',
@@ -674,6 +693,7 @@
     {
       id: 'jat_fociklub',
       group: 'jatekos',
+      topicTag: 'football',
       harder: true,
       prompt: 'Európai vagy magyar futballklub',
       hint: 'Pl. topligás óriásklub, magyar NB I-es vagy történelmi futballcsapat',
@@ -712,6 +732,7 @@
     {
       id: 'kviz_birodalom',
       group: 'kviz',
+      topicTag: 'empire',
       harder: true,
       prompt: 'Történelmi birodalom vagy ókori civilizáció',
       hint: 'Pl. ókori civilizáció, középkori vagy újkori nagyhatalom és királyság',
@@ -744,6 +765,7 @@
     {
       id: 'kviz_urkutatas',
       group: 'kviz',
+      topicTag: 'space',
       harder: true,
       prompt: 'Űrhajós, űrmisszió, űrszonda vagy rakéta',
       hint: 'Pl. híres asztronauta, Apollo-küldetés, Mars-járó, űrteleszkóp vagy hordozórakéta',
@@ -775,6 +797,7 @@
     {
       id: 'kviz_felfedezo',
       group: 'kviz',
+      topicTag: 'explorer',
       harder: true,
       prompt: 'Felfedező, utazó vagy történelmi hadvezér',
       hint: 'Pl. nagy földrajzi felfedező, sarkkutató, világutazó vagy ókori hadvezér',
@@ -806,6 +829,7 @@
     {
       id: 'kviz_filozofus',
       group: 'kviz',
+      topicTag: 'philosopher',
       harder: true,
       prompt: 'Filozófus, gondolkodó vagy közgazdász',
       hint: 'Pl. ókori görög bölcselő, újkori filozófus vagy neves közgazdász',

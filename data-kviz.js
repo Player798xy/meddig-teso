@@ -4,6 +4,7 @@
     {
       id: 'kviz_kemia',
       group: 'kviz',
+      topicTag: 'chemistry',
       prompt: 'Kémiai elem',
       hint: 'Pl. a periódusos rendszer bármely eleme',
       person: false,
@@ -36,6 +37,7 @@
     {
       id: 'kviz_egitest',
       group: 'kviz',
+      topicTag: 'space',
       prompt: 'Bolygó, hold vagy égitest',
       hint: 'Pl. bolygó, törpebolygó, hold, csillag vagy csillagkép/üstökös',
       person: false,
@@ -64,6 +66,7 @@
     {
       id: 'kviz_istenseg',
       group: 'kviz',
+      topicTag: 'myth',
       prompt: 'Ókori istenség',
       hint: 'Pl. görög, római, egyiptomi, skandináv vagy mezopotámiai isten',
       person: false,
@@ -100,6 +103,7 @@
     {
       id: 'kviz_festo',
       group: 'kviz',
+      topicTag: 'art',
       prompt: 'Híres festő vagy szobrász',
       hint: 'Pl. reneszánsz mester, impresszionista vagy magyar művész',
       person: true,
@@ -136,6 +140,7 @@
     {
       id: 'kviz_zeneszerzo',
       group: 'kviz',
+      topicTag: 'classical_music',
       prompt: 'Klasszikus zeneszerző',
       hint: 'Pl. barokk, bécsi klasszikus, romantikus vagy magyar zeneszerző',
       person: true,
@@ -173,6 +178,7 @@
     {
       id: 'kviz_tudos',
       group: 'kviz',
+      topicTag: 'scientist',
       prompt: 'Világhírű tudós vagy feltaláló',
       hint: 'Pl. fizikus, kémikus, matematikus, biológus vagy mérnök',
       person: true,
@@ -208,6 +214,7 @@
     {
       id: 'kviz_dino',
       group: 'kviz',
+      topicTag: 'dino',
       prompt: 'Dinoszaurusz vagy őslény',
       hint: 'Pl. húsevő vagy növényevő dínó, pteroszaurusz vagy őshüllő',
       person: false,
@@ -235,6 +242,7 @@
     {
       id: 'kviz_rendezo',
       group: 'kviz',
+      topicTag: 'director',
       prompt: 'Híres filmrendező',
       hint: 'Pl. hollywoodi, európai vagy magyar filmrendező',
       person: true,
@@ -269,6 +277,7 @@
     {
       id: 'kviz_nobel',
       group: 'kviz',
+      topicTag: 'nobel',
       prompt: 'Nobel-díjas személy',
       hint: 'Pl. fizikai, kémiai, orvosi, irodalmi vagy béke-Nobel-díjas',
       person: true,
@@ -309,6 +318,7 @@
     {
       id: 'kviz_epulet',
       group: 'kviz',
+      topicTag: 'building',
       prompt: 'Híres épület vagy világcsoda',
       hint: 'Pl. műemlék, felhőkarcoló, ókori csoda vagy magyar látványosság',
       person: false,
@@ -343,6 +353,7 @@
     {
       id: 'kviz_nyelv',
       group: 'kviz',
+      topicTag: 'language',
       prompt: 'Nyelv a világból',
       hint: 'Pl. élő, holt vagy mesterséges nyelv',
       person: false,
@@ -370,6 +381,7 @@
     {
       id: 'kviz_penznem',
       group: 'kviz',
+      topicTag: 'currency',
       prompt: 'Pénznem (jelenlegi vagy történelmi)',
       hint: 'Pl. mai fizetőeszköz vagy régi történelmi valuta',
       person: false,
@@ -405,6 +417,7 @@
     {
       id: 'kviz_asvany',
       group: 'kviz',
+      topicTag: 'mineral',
       prompt: 'Kőzet, ásvány vagy drágakő',
       hint: 'Pl. féldrágakő, vulkanikus kőzet vagy kristály',
       person: false,
@@ -437,6 +450,7 @@
     {
       id: 'kviz_tech',
       group: 'kviz',
+      topicTag: 'tech',
       prompt: 'Programozási nyelv vagy tech márka',
       hint: 'Pl. programozási nyelv, adatbázis vagy ismert IT-vállalat',
       person: false,

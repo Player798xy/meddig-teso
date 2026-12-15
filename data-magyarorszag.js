@@ -4,6 +4,7 @@
     {
       id: 'hu_varos',
       group: 'magyarorszag',
+      topicTag: 'city',
       prompt: 'Magyar város',
       hint: 'Pl. egy megyeszékhely vagy kisváros',
       person: false,
@@ -37,6 +38,7 @@
     {
       id: 'hu_etel',
       group: 'magyarorszag',
+      topicTag: 'food',
       prompt: 'Magyar étel vagy sütemény',
       hint: 'Pl. egy klasszikus leves, főétel vagy desszert',
       person: false,
@@ -71,6 +73,7 @@
     {
       id: 'hu_folyo_to',
       group: 'magyarorszag',
+      topicTag: 'water',
       prompt: 'Magyar folyó vagy tó',
       hint: 'Pl. egy nagy folyó, patak vagy állóvíz',
       person: false,
@@ -99,6 +102,7 @@
     {
       id: 'hu_zene',
       group: 'magyarorszag',
+      topicTag: 'music',
       prompt: 'Magyar zenekar vagy énekes',
       hint: 'Pl. klasszikus rockbanda, popénekes vagy rapper',
       person: false,
@@ -132,6 +136,7 @@
     {
       id: 'hu_iro',
       group: 'magyarorszag',
+      topicTag: 'literature',
       prompt: 'Magyar költő vagy író',
       hint: 'Pl. klasszikus költő, regényíró vagy kortárs szerző',
       person: true,
@@ -169,6 +174,7 @@
     {
       id: 'hu_film',
       group: 'magyarorszag',
+      topicTag: 'film',
       prompt: 'Magyar film vagy sorozat',
       hint: 'Pl. kultikus vígjáték, történelmi film vagy mai sorozat',
       person: false,
@@ -203,6 +209,7 @@
     {
       id: 'hu_sportolo',
       group: 'magyarorszag',
+      topicTag: 'sport',
       prompt: 'Magyar sportoló',
       hint: 'Pl. olimpiai bajnok, focista vagy világbajnok',
       person: true,
@@ -235,6 +242,7 @@
     {
       id: 'hu_bp_varosresz',
       group: 'magyarorszag',
+      topicTag: 'budapest',
       prompt: 'Budapesti városrész vagy kerület',
       hint: 'Pl. belvárosi negyed, budai városrész vagy külső kerület',
       person: false,
@@ -288,6 +296,7 @@
     {
       id: 'hu_balaton',
       group: 'magyarorszag',
+      topicTag: 'balaton',
       prompt: 'Balaton-parti település',
       hint: 'Pl. északi vagy déli parti város, község vagy üdülőhely',
       person: false,
@@ -328,6 +337,7 @@
     {
       id: 'hu_tortenelem',
       group: 'magyarorszag',
+      topicTag: 'history_person',
       prompt: 'Magyar történelmi személy',
       hint: 'Pl. király, hadvezér, államférfi vagy szabadságharcos',
       person: true,
@@ -364,6 +374,7 @@
     {
       id: 'hu_mese',
       group: 'magyarorszag',
+      topicTag: 'cartoon',
       prompt: 'Magyar rajzfilm vagy mesefigura',
       hint: 'Pl. klasszikus magyar mese, bábfigura vagy rajzfilmhős',
       person: false,
@@ -400,6 +411,7 @@
     {
       id: 'hu_talalmany',
       group: 'magyarorszag',
+      topicTag: 'invention',
       prompt: 'Magyar találmány vagy feltaláló',
       hint: 'Pl. golyóstoll, Rubik-kocka, C-vitamin vagy feltaláló neve',
       person: true,
@@ -436,6 +448,7 @@
     {
       id: 'hu_bor',
       group: 'magyarorszag',
+      topicTag: 'wine',
       prompt: 'Magyar borvidék vagy szőlőfajta',
       hint: 'Pl. híres tájegység vagy fehér/vörös szőlőfajta',
       person: false,
@@ -466,6 +479,7 @@
     {
       id: 'hu_var_hegy',
       group: 'magyarorszag',
+      topicTag: 'castle',
       prompt: 'Magyar vár, kastély vagy hegycsúcs',
       hint: 'Pl. történelmi vár, híres kastély vagy magas hegycsúcs',
       person: false,

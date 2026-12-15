@@ -7,9 +7,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SCRIPT_FILES = [
   'data-magyarorszag.js',
+  'data-magyarorszag-2.js',
   'data-altalanos.js',
+  'data-altalanos-2.js',
   'data-jatekos.js',
+  'data-jatekos-2.js',
   'data-kviz.js',
+  'data-kviz-2.js',
   'data-extra.js',
   'icons.js',
   'map-svg.js',
@@ -69,7 +73,12 @@ function isAllowedExternalUrl(cleaned) {
     cleaned === 'http://www.w3.org/2000/svg' ||
     cleaned.startsWith('https://hu.wikipedia.org/') ||
     cleaned.startsWith('https://en.wikipedia.org/') ||
-    cleaned.startsWith('https://wikimedia.org/api/rest_v1/metrics/pageviews/')
+    cleaned.startsWith('https://www.wikidata.org/') ||
+    cleaned.startsWith('https://wikimedia.org/api/rest_v1/metrics/pageviews/') ||
+    cleaned.startsWith('https://creativecommons.org/licenses/by-sa/4.0/') ||
+    cleaned.startsWith('https://creativecommons.org/publicdomain/zero/1.0/') ||
+    cleaned === 'https://github.com/Player798xy/meddig-teso' ||
+    cleaned.startsWith('https://github.com/Player798xy/meddig-teso/')
   );
 }
 

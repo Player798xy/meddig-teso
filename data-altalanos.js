@@ -4,6 +4,7 @@
     {
       id: 'alt_eu_fovaros',
       group: 'altalanos',
+      topicTag: 'capital',
       prompt: 'Európai főváros',
       hint: 'Pl. egy szomszédos vagy távolabbi európai ország fővárosa',
       person: false,
@@ -45,6 +46,7 @@
     {
       id: 'alt_allat',
       group: 'altalanos',
+      topicTag: 'animal',
       basic: true,
       prompt: 'Állatfaj',
       hint: 'Pl. emlős, hüllő, tengeri élőlény vagy rovar',
@@ -78,6 +80,7 @@
     {
       id: 'alt_gyumolcs_zoldseg',
       group: 'altalanos',
+      topicTag: 'produce',
       basic: true,
       prompt: 'Gyümölcs vagy zöldség',
       hint: 'Pl. gyümölcs, bogyós, hüvelyes vagy zöldségféle',
@@ -108,6 +111,7 @@
     {
       id: 'alt_hangszer',
       group: 'altalanos',
+      topicTag: 'instrument',
       prompt: 'Hangszer',
       hint: 'Pl. vonós, fúvós, ütős vagy billentyűs hangszer',
       person: false,
@@ -141,6 +145,7 @@
     {
       id: 'alt_szakma',
       group: 'altalanos',
+      topicTag: 'job',
       basic: true,
       prompt: 'Szakma vagy foglalkozás',
       hint: 'Pl. kézműves, irodai, egészségügyi vagy műszaki hivatás',
@@ -171,6 +176,7 @@
     {
       id: 'alt_sportag',
       group: 'altalanos',
+      topicTag: 'sport',
       prompt: 'Sportág',
       hint: 'Pl. labdajáték, küzdősport, vízisport vagy téli sport',
       person: false,
@@ -201,6 +207,7 @@
     {
       id: 'alt_automarka',
       group: 'altalanos',
+      topicTag: 'car',
       prompt: 'Autómárka',
       hint: 'Pl. európai, japán, amerikai vagy koreai gyártó',
       person: false,
@@ -234,6 +241,7 @@
     {
       id: 'alt_olasz_varos',
       group: 'altalanos',
+      topicTag: 'city',
       prompt: 'Olasz város',
       hint: 'Pl. nagyváros, kikötőváros vagy történelmi kisváros',
       person: false,
@@ -263,6 +271,7 @@
     {
       id: 'alt_madar',
       group: 'altalanos',
+      topicTag: 'bird',
       prompt: 'Madárfaj',
       hint: 'Pl. énekesmadár, ragadozó, vízimadár vagy egzotikus madár',
       person: false,
@@ -289,6 +298,7 @@
     {
       id: 'alt_fa_virag',
       group: 'altalanos',
+      topicTag: 'plant',
       prompt: 'Fa vagy virág',
       hint: 'Pl. lombhullató fa, fenyő, kerti vagy vadvirág',
       person: false,
@@ -319,6 +329,7 @@
     {
       id: 'alt_testresz',
       group: 'altalanos',
+      topicTag: 'body',
       basic: true,
       prompt: 'Testrész vagy belső szerv',
       hint: 'Pl. végtag, csont, érzékszerv vagy belső szerv',
@@ -347,6 +358,7 @@
     {
       id: 'alt_afrika_azsia',
       group: 'altalanos',
+      topicTag: 'country',
       prompt: 'Ország Afrikában vagy Ázsiában',
       hint: 'Pl. közel-keleti, távol-keleti vagy afrikai állam',
       person: false,
@@ -379,6 +391,7 @@
     {
       id: 'alt_konyha',
       group: 'altalanos',
+      topicTag: 'kitchen',
       basic: true,
       prompt: 'Konyhai eszköz vagy gép',
       hint: 'Pl. evőeszköz, edény, sütőipari eszköz vagy kisgép',
@@ -409,6 +422,7 @@
     {
       id: 'alt_ruha',
       group: 'altalanos',
+      topicTag: 'clothing',
       basic: true,
       prompt: 'Ruhadarab vagy kiegészítő',
       hint: 'Pl. felső, alsó, lábbeli, fejfedő vagy táska',

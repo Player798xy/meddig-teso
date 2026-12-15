@@ -55,7 +55,7 @@
       '<rect x="14" y="47" width="10" height="5" rx="2" fill="#ff595e" stroke="#111111" stroke-width="2"/>' +
       '<rect x="41" y="51" width="10" height="5" rx="2" fill="#ff595e" stroke="#111111" stroke-width="2"/>',
 
-    // Tier 2: MOL Bubi kerékpár
+    // Tier 2: Városi bringa
     tier2:
       '<rect x="2" y="2" width="60" height="60" rx="12" fill="#ecfccb" stroke="#111111" stroke-width="3"/>' +
       '<rect x="2" y="49" width="60" height="13" fill="#8ac926"/>' +
@@ -70,7 +70,7 @@
       '<rect x="19" y="20" width="11" height="4.5" rx="2" fill="#111111"/>' +
       '<polygon points="43,23 54,23 52,32 44,32" fill="#ffca3a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>',
 
-    // Tier 3: MÁV vonat
+    // Tier 3: Személyvonat
     tier3:
       '<rect x="2" y="2" width="60" height="60" rx="12" fill="#dbeafe" stroke="#111111" stroke-width="3"/>' +
       '<path d="M9 56 L22 45 H42 L55 56" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round"/>' +
@@ -84,7 +84,7 @@
       '<circle cx="41" cy="44" r="2.8" fill="#ffca3a" stroke="#111111" stroke-width="1.5"/>' +
       '<rect x="28" y="43" width="8" height="3.5" rx="1" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>',
 
-    // Tier 4: Ikarus / Volánbusz
+    // Tier 4: Távolsági busz
     tier4:
       '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fff2b8" stroke="#111111" stroke-width="3"/>' +
       '<rect x="2" y="49" width="60" height="13" fill="#ffe58f"/>' +
@@ -114,7 +114,7 @@
       '<circle cx="44" cy="46" r="5.8" fill="#111111"/>' +
       '<circle cx="44" cy="46" r="2.2" fill="#ffffff"/>',
 
-    // Tier 6: Wizz Air utasszállító repülő
+    // Tier 6: Fapados repülő
     tier6:
       '<rect x="2" y="2" width="60" height="60" rx="12" fill="#fce7f3" stroke="#111111" stroke-width="3"/>' +
       '<circle cx="49" cy="17" r="6" fill="#ffffff" stroke="#111111" stroke-width="2"/>' +
@@ -127,7 +127,7 @@
         '<path d="M26 36 L17 50 H24 L37 36 Z" fill="#e6007a" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>' +
       '</g>',
 
-    // Tier 7: Orbán magángépe (VIP private jet)
+    // Tier 7: VIP magánjet
     tier7:
       '<rect x="2" y="2" width="60" height="60" rx="12" fill="#1982c4" stroke="#111111" stroke-width="3"/>' +
       '<rect x="6" y="6" width="52" height="52" rx="8" fill="none" stroke="#ffca3a" stroke-width="2.4"/>' +
@@ -322,7 +322,12 @@
       '<polygon points="6 4 20 12 6 20 6 4"></polygon>',
     compass:
       '<circle cx="12" cy="12" r="10"></circle>' +
-      '<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>'
+      '<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>',
+    shield:
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>' +
+      '<polyline points="9 12 11 14 15 10"></polyline>',
+    heart:
+      '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>'
   };
 
   function icon(name, className = '') {

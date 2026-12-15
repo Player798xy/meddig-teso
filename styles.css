@@ -4457,6 +4457,112 @@ div.rules-list {
   }
 }
 
+/* Legal micro-bar, Wikimedia attribution, & Legal modal */
+.home-legal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 4px 2px 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.legal-micro-btn,
+.legal-micro-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.legal-micro-btn:hover,
+.legal-micro-link:hover {
+  background: var(--pop-yellow);
+  color: var(--pop-ink);
+}
+
+.legal-micro-btn .ui-icon,
+.legal-micro-link .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.legal-micro-note {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.legal-micro-sep {
+  opacity: 0.5;
+}
+
+.wiki-attribution {
+  display: inline-block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.summary-wiki-attr {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.legal-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.legal-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+  font-weight: 850;
+}
+
+.legal-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 2px solid var(--border);
+}
+
+.btn-danger-outline {
+  background: var(--surface);
+  color: var(--pop-coral);
+  border: 2.5px solid var(--pop-coral);
+  box-shadow: 3px 3px 0 var(--border);
+  font-weight: 800;
+}
+
+.btn-danger-outline[data-confirm="1"] {
+  background: var(--pop-coral);
+  color: var(--pop-ink);
+  border-color: var(--border);
+}
+
+@media (max-width: 600px) {
+  .home-legal-bar {
+    justify-content: center;
+    padding-top: 2px;
+  }
+  .legal-micro-note,
+  .legal-micro-sep {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Reduced Motion
    ========================================================================== */
