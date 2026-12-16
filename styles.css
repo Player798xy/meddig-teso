@@ -1511,15 +1511,18 @@ p.hero-sub {
   left: 10px;
   right: 10px;
   bottom: 10px;
-  z-index: 4;
+  z-index: 7;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--bg-card);
-  border: 2.5px solid var(--ink-border);
-  box-shadow: var(--shadow-card);
+  border-radius: 12px;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ink-border);
+  box-shadow: var(--shadow-md);
   color: var(--text);
   font-size: 13px;
   line-height: 1.4;
+  overflow-wrap: break-word;
   pointer-events: none;
   opacity: 0;
   transform: translateY(4px);
@@ -1529,6 +1532,18 @@ p.hero-sub {
 .map-tooltip.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.map-3d-shell .map-tooltip {
+  left: 10px;
+  right: 10px;
+  bottom: 56px;
+  max-width: 520px;
+  z-index: 7;
+}
+
+.map-3d-shell.has-reveal-overlay .map-tooltip {
+  bottom: 72px;
 }
 
 .tiers-strip {
@@ -3792,7 +3807,7 @@ div.rules-list {
   .map-hud-reveal-pill {
     left: 10px;
     transform: none;
-    max-width: calc(100% - 216px);
+    max-width: calc(100% - 232px);
   }
 }
 
@@ -4027,6 +4042,17 @@ div.rules-list {
     transform: none;
     padding: 5px 8px 5px 6px;
     gap: 7px;
+  }
+
+  .map-3d-shell .map-tooltip,
+  .map-3d-shell.has-reveal-overlay .map-tooltip {
+    left: 6px;
+    right: 6px;
+    bottom: 44px;
+    max-width: none;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.35;
   }
 
   .hud-reveal-media {
