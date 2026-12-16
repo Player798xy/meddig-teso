@@ -4552,6 +4552,100 @@ div.rules-list {
   border-color: var(--border);
 }
 
+.votes-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.votes-status-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--ink-border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.votes-cat-card {
+  border: 2px solid var(--ink-border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 2px 2px 0 var(--shadow-color);
+}
+
+.votes-cat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.votes-cat-total {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.votes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.votes-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.votes-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.votes-row.is-mine .votes-row-top {
+  font-weight: 900;
+}
+
+.votes-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-border);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.votes-bar-fill {
+  height: 100%;
+  background: var(--pop-blue);
+}
+
+.votes-row.is-mine .votes-bar-fill {
+  background: var(--pop-green);
+}
+
+.votes-empty-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .home-legal-bar {
     justify-content: center;

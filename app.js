@@ -9,10 +9,10 @@
   const DONATION_URL = '';
   const OPERATOR_INFO = {
     project: 'Meddig, tesó? — nyílt forráskódú, nem kereskedelmi hobbi projekt',
-    maintainer: 'Player798xy (üzemeltetői adatok éles induláskor testreszabhatók)',
+    maintainer: 'Player798xy',
     repoUrl: 'https://github.com/Player798xy/meddig-teso',
-    contactEmail: 'kapcsolat@meddig-teso.example',
-    hostProvider: 'Cloudflare, Inc. — EU Edge & EU D1 adatbázis'
+    contactEmail: 'playerxy798@gmail.com',
+    hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1) / GitHub Pages (GitHub, Inc.)'
   };
 
   const TIER_TAGLINES = {
@@ -785,7 +785,7 @@
           '</div>' +
           '<div class="home-legal-bar">' +
             '<button type="button" class="legal-micro-btn" id="btn-home-legal">' +
-              MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum' +
+              MeddigIcons.icon('shield') + ' Adatvédelem, Felelősségkizárás &amp; Impresszum' +
             '</button>' +
             '<span class="legal-micro-sep" aria-hidden="true">·</span>' +
             '<span class="legal-micro-note">0 süti · Wikipédia (CC BY-SA 4.0) · Wikidata (CC0)</span>' +
@@ -1383,7 +1383,7 @@
           ? MeddigEngine.getCanonicalKey(cat.id, evalResult.canonical, evalResult.wikidataId || null)
           : 'norm:' + MeddigEngine.normalizeText(evalResult.canonical, true));
 
-      const buildRecord = (finalTier, finalRarity, isCommunityRarity, communitySubmissions) => {
+      const buildRecord = (finalTier, finalRarity, isCommunityRarity, communitySubmissions, communityHits) => {
         const baseKm = MeddigEngine.TIERS[finalTier].km;
         const earnedKm = Math.round(baseKm * speed.mult);
         gameState.totalKm += earnedKm;
@@ -1405,6 +1405,7 @@
           rarity: finalRarity,
           isCommunityRarity: Boolean(isCommunityRarity),
           communitySubmissions: communitySubmissions || 0,
+          communityHits: communityHits || 0,
           isCustom: Boolean(evalResult.isCustom),
           isWiki: Boolean(evalResult.isWiki),
           isWikiTopic: Boolean(cat.isWikiTopic),
@@ -1446,18 +1447,18 @@
             const cTier = (typeof comm.communityTier === 'number' && comm.communityTier >= 1 && comm.communityTier <= 7)
               ? comm.communityTier
               : priorTier;
-            finalizeAndReveal(buildRecord(cTier, comm.effectivePct, true, comm.totalSubmissions || 1));
+            finalizeAndReveal(buildRecord(cTier, comm.effectivePct, true, comm.totalSubmissions || 1, comm.hits || 1));
           } else {
-            finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+            finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
           }
         }).catch(() => {
           if (gameState !== activeGame) return;
-          finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+          finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
         });
         return;
       }
 
-      finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0));
+      finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
       return;
     } else {
       const alts = MeddigEngine.TIERS[0].alts;
@@ -1481,6 +1482,7 @@
         rarity: 0,
         isCommunityRarity: false,
         communitySubmissions: 0,
+        communityHits: 0,
         isCustom: false,
         isWiki: false,
         isWikiTopic: Boolean(cat.isWikiTopic),
@@ -1532,7 +1534,10 @@
     if (round.tier > 0) {
       const speedText = MeddigEngine.formatHuDecimal(round.mult) + ' ' + getSpeedSuffix({ mult: round.mult });
       const rarityLabel = round.isCommunityRarity
-        ? 'A játékosok ' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '%-a írta ezt ma'
+        ? 'A játékosok ' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '%-a írta ezt ma' +
+          (round.communitySubmissions > 0
+            ? ' (' + (round.communityHits || 1) + '/' + round.communitySubmissions + ' szavazat)'
+            : '')
         : '~' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '% játékos';
       overlaySubHtml =
         '<span>' + rarityLabel + '</span>' +
@@ -1910,6 +1915,9 @@
           '</div>' +
           '<div class="summary-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Eredmény másolása</button>' +
+            (puzzle.dayNum
+              ? '<button type="button" class="btn btn-secondary" id="btn-community-votes">' + MeddigIcons.icon('sparkle') + ' Szavazatok</button>'
+              : '') +
             '<button type="button" class="btn btn-secondary" id="btn-play-practice">' + MeddigIcons.icon('route') + ' Gyakorló menet</button>' +
             '<button type="button" class="btn btn-text" id="btn-summary-archive">' + MeddigIcons.icon('map') + ' Archívum</button>' +
             renderDonationLinkHtml('btn btn-ghost btn-donation-link') +
@@ -2013,6 +2021,15 @@
       const shareText = MeddigEngine.generateShareText(modeLabel, totalKm, status.milestoneName, rounds);
       copyToClipboard(shareText);
     });
+
+    const btnCommunityVotes = document.getElementById('btn-community-votes');
+    if (btnCommunityVotes && puzzle.dayNum) {
+      btnCommunityVotes.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        openCommunityVotesModal(puzzle, rounds);
+      });
+    }
 
     document.getElementById('btn-play-practice').addEventListener('click', () => {
       startGame('practice', MeddigEngine.getPracticePuzzle(practiceDiff));
@@ -2281,9 +2298,18 @@
           '<ul class="rules-list">' +
             '<li><strong>Projekt:</strong> ' + escapeHtml(OPERATOR_INFO.project) + ' — reklámmentes, szabadidős és nyílt forráskódú webes játék.</li>' +
             '<li><strong>Üzemeltető / Fejlesztő:</strong> ' + escapeHtml(OPERATOR_INFO.maintainer) + '</li>' +
-            '<li><strong>Forráskód &amp; kapcsolat:</strong> <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <span>' + escapeHtml(OPERATOR_INFO.contactEmail) + '</span></li>' +
+            '<li><strong>Forráskód &amp; kapcsolat:</strong> <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a></li>' +
             '<li><strong>Tárhelyszolgáltató:</strong> ' + escapeHtml(OPERATOR_INFO.hostProvider) + '</li>' +
             '<li><strong>Önkéntes támogatás:</strong> Az esetleges támogatói link kizárólag önkéntes hozzájárulás, nem minősül ellenérték fejében nyújtott szolgáltatásnak, és külső követőkódot nem tartalmaz.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="legal-section">' +
+          '<h3>Felelősségkizárás</h3>' +
+          '<ul class="rules-list">' +
+            '<li><strong>Saját felelősségre történő használat („jelenlegi állapotában” / AS IS):</strong> A játék ingyenes, nem kereskedelmi hobbi projekt, amely mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a vonatkozó jogszabályok által megengedett legteljesebb mértékben kizár minden felelősséget a használatból, elérhetetlenségből, hibás működésből vagy helyi adatvesztésből (pl. <code>localStorage</code> törlődése) eredő bármilyen közvetlen vagy közvetett kárért.</li>' +
+            '<li><strong>Tartalmi és adatbázis-hibák:</strong> A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról és Wikidatáról automatikusan lekért adatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért, naprakészségükért vagy az esetleges elírásokért, hibás/téves találatokért, elfogadott vagy elutasított válaszokért a fejlesztő semmilyen felelősséget nem vállal.</li>' +
+            '<li><strong>Harmadik felek, technikai naplók és analitika:</strong> A fejlesztő saját maga nem futtat sütiket és nem gyűjt személyes analitikai adatokat; az oldal kiszolgálásában vagy lekérdezéseiben részt vevő harmadik felek (pl. tárhelyszolgáltatók — Cloudflare / GitHub Pages —, tartalomszolgáltatók — Wikimedia / Wikipédia / Wikidata —, illetve a böngésző vagy internetszolgáltató) által automatikusan mentett technikai hálózati naplókért, statisztikákért, analitikai adatokért vagy azok adatkezelési gyakorlatáért a fejlesztő nem vállal felelősséget.</li>' +
+            '<li><strong>Hibajelzés és eltávolítási kérés:</strong> Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a> címre.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-section">' +
@@ -2308,7 +2334,7 @@
         '</div>' +
       '</div>';
 
-    openModal('Adatvédelem, Licenc & Impresszum', html);
+    openModal('Adatvédelem, Felelősségkizárás & Impresszum', html);
 
     const btnErase = document.getElementById('btn-erase-local-data');
     if (btnErase) {
@@ -2334,6 +2360,124 @@
         showToast('Minden helyi adat törölve az eszközről!');
       });
     }
+  }
+
+  function openCommunityVotesModal(puzzle, rounds) {
+    if (!puzzle || !puzzle.dayNum) return;
+    const dayNum = puzzle.dayNum;
+    const cats = Array.isArray(puzzle.categories) ? puzzle.categories : [];
+    const safeRounds = Array.isArray(rounds) ? rounds : [];
+
+    openModal(
+      'Közösségi szavazatok · #' + dayNum,
+      '<div class="votes-modal-content" id="community-votes-body">' +
+        '<p class="votes-status-note">Közösségi válaszok betöltése...</p>' +
+      '</div>'
+    );
+
+    const renderFallback = () => {
+      const container = document.getElementById('community-votes-body');
+      if (!container) return;
+      const cardsHtml = cats.map((cat, idx) => {
+        const r = safeRounds[idx] || {};
+        const myAns = r.tier > 0 && r.answer ? r.answer : null;
+        const pct = myAns ? MeddigEngine.formatHuDecimal(r.rarity || 0) : null;
+        return (
+          '<div class="votes-cat-card">' +
+            '<div class="votes-cat-head">' +
+              '<strong>' + (idx + 1) + '. ' + escapeHtml(cat.prompt) + '</strong>' +
+              '<span class="votes-cat-total">Helyi becslés</span>' +
+            '</div>' +
+            '<div class="votes-list">' +
+              (myAns
+                ? '<div class="votes-row is-mine">' +
+                    '<div class="votes-row-top">' +
+                      '<span>' + escapeHtml(myAns) + ' (te)</span>' +
+                      '<span>~' + escapeHtml(pct) + '%</span>' +
+                    '</div>' +
+                    '<div class="votes-bar-track"><div class="votes-bar-fill" style="width:' + Math.max(4, Math.min(100, Number(r.rarity) || 5)) + '%"></div></div>' +
+                  '</div>'
+                : '<p class="votes-empty-note">Erre a körre nem adtál érvényes választ.</p>') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      container.innerHTML =
+        '<p class="votes-status-note">' +
+          'Élő közösségi szavazatszámlálás (0 süti, 0 személyes adat) a Cloudflare Workers + EU D1 szerveren fut. ' +
+          'Statikus módban (pl. GitHub Pages) a saját mai válaszaid és a becsült ritkaság látszik.' +
+        '</p>' +
+        cardsHtml;
+    };
+
+    if (!window.MeddigWiki || typeof MeddigWiki.fetchDailyRarityStats !== 'function') {
+      renderFallback();
+      return;
+    }
+
+    MeddigWiki.fetchDailyRarityStats(dayNum, 2500).then((data) => {
+      const container = document.getElementById('community-votes-body');
+      if (!container) return;
+      if (!data || !data.ok) {
+        renderFallback();
+        return;
+      }
+
+      const totalsByCat = Object.create(null);
+      (data.totals || []).forEach((row) => {
+        if (row && row.category_id) {
+          totalsByCat[row.category_id] = Number(row.total_submissions) || 0;
+        }
+      });
+
+      const answersByCat = Object.create(null);
+      (data.answers || []).forEach((row) => {
+        if (!row || !row.category_id) return;
+        if (!answersByCat[row.category_id]) answersByCat[row.category_id] = [];
+        answersByCat[row.category_id].push(row);
+      });
+
+      const cardsHtml = cats.map((cat, idx) => {
+        const r = safeRounds[idx] || {};
+        const myKey = r.canonicalKey || (r.answer ? 'norm:' + MeddigEngine.normalizeText(r.answer, true) : '');
+        const total = totalsByCat[cat.id] || 0;
+        const rows = (answersByCat[cat.id] || []).slice(0, 6);
+
+        const listHtml = rows.length > 0
+          ? rows.map((row) => {
+              const hits = Number(row.hits) || 0;
+              const share = total > 0 ? Math.round((hits / total) * 1000) / 10 : 0;
+              const isMine = Boolean(myKey && row.canonical_key === myKey);
+              return (
+                '<div class="votes-row' + (isMine ? ' is-mine' : '') + '">' +
+                  '<div class="votes-row-top">' +
+                    '<span>' + escapeHtml(row.display_label || row.canonical_key) + (isMine ? ' (te)' : '') + '</span>' +
+                    '<span>' + hits + ' fő · ' + escapeHtml(MeddigEngine.formatHuDecimal(share)) + '%</span>' +
+                  '</div>' +
+                  '<div class="votes-bar-track"><div class="votes-bar-fill" style="width:' + Math.max(4, Math.min(100, share)) + '%"></div></div>' +
+                '</div>'
+              );
+            }).join('')
+          : '<p class="votes-empty-note">Még nem érkezett közösségi szavazat ehhez a kategóriához.</p>';
+
+        return (
+          '<div class="votes-cat-card">' +
+            '<div class="votes-cat-head">' +
+              '<strong>' + (idx + 1) + '. ' + escapeHtml(cat.prompt) + '</strong>' +
+              '<span class="votes-cat-total">' + total + ' szavazat</span>' +
+            '</div>' +
+            '<div class="votes-list">' + listHtml + '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      container.innerHTML =
+        '<p class="votes-status-note">Anonim, sütimentes közösségi bontás az EU D1 adatbázisból (legnépszerűbb válaszok kategóriánként).</p>' +
+        cardsHtml;
+    }).catch(() => {
+      renderFallback();
+    });
   }
 
   function openArchiveModal() {
