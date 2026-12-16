@@ -174,7 +174,7 @@
 
   function svgToDataUri(innerMarkup) {
     const fullSvg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">' +
       innerMarkup +
       '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fullSvg);

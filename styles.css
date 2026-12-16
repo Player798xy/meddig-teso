@@ -3994,10 +3994,11 @@ div.rules-list {
   }
 
   .map-hud-loc {
-    top: 6px;
-    left: 6px;
-    padding: 4px 8px;
-    max-width: 48%;
+    top: 8px;
+    left: 8px;
+    padding: 5px 9px;
+    max-width: 72%;
+    border-radius: 10px;
   }
 
   .hud-loc-name {
@@ -4009,17 +4010,11 @@ div.rules-list {
   }
 
   .map-hud-sign {
-    top: 6px;
-    right: 6px;
-    min-width: 112px;
-    max-width: 44%;
-    padding: 4px 7px;
-    outline-offset: -3px;
+    display: none;
   }
 
-  .sign-row {
-    font-size: 10.5px;
-    gap: 6px;
+  .view-home .map-hud-cam-toggle {
+    display: none;
   }
 
   .map-hud-cam-toggle {
@@ -4075,17 +4070,22 @@ div.rules-list {
 
   /* Home Zero-Scroll Phone */
   .view-home {
-    gap: 8px;
+    gap: 10px;
   }
 
   .home-map-panel {
-    min-height: 145px;
+    min-height: 200px;
+  }
+
+  .view-home .hero-brand-lockup,
+  .view-home #btn-open-archive {
+    display: none;
   }
 
   .hero-card {
-    padding: 13px 13px 11px;
-    gap: 7px;
-    border-radius: 16px;
+    padding: 15px 15px 13px;
+    gap: 10px;
+    border-radius: 18px;
   }
 
   .route-overline {
@@ -4103,53 +4103,54 @@ div.rules-list {
   }
 
   p.hero-sub {
-    font-size: 0.82rem;
-    line-height: 1.32;
+    font-size: 0.84rem;
+    line-height: 1.36;
   }
 
   .cta-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     margin-top: 0;
   }
 
   #btn-start-daily {
     grid-column: 1 / -1;
     width: 100%;
-    min-height: 44px;
-    font-size: 0.94rem;
-    padding: 8px 12px;
+    min-height: 48px;
+    font-size: 0.98rem;
+    padding: 10px 14px;
+    border-radius: 14px;
   }
 
-  #btn-start-practice,
-  #btn-open-archive {
+  #btn-start-practice {
     width: 100%;
-    min-height: 38px;
-    padding: 6px;
-    font-size: 0.84rem;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    border-radius: 13px;
   }
 
   .practice-diff-row {
     width: 100%;
-    gap: 5px;
-    padding: 4px;
+    gap: 4px;
+    padding: 3px;
     border-radius: 12px;
     background: var(--bg-subtle);
-    border: 1px solid var(--ink-border);
+    border: none;
   }
 
   .practice-diff-label {
-    font-size: 10.5px;
-    padding: 0 3px;
+    font-size: 11px;
+    padding: 0 6px;
   }
 
   .diff-chip {
     flex: 1 1 0;
-    min-height: 30px;
-    padding: 3px 6px;
-    font-size: 11px;
-    border-radius: 6px;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 9px;
   }
 
   .home-feature-pills,
@@ -4167,9 +4168,9 @@ div.rules-list {
   }
 
   .question-card {
-    padding: 10px 10px;
-    gap: 7px;
-    border-radius: 12px;
+    padding: 12px 13px;
+    gap: 8px;
+    border-radius: 16px;
   }
 
   .question-top-row {
@@ -4859,7 +4860,16 @@ div.rules-list {
 @media (max-width: 600px) {
   .home-legal-bar {
     justify-content: center;
-    padding-top: 2px;
+    padding: 2px 0 0;
+  }
+  .home-legal-bar .legal-micro-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--text-muted);
+    opacity: 0.82;
   }
   .legal-micro-note,
   .legal-micro-sep {

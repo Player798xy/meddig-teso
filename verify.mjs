@@ -1663,6 +1663,10 @@ assert.ok(icons && typeof icons === 'object', 'MeddigIcons must be defined');
 assert.ok(assets && typeof assets === 'object', 'MeddigAssets must be defined');
 assert.ok(assets.getAssetUrl('logo').startsWith('data:image/svg+xml'), 'logo asset URL must be data:image/svg+xml');
 assert.ok(assets.getAssetUrl('trophy').startsWith('data:image/svg+xml'), 'trophy asset URL must be data:image/svg+xml');
+assert.ok(
+  decodeURIComponent(assets.getAssetUrl('logo')).includes('width="128" height="128"'),
+  'SVG data URIs must declare explicit square width/height for canvas drawImage'
+);
 for (let t = 0; t <= 7; t++) {
   const dataUri = assets.getTierImgUrl(t);
   assert.ok(dataUri.startsWith('data:image/svg+xml'), `getTierImgUrl(${t}) must return data:image/svg+xml`);

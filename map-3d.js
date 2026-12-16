@@ -2226,7 +2226,16 @@
         ctx.arc(vHead.sx, vHead.sy, puckR - 2.4, 0, Math.PI * 2);
         ctx.clip();
         const imgSize = (puckR - 2) * 2;
-        ctx.drawImage(imgEntry.img, vHead.sx - imgSize / 2, vHead.sy - imgSize / 2, imgSize, imgSize);
+        const nw = imgEntry.img.naturalWidth || 128;
+        const nh = imgEntry.img.naturalHeight || 128;
+        if (nw > 0 && nh > 0 && nw !== nh) {
+          const side = Math.min(nw, nh);
+          const sx = (nw - side) / 2;
+          const sy = (nh - side) / 2;
+          ctx.drawImage(imgEntry.img, sx, sy, side, side, vHead.sx - imgSize / 2, vHead.sy - imgSize / 2, imgSize, imgSize);
+        } else {
+          ctx.drawImage(imgEntry.img, vHead.sx - imgSize / 2, vHead.sy - imgSize / 2, imgSize, imgSize);
+        }
         ctx.restore();
       }
 
