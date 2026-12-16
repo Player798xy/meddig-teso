@@ -213,7 +213,7 @@
     alt_nemet_varos: ['nemetorszag varosai', 'ausztria varosai', 'nemet varos', 'osztrak varos', 'varos nemetorszagban', 'varos ausztriaban'],
     alt_francia_spanyol_varos: ['franciaorszag varosai', 'spanyolorszag varosai', 'franciaorszag kozsegei', 'spanyolorszag kozsegei', 'francia varos', 'spanyol varos', 'varos franciaorszagban', 'varos spanyolorszagban'],
     alt_tengeri_eloleny: ['tengeri halak', 'tengeri emlos', 'tengeri eloleny', 'capak', 'balnak', 'puhatestu', 'tengeri rak'],
-    alt_rovar_pok: ['rovar', 'rovarok', 'pok', 'izeltlabu', 'bogar', 'lepke'],
+    alt_rovar_pok: ['rovar', 'rovarok', 'pok', 'pokok', 'pokszabasu', 'izeltlabu', 'bogar', 'lepke', 'rakok', 'crustacea', 'szazlabu', 'ezerlabu'],
     alt_sivatag_vulkan: ['sivatag', 'vulkan', 'tuzhany', 'kaldera', 'hegy'],
     alt_to_vizeses: ['to', 'tavai', 'vizeses', 'vizesesei', 'alloviz'],
     alt_teli_sport: ['teli sport', 'olimpiai sport', 'sieles', 'korcsolya', 'jegkorong'],
@@ -513,7 +513,7 @@
     alt_nemet_varos: ['cities in germany', 'cities in austria', 'towns in germany', 'city in germany', 'city in austria', 'town in germany', 'municipality in austria'],
     alt_francia_spanyol_varos: ['communes of', 'commune in', 'cities in spain', 'municipalities in', 'city in spain', 'municipality in spain', 'city in france', 'town in france', 'town in spain'],
     alt_tengeri_eloleny: ['marine mammal', 'marine fish', 'sea creature', 'shark', 'whale', 'dolphin', 'mollusc', 'crustacean', 'coral'],
-    alt_rovar_pok: ['insect', 'spider', 'beetle', 'butterfly', 'arthropod'],
+    alt_rovar_pok: ['insect', 'spider', 'beetle', 'butterfly', 'arthropod', 'crustacean', 'arachnid', 'centipede', 'millipede'],
     alt_sivatag_vulkan: ['desert', 'volcano', 'stratovolcano', 'caldera'],
     alt_to_vizeses: ['lake', 'waterfall', 'lakes of', 'waterfalls of'],
     alt_teli_sport: ['winter sport', 'skiing', 'skating', 'ice hockey'],
@@ -1389,7 +1389,13 @@
     if (normInput.length >= 5 && Math.abs(normBase.length - normInput.length) <= 2) {
       const d = editDistance(normBase, normInput);
       const maxLen = Math.max(normBase.length, normInput.length);
-      if (d <= 1 && (1 - d / maxLen) >= 0.75 && (normBase[0] === normInput[0] || normBase[1] === normInput[0])) {
+      const maxD = maxLen >= 12 ? 2 : 1;
+      const minSim = d === 2 ? 0.80 : 0.75;
+      const firstAnchor =
+        normBase[0] === normInput[0] ||
+        normBase[1] === normInput[0] ||
+        normBase[0] === normInput[1];
+      if (d <= maxD && (1 - d / maxLen) >= minSim && firstAnchor) {
         return 1;
       }
     }
@@ -1634,6 +1640,38 @@
     return { networkOk: true, ...evaluated };
   }
 
+  function buildRelaxedMultiWordQuery(trimmed) {
+    const rawTokens = String(trimmed || '').trim().split(/\s+/).filter(Boolean);
+    if (rawTokens.length < 2) return null;
+    const cleaned = rawTokens
+      .map((t, idx) => ({
+        word: t.replace(/[^\p{L}\p{N}]/gu, ''),
+        idx
+      }))
+      .filter(item => item.word.length > 0);
+    if (cleaned.length < 2) return null;
+
+    if (cleaned.length >= 3) {
+      const topTwo = cleaned
+        .slice()
+        .sort((a, b) => (b.word.length - a.word.length) || (b.idx - a.idx))
+        .slice(0, 2)
+        .sort((a, b) => a.idx - b.idx)
+        .map(item => item.word);
+      const q = topTwo.join(' ');
+      if (q.length >= 6 && q.toLowerCase() !== String(trimmed || '').trim().toLowerCase()) {
+        return q;
+      }
+      return null;
+    }
+
+    // Exactly 2 words: apply CirrusSearch fuzzy operator (~) on the first word when both are >= 4 chars
+    if (cleaned[0].word.length >= 4 && cleaned[1].word.length >= 4) {
+      return cleaned[0].word + '~ ' + cleaned[1].word;
+    }
+    return null;
+  }
+
   async function queryWikipediaLang(lang, cat, trimmed, hints) {
     const baseApi = 'https://' + lang + '.wikipedia.org/w/api.php';
     const directUrl =
@@ -1680,14 +1718,41 @@
       }
     }
 
+    // 3. Multi-word typo-tolerant fallback search (only when steps 1 & 2 found nothing at all)
+    if (!bestCandidate && !rejectedTitle) {
+      const relaxedQuery = buildRelaxedMultiWordQuery(trimmed);
+      if (relaxedQuery) {
+        const relaxedUrl =
+          baseApi +
+          '?action=query&generator=search&gsrsearch=' +
+          encodeURIComponent(relaxedQuery) +
+          '&gsrlimit=6&prop=categories|extracts|info|pageprops&ppprop=wikibase_item|disambiguation&exintro=1&explaintext=1&exsentences=4&clshow=!hidden&cllimit=50&format=json&origin=*';
+        const relaxedResp = await fetchWikimediaJson(relaxedUrl, 2400);
+        if (relaxedResp.ok && relaxedResp.data) {
+          networkOk = true;
+          const evalRelaxed = evaluateWikiPages(lang, cat, trimmed, hints, relaxedResp.data, false);
+          if (evalRelaxed.best) {
+            bestCandidate = evalRelaxed.best;
+          } else if (!rejectedTitle && evalRelaxed.rejectedTitle) {
+            rejectedTitle = evalRelaxed.rejectedTitle;
+            rejectedPage = evalRelaxed.rejectedPage;
+          }
+        }
+      }
+    }
+
     return { networkOk, bestCandidate, rejectedTitle, rejectedPage };
   }
 
-  function wikidataItemMatchesInput(item, trimmed) {
+  function wikidataItemMatchesInput(item, trimmed, cat) {
     const normIn = normText(trimmed, true);
     const numIn = normalizeTitleNumerals(normIn);
     const compactIn = normIn.replace(/\s+/g, '');
     if (!normIn) return false;
+
+    const engine = getEngine();
+    const canStrip = Boolean(engine && typeof engine.stripCategorySuffixes === 'function');
+    const strippedIn = canStrip ? engine.stripCategorySuffixes(normIn, cat) : [];
 
     const candidates = [];
     if (item && item.label) candidates.push(item.label);
@@ -1702,6 +1767,19 @@
       if (nc === normIn) return true;
       if (normalizeTitleNumerals(nc) === numIn) return true;
       if (compactIn.length >= 4 && nc.replace(/\s+/g, '') === compactIn) return true;
+      if (canStrip) {
+        if (strippedIn.includes(nc)) return true;
+        const strippedCand = engine.stripCategorySuffixes(nc, cat);
+        if (strippedCand.includes(normIn) || strippedCand.includes(numIn)) return true;
+      }
+      if (normIn.length >= 6 && Math.abs(nc.length - normIn.length) <= 2) {
+        const maxD = normIn.length >= 10 ? 2 : 1;
+        const d = editDistance(nc, normIn);
+        const maxLen = Math.max(nc.length, normIn.length);
+        if (d <= maxD && (1 - d / maxLen) >= 0.80 && (nc[0] === normIn[0] || nc[1] === normIn[0])) {
+          return true;
+        }
+      }
     }
     return false;
   }
@@ -1726,7 +1804,7 @@
       const list = Array.isArray(resp.data.search) ? resp.data.search : [];
       for (const item of list) {
         if (!item || !item.id || seenQids.has(item.id)) continue;
-        if (wikidataItemMatchesInput(item, trimmed)) {
+        if (wikidataItemMatchesInput(item, trimmed, cat)) {
           seenQids.add(item.id);
           matchedQids.push(item.id);
         }
@@ -1738,15 +1816,16 @@
       return { networkOk, bestCandidate: null, rejectedTitle };
     }
 
-    const entRes = await fetchWikidataEntities(matchedQids.slice(0, 3));
+    const entRes = await fetchWikidataEntities(matchedQids.slice(0, 5));
     if (entRes.networkOk) networkOk = true;
 
-    for (const qid of matchedQids.slice(0, 3)) {
+    const topQids = matchedQids.slice(0, 5);
+
+    // Prefer Hungarian Wikipedia articles across all matched QIDs before falling back to English
+    for (const qid of topQids) {
       const entity = entRes.entities && entRes.entities[qid];
       if (!entity) continue;
       const huTitle = entity.sitelinks && entity.sitelinks.huwiki && entity.sitelinks.huwiki.title;
-      const enTitle = allowEn && entity.sitelinks && entity.sitelinks.enwiki && entity.sitelinks.enwiki.title;
-
       if (huTitle) {
         const pageRes = await queryWikipediaByTitle('hu', cat, huTitle, trimmed, huHints, {
           matchedByAlias: true,
@@ -1759,40 +1838,88 @@
         }
         if (!rejectedTitle && pageRes.rejectedTitle) rejectedTitle = pageRes.rejectedTitle;
       }
+    }
 
-      if (enTitle && enHints.length > 0) {
-        const pageRes = await queryWikipediaByTitle('en', cat, enTitle, trimmed, enHints, {
-          matchedByAlias: true,
-          wikidataId: qid,
-          wikidataEntity: entity
-        });
-        if (pageRes.networkOk) networkOk = true;
-        if (pageRes.best) {
-          return { networkOk, bestCandidate: pageRes.best, rejectedTitle: null };
+    if (allowEn && enHints.length > 0) {
+      for (const qid of topQids) {
+        const entity = entRes.entities && entRes.entities[qid];
+        if (!entity) continue;
+        const enTitle = entity.sitelinks && entity.sitelinks.enwiki && entity.sitelinks.enwiki.title;
+        if (enTitle) {
+          const pageRes = await queryWikipediaByTitle('en', cat, enTitle, trimmed, enHints, {
+            matchedByAlias: true,
+            wikidataId: qid,
+            wikidataEntity: entity
+          });
+          if (pageRes.networkOk) networkOk = true;
+          if (pageRes.best) {
+            return { networkOk, bestCandidate: pageRes.best, rejectedTitle: null };
+          }
+          if (!rejectedTitle && pageRes.rejectedTitle) rejectedTitle = pageRes.rejectedTitle;
         }
-        if (!rejectedTitle && pageRes.rejectedTitle) rejectedTitle = pageRes.rejectedTitle;
       }
     }
 
     return { networkOk, bestCandidate: null, rejectedTitle };
   }
 
-  async function resolveMatchedWikiPage(cat, match) {
+  function preferSingularDisplayTitle(cat, lang, cleanTitle, rawInput) {
+    if (!cat || cat.person || lang !== 'hu' || !cleanTitle || !rawInput) {
+      return cleanTitle;
+    }
+    const trimmedIn = String(rawInput).trim();
+    const normIn = normText(trimmedIn, true);
+    const normTitle = normText(cleanTitle, true);
+    if (!normIn || !normTitle || normIn === normTitle || normIn.length < 3 || normTitle.length <= normIn.length) {
+      return cleanTitle;
+    }
+
+    const engine = getEngine();
+    if (!engine || typeof engine.stripCategorySuffixes !== 'function') {
+      return cleanTitle;
+    }
+    const strippedTitle = engine.stripCategorySuffixes(normTitle, cat);
+    if (!strippedTitle.includes(normIn)) {
+      return cleanTitle;
+    }
+
+    if (/[^\x00-\x7F]/.test(trimmedIn) && normText(trimmedIn, true) === normIn) {
+      return trimmedIn.charAt(0).toUpperCase() + trimmedIn.slice(1);
+    }
+
+    if (/(?:ok|ek|ök|ak)$/i.test(cleanTitle) && normText(cleanTitle.slice(0, -2), true) === normIn) {
+      return cleanTitle.slice(0, -2);
+    }
+    if (/ák$/i.test(cleanTitle) && normText(cleanTitle.slice(0, -1), true) === normIn) {
+      return cleanTitle.slice(0, -2) + 'a';
+    }
+    if (/ék$/i.test(cleanTitle) && normText(cleanTitle.slice(0, -1), true) === normIn) {
+      return cleanTitle.slice(0, -2) + 'e';
+    }
+    if (/k$/i.test(cleanTitle) && normText(cleanTitle.slice(0, -1), true) === normIn) {
+      return cleanTitle.slice(0, -1);
+    }
+
+    return cleanTitle;
+  }
+
+  async function resolveMatchedWikiPage(cat, match, rawInput) {
     const page = match.page;
     const lang = match.lang || 'hu';
     const engine = getEngine();
     const rawTitle = String(page.title || '').trim();
     const cleanTitle = stripTitleParens(rawTitle) || rawTitle;
+    const displayTitle = preferSingularDisplayTitle(cat, lang, cleanTitle, rawInput);
     const wikidataId = match.wikidataId || (page.pageprops && page.pageprops.wikibase_item) || null;
 
     if (engine && typeof engine.checkConstraint === 'function' && cat.constraint) {
-      const cCheck = engine.checkConstraint(cleanTitle, cat.constraint);
+      const cCheck = engine.checkConstraint(displayTitle, cat.constraint);
       if (!cCheck.ok) {
         return {
           ok: false,
           reason: 'constraint_failed',
           constraintMsg: cCheck.msg,
-          canonical: cleanTitle
+          canonical: displayTitle
         };
       }
     }
@@ -1831,12 +1958,12 @@
     }
 
     const canonicalKey = (engine && typeof engine.getCanonicalKey === 'function')
-      ? engine.getCanonicalKey(cat.id, cleanTitle, wikidataId)
-      : (wikidataId ? 'wd:' + String(wikidataId).toUpperCase() : 'norm:' + normText(cleanTitle, true));
+      ? engine.getCanonicalKey(cat.id, displayTitle, wikidataId)
+      : (wikidataId ? 'wd:' + String(wikidataId).toUpperCase() : 'norm:' + normText(displayTitle, true));
 
     return {
       ok: true,
-      canonical: cleanTitle,
+      canonical: displayTitle,
       canonicalKey,
       wikidataId,
       tier,
@@ -1946,7 +2073,7 @@
         const vetoCheck = await verifyCandidateWithWikidata(cat, huRes.bestCandidate);
         if (vetoCheck.networkOk) anyNetworkOk = true;
         if (vetoCheck.ok) {
-          return cacheAndReturn(await resolveMatchedWikiPage(cat, huRes.bestCandidate));
+          return cacheAndReturn(await resolveMatchedWikiPage(cat, huRes.bestCandidate, trimmed));
         }
         if (vetoCheck.rejectedTitle) rejectedTitle = vetoCheck.rejectedTitle;
       }
@@ -1979,7 +2106,7 @@
               page: huRes.rejectedPage,
               lang: 'hu',
               wikidataId: qid
-            }));
+            }, trimmed));
           }
         }
       }
@@ -1988,7 +2115,7 @@
       const wdRes = await queryWikidataHybrid(cat, trimmed, huHints, enHints, allowEn);
       if (wdRes.networkOk) anyNetworkOk = true;
       if (wdRes.bestCandidate) {
-        return cacheAndReturn(await resolveMatchedWikiPage(cat, wdRes.bestCandidate));
+        return cacheAndReturn(await resolveMatchedWikiPage(cat, wdRes.bestCandidate, trimmed));
       }
       if (!rejectedTitle && wdRes.rejectedTitle) {
         rejectedTitle = wdRes.rejectedTitle;
@@ -2001,7 +2128,7 @@
           const vetoCheck = await verifyCandidateWithWikidata(cat, enRes.bestCandidate);
           if (vetoCheck.networkOk) anyNetworkOk = true;
           if (vetoCheck.ok) {
-            return cacheAndReturn(await resolveMatchedWikiPage(cat, enRes.bestCandidate));
+            return cacheAndReturn(await resolveMatchedWikiPage(cat, enRes.bestCandidate, trimmed));
           }
           if (!rejectedTitle && vetoCheck.rejectedTitle) rejectedTitle = vetoCheck.rejectedTitle;
         }

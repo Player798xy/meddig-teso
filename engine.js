@@ -964,6 +964,103 @@
     return added;
   }
 
+  const DYNAMIC_TO_STATIC_PARENTS = {
+    wiki_hu_barlang_hegy: { parents: ['hu_hegyseg_barlang'] },
+    wiki_hu_nemzeti_park: { parents: ['jat_nemzeti_park'] },
+    wiki_hu_zeneszerzo: { parents: ['hu_magyar_zeneszerzo'] },
+    wiki_hu_folyoviz: { parents: ['hu_folyo_to'] },
+    wiki_hu_muzeum_szinhaz: { parents: ['hu_szinhaz_muzeum'] },
+    wiki_hu_rock_pop: { parents: ['hu_zene'] },
+    wiki_eu_folyo: { parents: ['alt_eu_folyo'] },
+    wiki_tenger_ocean: { parents: ['alt_tenger_szoros'] },
+    wiki_madarfaj: { parents: ['alt_madar'] },
+    wiki_hangszer_vilag: { parents: ['alt_hangszer'] },
+    wiki_automarka: { parents: ['alt_automarka'] },
+    wiki_fa_noveny: { parents: ['alt_fa_virag'] },
+    wiki_videojatek_klasszikus: {
+      parents: ['jat_videojatek'],
+      excludeNorms: [
+        'mario', 'pikachu', 'geralt', 'kratos', 'joel', 'ellie', 'link',
+        'gordon freeman', 'ezio', 'sans', 'commander shepard', 'solid snake',
+        'leon kennedy', 'lara croft', 'nathan drake', 'aloy', 'garrett',
+        'guybrush threepwood', 'sephiroth', 'cloud strife', '2b', 'samus aran'
+      ]
+    },
+    wiki_tv_sorozat: { parents: ['jat_sorozat'] },
+    wiki_szuperhos_kepregeny: { parents: ['jat_szuperhos'] },
+    wiki_tarsasjatek: { parents: ['jat_tarsas'] },
+    wiki_vilagirodalom_regeny: { parents: ['jat_vilagirodalom'] },
+    wiki_kutyafajta: { parents: ['jat_kutya'] },
+    wiki_f1_sport: { parents: ['jat_f1_versenyzo'] },
+    wiki_olimpiai_sport: { parents: ['alt_sportag'] },
+    wiki_kemiai_elem: { parents: ['kviz_kemia'] },
+    wiki_dinoszaurusz: { parents: ['kviz_dino'] },
+    wiki_filozofus: { parents: ['kviz_filozofus'] },
+    wiki_felfedezo: { parents: ['kviz_felfedezo'] },
+    wiki_birodalom_allam: { parents: ['kviz_birodalom'] },
+    wiki_nyelv_vilag: { parents: ['kviz_nyelv'] },
+    wiki_penznem: { parents: ['kviz_penznem'] },
+    wiki_asvany_kozet: { parents: ['kviz_asvany'] },
+    wiki_csata_haboru: { parents: ['kviz_csata'] }
+  };
+
+  function mergeStaticParentsIntoDynamicTopic(cat) {
+    if (!cat || !cat.id || !Object.prototype.hasOwnProperty.call(DYNAMIC_TO_STATIC_PARENTS, cat.id)) {
+      return cat;
+    }
+    const spec = DYNAMIC_TO_STATIC_PARENTS[cat.id];
+    const parentIds = Array.isArray(spec) ? spec : (spec && Array.isArray(spec.parents) ? spec.parents : []);
+    if (parentIds.length === 0) return cat;
+
+    const excludeSet = new Set(
+      (spec && Array.isArray(spec.excludeNorms) ? spec.excludeNorms : []).map(x => normalizeText(x, true))
+    );
+
+    const staticById = new Map((root.MEDDIG_CATEGORIES || []).map(c => [c.id, c]));
+    const cloned = {
+      ...cat,
+      tiers: { ...(cat.tiers || {}) },
+      aliases: { ...(cat.aliases || {}) }
+    };
+
+    const idx = buildCategoryIndex(cat);
+    const seen = new Set(idx.allItems.map(it => it.norm));
+    const existingAliasNorms = new Set(Object.keys(cloned.aliases).map(k => normalizeText(k, true)));
+
+    for (const parentId of parentIds) {
+      const parent = staticById.get(parentId);
+      if (!parent || !parent.tiers) continue;
+
+      for (let t = 1; t <= 7; t++) {
+        const raw = parent.tiers[t] || '';
+        const parts = raw.split('|').map(s => s.trim()).filter(Boolean);
+        const toAdd = [];
+        for (const item of parts) {
+          const n = normalizeText(item, true);
+          if (!n || seen.has(n) || excludeSet.has(n)) continue;
+          seen.add(n);
+          toAdd.push(item);
+        }
+        if (toAdd.length > 0) {
+          const existing = cloned.tiers[t] ? cloned.tiers[t] + '|' : '';
+          cloned.tiers[t] = existing + toAdd.join('|');
+        }
+      }
+
+      if (parent.aliases) {
+        for (const [aliasKey, targetName] of Object.entries(parent.aliases)) {
+          const nKey = normalizeText(aliasKey, true);
+          const nTarget = normalizeText(targetName, true);
+          if (!nKey || existingAliasNorms.has(nKey) || excludeSet.has(nTarget)) continue;
+          existingAliasNorms.add(nKey);
+          cloned.aliases[aliasKey] = targetName;
+        }
+      }
+    }
+
+    return cloned;
+  }
+
   function mergeExternalWordsIntoCategory(cat, poolSource, dayBonusSource, externalNote) {
     const hasPool = Boolean(
       (Array.isArray(poolSource) && poolSource.length > 0) ||
@@ -1392,11 +1489,12 @@
     const gems = constrainedCats.map(cat => pickGemForCategory(cat, d));
 
     const finalCategories = constrainedCats.map((cat) => {
-      if (!externalDailyData) return cat;
-      const poolSource = externalDailyData.wikiPools && externalDailyData.wikiPools[cat.id];
-      const dayBonus = dayExt && dayExt.bonusWords && dayExt.bonusWords[cat.id];
-      const note = dayExt && dayExt.promptNotes && dayExt.promptNotes[cat.id];
-      return mergeExternalWordsIntoCategory(cat, poolSource, dayBonus, note);
+      const enriched = mergeStaticParentsIntoDynamicTopic(cat);
+      if (!externalDailyData) return enriched;
+      const poolSource = externalDailyData.wikiPools && externalDailyData.wikiPools[enriched.id];
+      const dayBonus = dayExt && dayExt.bonusWords && dayExt.bonusWords[enriched.id];
+      const note = dayExt && dayExt.promptNotes && dayExt.promptNotes[enriched.id];
+      return mergeExternalWordsIntoCategory(enriched, poolSource, dayBonus, note);
     });
 
     return {
@@ -1512,8 +1610,9 @@
     const gems = constrainedCats.map(cat => pickGemForCategory(cat, seed));
 
     const finalCategories = constrainedCats.map((cat) => {
-      if (!externalDailyData || !externalDailyData.wikiPools) return cat;
-      return mergeExternalWordsIntoCategory(cat, externalDailyData.wikiPools[cat.id], null, null);
+      const enriched = mergeStaticParentsIntoDynamicTopic(cat);
+      if (!externalDailyData || !externalDailyData.wikiPools) return enriched;
+      return mergeExternalWordsIntoCategory(enriched, externalDailyData.wikiPools[enriched.id], null, null);
     });
 
     // Update ring buffer of recent practice category IDs

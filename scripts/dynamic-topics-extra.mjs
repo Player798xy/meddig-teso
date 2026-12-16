@@ -500,8 +500,8 @@ export const EXTRA_DYNAMIC_TOPIC_SPECS = [
     excludeExact: ['Videójátékok listája'],
     tiers: {
       1: 'Minecraft|Fortnite|Grand Theft Auto V|Tetris|Super Mario Bros.',
-      2: 'The Witcher 3|Red Dead Redemption 2|League of Legends|Counter-Strike|Cyberpunk 2077|Elden Ring|Skyrim',
-      3: 'World of Warcraft|The Last of Us|God of War|Portal 2|Half-Life 2|Pac-Man|Doom|Among Us|Roblox|Valorant',
+      2: 'The Witcher 3|Red Dead Redemption 2|League of Legends|Counter-Strike|Cyberpunk 2077|Elden Ring|Skyrim|Super Mario Odyssey|Mario Kart 8|The Legend of Zelda: Breath of the Wild',
+      3: 'World of Warcraft|The Last of Us|God of War|Portal 2|Half-Life 2|Pac-Man|Doom|Among Us|Roblox|Valorant|Super Mario 64|Super Mario Galaxy|Grand Theft Auto: San Andreas',
       4: 'Baldur’s Gate 3|Hades|Hollow Knight|Stardew Valley|Terraria|Overwatch|Apex Legends|Dota 2|StarCraft|Diablo II|Fallout: New Vegas',
       5: 'Mass Effect 2|BioShock|Dark Souls|Bloodborne|Sekiro|Metal Gear Solid|Silent Hill 2|Resident Evil 4|Chrono Trigger|Final Fantasy VII',
       6: 'Disco Elysium|Outer Wilds|Celeste|Undertale|Cuphead|Subnautica|Factorio|RimWorld|Kerbal Space Program|Civilization VI|Age of Empires II|Heroes of Might and Magic III',

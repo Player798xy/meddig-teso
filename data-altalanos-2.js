@@ -215,11 +215,11 @@
       hint: 'Pl. bogár, lepke, hangya, pókszabású vagy más ízeltlábú',
       person: false,
       tiers: {
-        1: 'Hangya|Méh|Darázs|Szúnyog|Légy|Katicabogár',
-        2: 'Pillangó|Szitakötő|Szöcske|Sáska|Tücsök|Csótány|Kullancs',
-        3: 'Szarvasbogár|Cserebogár|Szentjánosbogár|Poszméh|Lódarázs|Skorpió|Tarantula|Fekete özvegy',
-        4: 'Keresztespók|Kaszáspók|Imádkozó sáska|Lótetű|Bögöly|Bolha|Tetű|Poloska|Moly|Hernyó',
-        5: 'Orrszarvúbogár|Ganajtúró bogár|Futóbogár|Krumplibogár|Pattanóbogár|Cincér|Fülbemászó|Ezüstös pikkelyke|Százlábú|Ezerlábú|Ászka',
+        1: 'Pók|Hangya|Méh|Darázs|Szúnyog|Légy|Katicabogár|Bogár|Lepke',
+        2: 'Rák|Pillangó|Szitakötő|Szöcske|Sáska|Tücsök|Csótány|Kullancs',
+        3: 'Szarvasbogár|Cserebogár|Szentjánosbogár|Poszméh|Lódarázs|Skorpió|Tarantula|Fekete özvegy|Homár|Garnéla',
+        4: 'Keresztespók|Kaszáspók|Imádkozó sáska|Lótetű|Bögöly|Bolha|Tetű|Poloska|Moly|Hernyó|Folyami rák|Tarisznyarák',
+        5: 'Orrszarvúbogár|Ganajtúró bogár|Futóbogár|Krumplibogár|Pattanóbogár|Cincér|Fülbemászó|Ezüstös pikkelyke|Százlábú|Ezerlábú|Ászka|Remeterák|Királyrák',
         6: 'Fecskefarkú lepke|Nappali pávaszem|Atalanta lepke|Halálfejes lepke|Nagy színjátszólepke|Káposztalepke|Tigrisszúnyog|Cecelegy|Termesz|Kabóca|Botos sáska|Vándorpoloska',
         7: 'Hőscincér|Havasi cincér|Magyar tarsza|Fűrészlábú szöcske|Szongáriai cselőpók|Darázspók|Ugrópók|Farkaspók|Karolópók|Vízimolnár|Molnárpoloska|Csíkbogár|Vízipók|Kérész|Tiszavirág|Fátyolka|Hangyaleső|Kőrisbogár|Kőristűzlepke|Góliátbogár|Herkulesbogár|Atlaszlepke'
       },
@@ -228,7 +228,9 @@
         'dongomeh': 'Poszméh',
         'mego': 'Méh',
         'burgonyabogar': 'Krumplibogár',
-        'cecele': 'Cecelegy'
+        'cecele': 'Cecelegy',
+        'pokok': 'Pók',
+        'rakok': 'Rák'
       }
     },
     {

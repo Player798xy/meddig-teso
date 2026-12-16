@@ -1360,6 +1360,291 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
   const keksAcronymRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('jat_edesseg'), 'keks');
   assert.equal(keksAcronymRes.ok, false);
   assert.notEqual(keksAcronymRes.foundTitle, 'KEKS', 'Lowercase "keks" must not emit wrong_category for ALL-CAPS KEKS radio station');
+
+  // Local dictionary coverage for alt_rovar_pok (pok/pók, rak/rák, plural forms)
+  const rovarCat = byId.get('alt_rovar_pok');
+  for (const [inp, expCanon, expTier] of [
+    ['pok', 'Pók', 1],
+    ['pók', 'Pók', 1],
+    ['pokok', 'Pók', 1],
+    ['rak', 'Rák', 2],
+    ['rák', 'Rák', 2],
+    ['rakok', 'Rák', 2]
+  ]) {
+    const r = engine.evaluateAnswer(rovarCat, inp, []);
+    assert.equal(r.ok, true, `alt_rovar_pok must accept "${inp}" locally`);
+    assert.equal(r.canonical, expCanon);
+    assert.equal(r.tier, expTier);
+  }
+
+  // Dynamic topic static-parent inheritance: Day 46 wiki_videojatek_klasszikus accepts "Sper mario odyssey" locally, rejects character-only "Lara Croft"
+  const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
+  if (fs.existsSync(dailyJsonPath)) {
+    const dailyData = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
+    const dynSandbox = createSandbox();
+    dynSandbox.MeddigEngine.registerExternalDailyData(dailyData);
+    const day46 = dynSandbox.MeddigEngine.getDailyPuzzle(46);
+    const vidCat = day46.categories.find(c => c.id === 'wiki_videojatek_klasszikus');
+    if (vidCat) {
+      const marioTypo = dynSandbox.MeddigEngine.evaluateAnswer(vidCat, 'Sper mario odyssey', []);
+      assert.equal(marioTypo.ok, true, 'wiki_videojatek_klasszikus must accept "Sper mario odyssey" via inherited jat_videojatek fuzzy match');
+      assert.equal(marioTypo.canonical, 'Super Mario Odyssey');
+      const charOnly = dynSandbox.MeddigEngine.evaluateAnswer(vidCat, 'Lara Croft', []);
+      assert.equal(charOnly.ok, false, 'wiki_videojatek_klasszikus must not inherit character-only "Lara Croft"');
+    }
+  }
+
+  // Wikidata plural/diacritic matching + singular display + multi-word typo-tolerant Wikipedia search fallback
+  const smartWikiSandbox = createSandbox({
+    fetch: async (url) => {
+      const sUrl = String(url);
+      if (sUrl.includes('www.wikidata.org/w/api.php')) {
+        if (sUrl.includes('wbsearchentities')) {
+          if (sUrl.includes('search=pok&')) {
+            return {
+              ok: true,
+              async json() {
+                return { search: [{ id: 'Q1357', label: 'pókok', match: { text: 'pókok' } }] };
+              }
+            };
+          }
+          if (sUrl.includes('search=rak&')) {
+            return {
+              ok: true,
+              async json() {
+                return {
+                  search: [
+                    { id: 'Q12078', label: 'rák', match: { text: 'rák' } },
+                    { id: 'Q8849', label: 'Rák', match: { text: 'Rák' } },
+                    { id: 'Q25364', label: 'rákok', match: { text: 'rákok' } }
+                  ]
+                };
+              }
+            };
+          }
+          return { ok: true, async json() { return { search: [] }; } };
+        }
+        if (sUrl.includes('wbgetentities')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                entities: {
+                  Q1357: { id: 'Q1357', sitelinks: { huwiki: { title: 'Pókok' } }, claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q16521' } } } }] } },
+                  Q12078: { id: 'Q12078', sitelinks: { huwiki: { title: 'Rák (betegség)' } }, claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q12136' } } } }] } },
+                  Q8849: { id: 'Q8849', sitelinks: { huwiki: { title: 'Rák csillagkép' } }, claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q8928' } } } }] } },
+                  Q25364: { id: 'Q25364', sitelinks: { huwiki: { title: 'Rákok' } }, claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q16521' } } } }] } }
+                }
+              };
+            }
+          };
+        }
+      }
+      if (sUrl.includes('hu.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('titles=P%C3%B3kok')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9001': {
+                      pageid: 9001,
+                      ns: 0,
+                      index: 1,
+                      title: 'Pókok',
+                      length: 18000,
+                      pageprops: { wikibase_item: 'Q1357' },
+                      extract: 'A pókok (Araneae) az ízeltlábúak törzsébe tartozó pókszabásúak.',
+                      categories: [{ title: 'Kategória:Pókok' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('titles=R%C3%A1kok')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9002': {
+                      pageid: 9002,
+                      ns: 0,
+                      index: 1,
+                      title: 'Rákok',
+                      length: 12000,
+                      pageprops: { wikibase_item: 'Q25364' },
+                      extract: 'A rákok (Crustacea) az ízeltlábúak törzsébe tartozó állatok.',
+                      categories: [{ title: 'Kategória:Rákok' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('titles=R%C3%A1k%20(betegs%C3%A9g)')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9003': {
+                      pageid: 9003,
+                      ns: 0,
+                      index: 1,
+                      title: 'Rák (betegség)',
+                      length: 25000,
+                      pageprops: { wikibase_item: 'Q12078' },
+                      extract: 'A rák rosszindulatú daganatos megbetegedés.',
+                      categories: [{ title: 'Kategória:Onkológia' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('titles=R%C3%A1k%20csillagk%C3%A9p')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9004': {
+                      pageid: 9004,
+                      ns: 0,
+                      index: 1,
+                      title: 'Rák csillagkép',
+                      length: 9000,
+                      pageprops: { wikibase_item: 'Q8849' },
+                      extract: 'A Rák egy állatövi csillagkép.',
+                      categories: [{ title: 'Kategória:Csillagképek' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('hangya')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9005': {
+                      pageid: 9005,
+                      ns: 0,
+                      index: 1,
+                      title: 'Hangyák',
+                      length: 22000,
+                      pageprops: { wikibase_item: 'Q7386' },
+                      extract: 'A hangyák (Formicidae) a rovarok osztályába tartozó társas rovarok.',
+                      categories: [{ title: 'Kategória:Rovarok' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('en.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('gsrsearch=mario%20sunshine')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9010': {
+                      pageid: 9010,
+                      ns: 0,
+                      index: 1,
+                      title: 'Super Mario Sunshine',
+                      length: 55000,
+                      pageprops: { wikibase_item: 'Q639377' },
+                      extract: 'Super Mario Sunshine is a 2002 platform video game developed and published by Nintendo.',
+                      categories: [{ title: 'Category:2002 video games' }]
+                    },
+                    '9011': {
+                      pageid: 9011,
+                      ns: 0,
+                      index: 2,
+                      title: 'Mario Kart',
+                      length: 48000,
+                      pageprops: { wikibase_item: 'Q11168' },
+                      extract: 'Mario Kart is a series of kart racing video games developed by Nintendo.',
+                      categories: [{ title: 'Category:Video game franchises' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('gsrsearch=mario%20unrelated')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '9011': {
+                      pageid: 9011,
+                      ns: 0,
+                      index: 1,
+                      title: 'Mario Kart',
+                      length: 48000,
+                      pageprops: { wikibase_item: 'Q11168' },
+                      extract: 'Mario Kart is a series of kart racing video games developed by Nintendo.',
+                      categories: [{ title: 'Category:Video game franchises' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+        return { ok: true, async json() { return { items: [{ views: 1200 }] }; } };
+      }
+      throw new Error('Unexpected smartWikiSandbox fetch url: ' + url);
+    }
+  });
+
+  const wdPokRes = await smartWikiSandbox.MeddigWiki.lookupAnswer(rovarCat, 'pok');
+  assert.equal(wdPokRes.ok, true, 'Unaccented "pok" must resolve via Wikidata "pókok"');
+  assert.equal(wdPokRes.canonical, 'Pók', 'Singular display must turn "Pókok" into "Pók"');
+  assert.equal(wdPokRes.canonicalKey, 'wd:Q1357');
+  assert.ok(wdPokRes.wikiUrl.endsWith('P%C3%B3kok'), 'wikiUrl must still point to original article title');
+
+  const wdRakRes = await smartWikiSandbox.MeddigWiki.lookupAnswer(rovarCat, 'rak');
+  assert.equal(wdRakRes.ok, true, 'Unaccented "rak" must resolve via Wikidata "rákok"');
+  assert.equal(wdRakRes.canonical, 'Rák', 'Singular display must turn "Rákok" into "Rák"');
+  assert.equal(wdRakRes.canonicalKey, 'wd:Q25364');
+
+  const hangyaSingularRes = await smartWikiSandbox.MeddigWiki.lookupAnswer(rovarCat, 'hangya');
+  assert.equal(hangyaSingularRes.ok, true);
+  assert.equal(hangyaSingularRes.canonical, 'Hangya', '"Hangyák" must display as "Hangya" for input "hangya"');
+
+  const relaxedHit = await smartWikiSandbox.MeddigWiki.lookupAnswer(byId.get('jat_videojatek'), 'Sper mario sunshine');
+  assert.equal(relaxedHit.ok, true, 'Multi-word typo "Sper mario sunshine" must resolve via relaxed Wikipedia search');
+  assert.equal(relaxedHit.canonical, 'Super Mario Sunshine');
+
+  const relaxedReject = await smartWikiSandbox.MeddigWiki.lookupAnswer(byId.get('jat_videojatek'), 'Zzz mario unrelated');
+  assert.equal(relaxedReject.ok, false, 'Unrelated title from relaxed query must still be rejected by scoreTitleMatch');
 }
 
 console.log('   OK: All MeddigWiki assertions passed.');

@@ -117,9 +117,9 @@
       person: false,
       tiers: {
         1: 'Minecraft|Fortnite|GTA|Grand Theft Auto|Mario|Super Mario|FIFA|Tetris|League of Legends',
-        2: 'Counter-Strike|CS:GO|Call of Duty|The Sims|Pokémon|Pikachu|Roblox|Among Us|Valorant|World of Warcraft|Pac-Man|Sonic',
-        3: 'The Witcher|Geralt|Cyberpunk 2077|Red Dead Redemption|Elden Ring|God of War|Kratos|The Last of Us|Joel|Ellie|Zelda|Link|Skyrim|Fallout|Doom|Half-Life|Gordon Freeman|Portal|Overwatch',
-        4: 'Assassin’s Creed|Ezio|Hogwarts Legacy|Baldur’s Gate|Hades|Stardew Valley|Terraria|Rocket League|Apex Legends|Dota 2|StarCraft|Diablo|Age of Empires|Civilization|SimCity|Need for Speed|Gran Turismo|Forza|Mortal Kombat|Street Fighter|Tekken',
+        2: 'Counter-Strike|CS:GO|Call of Duty|The Sims|Pokémon|Pikachu|Roblox|Among Us|Valorant|World of Warcraft|Pac-Man|Sonic|Super Mario Odyssey|Mario Kart|The Legend of Zelda: Breath of the Wild',
+        3: 'The Witcher|The Witcher 3|Geralt|Cyberpunk 2077|Red Dead Redemption|Red Dead Redemption 2|Elden Ring|God of War|Kratos|The Last of Us|Joel|Ellie|Zelda|Link|Skyrim|Fallout|Doom|Half-Life|Gordon Freeman|Portal|Overwatch|Super Mario 64|Super Mario Galaxy|Grand Theft Auto V|Grand Theft Auto: San Andreas',
+        4: 'Assassin’s Creed|Ezio|Hogwarts Legacy|Baldur’s Gate|Baldur’s Gate 3|Hades|Stardew Valley|Terraria|Rocket League|Apex Legends|Dota 2|StarCraft|Diablo|Age of Empires|Civilization|SimCity|Need for Speed|Gran Turismo|Forza|Mortal Kombat|Street Fighter|Tekken|The Legend of Zelda: Tears of the Kingdom|Super Smash Bros.|Animal Crossing',
         5: 'Hollow Knight|Celeste|Undertale|Sans|Cuphead|Dead Cells|Subnautica|No Man’s Sky|Outer Wilds|Disco Elysium|Factorio|RimWorld|Cities: Skylines|Crusader Kings|Europa Universalis|Hearts of Iron|Total War|Mass Effect|Commander Shepard|Dragon Age|BioShock|Dishonored',
         6: 'Metal Gear Solid|Solid Snake|Silent Hill|Resident Evil|Leon Kennedy|Tomb Raider|Lara Croft|Uncharted|Nathan Drake|Dark Souls|Bloodborne|Sekiro|Ghost of Tsushima|Horizon Zero Dawn|Aloy|Death Stranding|Control|Alan Wake|Max Payne|Mafia|Kingdom Come: Deliverance|Imperium Galactica|Ecco the Dolphin',
         7: 'Planescape: Torment|Morrowind|Gothic|Risen|Arcanum|System Shock|Deus Ex|Thief|Garrett|Grim Fandango|Monkey Island|Guybrush Threepwood|Day of the Tentacle|Chrono Trigger|Final Fantasy VII|Sephiroth|Cloud Strife|Persona 5|Nier: Automata|2B|Xenoblade|Metroid|Samus Aran|Kirby|Crash Bandicoot|Spyro|Rayman|Sly Cooper|Ratchet & Clank|Jak and Daxter|Braid|Limbo|Inside|Journey|Ori|Slay the Spire|Balatro|Vampire Survivors|Dwarf Fortress|Kerbal Space Program|Return of the Obra Dinn|Baba Is You'
@@ -144,7 +144,13 @@
         'imperium galactica': 'Imperium Galactica',
         'witcher': 'The Witcher',
         'vaják': 'The Witcher',
-        'vajak': 'The Witcher'
+        'vajak': 'The Witcher',
+        'mario odyssey': 'Super Mario Odyssey',
+        'botw': 'The Legend of Zelda: Breath of the Wild',
+        'totk': 'The Legend of Zelda: Tears of the Kingdom',
+        'gta sa': 'Grand Theft Auto: San Andreas',
+        'gta 5': 'Grand Theft Auto V',
+        'gta v': 'Grand Theft Auto V'
       }
     },
     {
