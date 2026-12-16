@@ -314,6 +314,142 @@ async function handleRarityStats(request, env) {
   }
 }
 
+export function validateAiPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'invalid_json' };
+  }
+  const categoryId = typeof body.categoryId === 'string' ? body.categoryId.trim() : '';
+  if (!categoryId || categoryId.length > 80 || !/^[a-z0-9_]+$/i.test(categoryId)) {
+    return { ok: false, error: 'invalid_category_id' };
+  }
+  const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  if (!prompt || prompt.length > 200) {
+    return { ok: false, error: 'invalid_prompt' };
+  }
+  const hint = typeof body.hint === 'string' ? body.hint.trim().slice(0, 240) : '';
+  const constraintLabel = typeof body.constraintLabel === 'string' ? body.constraintLabel.trim().slice(0, 160) : '';
+  const answer = typeof body.answer === 'string' ? body.answer.trim() : '';
+  if (!answer || answer.length > 120) {
+    return { ok: false, error: 'invalid_answer' };
+  }
+  return {
+    ok: true,
+    value: { categoryId, prompt, hint, constraintLabel, answer }
+  };
+}
+
+function parseAiVerdict(rawText, fallbackAnswer) {
+  const str = String(rawText || '').trim();
+  if (!str) return null;
+  const cleaned = str.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  const match = cleaned.match(/\{[\s\S]*\}/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[0]);
+    if (typeof parsed.valid !== 'boolean') return null;
+    const canonical = (typeof parsed.canonical === 'string' && parsed.canonical.trim())
+      ? parsed.canonical.trim().slice(0, 120)
+      : fallbackAnswer;
+    const tierNum = Number(parsed.tier);
+    const tier = Number.isFinite(tierNum) ? Math.max(1, Math.min(7, Math.round(tierNum))) : 4;
+    const reason = typeof parsed.reason === 'string' ? parsed.reason.trim().slice(0, 160) : '';
+    return { valid: parsed.valid, canonical, tier, reason };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function handleAiValidate(request, env, ctx) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+  }
+  if (!env || !env.AI || typeof env.AI.run !== 'function') {
+    return jsonResponse({ ok: false, error: 'ai_unavailable' }, 503);
+  }
+
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (contentLength > 4096) {
+    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400);
+  }
+
+  const validation = validateAiPayload(body);
+  if (!validation.ok) {
+    return jsonResponse({ ok: false, error: validation.error }, 400);
+  }
+
+  const { categoryId, prompt, hint, constraintLabel, answer } = validation.value;
+  const normKey = (categoryId + '::' + answer.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim() + '::' + constraintLabel.toLowerCase()).slice(0, 240);
+  const edgeCache = typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/' + encodeURIComponent(normKey), { method: 'GET' });
+
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheReq);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) hitHeaders.set(k, v);
+        hitHeaders.set('X-Validate-Cache', 'HIT');
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
+    } catch (_) {}
+  }
+
+  const systemPrompt =
+    'You are a strict Hungarian trivia quiz judge. ' +
+    'Decide if the player answer factually belongs to the given category and satisfies every constraint (entity type, century/decade, country/region, exclusion). ' +
+    'Accept minor typos, missing Hungarian accents, or everyday colloquial forms of genuinely valid answers. ' +
+    'STRICTLY REJECT wrong entity types (e.g., football clubs for cities, 17th-century people for 19th-century categories, EU members for non-EU countries, paprika dishes for paprika-free categories) and gibberish. ' +
+    'Respond ONLY with raw JSON: {"valid":boolean,"canonical":"proper Hungarian name","tier":1-7,"reason":"short reason"} where tier 1=very common, 7=very obscure.';
+
+  const userPrompt =
+    'Category: ' + prompt +
+    (hint ? '\nHint: ' + hint : '') +
+    (constraintLabel ? '\nExtra constraint: ' + constraintLabel : '') +
+    '\nPlayer answer: ' + answer;
+
+  try {
+    const aiOut = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+      temperature: 0,
+      max_tokens: 120,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ]
+    });
+
+    const rawText = typeof aiOut === 'string' ? aiOut : (aiOut && (aiOut.response || aiOut.result || ''));
+    const verdict = parseAiVerdict(rawText, answer);
+    if (!verdict) {
+      return jsonResponse({ ok: false, error: 'ai_parse_failed' }, 502);
+    }
+
+    const resp = jsonResponse(
+      { ok: true, ...verdict },
+      200,
+      { 'Cache-Control': 'public, max-age=604800', 'X-Validate-Cache': 'MISS' }
+    );
+
+    if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(edgeCache.put(cacheReq, resp.clone()));
+    }
+
+    return resp;
+  } catch (err) {
+    logEvent('error', {
+      event: 'ai_validate_error',
+      error: err instanceof Error ? err.message : String(err)
+    });
+    return jsonResponse({ ok: false, error: 'ai_error' }, 502);
+  }
+}
+
 export async function handleRequest(request, env, ctx, deps = {}) {
   const startedAt = Date.now();
   const url = new URL(request.url);
@@ -328,6 +464,8 @@ export async function handleRequest(request, env, ctx, deps = {}) {
     response = await handleRaritySubmit(request, env, now);
   } else if (pathname === '/api/rarity/stats') {
     response = await handleRarityStats(request, env);
+  } else if (pathname === '/api/validate') {
+    response = await handleAiValidate(request, env, ctx);
   } else if (pathname.startsWith('/api/')) {
     response = jsonResponse({ ok: false, error: 'not_found' }, 404);
   } else if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {

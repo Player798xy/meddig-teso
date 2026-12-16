@@ -634,23 +634,30 @@
 
     // 3. Fuzzy Damerau-Levenshtein match against built-in items and aliases
     const maxDist = fuzzyThreshold(norm.length);
-    if (maxDist > 0) {
+    const allowStrict4To5 = norm.length === 4 && /[aeiouy]/.test(norm) && !/^(.)\1+$/.test(norm);
+    if (maxDist > 0 || allowStrict4To5) {
       let best = null;
       const pool = idx.allItems.concat(idx.aliasEntries);
+      const effMaxDist = maxDist > 0 ? maxDist : 1;
       for (const item of pool) {
-        if (Math.abs(item.norm.length - norm.length) > maxDist) continue;
-        // Require first-character / transposition anchor for short/medium words
-        if (
-          norm.length <= 8 &&
-          item.norm[0] !== norm[0] &&
-          item.norm[1] !== norm[0] &&
-          item.norm[0] !== norm[1]
-        ) {
-          continue;
+        if (maxDist === 0) {
+          // Strict 4-char typo rule: only 4->5 char match with exact first letter (sim === 0.80)
+          if (item.norm.length !== 5 || item.norm[0] !== norm[0]) continue;
+        } else {
+          if (Math.abs(item.norm.length - norm.length) > maxDist) continue;
+          // Require first-character / transposition anchor for short/medium words
+          if (
+            norm.length <= 8 &&
+            item.norm[0] !== norm[0] &&
+            item.norm[1] !== norm[0] &&
+            item.norm[0] !== norm[1]
+          ) {
+            continue;
+          }
         }
         const d = damerauLevenshtein(norm, item.norm);
         const maxLen = Math.max(norm.length, item.norm.length);
-        if (d <= maxDist && (1 - d / maxLen) >= 0.75) {
+        if (d <= effMaxDist && (1 - d / maxLen) >= 0.75) {
           const passesConstraint = checkConstraint(item.canonical, cat.constraint).ok;
           if (
             !best ||

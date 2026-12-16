@@ -193,7 +193,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(res2.tier, 2);
 }
 
-// 2b. Fuzzy typo auto-accept
+// 2b. Fuzzy typo auto-accept & jat_edesseg everyday words + 4->5 char typo
 {
   const catVaros = byId.get('hu_varos');
   const res = engine.evaluateAnswer(catVaros, 'Budapset', []);
@@ -201,6 +201,25 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(res.canonical, 'Budapest');
   assert.equal(res.tier, 1);
   assert.equal(res.matchType, 'fuzzy');
+
+  const catEdes = byId.get('jat_edesseg');
+  const keksPlain = engine.evaluateAnswer(catEdes, 'keks', []);
+  assert.equal(keksPlain.ok, true, '"keks" must be accepted in jat_edesseg');
+  assert.equal(keksPlain.canonical, 'Keksz');
+
+  const keksConstrained = engine.evaluateAnswer(
+    { ...catEdes, hard: true, constraint: { type: 'startsWith', letter: 'K' } },
+    'keks',
+    []
+  );
+  assert.equal(keksConstrained.ok, true, '"keks" must be accepted under startsWith K');
+  assert.equal(keksConstrained.canonical, 'Keksz');
+
+  for (const [inp, expected] of [['keksz', 'Keksz'], ['csoki', 'Csokoládé'], ['fagyi', 'Fagylalt'], ['cukorka', 'Cukorka']]) {
+    const r = engine.evaluateAnswer(catEdes, inp, []);
+    assert.equal(r.ok, true, `"${inp}" must be accepted in jat_edesseg`);
+    assert.equal(r.canonical, expected);
+  }
 }
 
 // 2c. Person surname & swapped order (including new hu_szinesz category)
@@ -970,6 +989,377 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
   const offRes = await offlineSandbox.MeddigWiki.lookupAnswer(catVaros, 'Abádszalók');
   assert.equal(offRes.ok, false);
   assert.equal(offRes.reason, 'offline');
+
+  // Strict entity-type, century, country, exclusion & acronym regression tests
+  const strictSandbox = createSandbox({
+    fetch: async (url) => {
+      const sUrl = String(url);
+      if (sUrl.includes('en.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('Real%20Madrid')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '26413': {
+                      pageid: 26413,
+                      ns: 0,
+                      index: 1,
+                      title: 'Real Madrid CF',
+                      length: 120000,
+                      pageprops: { wikibase_item: 'Q8682' },
+                      extract: 'Real Madrid Club de Fútbol is a Spanish professional association football club based in Madrid.',
+                      categories: [{ title: 'Category:Football clubs in Spain' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Valencia')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '32651': {
+                      pageid: 32651,
+                      ns: 0,
+                      index: 1,
+                      title: 'Valencia',
+                      length: 80000,
+                      pageprops: { wikibase_item: 'Q8818' },
+                      extract: 'Valencia is the capital of the autonomous community of Valencia and the third-most populated city in Spain.',
+                      categories: [{ title: 'Category:Cities in Spain' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Ferrari')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '11223': {
+                      pageid: 11223,
+                      ns: 0,
+                      index: 1,
+                      title: 'Ferrari',
+                      length: 65000,
+                      pageprops: { wikibase_item: 'Q27586' },
+                      extract: 'Ferrari S.p.A. is an Italian luxury sports car manufacturer based in Maranello, Italy.',
+                      categories: [{ title: 'Category:Car manufacturers of Italy' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('keks')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '55123': {
+                      pageid: 55123,
+                      ns: 0,
+                      index: 1,
+                      title: 'KEKS',
+                      length: 4000,
+                      pageprops: { wikibase_item: 'Q6328056' },
+                      extract: 'KEKS is a radio station licensed to Olpe, Kansas.',
+                      categories: [{ title: 'Category:Radio stations in Kansas' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('hu.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('Zr%C3%ADnyi')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1001': {
+                      pageid: 1001,
+                      ns: 0,
+                      index: 1,
+                      title: 'Zrínyi Miklós',
+                      length: 30000,
+                      pageprops: { wikibase_item: 'Q227494' },
+                      extract: 'Gróf Zrínyi Miklós (Csáktornya, 1620. május 3. – Zrínyifalva, 1664. november 18.) horvát bán, magyar költő és hadvezér.',
+                      categories: [
+                        { title: 'Kategória:Magyar költők' },
+                        { title: 'Kategória:1620-ban született személyek' },
+                        { title: 'Kategória:1664-ben elhunyt személyek' }
+                      ]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Sz%C3%A9chenyi')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1002': {
+                      pageid: 1002,
+                      ns: 0,
+                      index: 1,
+                      title: 'Széchenyi István',
+                      length: 45000,
+                      pageprops: { wikibase_item: 'Q215763' },
+                      extract: 'Gróf sárvár-felsővidéki Széchenyi István (Bécs, 1791. szeptember 21. – Döbling, 1860. április 8.) magyar politikus, író, a reformkor kiemelkedő alakja.',
+                      categories: [
+                        { title: 'Kategória:19. századi magyar politikusok' },
+                        { title: 'Kategória:1791-ben született személyek' },
+                        { title: 'Kategória:1860-ban elhunyt személyek' }
+                      ]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Pet%C5%91fi')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1003': {
+                      pageid: 1003,
+                      ns: 0,
+                      index: 1,
+                      title: 'Petőfi Sándor',
+                      length: 50000,
+                      pageprops: { wikibase_item: 'Q165656' },
+                      extract: 'Petőfi Sándor (1823. január 1. – 1849. július 31.) magyar költő, forradalmár.',
+                      categories: [
+                        { title: 'Kategória:Magyar költők' },
+                        { title: 'Kategória:1823-ban született személyek' },
+                        { title: 'Kategória:1849-ben elhunyt személyek' }
+                      ]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Pilinszky')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1004': {
+                      pageid: 1004,
+                      ns: 0,
+                      index: 1,
+                      title: 'Pilinszky János',
+                      length: 25000,
+                      pageprops: { wikibase_item: 'Q319877' },
+                      extract: 'Pilinszky János (Budapest, 1921. november 27. – Budapest, 1981. május 27.) magyar költő.',
+                      categories: [
+                        { title: 'Kategória:20. századi magyar költők' },
+                        { title: 'Kategória:1921-ben született személyek' },
+                        { title: 'Kategória:1981-ben elhunyt személyek' }
+                      ]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Franciaorsz%C3%A1g')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1005': {
+                      pageid: 1005,
+                      ns: 0,
+                      index: 1,
+                      title: 'Franciaország',
+                      length: 90000,
+                      pageprops: { wikibase_item: 'Q142' },
+                      extract: 'Franciaország nyugat-európai ország.',
+                      categories: [{ title: 'Kategória:Európa országai' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Norv%C3%A9gia')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1006': {
+                      pageid: 1006,
+                      ns: 0,
+                      index: 1,
+                      title: 'Norvégia',
+                      length: 70000,
+                      pageprops: { wikibase_item: 'Q20' },
+                      extract: 'Norvégia észak-európai szuverén állam Európában.',
+                      categories: [{ title: 'Kategória:Európa országai' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Paprik%C3%A1s')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1007': {
+                      pageid: 1007,
+                      ns: 0,
+                      index: 1,
+                      title: 'Paprikás csirke',
+                      length: 8000,
+                      extract: 'A paprikás csirke hagyományos magyar étel.',
+                      categories: [{ title: 'Kategória:Magyar konyha' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Kos%C3%A1rlabda')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '1008': {
+                      pageid: 1008,
+                      ns: 0,
+                      index: 1,
+                      title: 'Kosárlabda',
+                      length: 25000,
+                      extract: 'A kosárlabda olimpiai sportág és labdajáték.',
+                      categories: [{ title: 'Kategória:Olimpiai sportágak' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('www.wikidata.org/w/api.php')) {
+        if (sUrl.includes('wbsearchentities')) {
+          return { ok: true, async json() { return { search: [] }; } };
+        }
+        if (sUrl.includes('wbgetentities')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                entities: {
+                  Q8682: { id: 'Q8682', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q476028' } } } }], P17: [{ mainsnak: { datavalue: { value: { id: 'Q29' } } } }] } },
+                  Q8818: { id: 'Q8818', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q515' } } } }], P17: [{ mainsnak: { datavalue: { value: { id: 'Q29' } } } }] } },
+                  Q27586: { id: 'Q27586', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q4830453' } } } }], P17: [{ mainsnak: { datavalue: { value: { id: 'Q38' } } } }] } },
+                  Q227494: { id: 'Q227494', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }], P569: [{ mainsnak: { datavalue: { value: { time: '+1620-05-03T00:00:00Z' } } } }], P570: [{ mainsnak: { datavalue: { value: { time: '+1664-11-18T00:00:00Z' } } } }] } },
+                  Q215763: { id: 'Q215763', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }], P569: [{ mainsnak: { datavalue: { value: { time: '+1791-09-21T00:00:00Z' } } } }], P570: [{ mainsnak: { datavalue: { value: { time: '+1860-04-08T00:00:00Z' } } } }] } },
+                  Q165656: { id: 'Q165656', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }], P569: [{ mainsnak: { datavalue: { value: { time: '+1823-01-01T00:00:00Z' } } } }], P570: [{ mainsnak: { datavalue: { value: { time: '+1849-07-31T00:00:00Z' } } } }] } },
+                  Q319877: { id: 'Q319877', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }], P569: [{ mainsnak: { datavalue: { value: { time: '+1921-11-27T00:00:00Z' } } } }], P570: [{ mainsnak: { datavalue: { value: { time: '+1981-05-27T00:00:00Z' } } } }] } },
+                  Q142: { id: 'Q142', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q6256' } } } }] } },
+                  Q20: { id: 'Q20', claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q6256' } } } }] } }
+                }
+              };
+            }
+          };
+        }
+      }
+      if (sUrl.includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+        return { ok: true, async json() { return { items: [{ views: 5000 }] }; } };
+      }
+      throw new Error('Unexpected strict fetch url: ' + url);
+    }
+  });
+
+  const realMadridRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_francia_spanyol_varos'), 'Real Madrid CF');
+  assert.equal(realMadridRes.ok, false, 'Real Madrid CF must be REJECTED for alt_francia_spanyol_varos');
+  assert.equal(realMadridRes.reason, 'wrong_category');
+
+  const valenciaRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_francia_spanyol_varos'), 'Valencia');
+  assert.equal(valenciaRes.ok, true, 'Valencia must be ACCEPTED for alt_francia_spanyol_varos');
+
+  const ferrariRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_olasz_varos'), 'Ferrari');
+  assert.equal(ferrariRes.ok, false, 'Ferrari must be REJECTED for alt_olasz_varos');
+
+  const zrinyiRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_19sz_szemely'), 'Zrínyi Miklós');
+  assert.equal(zrinyiRes.ok, false, 'Zrínyi Miklós (1620-1664) must be REJECTED for hu_19sz_szemely');
+  assert.equal(zrinyiRes.reason, 'wrong_category');
+
+  const szechenyiRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_19sz_szemely'), 'Széchenyi István');
+  assert.equal(szechenyiRes.ok, true, 'Széchenyi István (1791-1860) must be ACCEPTED for hu_19sz_szemely');
+
+  const petofi20Res = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_20sz_iro'), 'Petőfi Sándor');
+  assert.equal(petofi20Res.ok, false, 'Petőfi Sándor (1823-1849) must be REJECTED for hu_20sz_iro');
+
+  const pilinszky20Res = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_20sz_iro'), 'Pilinszky János');
+  assert.equal(pilinszky20Res.ok, true, 'Pilinszky János (1921-1981) must be ACCEPTED for hu_20sz_iro');
+
+  const frNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_nem_eu_orszag'), 'Franciaország');
+  assert.equal(frNonEuRes.ok, false, 'Franciaország (EU member) must be REJECTED for alt_nem_eu_orszag');
+
+  const noNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_nem_eu_orszag'), 'Norvégia');
+  assert.equal(noNonEuRes.ok, true, 'Norvégia (non-EU) must be ACCEPTED for alt_nem_eu_orszag');
+
+  const paprikasRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_etel_paprika_nelkul'), 'Paprikás csirke');
+  assert.equal(paprikasRes.ok, false, 'Paprikás csirke must be REJECTED for hu_etel_paprika_nelkul');
+
+  const kosarRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_labda_nelkul_sport'), 'Kosárlabda');
+  assert.equal(kosarRes.ok, false, 'Kosárlabda must be REJECTED for alt_labda_nelkul_sport');
+
+  const keksAcronymRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('jat_edesseg'), 'keks');
+  assert.equal(keksAcronymRes.ok, false);
+  assert.notEqual(keksAcronymRes.foundTitle, 'KEKS', 'Lowercase "keks" must not emit wrong_category for ALL-CAPS KEKS radio station');
 }
 
 console.log('   OK: All MeddigWiki assertions passed.');
@@ -1313,6 +1703,50 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.equal(statsJson.ok, true);
   assert.equal(statsJson.totals.length, 1);
   assert.equal(statsJson.answers.length, 1);
+
+  // Worker /api/validate (optional Workers AI semantic judge) tests
+  const aiUnavailableResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categoryId: 'jat_edesseg', prompt: 'Édesség', answer: 'keks' })
+    }),
+    {},
+    { waitUntil() {} }
+  );
+  assert.equal(aiUnavailableResp.status, 503);
+
+  const mockAi = {
+    async run() {
+      return { response: '{"valid":true,"canonical":"Keksz","tier":2,"reason":"valid sweet"}' };
+    }
+  };
+  const aiBadPayloadResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categoryId: 'bad id!!', prompt: 'Édesség', answer: 'keks' })
+    }),
+    { AI: mockAi },
+    { waitUntil() {} }
+  );
+  assert.equal(aiBadPayloadResp.status, 400);
+
+  const aiOkResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categoryId: 'jat_edesseg', prompt: 'Édesség', answer: 'keks' })
+    }),
+    { AI: mockAi },
+    { waitUntil() {} }
+  );
+  assert.equal(aiOkResp.status, 200);
+  const aiOkJson = await aiOkResp.json();
+  assert.equal(aiOkJson.ok, true);
+  assert.equal(aiOkJson.valid, true);
+  assert.equal(aiOkJson.canonical, 'Keksz');
+  assert.equal(aiOkJson.tier, 2);
 }
 console.log('   OK: Cloudflare Worker & EU D1 schema assertions passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

@@ -98,14 +98,14 @@
       'ukrajna telepulesei', 'tajegyseg'
     ],
     // Magyarorszag extra (22)
-    hu_dunantul_varos: ['dunantul', 'magyarorszag varosai', 'megyei jogu varos', 'varos magyarorszagon', 'varmegye telepulesei'],
-    hu_alfold_telepules: ['alfold', 'magyarorszag varosai', 'magyarorszag telepulesei', 'varmegye telepulesei', 'tiszantul'],
-    hu_furdovaros: ['gyogyfurdo', 'termalfurdo', 'furdo', 'magyarorszag varosai', 'gyogyviz'],
+    hu_dunantul_varos: ['dunantul', 'gyor-moson-sopron varmegye telepulesei', 'vas varmegye telepulesei', 'zala varmegye telepulesei', 'veszprem varmegye telepulesei', 'somogy varmegye telepulesei', 'baranya varmegye telepulesei', 'tolna varmegye telepulesei', 'fejer varmegye telepulesei', 'komarom-esztergom varmegye telepulesei', 'magyarorszag varosai'],
+    hu_alfold_telepules: ['alfold', 'tiszantul', 'szabolcs-szatmar-bereg varmegye telepulesei', 'hajdu-bihar varmegye telepulesei', 'bekes varmegye telepulesei', 'csongrad-csanad varmegye telepulesei', 'jasz-nagykun-szolnok varmegye telepulesei', 'bacs-kiskun varmegye telepulesei', 'magyarorszag telepulesei', 'magyarorszag varosai'],
+    hu_furdovaros: ['gyogyfurdo', 'termalfurdo', 'gyogyviz', 'gyogyhely', 'furdovaros', 'termalviz'],
     hu_etel_paprika_nelkul: ['magyar konyha', 'etel', 'sutemeny', 'desszert', 'leves', 'foetel'],
     hu_19sz_szemely: ['19. szazadi magyar', 'magyar politikus', 'magyar kolto', 'magyar iro', '1848', 'reformkor', 'szabadsagharc'],
-    hu_hid_ter: ['budapest hidjai', 'budapest terei', 'budapest utcai', 'budapest', 'duna-hid'],
+    hu_hid_ter: ['budapest hidjai', 'budapest terei', 'budapest utcai', 'budapest kozteruletei', 'duna-hid', 'hid budapesten', 'ter budapesten'],
     hu_hegyseg_barlang: ['magyarorszag barlangjai', 'magyarorszag hegysegei', 'barlang', 'hegyseg', 'szurdok'],
-    hu_hungarikum: ['hungarikum', 'nepmuveszet', 'hagyomany', 'magyar', 'porcelan', 'himzes'],
+    hu_hungarikum: ['hungarikum', 'hungarikumok', 'magyar nepmuveszet', 'magyar nepszokas', 'magyar hagyomany', 'magyar porcelan', 'magyar himzes'],
     hu_nepdal_opera: ['magyar nepdal', 'magyar opera', 'operett', 'dal', 'slager', 'magyar zene'],
     hu_szinhaz_muzeum: ['magyarorszag egyetemei', 'budapest muzeumai', 'magyarorszag szinhazai', 'egyetem', 'muzeum', 'szinhaz'],
     hu_autopalya_jarat: ['magyarorszag autopalyai', 'autopalya', 'fout', 'budapest metro', 'villamos', 'hev'],
@@ -114,8 +114,8 @@
     hu_hazai_marka: ['magyar vallalat', 'magyar marka', 'gyarto', 'magyarorszag gazdasaga', 'elelmiszeripar'],
     hu_focista: ['magyar labdarugo', 'szovetsegi kapitany', 'aranycsapat', 'magyar valogatott', 'labdarugo'],
     hu_esemeny_korszak: ['magyar tortenelem', 'csata', 'forradalom', 'szabadsagharc', 'bekeszerzodes', 'korszak'],
-    hu_oshonos_allat: ['magyar kutyafajta', 'oshonos', 'haziallat', 'magyar szurke', 'mangalica', 'lofajta'],
-    hu_eszak_dunakanyar: ['dunakanyar', 'eszak-magyarorszag', 'borsod', 'heves', 'nograd', 'pest varmegye telepulesei'],
+    hu_oshonos_allat: ['magyar kutyafajta', 'oshonos', 'magyar szurke', 'mangalica', 'magyar lofajta', 'racka', 'hungarikum'],
+    hu_eszak_dunakanyar: ['dunakanyar', 'eszak-magyarorszag', 'borsod-abauj-zemplen varmegye telepulesei', 'heves varmegye telepulesei', 'nograd varmegye telepulesei', 'pest varmegye telepulesei'],
     hu_cukraszda_pekaru: ['sutemeny', 'pekaru', 'torta', 'fank', 'retes', 'magyar konyha', 'desszert'],
     hu_20sz_iro: ['20. szazadi magyar', 'magyar kolto', 'magyar iro', 'nyugat', 'irodalom'],
     hu_barokk_templom: ['bazilika', 'szekesegyhaz', 'apatsag', 'zsinagoga', 'templom', 'muemlek'],
@@ -178,11 +178,10 @@
       'ruhadarab', 'ruhazat', 'viselet', 'oltozek', 'labbeli', 'fejfedo', 'ruhazas'
     ],
     alt_del_amerika: [
-      'del-amerika', 'del amerika', 'kozep-amerika', 'kozep amerika',
-      'latin-amerika', 'latin amerika', 'brazilia', 'argentina', 'mexiko',
-      'kolumbia', 'peru', 'chile', 'venezuela', 'ecuador', 'bolivia',
-      'paraguay', 'uruguay', 'kuba', 'guatemala', 'honduras', 'nicaragua',
-      'costa rica', 'panama'
+      'del-amerika orszagai', 'kozep-amerika orszagai', 'del-amerika varosai',
+      'brazilia varosai', 'argentina varosai', 'mexiko varosai', 'kolumbia varosai',
+      'peru varosai', 'chile varosai', 'del-amerikai orszag', 'kozep-amerikai orszag',
+      'varos braziliaban', 'varos argentinaban', 'varos mexikoban'
     ],
     alt_eu_hegy_sziget: [
       'hegyseg', 'hegycsucs', 'sziget', 'szigetek', 'alpok', 'karpatok',
@@ -206,14 +205,14 @@
       'romvaros', 'kulturterulet'
     ],
     // Altalanos extra (22)
-    alt_nem_eu_orszag: ['europa orszagai', 'szuveren allam', 'koztarsasag', 'kiralysag', 'europa'],
-    alt_szigetorszag: ['szigetallam', 'szigetorszag', 'szuveren allam', 'szigetcsoport', 'allam'],
+    alt_nem_eu_orszag: ['europa orszagai', 'szuveren allam europaban', 'europai orszag', 'orszag europaban'],
+    alt_szigetorszag: ['szigetallam', 'szigetorszag', 'szigetcsoport orszag', 'szigetallamok'],
     alt_labda_nelkul_sport: ['olimpiai sportag', 'sportag', 'atletika', 'uszas', 'kuzdosport', 'teli sport'],
     alt_nemzetkozi_etel: ['gasztronomia', 'konyha', 'etel', 'fogas', 'leves', 'desszert'],
     alt_sajtfajta: ['sajt', 'sajtok', 'tejtermek', 'francia sajtok', 'olasz sajtok'],
-    alt_nemet_varos: ['nemetorszag varosai', 'ausztria varosai', 'nemet varos', 'osztrak varos', 'tartomany szekhelye'],
-    alt_francia_spanyol_varos: ['franciaorszag varosai', 'spanyolorszag varosai', 'francia varos', 'spanyol varos', 'kozseg'],
-    alt_tengeri_eloleny: ['halak', 'tengeri', 'emlos', 'puhatestu', 'rakok', 'capa', 'balna'],
+    alt_nemet_varos: ['nemetorszag varosai', 'ausztria varosai', 'nemet varos', 'osztrak varos', 'varos nemetorszagban', 'varos ausztriaban'],
+    alt_francia_spanyol_varos: ['franciaorszag varosai', 'spanyolorszag varosai', 'franciaorszag kozsegei', 'spanyolorszag kozsegei', 'francia varos', 'spanyol varos', 'varos franciaorszagban', 'varos spanyolorszagban'],
+    alt_tengeri_eloleny: ['tengeri halak', 'tengeri emlos', 'tengeri eloleny', 'capak', 'balnak', 'puhatestu', 'tengeri rak'],
     alt_rovar_pok: ['rovar', 'rovarok', 'pok', 'izeltlabu', 'bogar', 'lepke'],
     alt_sivatag_vulkan: ['sivatag', 'vulkan', 'tuzhany', 'kaldera', 'hegy'],
     alt_to_vizeses: ['to', 'tavai', 'vizeses', 'vizesesei', 'alloviz'],
@@ -225,7 +224,7 @@
     alt_legitarsasag_repter: ['legitarsasag', 'repuloter', 'legikozlekedes', 'repules'],
     alt_skandinav_balti: ['svedorszag varosai', 'norvegia varosai', 'dania varosai', 'finnorszag varosai', 'esztorszag varosai', 'lettorszag varosai', 'litvania varosai'],
     alt_vizisport_hajo: ['vizisport', 'hajo', 'hajotipus', 'vitorlas', 'evezes', 'vizi jarmu'],
-    alt_usa_allam: ['egyesult allamok tagallamai', 'szovetsegi allam', 'amerikai egyesult allamok', 'tagallam'],
+    alt_usa_allam: ['egyesult allamok tagallamai', 'az amerikai egyesult allamok tagallama', 'szovetsegi allam', 'tagallam'],
     alt_balkani_varos: ['horvatorszag varosai', 'szerbia varosai', 'romania varosai', 'csehorszag varosai', 'lengyelorszag varosai', 'szlovakia varosai', 'bulgaria varosai', 'gorogorszag varosai'],
     alt_hegyseg_vilag: ['hegyseg', 'hegycsucs', 'himalaja', 'andok', 'sziklas-hegyseg', 'hegy'],
 
@@ -313,13 +312,13 @@
       'fc', 'bajnokok ligaja', 'nb i', 'premier league', 'la liga', 'bundesliga', 'serie a'
     ],
     // Jatekos extra (22)
-    jat_90es_film: ['film', 'jatekfilm', '199', 'amerikai film', 'mozifilm', 'filmdrama'],
-    jat_2000es_film: ['film', 'jatekfilm', '200', 'amerikai film', 'mozifilm', 'filmdrama'],
+    jat_90es_film: ['film', 'jatekfilm', 'amerikai film', 'mozifilm', 'filmdrama'],
+    jat_2000es_film: ['film', 'jatekfilm', 'amerikai film', 'mozifilm', 'filmdrama'],
     jat_animacios_film: ['animacios film', 'rajzfilm', 'pixar', 'disney', 'ghibli', 'dreamworks'],
     jat_scifi_fantasy: ['sci-fi', 'fantasy', 'franchise', 'regeny', 'filmsorozat', 'videojatek'],
-    jat_kave_koktel: ['kave', 'koktel', 'ital', 'eszpresszo', 'likor'],
-    jat_teszta_pizza: ['olasz konyha', 'teszta', 'pizza', 'etel', 'gasztronomia'],
-    jat_macskafajta: ['macskafajta', 'macskafelek', 'nagymacska', 'ragadozo', 'macska'],
+    jat_kave_koktel: ['kave', 'koktel', 'koktelok', 'eszpresszo', 'likor'],
+    jat_teszta_pizza: ['olasz konyha', 'olasz teszta', 'tesztafele', 'pizza', 'olasz etelek'],
+    jat_macskafajta: ['macskafajta', 'macskafajtak', 'macskafelek', 'nagymacska', 'hazi macska'],
     jat_pop_enekes: ['enekes', 'enekesno', 'pop', 'rapper', 'zenesz', 'dalszerzo'],
     jat_f1_versenyzo: ['formula-1', 'autoversenyzo', 'versenypalya', 'konstruktor', 'nagydij'],
     jat_tenisz_kosar: ['teniszezo', 'kosarlabdazo', 'nba', 'grand slam', 'sportolo'],
@@ -333,7 +332,7 @@
     jat_mitikus_leny: ['mitologiai leny', 'kitalalt leny', 'mese', 'mitologia', 'sarkany'],
     jat_konzol_sorozat: ['jatekkonzol', 'videojatek-sorozat', 'videojatek', 'nintendo', 'playstation', 'xbox'],
     jat_vilag_fesztival: ['fesztival', 'zenei fesztival', 'filmfesztival', 'karneval', 'rendezveny'],
-    jat_80as_film: ['film', 'jatekfilm', '198', 'amerikai film', 'mozifilm'],
+    jat_80as_film: ['film', 'jatekfilm', 'amerikai film', 'mozifilm', 'filmdrama'],
     jat_konyvsorozat: ['regeny', 'konyvsorozat', 'kepregeny', 'irodalom', 'manga'],
 
     // Kviz (20)
@@ -454,14 +453,14 @@
     alt_szakma: ['occupation', 'profession', 'job', 'craft', 'career'],
     alt_sportag: ['sport', 'olympic', 'athletics', 'martial art', 'team sport', 'watersport'],
     alt_automarka: ['automobile manufacturer', 'car manufacturer', 'automotive', 'motor vehicle', 'marque'],
-    alt_olasz_varos: ['cities and towns in', 'comune', 'italy', 'italian city'],
+    alt_olasz_varos: ['cities and towns in italy', 'comuni of', 'comune in', 'italian city', 'city in italy', 'town in italy'],
     alt_madar: ['bird', 'birds', 'avian', 'passerine', 'raptor', 'waterfowl'],
     alt_fa_virag: ['tree', 'flower', 'plant', 'botanical', 'shrub', 'conifer', 'deciduous'],
     alt_testresz: ['anatomy', 'organ', 'bone', 'muscle', 'human body', 'nerve', 'artery'],
     alt_afrika_azsia: ['country in africa', 'country in asia', 'sovereign state', 'republic', 'kingdom'],
     alt_konyha: ['kitchen utensil', 'cookware', 'kitchen appliance', 'cutlery', 'cooking'],
     alt_ruha: ['clothing', 'garment', 'footwear', 'headgear', 'fashion accessory', 'apparel'],
-    alt_del_amerika: ['south america', 'central america', 'latin america', 'brazil', 'argentina', 'mexico', 'colombia', 'peru', 'chile'],
+    alt_del_amerika: ['countries in south america', 'countries in central america', 'cities in brazil', 'cities in argentina', 'cities in mexico', 'city in brazil', 'city in argentina', 'city in mexico', 'city in colombia', 'city in peru', 'city in chile'],
     alt_eu_hegy_sziget: ['mountain', 'mountains of europe', 'island', 'islands of', 'alps', 'carpathians', 'volcano'],
     alt_eu_folyo: ['river in europe', 'rivers of', 'tributary', 'waterway'],
     alt_vilag_varos: ['city in', 'capital of', 'metropolitan area', 'municipality', 'cities in'],
@@ -506,14 +505,14 @@
     kviz_felfedezo: ['explorer', 'navigator', 'polar exploration', 'voyager', 'military commander', 'general'],
     kviz_filozofus: ['philosopher', 'economist', 'philosophy', 'economics', 'thinker', 'logician'],
     // Extra EN hints
-    alt_nem_eu_orszag: ['country in europe', 'sovereign state', 'republic', 'kingdom'],
-    alt_szigetorszag: ['island country', 'sovereign state', 'archipelago'],
+    alt_nem_eu_orszag: ['countries in europe', 'country in europe', 'sovereign state in europe'],
+    alt_szigetorszag: ['island country', 'island countries', 'archipelagic state'],
     alt_labda_nelkul_sport: ['olympic sport', 'athletics', 'swimming', 'martial art', 'winter sport'],
     alt_nemzetkozi_etel: ['dish', 'cuisine', 'food', 'soup', 'dessert'],
     alt_sajtfajta: ['cheese', 'cheeses', 'dairy'],
-    alt_nemet_varos: ['city in germany', 'city in austria', 'town in germany', 'municipality in austria'],
-    alt_francia_spanyol_varos: ['commune in france', 'city in spain', 'municipality in spain', 'france', 'spain'],
-    alt_tengeri_eloleny: ['fish', 'marine', 'shark', 'whale', 'mollusc', 'crustacean'],
+    alt_nemet_varos: ['cities in germany', 'cities in austria', 'towns in germany', 'city in germany', 'city in austria', 'town in germany', 'municipality in austria'],
+    alt_francia_spanyol_varos: ['communes of', 'commune in', 'cities in spain', 'municipalities in', 'city in spain', 'municipality in spain', 'city in france', 'town in france', 'town in spain'],
+    alt_tengeri_eloleny: ['marine mammal', 'marine fish', 'sea creature', 'shark', 'whale', 'dolphin', 'mollusc', 'crustacean', 'coral'],
     alt_rovar_pok: ['insect', 'spider', 'beetle', 'butterfly', 'arthropod'],
     alt_sivatag_vulkan: ['desert', 'volcano', 'stratovolcano', 'caldera'],
     alt_to_vizeses: ['lake', 'waterfall', 'lakes of', 'waterfalls of'],
@@ -523,18 +522,18 @@
     alt_szerszam: ['tool', 'hand tool', 'power tool', 'measuring instrument'],
     alt_idojaras: ['weather', 'meteorology', 'wind', 'storm', 'precipitation'],
     alt_legitarsasag_repter: ['airline', 'airport', 'aviation'],
-    alt_skandinav_balti: ['city in sweden', 'city in norway', 'city in denmark', 'city in finland', 'estonia', 'latvia', 'lithuania'],
+    alt_skandinav_balti: ['cities in sweden', 'cities in norway', 'cities in denmark', 'cities in finland', 'cities in estonia', 'cities in latvia', 'cities in lithuania', 'city in sweden', 'city in norway', 'city in denmark', 'city in finland', 'city in estonia', 'city in latvia', 'city in lithuania'],
     alt_vizisport_hajo: ['water sport', 'ship', 'boat', 'vessel', 'sailing'],
-    alt_usa_allam: ['u.s. state', 'state of the united states', 'united states'],
-    alt_balkani_varos: ['city in croatia', 'city in serbia', 'city in romania', 'city in poland', 'czech republic', 'slovakia', 'bulgaria', 'greece'],
+    alt_usa_allam: ['u.s. state', 'states of the united states', 'state of the united states'],
+    alt_balkani_varos: ['cities in croatia', 'cities in serbia', 'cities in romania', 'cities in poland', 'cities in the czech republic', 'cities in slovakia', 'cities in bulgaria', 'cities in greece', 'city in croatia', 'city in serbia', 'city in romania', 'city in poland', 'city in the czech republic', 'city in slovakia', 'city in bulgaria', 'city in greece'],
     alt_hegyseg_vilag: ['mountain', 'mountain range', 'himalayas', 'andes', 'rocky mountains'],
-    jat_90es_film: ['1990s film', 'film', 'directed by'],
-    jat_2000es_film: ['2000s film', 'film', 'directed by'],
+    jat_90es_film: ['1990s film', '1990s films', 'feature film', 'film'],
+    jat_2000es_film: ['2000s film', '2000s films', 'feature film', 'film'],
     jat_animacios_film: ['animated film', 'pixar', 'disney', 'studio ghibli'],
     jat_scifi_fantasy: ['science fiction', 'fantasy', 'franchise', 'media franchise'],
-    jat_kave_koktel: ['coffee', 'cocktail', 'espresso', 'drink'],
-    jat_teszta_pizza: ['pasta', 'pizza', 'italian cuisine'],
-    jat_macskafajta: ['cat breed', 'felidae', 'big cat', 'feline'],
+    jat_kave_koktel: ['coffee', 'cocktail', 'cocktails', 'espresso'],
+    jat_teszta_pizza: ['pasta', 'pizza', 'italian pasta', 'italian dish'],
+    jat_macskafajta: ['cat breed', 'cat breeds', 'felidae', 'big cat', 'feline'],
     jat_pop_enekes: ['singer', 'songwriter', 'musician', 'rapper', 'pop'],
     jat_f1_versenyzo: ['formula one', 'racing driver', 'constructor', 'circuit'],
     jat_tenisz_kosar: ['tennis player', 'basketball player', 'nba', 'grand slam'],
@@ -548,7 +547,7 @@
     jat_mitikus_leny: ['mythical creature', 'legendary creature', 'folklore', 'mythology'],
     jat_konzol_sorozat: ['video game console', 'video game series', 'video game'],
     jat_vilag_fesztival: ['music festival', 'film festival', 'carnival', 'festival'],
-    jat_80as_film: ['1980s film', 'film', 'directed by'],
+    jat_80as_film: ['1980s film', '1980s films', 'feature film', 'film'],
     jat_konyvsorozat: ['book series', 'novel series', 'comic', 'manga'],
     kviz_orvostudomany: ['vitamin', 'medical', 'bacteria', 'virus', 'disease'],
     kviz_matematika: ['mathematics', 'geometry', 'theorem', 'number theory', 'shape'],
@@ -584,9 +583,167 @@
 
   const PLACE_CATEGORIES = new Set([
     'hu_varos', 'hu_balaton', 'hu_bp_varosresz', 'hu_hataron_tul',
-    'alt_eu_fovaros', 'alt_olasz_varos', 'alt_del_amerika',
-    'alt_afrika_azsia', 'alt_vilag_varos'
+    'hu_dunantul_varos', 'hu_alfold_telepules', 'hu_furdovaros',
+    'hu_eszak_dunakanyar', 'hu_varmegye', 'hu_folyo_to',
+    'alt_eu_fovaros', 'alt_olasz_varos', 'alt_nemet_varos',
+    'alt_francia_spanyol_varos', 'alt_skandinav_balti', 'alt_balkani_varos',
+    'alt_del_amerika', 'alt_afrika_azsia', 'alt_vilag_varos',
+    'alt_nem_eu_orszag', 'alt_szigetorszag', 'alt_usa_allam',
+    'alt_eu_folyo', 'alt_tenger_szoros', 'alt_eu_hegy_sziget',
+    'alt_sivatag_vulkan', 'alt_to_vizeses', 'alt_hegyseg_vilag',
+    'jat_nemzeti_park', 'kviz_okori_varos'
   ]);
+
+  const ACRONYM_ALLOWED_CATS = new Set([
+    'kviz_tech', 'kviz_nemzetkozi_szerv', 'kviz_kemia', 'jat_fociklub',
+    'alt_legitarsasag_repter', 'jat_videojatek', 'jat_tarsas',
+    'hu_autopalya_jarat', 'jat_konzol_sorozat'
+  ]);
+
+  const EU_27_QIDS = new Set([
+    'Q40', 'Q31', 'Q219', 'Q229', 'Q213', 'Q35', 'Q191', 'Q33', 'Q142',
+    'Q41', 'Q224', 'Q27', 'Q38', 'Q211', 'Q37', 'Q32', 'Q28', 'Q233',
+    'Q183', 'Q55', 'Q36', 'Q45', 'Q218', 'Q29', 'Q34', 'Q214', 'Q215'
+  ]);
+
+  const EU_27_NAMES = new Set([
+    'ausztria', 'austria', 'belgium', 'bulgaria', 'ciprus', 'cyprus',
+    'csehorszag', 'czech republic', 'czechia', 'dania', 'denmark',
+    'esztorszag', 'estonia', 'finnorszag', 'finland', 'franciaorszag', 'france',
+    'gorogorszag', 'greece', 'hollandia', 'netherlands', 'horvatorszag', 'croatia',
+    'irorszag', 'ireland', 'lengyelorszag', 'poland', 'lettorszag', 'latvia',
+    'litvania', 'lithuania', 'luxemburg', 'luxembourg', 'magyarorszag', 'hungary',
+    'malta', 'nemetorszag', 'germany', 'olaszorszag', 'italy', 'portugalia', 'portugal',
+    'romania', 'spanyolorszag', 'spain', 'svedorszag', 'sweden',
+    'szlovakia', 'slovakia', 'szlovenia', 'slovenia'
+  ]);
+
+  const EUROPEAN_COUNTRY_QIDS = new Set([
+    ...EU_27_QIDS,
+    'Q145', 'Q39', 'Q20', 'Q189', 'Q212', 'Q403', 'Q225', 'Q236', 'Q222',
+    'Q221', 'Q217', 'Q184', 'Q159', 'Q228', 'Q235', 'Q238', 'Q347', 'Q237'
+  ]);
+
+  const NON_GEO_P31 = new Set([
+    'Q476028', 'Q847017', 'Q12973014', 'Q6979593', // football/sports clubs & teams
+    'Q5', // human
+    'Q11424', 'Q24869', 'Q202866', 'Q5398426', 'Q15416', // film / TV
+    'Q482994', 'Q7366', 'Q215380', 'Q5741069', // music album / song / band
+    'Q7889', 'Q7058673', // video game
+    'Q4830453', 'Q783794', 'Q6881511', // business / company / enterprise
+    'Q14350', 'Q1616075', // radio / TV station
+    'Q55488', 'Q1248784', 'Q483110', // railway station / airport / stadium
+    'Q746549', 'Q2095' // dish / food
+  ]);
+
+  const NOBEL_AWARD_QIDS = new Set([
+    'Q7191', 'Q38104', 'Q44585', 'Q80061', 'Q37922', 'Q35637', 'Q47170'
+  ]);
+
+  const CATEGORY_RULES = {
+    hu_19sz_szemely: {
+      domain: 'person',
+      lifespan: { minDeath: 1805, maxBirth: 1888, fallbackKeywords: ['19 szazad', '1848', 'reformkor'] }
+    },
+    hu_20sz_iro: {
+      domain: 'person',
+      lifespan: { minDeath: 1905, maxBirth: 1985, fallbackKeywords: ['20 szazad', 'nyugat'] },
+      requireAnyText: ['iro', 'kolto', 'regenyiro', 'dramairo', 'irodalom']
+    },
+    jat_80as_film: { domain: 'film', yearRange: [1980, 1989] },
+    jat_90es_film: { domain: 'film', yearRange: [1990, 1999] },
+    jat_2000es_film: { domain: 'film', yearRange: [2000, 2009] },
+    kviz_nobel: {
+      domain: 'person',
+      requireAwardQids: NOBEL_AWARD_QIDS,
+      requireTextIfNoEntity: ['nobel']
+    },
+    alt_francia_spanyol_varos: {
+      domain: 'settlement',
+      countries: ['Q142', 'Q29'],
+      countryText: ['franciaorszag', 'francia', 'spanyolorszag', 'spanyol', 'france', 'french', 'spain', 'spanish']
+    },
+    alt_olasz_varos: {
+      domain: 'settlement',
+      countries: ['Q38'],
+      countryText: ['olaszorszag', 'olasz', 'italy', 'italian']
+    },
+    alt_nemet_varos: {
+      domain: 'settlement',
+      countries: ['Q183', 'Q40'],
+      countryText: ['nemetorszag', 'nemet', 'ausztria', 'osztrak', 'germany', 'german', 'austria', 'austrian']
+    },
+    alt_skandinav_balti: {
+      domain: 'settlement',
+      countries: ['Q34', 'Q20', 'Q35', 'Q33', 'Q189', 'Q191', 'Q211', 'Q37']
+    },
+    alt_balkani_varos: {
+      domain: 'settlement',
+      countries: ['Q224', 'Q403', 'Q218', 'Q36', 'Q213', 'Q214', 'Q219', 'Q41', 'Q215', 'Q225', 'Q236', 'Q222', 'Q221']
+    },
+    hu_varos: {
+      domain: 'settlement',
+      countries: ['Q28']
+    },
+    hu_dunantul_varos: {
+      domain: 'settlement',
+      countries: ['Q28'],
+      requireAnyText: ['dunantul', 'gyor moson sopron', 'vas varmegye', 'vas megye', 'zala', 'veszprem', 'somogy', 'baranya', 'tolna', 'fejer', 'komarom esztergom'],
+      excludeText: ['szabolcs', 'hajdu bihar', 'bekes varmegye', 'bekes megye', 'csongrad', 'jasz nagykun', 'bacs kiskun', 'borsod', 'heves varmegye', 'heves megye', 'nograd']
+    },
+    hu_alfold_telepules: {
+      domain: 'settlement',
+      countries: ['Q28'],
+      requireAnyText: ['alfold', 'tiszantul', 'szabolcs', 'hajdu bihar', 'bekes varmegye', 'bekes megye', 'csongrad', 'jasz nagykun', 'bacs kiskun', 'pest varmegye', 'pest megye'],
+      excludeText: ['gyor moson sopron', 'vas varmegye', 'vas megye', 'zala varmegye', 'zala megye', 'veszprem varmegye', 'veszprem megye', 'somogy varmegye', 'somogy megye', 'baranya varmegye', 'baranya megye', 'tolna varmegye', 'tolna megye', 'komarom esztergom']
+    },
+    hu_furdovaros: {
+      domain: 'settlement',
+      countries: ['Q28'],
+      requireAnyText: ['gyogyfurdo', 'termalfurdo', 'gyogyviz', 'gyogyhely', 'furdo']
+    },
+    hu_hataron_tul: {
+      domain: 'settlement',
+      excludeCountries: new Set(['Q28']),
+      excludeText: ['magyarorszag varosai']
+    },
+    alt_vilag_varos: {
+      domain: 'settlement',
+      excludeCountries: EUROPEAN_COUNTRY_QIDS,
+      excludeText: [
+        'magyarorszag varosai', 'nemetorszag varosai', 'franciaorszag varosai',
+        'olaszorszag varosai', 'spanyolorszag varosai', 'cities in france',
+        'cities in germany', 'cities in italy', 'cities in spain', 'cities in the united kingdom'
+      ]
+    },
+    alt_nem_eu_orszag: {
+      domain: 'country',
+      excludeQids: EU_27_QIDS,
+      excludeTitleNorms: EU_27_NAMES
+    },
+    alt_szigetorszag: {
+      domain: 'country',
+      requireAnyText: ['szigetallam', 'szigetorszag', 'szigetcsoport', 'island country', 'island nation', 'archipelagic']
+    },
+    alt_usa_allam: {
+      domain: 'us_state'
+    },
+    alt_hegyseg_vilag: {
+      domain: 'geo',
+      excludeText: ['alpok', 'karpatok', 'pireneusok', 'apenninek', 'magyarorszag hegysegei', 'europa hegysegei', 'mountains of europe']
+    },
+    alt_labda_nelkul_sport: {
+      excludeText: [
+        'labdarugas', 'kosarlabda', 'kezilabda', 'roplabda', 'vizilabda',
+        'tenisz', 'asztalitenisz', 'golf', 'baseball', 'rogbi', 'krikett',
+        'football', 'soccer', 'basketball', 'handball', 'volleyball',
+        'water polo', 'tennis', 'rugby', 'cricket'
+      ]
+    },
+    hu_etel_paprika_nelkul: {
+      excludeText: ['paprikas', 'porkolt', 'gulyas', 'lecso', 'halaszle', 'tokany']
+    }
+  };
 
   const PERSON_ALLOWED_NON_PERSON_CATS = new Set([
     'hu_zene', 'jat_vilag_zenekar', 'hu_mese', 'jat_karakter',
@@ -787,8 +944,108 @@
     return false;
   }
 
-  function isWrongEntityType(cat, page, catText, extractText, lang) {
-    const combined = catText + ' ' + extractText;
+  function extractFirstSentence(rawExtract) {
+    const text = String(rawExtract || '').trim().replace(/\s+/g, ' ');
+    if (!text) return '';
+    // Walk through periods/exclamation/question marks, skipping common abbreviations & dates
+    const abbrevRe = /\b(?:dr|st|mr|mrs|ms|prof|ifj|id|pl|kb|sz|kr|u\.s|i|ii|iii|iv|v|vi|vii|viii|ix|x|jan|febr|marc|apr|maj|jun|jul|aug|szept|okt|nov|dec|\d{1,4})\.$/i;
+    let parenDepth = 0;
+    for (let i = 0; i < text.length && i < 320; i++) {
+      const ch = text[i];
+      if (ch === '(') parenDepth += 1;
+      else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+      else if (parenDepth === 0 && (ch === '.' || ch === '!' || ch === '?')) {
+        const next = text[i + 1];
+        if (!next || next === ' ') {
+          const prefix = text.slice(0, i + 1);
+          if (ch === '.' && abbrevRe.test(prefix)) continue;
+          if (i >= 24) return prefix.trim();
+        }
+      }
+    }
+    return text.slice(0, 260).trim();
+  }
+
+  function isAllCapsShortAcronym(cat, pageTitle, rawInput) {
+    const cleanInput = String(rawInput || '').trim();
+    if (!cleanInput || cleanInput.length > 5) return false;
+    // If user explicitly typed ALL CAPS (e.g. "NATO", "FIFA"), allow acronyms
+    if (cleanInput === cleanInput.toUpperCase() && /[A-Z]/.test(cleanInput)) return false;
+    if (ACRONYM_ALLOWED_CATS.has(cat.id)) return false;
+    const base = stripTitleParens(pageTitle);
+    return /^[A-Z0-9-]{2,6}$/.test(base);
+  }
+
+  function parseWikidataYear(entity, propId) {
+    const list = entity && entity.claims && Array.isArray(entity.claims[propId])
+      ? entity.claims[propId]
+      : [];
+    for (const stmt of list) {
+      const timeStr = stmt && stmt.mainsnak && stmt.mainsnak.datavalue && stmt.mainsnak.datavalue.value && stmt.mainsnak.datavalue.value.time;
+      if (typeof timeStr === 'string') {
+        const m = timeStr.match(/^([+-]?)(\d{1,4})-/);
+        if (m) {
+          const yr = Number(m[2]);
+          return m[1] === '-' ? -yr : yr;
+        }
+      }
+    }
+    return null;
+  }
+
+  function extractPersonLifespan(entity, rawExtract, catText) {
+    let birthYear = entity ? parseWikidataYear(entity, 'P569') : null;
+    let deathYear = entity ? parseWikidataYear(entity, 'P570') : null;
+
+    if (birthYear === null && catText) {
+      const mHuB = catText.match(/\b(\d{3,4}) (?:ban|ben) szuletett/);
+      const mEnB = catText.match(/\b(\d{3,4}) births\b/);
+      if (mHuB) birthYear = Number(mHuB[1]);
+      else if (mEnB) birthYear = Number(mEnB[1]);
+    }
+    if (deathYear === null && catText) {
+      const mHuD = catText.match(/\b(\d{3,4}) (?:ban|ben) elhunyt/);
+      const mEnD = catText.match(/\b(\d{3,4}) deaths\b/);
+      if (mHuD) deathYear = Number(mHuD[1]);
+      else if (mEnD) deathYear = Number(mEnD[1]);
+    }
+
+    if ((birthYear === null || deathYear === null) && rawExtract) {
+      const head = String(rawExtract).slice(0, 260);
+      const mRange = head.match(/\b([1-2]\d{3})\b[^0-9]{0,45}[–—-][^0-9]{0,45}\b([1-2]\d{3})\b/);
+      if (mRange) {
+        const y1 = Number(mRange[1]);
+        const y2 = Number(mRange[2]);
+        if (y1 <= y2 && y2 - y1 <= 120) {
+          if (birthYear === null) birthYear = y1;
+          if (deathYear === null) deathYear = y2;
+        }
+      } else if (birthYear === null) {
+        const mSingle = head.match(/\([^)]{0,60}\b([1-2]\d{3})\b[^)]{0,60}\)/);
+        if (mSingle) birthYear = Number(mSingle[1]);
+      }
+    }
+
+    return { birthYear, deathYear };
+  }
+
+  function extractReleaseYear(entity, rawExtract, catText) {
+    const wdYear = entity ? parseWikidataYear(entity, 'P577') : null;
+    if (wdYear !== null) return wdYear;
+    if (catText) {
+      const mCat = catText.match(/\b(19\d{2}|20\d{2}) (?:es|as|os|ben bemutatott|films|film)\b/);
+      if (mCat) return Number(mCat[1]);
+    }
+    if (rawExtract) {
+      const head = extractFirstSentence(rawExtract);
+      const mHead = head.match(/\b(19\d{2}|20\d{2})\b/);
+      if (mHead) return Number(mHead[1]);
+    }
+    return null;
+  }
+
+  function isWrongEntityType(cat, page, catText, firstSentenceNorm, lang) {
+    const combined = catText + ' ' + firstSentenceNorm;
     const isPersonBio = lang === 'en'
       ? (catText.includes('living people') || catText.includes(' deaths') || catText.includes(' births'))
       : (catText.includes('elo szemelyek') || catText.includes('elhunyt szemelyek') || catText.includes('szuletett szemelyek'));
@@ -797,16 +1054,58 @@
       if (isPersonBio) return true;
     }
 
+    // Reject radio/TV stations across all non-media categories
+    if (
+      cat.id !== 'jat_sorozat' &&
+      (catText.includes('radio stations') ||
+        catText.includes('radioado') ||
+        catText.includes('televizioado') ||
+        combined.includes('is a radio station'))
+    ) {
+      return true;
+    }
+
     if (PLACE_CATEGORIES.has(cat.id)) {
       if (
         catText.includes('vasutallomas') ||
         catText.includes('vasutvonal') ||
         catText.includes('labdarugocsapat') ||
+        catText.includes('futballklub') ||
+        catText.includes('sportegyesulet') ||
         catText.includes('zenei album') ||
+        catText.includes('kislemez') ||
+        catText.includes('egyuttes') ||
+        catText.includes('zenekar') ||
+        catText.includes('filmek') ||
+        catText.includes('televizios sorozat') ||
+        catText.includes('videojatek') ||
+        catText.includes('repuloter') ||
+        catText.includes('stadion') ||
+        catText.includes('autogyarto') ||
+        catText.includes('etelek') ||
+        catText.includes('italok') ||
         catText.includes('railway stations') ||
         catText.includes('football clubs') ||
+        catText.includes('soccer clubs') ||
+        catText.includes('sports clubs') ||
+        catText.includes('basketball teams') ||
+        catText.includes('ice hockey teams') ||
         catText.includes('albums') ||
-        combined.includes('egy vasutallomas')
+        catText.includes('musical groups') ||
+        catText.includes('television series') ||
+        catText.includes('video games') ||
+        catText.includes('airports') ||
+        catText.includes('stadiums') ||
+        catText.includes('manufacturers') ||
+        catText.includes('companies') ||
+        catText.includes('dishes') ||
+        catText.includes('cuisine') ||
+        combined.includes('egy vasutallomas') ||
+        combined.includes('association football club') ||
+        combined.includes('football club') ||
+        combined.includes('club de futbol') ||
+        combined.includes('labdarugocsapat') ||
+        combined.includes('sportegyesulet')
       ) {
         return true;
       }
@@ -823,6 +1122,117 @@
         foreignHints.some(fh => catText.includes(fh)) &&
         !catText.includes('magyarorszag')
       ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function wikidataEntityVeto(cat, entity) {
+    if (!cat || !entity || !entity.claims) return false;
+    const rule = CATEGORY_RULES[cat.id] || null;
+    const p31 = extractClaimQids(entity, 'P31');
+    const p17 = extractClaimQids(entity, 'P17');
+
+    // Domain-level P31 veto (only when entity actually has P31 claims)
+    if (p31.length > 0) {
+      if (PLACE_CATEGORIES.has(cat.id) || (rule && (rule.domain === 'settlement' || rule.domain === 'country' || rule.domain === 'us_state' || rule.domain === 'geo'))) {
+        if (p31.some(q => NON_GEO_P31.has(q))) return true;
+      }
+      if (!cat.person && !PERSON_ALLOWED_NON_PERSON_CATS.has(cat.id) && p31.includes('Q5')) {
+        return true;
+      }
+      if (rule && rule.domain === 'us_state' && !p31.includes('Q35657')) {
+        return true;
+      }
+      if (rule && rule.domain === 'film' && !p31.some(q => q === 'Q11424' || q === 'Q24869' || q === 'Q202866')) {
+        return true;
+      }
+      if (p31.includes('Q14350') || p31.includes('Q13406463') || p31.includes('Q4167410')) {
+        return true;
+      }
+    }
+
+    if (rule) {
+      if (rule.excludeQids && entity.id && rule.excludeQids.has(entity.id)) {
+        return true;
+      }
+      if (Array.isArray(rule.countries) && rule.countries.length > 0 && p17.length > 0) {
+        if (!p17.some(c => rule.countries.includes(c))) return true;
+      }
+      if (rule.excludeCountries && p17.length > 0) {
+        if (p17.some(c => rule.excludeCountries.has(c))) return true;
+      }
+      if (rule.requireAwardQids) {
+        const p166 = extractClaimQids(entity, 'P166');
+        if (p166.length > 0 && !p166.some(a => rule.requireAwardQids.has(a))) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function failsCategoryRules(cat, page, catText, firstSentenceNorm, entity) {
+    if (!cat) return false;
+    if (entity && wikidataEntityVeto(cat, entity)) return true;
+
+    const rule = CATEGORY_RULES[cat.id];
+    if (!rule) return false;
+
+    const titleNorm = normText(stripTitleParens(page && page.title ? page.title : ''), true);
+    const combined = (catText + ' ' + firstSentenceNorm).trim();
+    const rawExtract = page && page.extract ? String(page.extract) : '';
+
+    if (rule.excludeTitleNorms && titleNorm && rule.excludeTitleNorms.has(titleNorm)) {
+      return true;
+    }
+
+    if (Array.isArray(rule.excludeText) && rule.excludeText.length > 0) {
+      if (rule.excludeText.some(t => matchesHint(combined, t) || matchesHint(titleNorm, t))) {
+        return true;
+      }
+    }
+
+    if (Array.isArray(rule.requireAnyText) && rule.requireAnyText.length > 0) {
+      if (!rule.requireAnyText.some(t => matchesHint(combined, t))) {
+        return true;
+      }
+    }
+
+    if (Array.isArray(rule.countryText) && rule.countryText.length > 0) {
+      const p17 = entity ? extractClaimQids(entity, 'P17') : [];
+      const hasValidP17 = p17.length > 0 && Array.isArray(rule.countries) && p17.some(c => rule.countries.includes(c));
+      if (!hasValidP17 && !rule.countryText.some(t => matchesHint(combined, t))) {
+        return true;
+      }
+    }
+
+    if (rule.requireAwardQids) {
+      const p166 = entity ? extractClaimQids(entity, 'P166') : [];
+      const hasAward = p166.some(a => rule.requireAwardQids.has(a));
+      const hasText = Array.isArray(rule.requireTextIfNoEntity) && rule.requireTextIfNoEntity.some(t => matchesHint(combined, t));
+      if (!hasAward && !hasText) return true;
+    }
+
+    if (rule.lifespan) {
+      const { birthYear, deathYear } = extractPersonLifespan(entity, rawExtract, catText);
+      const { minDeath, maxBirth, fallbackKeywords } = rule.lifespan;
+      if (birthYear !== null || deathYear !== null) {
+        if (deathYear !== null && deathYear < minDeath) return true;
+        if (birthYear !== null && birthYear > maxBirth) return true;
+        if (deathYear === null && birthYear !== null && birthYear < minDeath - 105) return true;
+      } else {
+        const hasFallback = Array.isArray(fallbackKeywords) && fallbackKeywords.some(k => matchesHint(combined, k));
+        if (!hasFallback) return true;
+      }
+    }
+
+    if (Array.isArray(rule.yearRange) && rule.yearRange.length === 2) {
+      const yr = extractReleaseYear(entity, rawExtract, catText);
+      if (yr === null || yr < rule.yearRange[0] || yr > rule.yearRange[1]) {
         return true;
       }
     }
@@ -852,7 +1262,7 @@
     director: { p31: ['Q5'], p106: ['Q2526255', 'Q3455803'] },
     sport: { p31: ['Q349', 'Q31629', 'Q5'], p106: ['Q2066131', 'Q10843402', 'Q10871364', 'Q10833314', 'Q3665646'] },
     scientist: { p31: ['Q5'], p106: ['Q901', 'Q169470', 'Q593644', 'Q170790', 'Q205375', 'Q81096'] },
-    nobel: { p31: ['Q5'], p106: ['Q901', 'Q169470', 'Q593644', 'Q36180'] },
+    nobel: { p31: ['Q5'], p166: ['Q7191', 'Q38104', 'Q44585', 'Q80061', 'Q37922', 'Q35637', 'Q47170'] },
     philosopher: { p31: ['Q5'], p106: ['Q4964182', 'Q188094'] },
     art: { p31: ['Q5'], p106: ['Q1028181', 'Q1281618', 'Q42973'] },
     royalty: { p31: ['Q5'], p106: ['Q116', 'Q82955', 'Q189290'] },
@@ -880,6 +1290,7 @@
   const lookupCache = new Map();
   let wikiProxyAvailable = null; // null = auto, true = use /api/wiki-proxy, false = direct
   let rarityApiAvailable = null; // null = auto, true = available, false = unavailable
+  let aiValidateAvailable = null; // null = auto, true = use /api/validate, false = unavailable
 
   function clearCache() {
     lookupCache.clear();
@@ -888,6 +1299,7 @@
   function resetApiAvailability() {
     wikiProxyAvailable = null;
     rarityApiAvailable = null;
+    aiValidateAvailable = null;
   }
 
   function stripTitleParens(title) {
@@ -978,6 +1390,13 @@
       const d = editDistance(normBase, normInput);
       const maxLen = Math.max(normBase.length, normInput.length);
       if (d <= 1 && (1 - d / maxLen) >= 0.75 && (normBase[0] === normInput[0] || normBase[1] === normInput[0])) {
+        return 1;
+      }
+    }
+
+    // Safe 4-to-5-char fuzzy match (e.g. "keks" -> "Keksz")
+    if (normInput.length === 4 && normBase.length === 5 && normBase[0] === normInput[0] && /[aeiouy]/.test(normInput)) {
+      if (editDistance(normBase, normInput) === 1) {
         return 1;
       }
     }
@@ -1091,6 +1510,12 @@
       if (p17.length > 0 && !p17.includes('Q28')) return false;
     }
 
+    if (Array.isArray(rule.p166) && rule.p166.length > 0) {
+      const p166 = extractClaimQids(entity, 'P166');
+      if (p166.some(q => rule.p166.includes(q))) return true;
+      return false;
+    }
+
     if (Array.isArray(rule.p106) && rule.p106.length > 0) {
       if (p106.some(q => rule.p106.includes(q))) return true;
     }
@@ -1140,6 +1565,7 @@
 
     for (const page of pages) {
       if (isDisambiguationOrList(page, lang)) continue;
+      if (isAllCapsShortAcronym(cat, page.title, trimmed)) continue;
 
       const wasRedirected = isDirectQuery && redirectedTargets.has(page.title);
       const titleScore = scoreTitleMatch(
@@ -1155,14 +1581,15 @@
         .map(c => (c && c.title ? String(c.title).replace(catPrefixRe, '') : ''))
         .join(' ');
       const catText = normText(rawCatText, false);
-      const extractText = normText(page.extract || '', false);
-      const combinedText = (catText + ' ' + extractText).trim();
+      const firstSentenceNorm = normText(extractFirstSentence(page.extract || ''), false);
+      const combinedText = (catText + ' ' + firstSentenceNorm).trim();
 
-      const wrongType = isWrongEntityType(cat, page, catText, extractText, lang);
+      const wrongType = isWrongEntityType(cat, page, catText, firstSentenceNorm, lang);
+      const ruleFailed = failsCategoryRules(cat, page, catText, firstSentenceNorm, opts.wikidataEntity || null);
       const hintMatch = hints.length === 0 || hints.some(h => matchesHint(combinedText, h));
       const claimConfirmed = Boolean(opts.wikidataEntity && wikidataClaimsMatchCategory(cat, opts.wikidataEntity));
 
-      if (wrongType || (!hintMatch && !claimConfirmed)) {
+      if (wrongType || ruleFailed || (!hintMatch && !claimConfirmed)) {
         if (!rejectedTitle) {
           rejectedTitle = page.title;
           rejectedPage = page;
@@ -1177,7 +1604,15 @@
         priorityScore > best.priorityScore ||
         (priorityScore === best.priorityScore && (page.index || 99) < (best.page.index || 99))
       ) {
-        best = { page, priorityScore, lang, wikidataId: qid };
+        best = {
+          page,
+          priorityScore,
+          lang,
+          wikidataId: qid,
+          wikidataEntity: opts.wikidataEntity || null,
+          catText,
+          firstSentenceNorm
+        };
       }
     }
 
@@ -1415,6 +1850,63 @@
     };
   }
 
+  async function verifyCandidateWithWikidata(cat, candidate) {
+    if (!candidate || !candidate.page) return { ok: false, networkOk: false };
+    const qid = candidate.wikidataId || (candidate.page.pageprops && candidate.page.pageprops.wikibase_item) || null;
+    if (!qid || candidate.wikidataEntity) {
+      return { ok: true, networkOk: false };
+    }
+    if (!CATEGORY_RULES[cat.id] && !PLACE_CATEGORIES.has(cat.id)) {
+      return { ok: true, networkOk: false };
+    }
+    const entRes = await fetchWikidataEntities([qid]);
+    const entity = entRes.entities && entRes.entities[qid];
+    if (!entity) {
+      return { ok: true, networkOk: entRes.networkOk };
+    }
+    const catText = candidate.catText || '';
+    const firstSentenceNorm = candidate.firstSentenceNorm || normText(extractFirstSentence(candidate.page.extract || ''), false);
+    if (failsCategoryRules(cat, candidate.page, catText, firstSentenceNorm, entity)) {
+      return { ok: false, networkOk: entRes.networkOk, rejectedTitle: candidate.page.title };
+    }
+    candidate.wikidataEntity = entity;
+    return { ok: true, networkOk: entRes.networkOk };
+  }
+
+  async function validateWithWorkerAi(cat, trimmed) {
+    if (!isHttpOriginContext() || aiValidateAvailable === false || typeof fetch !== 'function') {
+      return null;
+    }
+    try {
+      const resp = await fetchWithTimeout('/api/validate', 2200, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categoryId: String(cat.id || ''),
+          prompt: String(cat.prompt || ''),
+          hint: String(cat.hint || ''),
+          constraintLabel: (cat.constraint && cat.constraint.label) ? String(cat.constraint.label) : '',
+          answer: trimmed
+        })
+      });
+      const ct = (resp && resp.headers && typeof resp.headers.get === 'function')
+        ? String(resp.headers.get('content-type') || '')
+        : 'application/json';
+      if (resp && resp.ok && ct.toLowerCase().includes('json')) {
+        aiValidateAvailable = true;
+        const data = await resp.json();
+        return data && data.ok ? data : null;
+      }
+      if (!resp || resp.status === 404 || resp.status === 405 || resp.status === 501 || resp.status === 503 || !ct.toLowerCase().includes('json')) {
+        aiValidateAvailable = false;
+      }
+      return null;
+    } catch (_) {
+      aiValidateAvailable = false;
+      return null;
+    }
+  }
+
   async function lookupAnswer(cat, rawInput) {
     if (!isEnabled() || typeof fetch !== 'function') {
       return { ok: false, reason: 'disabled' };
@@ -1445,15 +1937,20 @@
         ? cat.wikiHints
         : (WIKI_CATEGORY_HINTS[cat.id] || []);
 
-      const huRes = await queryWikipediaLang('hu', cat, trimmed, huHints);
-      if (huRes.bestCandidate) {
-        return cacheAndReturn(await resolveMatchedWikiPage(cat, huRes.bestCandidate));
-      }
+      let anyNetworkOk = false;
+      let rejectedTitle = null;
 
-      let anyNetworkOk = huRes.networkOk;
-      let rejectedTitle = huRes.rejectedTitle;
-      const rejectedPages = [];
-      if (huRes.rejectedPage) rejectedPages.push({ page: huRes.rejectedPage, lang: 'hu' });
+      const huRes = await queryWikipediaLang('hu', cat, trimmed, huHints);
+      if (huRes.networkOk) anyNetworkOk = true;
+      if (huRes.bestCandidate) {
+        const vetoCheck = await verifyCandidateWithWikidata(cat, huRes.bestCandidate);
+        if (vetoCheck.networkOk) anyNetworkOk = true;
+        if (vetoCheck.ok) {
+          return cacheAndReturn(await resolveMatchedWikiPage(cat, huRes.bestCandidate));
+        }
+        if (vetoCheck.rejectedTitle) rejectedTitle = vetoCheck.rejectedTitle;
+      }
+      if (!rejectedTitle && huRes.rejectedTitle) rejectedTitle = huRes.rejectedTitle;
 
       const allowEn =
         !String(cat.id || '').startsWith('hu_') &&
@@ -1469,12 +1966,21 @@
         const entRes = await fetchWikidataEntities([qid]);
         if (entRes.networkOk) anyNetworkOk = true;
         const entity = entRes.entities && entRes.entities[qid];
-        if (entity && wikidataClaimsMatchCategory(cat, entity)) {
-          return cacheAndReturn(await resolveMatchedWikiPage(cat, {
-            page: huRes.rejectedPage,
-            lang: 'hu',
-            wikidataId: qid
-          }));
+        if (entity) {
+          const rawCatText = (Array.isArray(huRes.rejectedPage.categories) ? huRes.rejectedPage.categories : [])
+            .map(c => (c && c.title ? String(c.title).replace(/^Kategória:/i, '') : ''))
+            .join(' ');
+          const catText = normText(rawCatText, false);
+          const firstSentenceNorm = normText(extractFirstSentence(huRes.rejectedPage.extract || ''), false);
+          const wrongType = isWrongEntityType(cat, huRes.rejectedPage, catText, firstSentenceNorm, 'hu');
+          const ruleFailed = failsCategoryRules(cat, huRes.rejectedPage, catText, firstSentenceNorm, entity);
+          if (!wrongType && !ruleFailed && wikidataClaimsMatchCategory(cat, entity)) {
+            return cacheAndReturn(await resolveMatchedWikiPage(cat, {
+              page: huRes.rejectedPage,
+              lang: 'hu',
+              wikidataId: qid
+            }));
+          }
         }
       }
 
@@ -1492,10 +1998,52 @@
         const enRes = await queryWikipediaLang('en', cat, trimmed, enHints);
         if (enRes.networkOk) anyNetworkOk = true;
         if (enRes.bestCandidate) {
-          return cacheAndReturn(await resolveMatchedWikiPage(cat, enRes.bestCandidate));
+          const vetoCheck = await verifyCandidateWithWikidata(cat, enRes.bestCandidate);
+          if (vetoCheck.networkOk) anyNetworkOk = true;
+          if (vetoCheck.ok) {
+            return cacheAndReturn(await resolveMatchedWikiPage(cat, enRes.bestCandidate));
+          }
+          if (!rejectedTitle && vetoCheck.rejectedTitle) rejectedTitle = vetoCheck.rejectedTitle;
         }
         if (!rejectedTitle && enRes.rejectedTitle) {
           rejectedTitle = enRes.rejectedTitle;
+        }
+      }
+
+      // Optional Cloudflare Workers AI semantic judge fallback
+      if (!rejectedTitle) {
+        const aiRes = await validateWithWorkerAi(cat, trimmed);
+        if (aiRes) {
+          anyNetworkOk = true;
+          if (aiRes.valid) {
+            const engine = getEngine();
+            const cleanCanonical = stripTitleParens(aiRes.canonical || trimmed) || trimmed;
+            if (engine && typeof engine.checkConstraint === 'function' && cat.constraint) {
+              const cCheck = engine.checkConstraint(cleanCanonical, cat.constraint);
+              if (!cCheck.ok) {
+                return cacheAndReturn({
+                  ok: false,
+                  reason: 'constraint_failed',
+                  constraintMsg: cCheck.msg,
+                  canonical: cleanCanonical
+                });
+              }
+            }
+            const tier = Math.max(1, Math.min(7, Number(aiRes.tier) || 4));
+            const canonicalKey = (engine && typeof engine.getCanonicalKey === 'function')
+              ? engine.getCanonicalKey(cat.id, cleanCanonical, null)
+              : 'norm:' + normText(cleanCanonical, true);
+            return cacheAndReturn({
+              ok: true,
+              canonical: cleanCanonical,
+              canonicalKey,
+              wikidataId: null,
+              tier,
+              matchType: 'ai',
+              isAi: true,
+              note: 'Szemantikus ellenőrzés alapján elfogadva'
+            });
+          }
         }
       }
 

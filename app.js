@@ -59,7 +59,7 @@
 
   let manualTheme = false;
   let toastTimer = null;
-  let roundTimerId = null;
+  let roundTimerRafId = null;
   let countdownTimerId = null;
   let revealRafId = null;
   let odometerRafId = null;
@@ -303,7 +303,7 @@
     const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', next === 'dark' ? '#121216' : '#fff8dc');
+      themeColorMeta.setAttribute('content', next === 'dark' ? '#11131a' : '#faf6eb');
     }
     if (activeMap3D && typeof activeMap3D.refreshTheme === 'function') {
       activeMap3D.refreshTheme();
@@ -374,9 +374,9 @@
   }
 
   function clearActiveEffects() {
-    if (roundTimerId) {
-      clearInterval(roundTimerId);
-      roundTimerId = null;
+    if (roundTimerRafId) {
+      cancelAnimationFrame(roundTimerRafId);
+      roundTimerRafId = null;
     }
     if (countdownTimerId) {
       clearInterval(countdownTimerId);
@@ -905,6 +905,16 @@
 
     mainView.innerHTML =
       '<section class="view-play">' +
+        '<div class="play-compact-route-strip" id="play-compact-route-strip">' +
+          '<div class="compact-route-main">' +
+            '<div class="compact-route-info">' +
+              '<span class="compact-route-place">' + MeddigIcons.icon('pin') + ' <strong>' + escapeHtml(status.milestoneName) + '</strong></span>' +
+              '<span class="compact-route-km">' + gameState.totalKm + ' / 1200 km</span>' +
+            '</div>' +
+            '<div class="compact-route-bar"><div class="compact-route-fill" style="width: ' + pct + '%"></div></div>' +
+          '</div>' +
+          '<button type="button" class="compact-kbd-close-btn" id="btn-collapse-kbd" aria-label="Billentyűzet elrejtése és térkép megtekintése">' + MeddigIcons.icon('map') + ' Térkép</button>' +
+        '</div>' +
         '<div class="play-map-stage">' +
           renderMap3DShellHtml({
             idPrefix: 'play',
@@ -946,17 +956,19 @@
               '<span class="timer-seconds" id="timer-seconds">5 mp</span>' +
             '</div>' +
             '<div class="timer-track">' +
-              '<div class="timer-fill is-readin" id="timer-fill" style="width: 0%"></div>' +
+              '<div class="timer-fill is-readin" id="timer-fill" style="transform: scaleX(0)"></div>' +
             '</div>' +
           '</div>' +
 
           '<form class="answer-form" id="answer-form" autocomplete="off">' +
-            '<div class="answer-input-wrap">' +
-              '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
-              '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>' + MeddigIcons.icon('close') + '</button>' +
+            '<div class="answer-main-row">' +
+              '<div class="answer-input-wrap">' +
+                '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+                '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>' + MeddigIcons.icon('close') + '</button>' +
+              '</div>' +
+              '<button type="submit" class="btn btn-primary btn-sheen" id="btn-submit">Mehet!</button>' +
             '</div>' +
-            '<button type="submit" class="btn btn-primary btn-sheen" id="btn-submit">Mehet!</button>' +
-            '<button type="button" class="btn btn-ghost" id="btn-pass">Passz (0 km)</button>' +
+            '<button type="button" class="btn btn-ghost btn-pass-compact" id="btn-pass">Passz <span class="pass-km-note">(0 km)</span></button>' +
           '</form>' +
 
           '<div class="feedback-box" id="feedback-box" aria-live="polite"></div>' +
@@ -998,6 +1010,15 @@
       });
     }
 
+    const btnCollapseKbd = document.getElementById('btn-collapse-kbd');
+    if (btnCollapseKbd) {
+      btnCollapseKbd.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        answerInput.blur();
+      });
+    }
+
     roundState = {
       cat: cat,
       startedAt: performance.now(),
@@ -1007,14 +1028,20 @@
       rejectedAttempts: [],
       currentSuggestion: null,
       lastUrgentSecond: null,
+      lastRenderedSec: null,
       lastSpeedShort: '×1,3'
     };
 
-    // Input MUST be focused immediately during 5s read-in!
-    try {
-      answerInput.focus({ preventScroll: true });
-    } catch (_) {
-      answerInput.focus();
+    // On desktop focus immediately; on touch phones let the player view the 3D map & question first
+    const isTouchMobile =
+      window.innerWidth <= 600 ||
+      Boolean(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    if (!isTouchMobile) {
+      try {
+        answerInput.focus({ preventScroll: true });
+      } catch (_) {
+        answerInput.focus();
+      }
     }
 
     function setSpeedPillVisual(iconName, shortText, speed) {
@@ -1039,19 +1066,22 @@
       if (elapsedMs < READIN_MS) {
         roundState.phase = 'readin';
         const remSec = Math.max(1, Math.ceil((READIN_MS - elapsedMs) / 1000));
-        const pctReadin = Math.min(100, (elapsedMs / READIN_MS) * 100);
+        const ratioReadin = Math.max(0, Math.min(1, elapsedMs / READIN_MS));
         if (phaseLabelEl.dataset.phase !== 'readin') {
           phaseLabelEl.dataset.phase = 'readin';
           phaseLabelEl.innerHTML = 'Előidő <span class="hide-xs">(már írhatsz!)</span>';
         }
-        timerSecEl.textContent = remSec + ' mp';
+        if (roundState.lastRenderedSec !== 'r' + remSec) {
+          roundState.lastRenderedSec = 'r' + remSec;
+          timerSecEl.textContent = remSec + ' mp';
+        }
         setSpeedPillVisual('bolt', '×1,3', { mult: 1.3 });
         speedPillEl.setAttribute('title', 'Villámgyors');
         timerFillEl.classList.add('is-readin');
         timerFillEl.classList.remove('is-urgent');
         timerSecEl.classList.remove('is-urgent');
         if (questionCardEl) questionCardEl.classList.remove('is-urgent');
-        timerFillEl.style.width = pctReadin.toFixed(1) + '%';
+        timerFillEl.style.transform = 'scaleX(' + ratioReadin.toFixed(4) + ')';
         return;
       }
 
@@ -1060,7 +1090,7 @@
       const activeRemMs = ACTIVE_MS - activeElapsedMs;
 
       if (activeRemMs <= 0) {
-        timerFillEl.style.width = '0%';
+        timerFillEl.style.transform = 'scaleX(0)';
         timerSecEl.textContent = '0 mp';
         finishRound(
           { ok: false, tier: 0, reason: 'timeout' },
@@ -1074,14 +1104,17 @@
 
       roundState.phase = 'active';
       const remSec = Math.max(1, Math.ceil(activeRemMs / 1000));
-      const pctRem = Math.max(0, Math.min(100, (activeRemMs / ACTIVE_MS) * 100));
+      const ratioRem = Math.max(0, Math.min(1, activeRemMs / ACTIVE_MS));
       const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
 
       if (phaseLabelEl.dataset.phase !== 'active') {
         phaseLabelEl.dataset.phase = 'active';
         phaseLabelEl.textContent = 'Aktív idő';
       }
-      timerSecEl.textContent = remSec + ' mp';
+      if (roundState.lastRenderedSec !== 'a' + remSec) {
+        roundState.lastRenderedSec = 'a' + remSec;
+        timerSecEl.textContent = remSec + ' mp';
+      }
       setSpeedPillVisual(getSpeedIconName(speed), speed.short, speed);
       speedPillEl.setAttribute('title', speed.label);
       timerFillEl.classList.remove('is-readin');
@@ -1103,11 +1136,24 @@
         if (questionCardEl) questionCardEl.classList.remove('is-urgent');
       }
 
-      timerFillEl.style.width = pctRem.toFixed(1) + '%';
+      timerFillEl.style.transform = 'scaleX(' + ratioRem.toFixed(4) + ')';
+    }
+
+    function runTimerFrame() {
+      if (!roundState || roundState.phase === 'finished') {
+        roundTimerRafId = null;
+        return;
+      }
+      updateTimerTick();
+      if (roundState && roundState.phase !== 'finished') {
+        roundTimerRafId = requestAnimationFrame(runTimerFrame);
+      } else {
+        roundTimerRafId = null;
+      }
     }
 
     updateTimerTick();
-    roundTimerId = setInterval(updateTimerTick, 50);
+    roundTimerRafId = requestAnimationFrame(runTimerFrame);
 
     function triggerShake() {
       answerInput.classList.remove('is-shake');
@@ -1292,7 +1338,7 @@
         if (btnSubmit) btnSubmit.disabled = true;
         feedbackBox.innerHTML =
           '<div class="wiki-status">' + MeddigIcons.icon('spinner', 'is-spin') +
-          ' Ellenőrzés a magyar Wikipédián...</div>';
+          ' Ellenőrzés (Wikipédia + Wikidata)...</div>';
         feedbackBox.classList.add('is-visible', 'is-loading');
 
         let wikiRes = null;
@@ -1328,8 +1374,10 @@
         }
 
         if (wikiRes && wikiRes.reason === 'wrong_category' && wikiRes.rejectMsg) {
-          res.wikiRejectMsg = wikiRes.rejectMsg;
-          res.foundTitle = wikiRes.foundTitle || null;
+          if (!res.suggestion) {
+            res.wikiRejectMsg = wikiRes.rejectMsg;
+            res.foundTitle = wikiRes.foundTitle || null;
+          }
         }
       }
 
@@ -1360,9 +1408,12 @@
     roundState.phase = 'finished';
     roundState.lookingUp = false;
     roundState.pausedAt = null;
-    if (roundTimerId) {
-      clearInterval(roundTimerId);
-      roundTimerId = null;
+    if (roundTimerRafId) {
+      cancelAnimationFrame(roundTimerRafId);
+      roundTimerRafId = null;
+    }
+    if (document.activeElement && document.activeElement.id === 'answer-input' && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
     }
 
     const cat = roundState.cat;
@@ -2145,33 +2196,88 @@
 
   function initMobileViewportSync() {
     const vv = window.visualViewport;
-    if (!vv) return;
-
+    let baselineHeight = Math.max(window.innerHeight || 0, vv ? vv.height : 0);
+    let lastWidth = window.innerWidth || 0;
     let wasKeyboardOpen = false;
+    let focusOutTimer = null;
+
+    function isTextInputFocused() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA';
+    }
+
     function updateViewportState() {
-      const isPhone = window.innerWidth <= 600;
-      const keyboardHeight = window.innerHeight - vv.height;
-      const isOpen = isPhone && keyboardHeight > 130;
+      const curW = window.innerWidth || 0;
+      const curWinH = window.innerHeight || 0;
+      const curVvH = vv ? vv.height : curWinH;
+      const focused = isTextInputFocused();
+
+      if (Math.abs(curW - lastWidth) > 40) {
+        lastWidth = curW;
+        baselineHeight = Math.max(curWinH, curVvH);
+      } else if (!focused) {
+        const restingH = Math.max(curWinH, curVvH);
+        if (restingH > baselineHeight) {
+          baselineHeight = restingH;
+        }
+      }
+
+      const isPhone = curW <= 600;
+      const deltaWin = curWinH - curVvH;
+      const deltaBase = baselineHeight - curVvH;
+      const isOpen = Boolean(
+        isPhone && (
+          deltaWin > 110 ||
+          (deltaBase > 110 && (focused || currentView === 'play')) ||
+          (focused && curVvH <= 500)
+        )
+      );
 
       document.documentElement.classList.toggle('is-keyboard-open', isOpen);
       if (isOpen) {
-        document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-        if (!wasKeyboardOpen && currentView === 'play') {
-          const qCard = mainView.querySelector('.question-card');
-          if (qCard && typeof qCard.scrollIntoView === 'function') {
-            try {
-              qCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            } catch (_) {}
-          }
+        document.documentElement.style.setProperty('--vvh', Math.round(curVvH) + 'px');
+        document.documentElement.style.setProperty('--vv-offset-top', Math.round((vv && vv.offsetTop) || 0) + 'px');
+        if (currentView === 'play' && activeMap3D && typeof activeMap3D.setPaused === 'function') {
+          activeMap3D.setPaused(true);
         }
       } else {
         document.documentElement.style.removeProperty('--vvh');
+        document.documentElement.style.removeProperty('--vv-offset-top');
+        if (wasKeyboardOpen && activeMap3D) {
+          if (typeof activeMap3D.setPaused === 'function') {
+            activeMap3D.setPaused(false);
+          }
+          setTimeout(() => {
+            if (activeMap3D && typeof activeMap3D.resize === 'function') {
+              activeMap3D.resize();
+            }
+          }, 220);
+        }
       }
       wasKeyboardOpen = isOpen;
     }
 
-    vv.addEventListener('resize', updateViewportState);
+    if (vv) {
+      vv.addEventListener('resize', updateViewportState);
+      vv.addEventListener('scroll', updateViewportState);
+    }
     window.addEventListener('resize', updateViewportState);
+    document.addEventListener('focusin', () => {
+      if (focusOutTimer) {
+        clearTimeout(focusOutTimer);
+        focusOutTimer = null;
+      }
+      updateViewportState();
+    });
+    document.addEventListener('focusout', () => {
+      if (focusOutTimer) clearTimeout(focusOutTimer);
+      focusOutTimer = setTimeout(() => {
+        focusOutTimer = null;
+        updateViewportState();
+      }, 60);
+    });
     updateViewportState();
   }
 

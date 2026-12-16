@@ -47,5 +47,6 @@ python3 -m http.server 8000
    node scripts/build-cf.mjs
    npx wrangler deploy
    ```
+5. *(Opcionális)* Szemantikus AI-válaszellenőrzés (`/api/validate`, Edge Cache-sel) engedélyezéséhez add hozzá a `wrangler.jsonc`-hez az `"ai": { "binding": "AI" }` blokkot. Enélkül is 100%-ban működik a helyi szótár + Wikipédia + Wikidata validáció.
 
 Statikus előnézetként GitHub Pages (`.github/workflows/daily-and-deploy.yml`), Netlify (`netlify.toml`) és Vercel (`vercel.json`) alatt is futtatható — a `/api/*` végpontok hiányakor a kliens automatikusan helyi/közvetlen módra vált.
