@@ -1,8 +1,8 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-18T02:04:18.105Z",
+  "generatedAt": "2026-12-19T01:59:23.091Z",
   "source": "hu.wikipedia.org+fallback",
-  "startDayNum": 48,
+  "startDayNum": 49,
   "scheduleDays": 14,
   "poolMeta": {
     "hu_varos": {
@@ -263,8 +263,8 @@
         "Aba",
         "Ercsi",
         "Füzesabony",
-        "Emőd",
         "Balatonföldvár",
+        "Emőd",
         "Balatonkenese",
         "Enying",
         "Albertirsa",
@@ -578,7 +578,7 @@
         "Tolnai borvidék"
       ],
       "6": [
-        "Balaton borrégió",
+        "Mézes fehér",
         "Hegyközségi tanács",
         "Felső-Pannon borrégió",
         "Pannon borrégió",
@@ -589,7 +589,7 @@
         "Somlói borvidék",
         "Móri borvidék",
         "Balatonfüred–Csopaki borvidék",
-        "Mézes fehér"
+        "Balaton borrégió"
       ]
     },
     "hu_var_hegy": {
@@ -1335,9 +1335,9 @@
         "Vietnám",
         "Jemen",
         "Szudán",
+        "Niger",
         "Algéria",
         "Szingapúr",
-        "Niger",
         "Namíbia",
         "Kambodzsa",
         "Seychelle-szigetek",
@@ -4499,117 +4499,6 @@
     }
   ],
   "days": {
-    "48": {
-      "dayNum": 48,
-      "date": "2026-12-18",
-      "dateLabel": "2026. 12. 18.",
-      "dynamicTopicIds": [
-        "wiki_hu_tortenelmi_varmegye",
-        "wiki_oscar_dij",
-        "wiki_vulkan_fold"
-      ],
-      "featuredCategories": [
-        "hu_muemlek",
-        "hu_kiraly_hadvezer",
-        "hu_varos",
-        "hu_film"
-      ],
-      "featuredTheme": "A történelmi Magyarország vármegyéje · Oscar-díjas film vagy rendező · Vulkán vagy híres tűzhányó",
-      "bonusNote": "Napi Wikipédia-témák (2026. 12. 18.): A történelmi Magyarország vármegyéje, Oscar-díjas film vagy rendező, Vulkán vagy híres tűzhányó · Bővített témák: Magyar műemlékek és világörökség, Magyar uralkodók és hadvezérek, Magyar városok, Magyar filmek",
-      "bonusWords": {
-        "hu_muemlek": {
-          "2": [
-            "Hollókő-Ófalu védett falurész",
-            "Pécsi ókeresztény sírkamrák"
-          ],
-          "3": [
-            "Fertő-táj",
-            "Fertő",
-            "Aggteleki Nemzeti Park",
-            "Hortobágyi Nemzeti Park"
-          ],
-          "4": [
-            "Hollókő"
-          ],
-          "5": [
-            "Hortobágy",
-            "Pannonhalma",
-            "Gloriette",
-            "Pannonhalmi Bencés Főapátság"
-          ],
-          "6": [
-            "Tisza-tavi madárrezervátum"
-          ]
-        },
-        "hu_kiraly_hadvezer": {
-          "4": [
-            "Görgei Artúr"
-          ],
-          "5": [
-            "Bethlen Gábor",
-            "Károly Róbert",
-            "Bocskai István",
-            "Szent László",
-            "Könyves Kálmán",
-            "II. Rákóczi Ferenc",
-            "Hunyadi János",
-            "Nagy Lajos"
-          ],
-          "7": [
-            "Szent István",
-            "IV. Béla",
-            "Hunyadi Mátyás"
-          ]
-        },
-        "hu_varos": {
-          "1": [
-            "Hajdúdorog",
-            "Gyula",
-            "Cigánd"
-          ],
-          "2": [
-            "Bátonyterenye",
-            "Battonya"
-          ],
-          "3": [
-            "Ercsi",
-            "Jánoshalma",
-            "Felsőzsolca",
-            "Barcs",
-            "Abony",
-            "Balatonboglár",
-            "Berettyóújfalu",
-            "Balatonföldvár"
-          ],
-          "4": [
-            "Hajdúsámson"
-          ]
-        },
-        "hu_film": {
-          "3": [
-            "Macskafogó"
-          ],
-          "5": [
-            "Kontroll",
-            "Csinibaba",
-            "Üvegtigris",
-            "Mephisto",
-            "Saul fia",
-            "Szindbád",
-            "Moszkva tér",
-            "Kincsem",
-            "Indul a bakterház"
-          ],
-          "6": [
-            "Friss levegő"
-          ],
-          "7": [
-            "A tanú",
-            "Sátántangó"
-          ]
-        }
-      }
-    },
     "49": {
       "dayNum": 49,
       "date": "2026-12-19",
@@ -5172,7 +5061,7 @@
       "dateLabel": "2026. 12. 24.",
       "dynamicTopicIds": [
         "wiki_urmisszio",
-        "wiki_hu_festo",
+        "wiki_hu_tortenelmi_varmegye",
         "wiki_madarfaj"
       ],
       "featuredCategories": [
@@ -5181,8 +5070,8 @@
         "jat_oscar_film",
         "jat_sorozat"
       ],
-      "featuredTheme": "Űrmisszió, űrszonda vagy űrállomás · Magyar festőművész · Madárfaj a világból",
-      "bonusNote": "Napi Wikipédia-témák (2026. 12. 24.): Űrmisszió, űrszonda vagy űrállomás, Magyar festőművész, Madárfaj a világból · Bővített témák: Hangszerek, UNESCO világörökségi helyszínek, Oscar-díjas és klasszikus filmek, Külföldi tévésorozatok",
+      "featuredTheme": "Űrmisszió, űrszonda vagy űrállomás · A történelmi Magyarország vármegyéje · Madárfaj a világból",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 24.): Űrmisszió, űrszonda vagy űrállomás, A történelmi Magyarország vármegyéje, Madárfaj a világból · Bővített témák: Hangszerek, UNESCO világörökségi helyszínek, Oscar-díjas és klasszikus filmek, Külföldi tévésorozatok",
       "bonusWords": {
         "alt_hangszer": {
           "2": [
@@ -5936,8 +5825,8 @@
       "date": "2026-12-31",
       "dateLabel": "2026. 12. 31.",
       "dynamicTopicIds": [
-        "wiki_gorog_mitologia",
-        "wiki_hu_olimpikon"
+        "wiki_oscar_dij",
+        "wiki_gorog_mitologia"
       ],
       "featuredCategories": [
         "hu_bor",
@@ -5945,8 +5834,8 @@
         "hu_szinesz",
         "hu_var_hegy"
       ],
-      "featuredTheme": "Görög vagy skandináv mitológiai alak · Magyar olimpiai bajnok",
-      "bonusNote": "Napi Wikipédia-témák (2026. 12. 31.): Görög vagy skandináv mitológiai alak, Magyar olimpiai bajnok · Bővített témák: Magyar borvidékek, Európai folyók, Magyar színészek, Magyar várak",
+      "featuredTheme": "Oscar-díjas film vagy rendező · Görög vagy skandináv mitológiai alak",
+      "bonusNote": "Napi Wikipédia-témák (2026. 12. 31.): Oscar-díjas film vagy rendező, Görög vagy skandináv mitológiai alak · Bővített témák: Magyar borvidékek, Európai folyók, Magyar színészek, Magyar várak",
       "bonusWords": {
         "hu_bor": {
           "4": [
@@ -5962,13 +5851,13 @@
             "Duna borrégió",
             "Felső-Pannon borrégió",
             "Hegyközségi tanács",
-            "Balaton borrégió",
+            "Mézes fehér",
             "Egri borrégió",
             "Pannon borrégió"
           ],
           "7": [
             "Móri borvidék",
-            "Mézes fehér",
+            "Balaton borrégió",
             "Balatonfüred–Csopaki borvidék"
           ]
         },
@@ -6046,6 +5935,116 @@
             "Margitszigeti érseki vár",
             "Neszmélyi vár",
             "Jakab-hegyi őskori földvár"
+          ]
+        }
+      }
+    },
+    "62": {
+      "dayNum": 62,
+      "date": "2027-01-01",
+      "dateLabel": "2027. 01. 01.",
+      "dynamicTopicIds": [
+        "wiki_eu_folyo",
+        "wiki_koktel_ital",
+        "wiki_asvany_kozet"
+      ],
+      "featuredCategories": [
+        "hu_kiraly_hadvezer",
+        "jat_nemzeti_park",
+        "hu_muemlek",
+        "kviz_urkutatas"
+      ],
+      "featuredTheme": "Európai folyó vagy folyam · Koktél vagy nemzetközi szeszes ital · Ásvány, kőzet vagy drágakő",
+      "bonusNote": "Napi Wikipédia-témák (2027. 01. 01.): Európai folyó vagy folyam, Koktél vagy nemzetközi szeszes ital, Ásvány, kőzet vagy drágakő · Bővített témák: Magyar uralkodók és hadvezérek, Magyar nemzeti parkok és tájegységek, Magyar műemlékek és világörökség, Űrkutatás és űrszondák",
+      "bonusWords": {
+        "hu_kiraly_hadvezer": {
+          "4": [
+            "Görgei Artúr"
+          ],
+          "5": [
+            "Hunyadi János",
+            "Bocskai István",
+            "Bethlen Gábor",
+            "Könyves Kálmán",
+            "Szent László",
+            "Nagy Lajos",
+            "II. Rákóczi Ferenc",
+            "Károly Róbert"
+          ],
+          "7": [
+            "Hunyadi Mátyás",
+            "IV. Béla",
+            "Szent István"
+          ]
+        },
+        "jat_nemzeti_park": {
+          "4": [
+            "Kiskunság",
+            "Matyóföld",
+            "Turjánvidék",
+            "Duna–Tisza közi homokhátság"
+          ],
+          "5": [
+            "Bácska",
+            "Bodrogzug"
+          ],
+          "6": [
+            "Kenyérmező"
+          ],
+          "7": [
+            "Őrségi Nemzeti Park",
+            "Balaton-felvidéki Nemzeti Park",
+            "Duna–Dráva Nemzeti Park",
+            "Hortobágyi Nemzeti Park",
+            "Tiszahát",
+            "Kiskunsági Nemzeti Park",
+            "Bükki Nemzeti Park"
+          ]
+        },
+        "hu_muemlek": {
+          "2": [
+            "Pécsi ókeresztény sírkamrák",
+            "Hollókő-Ófalu védett falurész"
+          ],
+          "3": [
+            "Aggteleki Nemzeti Park",
+            "Fertő",
+            "Fertő-táj",
+            "Hortobágyi Nemzeti Park"
+          ],
+          "4": [
+            "Hollókő"
+          ],
+          "5": [
+            "Gloriette",
+            "Pannonhalmi Bencés Főapátság",
+            "Pannonhalma",
+            "Hortobágy"
+          ],
+          "6": [
+            "Tisza-tavi madárrezervátum"
+          ]
+        },
+        "kviz_urkutatas": {
+          "3": [
+            "Voyager–1"
+          ],
+          "5": [
+            "Voyager–2",
+            "Bracewell-szonda",
+            "Neil Armstrong",
+            "Cassini",
+            "James Webb",
+            "Szputnyik–1",
+            "Jurij Gagarin",
+            "New Horizons",
+            "Hubble",
+            "Apollo–11"
+          ],
+          "6": [
+            "Egységekkel felszerelt űrszonda",
+            "Űrszonda",
+            "Mesterséges bolygó"
           ]
         }
       }
