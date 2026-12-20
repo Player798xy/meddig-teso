@@ -2,8 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "meddig-teso",
   "main": "worker/index.js",
-  "compatibility_date": "2026-12-15",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -24,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "meddig-teso-eu",
-      "database_id": "REPLACE_WITH_EU_D1_ID",
+      "database_id": "50ce4e9a-7fc5-4e83-86b3-a9aed68c6eb6",
       "migrations_dir": "migrations"
     }
   ]

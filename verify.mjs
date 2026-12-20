@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -2036,6 +2037,85 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.equal(aiOkJson.valid, true);
   assert.equal(aiOkJson.canonical, 'Keksz');
   assert.equal(aiOkJson.tier, 2);
+
+  // Budapest timezone parity across CET/CEST midnight & non-Budapest host TZ
+  const tzCases = [
+    { iso: '2026-12-19T22:59:59Z', expectedDay: 49 }, // 23:59:59 CET
+    { iso: '2026-12-19T23:00:00Z', expectedDay: 50 }, // 00:00:00 CET
+    { iso: '2026-12-19T23:30:00Z', expectedDay: 50 }, // 00:30:00 CET
+    { iso: '2027-07-15T21:59:59Z', expectedDay: 257 }, // 23:59:59 CEST
+    { iso: '2027-07-15T22:00:00Z', expectedDay: 258 }  // 00:00:00 CEST
+  ];
+  for (const tc of tzCases) {
+    const dt = new Date(tc.iso);
+    const workerDay = workerMod.getCurrentBudapestDayNum(dt);
+    const engineDay = engine.getDayNumber(dt);
+    assert.equal(workerDay, tc.expectedDay, `Worker Budapest day mismatch at ${tc.iso}`);
+    assert.equal(engineDay, workerDay, `Engine vs Worker Budapest day mismatch at ${tc.iso}`);
+  }
+  assert.equal(engine.getMsUntilNextBudapestMidnight(new Date('2026-12-19T22:59:30Z')), 30000);
+  assert.equal(engine.getMsUntilNextBudapestMidnight(new Date('2026-12-19T23:00:01Z')), 86399000);
+  assert.equal(engine.getMsUntilNextBudapestMidnight(new Date('2026-03-28T23:00:00Z')), 23 * 3600 * 1000); // spring DST day (23h)
+  assert.equal(engine.getMsUntilNextBudapestMidnight(new Date('2026-10-24T22:00:00Z')), 25 * 3600 * 1000); // fall DST day (25h)
+
+  for (const fakeTz of ['America/New_York', 'Asia/Tokyo']) {
+    const childCode = `
+      const fs = require('node:fs');
+      const vm = require('node:vm');
+      const sandbox = { console, Date, Math, Intl, Set, Map, JSON, Object, Array, Number, String, Boolean, RegExp, Error, Promise };
+      sandbox.globalThis = sandbox;
+      sandbox.window = sandbox;
+      vm.runInNewContext(fs.readFileSync(${JSON.stringify(path.join(__dirname, 'engine.js'))}, 'utf8'), sandbox, { filename: 'engine.js' });
+      const e = sandbox.MeddigEngine;
+      const dt = new Date('2026-12-19T23:30:00Z');
+      console.log(JSON.stringify({
+        day: e.getDayNumber(dt),
+        roundtrip: e.getDayNumber(e.getDateFromDayNumber(50)),
+        formatted: e.formatHuDate(e.getDateFromDayNumber(50)),
+        formattedInstant: e.formatHuDate(dt),
+        msLeft: e.getMsUntilNextBudapestMidnight(new Date('2026-12-19T22:59:30Z'))
+      }));
+    `;
+    const out = execFileSync(process.execPath, ['-e', childCode], {
+      env: { ...process.env, TZ: fakeTz },
+      encoding: 'utf8'
+    }).trim();
+    const res = JSON.parse(out);
+    assert.equal(res.day, 50, `TZ=${fakeTz}: getDayNumber at 2026-12-19T23:30:00Z must be 50`);
+    assert.equal(res.roundtrip, 50, `TZ=${fakeTz}: getDayNumber(getDateFromDayNumber(50)) must be 50`);
+    assert.equal(res.formatted, '2026. 12. 20.', `TZ=${fakeTz}: formatHuDate(day 50) mismatch`);
+    assert.equal(res.formattedInstant, '2026. 12. 20.', `TZ=${fakeTz}: formatHuDate(instant) mismatch`);
+    assert.equal(res.msLeft, 30000, `TZ=${fakeTz}: getMsUntilNextBudapestMidnight mismatch`);
+  }
+
+  // Security headers parity between public/_headers and worker/index.js + dist check
+  const headersRaw = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');
+  const rootHeaderBlockMatch = headersRaw.match(/^\/\*[ \t]*\r?\n((?:[ \t]+.+\r?\n?)*)/m);
+  assert.ok(rootHeaderBlockMatch, 'public/_headers must define a /* rule block');
+  const parsedRootHeaders = {};
+  for (const line of rootHeaderBlockMatch[1].split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const colonIdx = trimmed.indexOf(':');
+    assert.ok(colonIdx > 0, `Invalid header line in public/_headers: ${trimmed}`);
+    parsedRootHeaders[trimmed.slice(0, colonIdx).trim()] = trimmed.slice(colonIdx + 1).trim();
+  }
+  const workerHeaderKeys = Object.keys(workerMod.SECURITY_HEADERS).sort();
+  assert.deepEqual(
+    Object.keys(parsedRootHeaders).sort(),
+    workerHeaderKeys,
+    'public/_headers /* security header keys must match worker SECURITY_HEADERS'
+  );
+  for (const k of workerHeaderKeys) {
+    assert.equal(parsedRootHeaders[k], workerMod.SECURITY_HEADERS[k], `Header mismatch for ${k}`);
+  }
+
+  const { buildCloudflareDist } = await import('./scripts/build-cf.mjs');
+  const distInfo = buildCloudflareDist();
+  const distHeadersRaw = fs.readFileSync(path.join(distInfo.distDir, '_headers'), 'utf8');
+  assert.equal(distHeadersRaw, headersRaw, 'dist/_headers must match public/_headers');
+  assert.equal(fs.existsSync(path.join(__dirname, 'netlify.toml')), false, 'netlify.toml must be removed');
+  assert.equal(fs.existsSync(path.join(__dirname, 'vercel.json')), false, 'vercel.json must be removed');
 }
 console.log('   OK: Cloudflare Worker & EU D1 schema assertions passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

@@ -1,4 +1,4 @@
-name: Daily Questions & GitHub Pages Deploy
+name: Daily Questions & Cloudflare Workers Deploy
 
 on:
   push:
@@ -6,22 +6,22 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    # 23:05 UTC = 00:05 CET daily (01:05 CEST)
+    # 23:05 UTC = 00:05 CET (télen) / 01:05 CEST (nyáron)
     - cron: '5 23 * * *'
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: cloudflare-deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
+      # Az alapértelmezett GITHUB_TOKEN-nel pusholt bot-commit nem indítja újra
+      # az `on: push` munkafolyamatot, így nincs végtelen ciklus.
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -29,6 +29,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+
+      - name: Install pinned devDependencies
+        run: npm ci
 
       - name: Generate daily Wikipedia question pools
         run: node scripts/generate-daily.mjs
@@ -51,21 +55,18 @@ jobs:
       - name: Build clean public static assets
         run: node scripts/build-cf.mjs
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Apply remote D1 migrations
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: './dist'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.176.0'
+          command: d1 migrations apply meddig-teso-eu --remote
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.176.0'
+          command: deploy

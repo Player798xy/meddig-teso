@@ -843,25 +843,84 @@
     return String(num).replace('.', ',');
   }
 
-  function formatHuDate(date) {
+  const BUDAPEST_TZ = 'Europe/Budapest';
+
+  function getBudapestDateTimeParts(date) {
     const d = date instanceof Date ? date : new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}. ${m}. ${day}.`;
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: BUDAPEST_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(d);
+      const map = Object.create(null);
+      for (const p of parts) map[p.type] = p.value;
+      const rawHour = Number(map.hour);
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: rawHour === 24 ? 0 : rawHour,
+        minute: Number(map.minute),
+        second: Number(map.second)
+      };
+    } catch (_) {
+      return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        second: d.getUTCSeconds()
+      };
+    }
+  }
+
+  function getBudapestMidnightUtcMs(year, month, day) {
+    const targetUtc = Date.UTC(year, month - 1, day, 0, 0, 0);
+    const offsetAt = (ms) => {
+      const p = getBudapestDateTimeParts(new Date(ms));
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+    };
+    const guess1 = targetUtc - offsetAt(targetUtc);
+    return targetUtc - offsetAt(guess1);
+  }
+
+  function formatHuDate(date) {
+    const p = getBudapestDateTimeParts(date);
+    const m = String(p.month).padStart(2, '0');
+    const day = String(p.day).padStart(2, '0');
+    return `${p.year}. ${m}. ${day}.`;
   }
 
   function getDateFromDayNumber(dayNum) {
-    const ms = EPOCH_UTC + (Math.max(1, dayNum) - 1) * 86400000;
+    const ms = EPOCH_UTC + (Math.max(1, Math.floor(dayNum)) - 1) * 86400000;
     const utc = new Date(ms);
-    return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
+    return new Date(getBudapestMidnightUtcMs(utc.getUTCFullYear(), utc.getUTCMonth() + 1, utc.getUTCDate()));
   }
 
   function getDayNumber(date) {
-    const d = date instanceof Date ? date : new Date();
-    const localMidnightUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    const diff = Math.floor((localMidnightUtc - EPOCH_UTC) / 86400000) + 1;
+    const p = getBudapestDateTimeParts(date);
+    const budapestMidnightUtc = Date.UTC(p.year, p.month - 1, p.day);
+    const diff = Math.floor((budapestMidnightUtc - EPOCH_UTC) / 86400000) + 1;
     return Math.max(1, diff);
+  }
+
+  function getMsUntilNextBudapestMidnight(now) {
+    const d = now instanceof Date ? now : new Date();
+    const p = getBudapestDateTimeParts(d);
+    const nextCal = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
+    const nextMidnightMs = getBudapestMidnightUtcMs(
+      nextCal.getUTCFullYear(),
+      nextCal.getUTCMonth() + 1,
+      nextCal.getUTCDate()
+    );
+    return Math.max(0, nextMidnightMs - d.getTime());
   }
 
   function getCategoriesByGroup() {
@@ -1842,6 +1901,7 @@
     formatHuDate,
     getDateFromDayNumber,
     getDayNumber,
+    getMsUntilNextBudapestMidnight,
     getCategoriesByGroup,
     getDailyPuzzle,
     getPracticePuzzle,

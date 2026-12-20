@@ -17,36 +17,42 @@ Magyar nyelvű napi és gyakorló szókincs- és műveltségi utazós játék Z�
   - `150 km` — Fapados repülő
   - `220 km` — VIP magánjet
 - **Interaktív 3D Magyarország térkép**: 100% offline HTML5 Canvas 3D domborzati térkép, 15 állomással, görgetésmentes nézettel, világos/sötét móddal és hangeffektekkel.
+- **Egységes időzóna**: a napi sorszám, a dátum és a visszaszámláló kliensen és szerveren is `Europe/Budapest` szerint működik.
 - **Adatvédelem és jogi megfelelés**: 0 cookie, 0 tracker, EU-s Cloudflare D1 közösségi ritkaság, EU-s Wikimedia proxy, egy kattintással kikapcsolható offline mód és CC BY-SA 4.0 / CC0 attribúció (részletek: `PRIVACY.md`, `LICENSE`).
 
 ## Helyi futtatás és ellenőrzés
 
-A frontend tiszta HTML/CSS/JS, runtime npm-függőségek nélkül, backend nélkül is 100%-ban működik:
+A frontend tiszta HTML/CSS/JS, **runtime npm-függőségek nélkül** (a `package.json` csak a CI és a helyi dry-run számára rögzíti a `wrangler` fejlesztői eszközt). Helyi fejlesztéskor `/api/*` végpontok nélkül is 100%-ban működik: a kliens automatikusan helyi/közvetlen módra vált.
 
 ```bash
+npm ci
 node scripts/generate-daily.mjs
 node verify.mjs
 node build-single.mjs
 node scripts/build-cf.mjs
+npx wrangler deploy --dry-run
 python3 -m http.server 8000
 ```
 
-## Közzététel Cloudflare Workersre (EU D1)
+## Közzététel Cloudflare Workersre (Free csomag + EU D1)
+
+A játék egyetlen hoszton fut: **Cloudflare Workers + Static Assets + EU-jurisdikciójú D1 adatbázis**, a Workers Free csomag keretein belül.
 
 1. Hozd létre az EU-jurisdikciójú D1 adatbázist:
    ```bash
    npx wrangler d1 create meddig-teso-eu --jurisdiction=eu
    ```
-2. Másold be a kapott `database_id` értéket a `wrangler.jsonc` fájlba.
-3. Futtasd a séma-migrációt:
+2. Másold be a kapott `database_id` értéket a `wrangler.jsonc` fájlba a `REPLACE_WITH_EU_D1_ID` helyőrző helyére (a `database_id` nem titok).
+3. Futtasd a séma-migrációt és az első telepítést kézzel (vagy a GitHub Actions munkafolyamattal):
    ```bash
    npx wrangler d1 migrations apply meddig-teso-eu --remote
-   ```
-4. Készítsd el a tiszta publikus `./dist` csomagot és telepítsd a Workert:
-   ```bash
    node scripts/build-cf.mjs
    npx wrangler deploy
    ```
+4. **Automatikus CI/CD (`.github/workflows/daily-and-deploy.yml`)**:
+   - A munkafolyamat napi cronnál (`23:05 UTC`), `main` pushnál és kézi `workflow_dispatch`-re is lefut.
+   - Sorrend: `generate-daily.mjs` -> `verify.mjs` -> `daily-questions.json` commit -> `build-cf.mjs` -> `d1 migrations apply meddig-teso-eu --remote` -> `wrangler deploy`.
+   - Állítsd be a következő két GitHub Actions secretet a repository beállításaiban (*Settings -> Secrets and variables -> Actions*):
+     - `CLOUDFLARE_API_TOKEN`
+     - `CLOUDFLARE_ACCOUNT_ID`
 5. *(Opcionális)* Szemantikus AI-válaszellenőrzés (`/api/validate`, Edge Cache-sel) engedélyezéséhez add hozzá a `wrangler.jsonc`-hez az `"ai": { "binding": "AI" }` blokkot. Enélkül is 100%-ban működik a helyi szótár + Wikipédia + Wikidata validáció.
-
-Statikus előnézetként GitHub Pages (`.github/workflows/daily-and-deploy.yml`), Netlify (`netlify.toml`) és Vercel (`vercel.json`) alatt is futtatható — a `/api/*` végpontok hiányakor a kliens automatikusan helyi/közvetlen módra vált.
