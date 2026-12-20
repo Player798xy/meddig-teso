@@ -1290,7 +1290,12 @@
   const lookupCache = new Map();
   let wikiProxyAvailable = null; // null = auto, true = use /api/wiki-proxy, false = direct
   let rarityApiAvailable = null; // null = auto, true = available, false = unavailable
+  let lastRarityError = null;
   let aiValidateAvailable = null; // null = auto, true = use /api/validate, false = unavailable
+
+  function getLastRarityError() {
+    return lastRarityError;
+  }
 
   function clearCache() {
     lookupCache.clear();
@@ -1299,6 +1304,7 @@
   function resetApiAvailability() {
     wikiProxyAvailable = null;
     rarityApiAvailable = null;
+    lastRarityError = null;
     aiValidateAvailable = null;
   }
 
@@ -2236,6 +2242,9 @@
       rarityApiAvailable === false ||
       typeof fetch !== 'function'
     ) {
+      if (!lastRarityError) {
+        lastRarityError = { status: 0, reason: rarityApiAvailable === false ? 'unavailable' : 'offline' };
+      }
       return null;
     }
     try {
@@ -2249,21 +2258,33 @@
       const isJson = ct.toLowerCase().includes('json');
       if (resp && resp.ok && isJson) {
         rarityApiAvailable = true;
+        lastRarityError = null;
         const data = await resp.json();
         return data && data.ok && data.categories ? data : null;
       }
+      if (resp && (resp.status === 429 || resp.status === 503)) {
+        lastRarityError = { status: resp.status, reason: 'quota' };
+        return null;
+      }
+      if (resp && resp.status >= 500) {
+        lastRarityError = { status: resp.status, reason: 'server' };
+        return null;
+      }
       if (
         !resp ||
+        resp.status === 404 ||
         resp.status === 405 ||
         resp.status === 501 ||
-        resp.status === 503 ||
         !isJson
       ) {
         rarityApiAvailable = false;
+        lastRarityError = { status: resp ? resp.status : 0, reason: 'unavailable' };
+        return null;
       }
+      lastRarityError = { status: resp.status, reason: 'unavailable' };
       return null;
     } catch (_) {
-      rarityApiAvailable = false;
+      lastRarityError = { status: 0, reason: 'offline' };
       return null;
     }
   }
@@ -2377,6 +2398,7 @@
     lookupAnswer,
     clearCache,
     resetApiAvailability,
+    getLastRarityError,
     submitCommunityRarity,
     fetchDailyRaritySnapshot,
     submitDailyRarityBatch,

@@ -83,3 +83,7 @@ A játék egyetlen hoszton fut: **Cloudflare Workers + Static Assets + EU-jurisd
      ```
    - *(Opcionális)* A `migrations/0002_optimize_rarity.sql` eldobja a felesleges indexet, a `daily_answers` táblát `WITHOUT ROWID`-ra alakítja (a meglévő sorok megőrzésével), és létrehozza a `pending_answers` táblát.
    - *(Opcionális)* Szemantikus AI-válaszellenőrzés (`/api/validate`, Edge Cache-sel) engedélyezéséhez add hozzá a `wrangler.jsonc`-hez az `"ai": { "binding": "AI" }` blokkot. Enélkül is 100%-ban működik a helyi szótár + Wikipédia + Wikidata validáció.
+6. **Letisztult felület, gyors betöltés és keret-fallback (5. fázis)**:
+   - A felső sáv asztali nézetben 5 gombra egyszerűsödött (*Archívum*, *Statisztika*, *Szabályok*, *Hang*, *Beállítások*). A *Saját szótáram*, a *Sötét mód*, az *Élő Wikipédia kapcsoló* és az *Adatvédelem / Impresszum* egy egységes *Beállítások* ablakban érhető el.
+   - A `scripts/build-cf.mjs` `esbuild`-del 3 minifikált, tartalom-hash-elt csomagot készít a `dist/assets/` alá: `styles.<hash>.css`, `app.<hash>.js` és a csak igény szerint betöltődő `practice-data.<hash>.js` (a 9 `data-*.js` fájl csak gyakorló módban vagy offline fallbacknél töltődik le, így a napi hivatalos játék indulásakor jóval kisebb a kezdeti letöltés). A gyökér `index.html` és a `build-single.mjs` változatlanul működik build lépés nélkül.
+   - Ha a közösségi statisztika túlterhelt (`429`/`503`) vagy nem érhető el, a játék nem akad el: világos magyar jelzéssel becsült ritkaságra vált vissza, és helyben elmenti az eredményt.

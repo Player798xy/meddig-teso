@@ -50,6 +50,7 @@
   const btnWikiToggle = document.getElementById('btn-wiki-toggle');
   const btnMute = document.getElementById('btn-mute');
   const btnTheme = document.getElementById('btn-theme');
+  const btnSettings = document.getElementById('btn-settings');
   const btnMobileMute = document.getElementById('btn-mobile-mute');
   const btnMobileSettings = document.getElementById('btn-mobile-settings');
   const mobileBottomNav = document.getElementById('mobile-bottom-nav');
@@ -97,6 +98,8 @@
   let turnstileHostEl = null;
   const finalCheckAttempted = new Set();
   let yesterdayFinalNotice = null;
+  let practiceDataPromise = null;
+  let externalDailyFetched = false;
 
   function ensureTurnstileHost() {
     if (turnstileHostEl && turnstileHostEl.parentNode) return turnstileHostEl;
@@ -981,7 +984,7 @@
     roundState = null;
 
     const todayDay = MeddigEngine.getDayNumber();
-    const todayPuzzle = MeddigEngine.getDailyPuzzle(todayDay);
+    const todayDateLabel = MeddigEngine.formatHuDate(MeddigEngine.getDateFromDayNumber(todayDay));
     const todayResult = MeddigEngine.getDailyResult(todayDay);
     const stats = MeddigEngine.getStats();
     const todayKm = todayResult ? todayResult.totalKm : 0;
@@ -991,7 +994,7 @@
       : 'logo';
     const catCount = (window.MEDDIG_CATEGORIES || []).length || 168;
 
-    const dateHtml = escapeHtml(todayPuzzle.dateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
+    const dateHtml = escapeHtml(todayDateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
       modePill.innerHTML = 'Nap #' + todayDay + ' · ' + dateHtml;
     }
@@ -1104,23 +1107,12 @@
       MeddigAudio.unlock();
       const btnDaily = document.getElementById('btn-start-daily');
       const freshDay = MeddigEngine.getDayNumber();
-      let freshPuzzle = typeof MeddigEngine.getOfficialDailyPuzzle === 'function'
-        ? MeddigEngine.getOfficialDailyPuzzle(freshDay)
-        : null;
-      if (!freshPuzzle && typeof MeddigEngine.loadOfficialDailyPuzzle === 'function') {
-        if (btnDaily) btnDaily.disabled = true;
-        try {
-          if (todayOfficialLoadPromise && todayOfficialLoadDay === freshDay) {
-            freshPuzzle = await todayOfficialLoadPromise;
-          } else {
-            freshPuzzle = await MeddigEngine.loadOfficialDailyPuzzle(freshDay);
-          }
-        } finally {
-          if (btnDaily) btnDaily.disabled = false;
-        }
-      }
-      if (!freshPuzzle) {
-        freshPuzzle = MeddigEngine.getDailyPuzzle(freshDay);
+      if (btnDaily) btnDaily.disabled = true;
+      let freshPuzzle = null;
+      try {
+        freshPuzzle = await loadDailyPuzzleSafe(freshDay);
+      } finally {
+        if (btnDaily) btnDaily.disabled = false;
       }
       const freshResult = MeddigEngine.getDailyResult(freshDay);
       if (freshResult) {
@@ -1131,8 +1123,16 @@
       }
     });
 
-    document.getElementById('btn-start-practice').addEventListener('click', () => {
+    document.getElementById('btn-start-practice').addEventListener('click', async () => {
       MeddigAudio.unlock();
+      const btnPractice = document.getElementById('btn-start-practice');
+      if (btnPractice) btnPractice.disabled = true;
+      try {
+        await ensurePracticeDataLoaded();
+        fetchExternalDailyData();
+      } finally {
+        if (btnPractice) btnPractice.disabled = false;
+      }
       startGame('practice', MeddigEngine.getPracticePuzzle(practiceDiff));
     });
 
@@ -1159,14 +1159,7 @@
         MeddigAudio.playUiClick();
         const saved = MeddigEngine.getDailyResult(yDay);
         if (!saved) return;
-        let puzzle = null;
-        try {
-          puzzle = typeof MeddigEngine.loadOfficialDailyPuzzle === 'function'
-            ? await MeddigEngine.loadOfficialDailyPuzzle(yDay)
-            : MeddigEngine.getDailyPuzzle(yDay);
-        } catch (_) {
-          puzzle = MeddigEngine.getDailyPuzzle(yDay);
-        }
+        const puzzle = await loadDailyPuzzleSafe(yDay);
         openSummaryFromSaved('archive', puzzle, saved);
       });
     }
@@ -1196,6 +1189,8 @@
       recordedInSession: false,
       raritySnapshot: null,
       raritySnapshotPromise: null,
+      communityStatus: 'none',
+      communityReason: null,
       turnstile: null,
       batchSubmit: null
     };
@@ -1210,14 +1205,31 @@
       typeof MeddigWiki.fetchDailyRaritySnapshot === 'function'
     ) {
       const activeGame = gameState;
+      activeGame.communityStatus = 'loading';
       activeGame.raritySnapshotPromise = MeddigWiki.fetchDailyRaritySnapshot(puzzle.dayNum, 1500)
         .then((snap) => {
-          if (gameState === activeGame && snap && snap.ok && snap.categories) {
-            activeGame.raritySnapshot = snap;
+          if (gameState === activeGame) {
+            if (snap && snap.ok && snap.categories) {
+              activeGame.raritySnapshot = snap;
+              activeGame.communityStatus = 'live';
+              activeGame.communityReason = null;
+            } else {
+              activeGame.communityStatus = 'unavailable';
+              const errInfo = typeof MeddigWiki.getLastRarityError === 'function'
+                ? MeddigWiki.getLastRarityError()
+                : null;
+              activeGame.communityReason = (errInfo && errInfo.reason) || 'offline';
+            }
           }
           return snap;
         })
-        .catch(() => null);
+        .catch(() => {
+          if (gameState === activeGame) {
+            activeGame.communityStatus = 'unavailable';
+            activeGame.communityReason = 'offline';
+          }
+          return null;
+        });
     }
     renderPlayRound();
   }
@@ -1984,6 +1996,21 @@
     return map;
   }
 
+  function buildCommunityFallbackBannerHtml(gs) {
+    if (!gs || !isLiveOfficialDailyGame(gs) || gs.communityStatus !== 'unavailable') {
+      return '';
+    }
+    const isQuota = gs.communityReason === 'quota';
+    const text = isQuota
+      ? 'Nagy forgalom miatt a közösségi statisztika most szünetel — becsült ritkasággal játszol, az eredményed helyben elmentve.'
+      : 'A közösségi statisztika átmenetileg nem elérhető — becsült ritkasággal számolunk, a játék zavartalanul folytatható.';
+    return (
+      '<p class="community-fallback-notice' + (isQuota ? ' is-quota' : '') + '" role="status">' +
+        MeddigIcons.icon('warning') + ' <span>' + escapeHtml(text) + '</span>' +
+      '</p>'
+    );
+  }
+
   function buildRevealDistributionHtml(round, puzzle, snapshot) {
     if (!round || !snapshot || !snapshot.categories) return '';
     const catSnap = Object.prototype.hasOwnProperty.call(snapshot.categories, round.catId)
@@ -2270,6 +2297,7 @@
             '<div class="reveal-note-col">' + detailRightHtml + '</div>' +
           '</div>' +
           buildRevealDistributionHtml(round, gameState.puzzle, gameState.raritySnapshot) +
+          buildCommunityFallbackBannerHtml(gameState) +
 
           '<div class="reveal-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
@@ -2488,11 +2516,23 @@
             targetGs.turnstile.token = null;
             targetGs.turnstile.obtainedAt = 0;
           }
+          const isOverloaded = res.status === 429 || res.status === 503;
           bs.retry = runAttempt;
-          updateState('retry', 'Átmeneti hiba a közösségi beküldéskor.');
+          updateState(
+            'retry',
+            isOverloaded
+              ? 'A közösségi szerver jelenleg túlterhelt — megpróbálhatod újra.'
+              : 'Átmeneti hiba a közösségi beküldéskor.'
+          );
         } else {
           removeTurnstileWidget();
-          updateState('error', 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).');
+          const isOverloaded = Boolean(res && (res.status === 429 || res.status === 503));
+          updateState(
+            'error',
+            isOverloaded
+              ? 'A közösségi szerver jelenleg túlterhelt — a helyi eredményed biztonságban el van mentve.'
+              : 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).'
+          );
         }
       } catch (_) {
         if (bs.attempts < bs.maxAttempts) {
@@ -2750,6 +2790,9 @@
               : '')) +
           '<div id="turnstile-batch-mount" class="turnstile-batch-mount"></div>' +
           '<p id="batch-submit-status" class="batch-submit-status" role="status" aria-live="polite" hidden></p>' +
+          (isLiveToday && puzzle.isOfficial === true && gameState && gameState.communityStatus === 'unavailable'
+            ? buildCommunityFallbackBannerHtml(gameState)
+            : '') +
           (isUnofficialSummary
             ? '<p class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Nem hivatalos, helyben számolt napi rejtvény — közösségi ritkasági adat nem került beküldésre.</span></p>'
             : '') +
@@ -2861,7 +2904,15 @@
       });
     }
 
-    document.getElementById('btn-play-practice').addEventListener('click', () => {
+    document.getElementById('btn-play-practice').addEventListener('click', async () => {
+      const btnPractice = document.getElementById('btn-play-practice');
+      if (btnPractice) btnPractice.disabled = true;
+      try {
+        await ensurePracticeDataLoaded();
+        fetchExternalDailyData();
+      } finally {
+        if (btnPractice) btnPractice.disabled = false;
+      }
       startGame('practice', MeddigEngine.getPracticePuzzle(practiceDiff));
     });
 
@@ -3067,6 +3118,9 @@
       ? MeddigWiki.isEnabled()
       : false;
 
+    const dictWordCount = MeddigEngine.getTotalCustomWordCount();
+    const dictBtnLabel = dictWordCount > 0 ? ('Saját szótáram (' + dictWordCount + ')') : 'Saját szótáram';
+
     const html =
       '<div class="settings-list">' +
         '<div class="settings-row">' +
@@ -3100,6 +3154,7 @@
           '</button>' +
         '</div>' +
       '</div>' +
+      '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-custom-dict">' + MeddigIcons.icon('wiki') + ' ' + escapeHtml(dictBtnLabel) + '</button>' +
       '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>' +
       '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-legal">' + MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum</button>';
 
@@ -3162,6 +3217,11 @@
         wikiSwitch.setAttribute('aria-checked', enabled ? 'true' : 'false');
         showToast(enabled ? 'Wikipédia API bekapcsolva' : 'Wikipédia API kikapcsolva (offline mód)');
       });
+    }
+
+    const dictBtn = document.getElementById('setting-open-custom-dict');
+    if (dictBtn) {
+      dictBtn.addEventListener('click', openCustomDictModal);
     }
 
     const rulesBtn = document.getElementById('setting-open-rules');
@@ -3419,9 +3479,7 @@
         const d = Number(btn.getAttribute('data-day'));
         let puzzle = null;
         try {
-          puzzle = typeof MeddigEngine.loadOfficialDailyPuzzle === 'function'
-            ? await MeddigEngine.loadOfficialDailyPuzzle(d)
-            : MeddigEngine.getDailyPuzzle(d);
+          puzzle = await loadDailyPuzzleSafe(d);
         } finally {
           btn.disabled = false;
         }
@@ -3552,6 +3610,15 @@
   function openCustomDictModal() {
     openModal('Saját szótáram', '', 'dict');
     renderCustomDictModalBody();
+    const hasCustomEntries = Object.keys(MeddigEngine.getCustomDict()).length > 0;
+    const hasCategories = Array.isArray(window.MEDDIG_CATEGORIES) && window.MEDDIG_CATEGORIES.length > 0;
+    if (hasCustomEntries && !hasCategories) {
+      ensurePracticeDataLoaded().then((ok) => {
+        if (ok && modalBackdrop.classList.contains('is-open') && modalTitle.textContent === 'Saját szótáram') {
+          renderCustomDictModalBody();
+        }
+      });
+    }
   }
 
   function openRulesModal() {
@@ -3623,22 +3690,78 @@
     return false;
   }
 
+  function ensurePracticeDataLoaded() {
+    if (Array.isArray(window.MEDDIG_CATEGORIES) && window.MEDDIG_CATEGORIES.length > 0) {
+      return Promise.resolve(true);
+    }
+    if (practiceDataPromise) return practiceDataPromise;
+    const meta = typeof document !== 'undefined' && document.querySelector
+      ? document.querySelector('meta[name="meddig-practice-bundle"]')
+      : null;
+    const src = meta ? String(meta.getAttribute('content') || '').trim() : '';
+    if (!src) {
+      return Promise.resolve(false);
+    }
+    practiceDataPromise = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = () => {
+        resolve(Array.isArray(window.MEDDIG_CATEGORIES) && window.MEDDIG_CATEGORIES.length > 0);
+      };
+      script.onerror = () => {
+        practiceDataPromise = null;
+        if (script.parentNode) script.parentNode.removeChild(script);
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return practiceDataPromise;
+  }
+
+  async function loadDailyPuzzleSafe(dayNum) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || MeddigEngine.getDayNumber()));
+    const cachedOfficial = typeof MeddigEngine.getOfficialDailyPuzzle === 'function'
+      ? MeddigEngine.getOfficialDailyPuzzle(d)
+      : null;
+    if (cachedOfficial && cachedOfficial.isOfficial === true) {
+      return cachedOfficial;
+    }
+    let puzzle = null;
+    if (typeof MeddigEngine.loadOfficialDailyPuzzle === 'function') {
+      if (todayOfficialLoadPromise && todayOfficialLoadDay === d) {
+        puzzle = await todayOfficialLoadPromise;
+      } else {
+        puzzle = await MeddigEngine.loadOfficialDailyPuzzle(d, { noLocalFallback: true });
+      }
+    }
+    if (puzzle && puzzle.isOfficial === true) {
+      return puzzle;
+    }
+    await ensurePracticeDataLoaded();
+    fetchExternalDailyData();
+    return MeddigEngine.getDailyPuzzle(d);
+  }
+
   function prefetchTodayOfficialPuzzle() {
     if (typeof MeddigEngine.loadOfficialDailyPuzzle !== 'function') return;
     const day = MeddigEngine.getDayNumber();
     todayOfficialLoadDay = day;
-    todayOfficialLoadPromise = MeddigEngine.loadOfficialDailyPuzzle(day).catch(() => MeddigEngine.getDailyPuzzle(day));
+    todayOfficialLoadPromise = MeddigEngine.loadOfficialDailyPuzzle(day, { noLocalFallback: true }).catch(() => null);
   }
 
   function fetchExternalDailyData() {
+    if (externalDailyFetched) return;
     if (
       window.MEDDIG_BUNDLED_DAILY &&
       typeof window.MEDDIG_BUNDLED_DAILY === 'object'
     ) {
+      externalDailyFetched = true;
       return;
     }
     if (typeof fetch !== 'function') return;
     if (window.location && window.location.protocol === 'file:') return;
+    externalDailyFetched = true;
     let timer = null;
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -3685,10 +3808,15 @@
 
     btnArchive.addEventListener('click', openArchiveModal);
     btnStats.addEventListener('click', openStatsModal);
-    btnCustomDict.addEventListener('click', openCustomDictModal);
+    if (btnCustomDict) {
+      btnCustomDict.addEventListener('click', openCustomDictModal);
+    }
     btnRules.addEventListener('click', openRulesModal);
     if (btnLegal) {
       btnLegal.addEventListener('click', openLegalModal);
+    }
+    if (btnSettings) {
+      btnSettings.addEventListener('click', openSettingsModal);
     }
 
     if (btnWikiToggle) {
@@ -3750,13 +3878,15 @@
     bindModalSwipeDismiss();
     initMobileViewportSync();
 
-    btnTheme.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      manualTheme = true;
-      MeddigEngine.SafeStorage.setItem(MeddigEngine.KEYS.THEME, next);
-      applyTheme(next);
-    });
+    if (btnTheme) {
+      btnTheme.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        manualTheme = true;
+        MeddigEngine.SafeStorage.setItem(MeddigEngine.KEYS.THEME, next);
+        applyTheme(next);
+      });
+    }
 
     btnModalClose.addEventListener('click', closeModal);
     modalBackdrop.addEventListener('click', (e) => {
@@ -3772,7 +3902,6 @@
     checkYesterdayFinalizedOnStartup();
     renderHome();
     prefetchTodayOfficialPuzzle();
-    fetchExternalDailyData();
   }
 
   if (document.readyState === 'loading') {

@@ -2515,13 +2515,33 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.ok(/\/assets\/\*[\s\S]*?Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/.test(headersRaw), 'public/_headers must mark /assets/* immutable');
   assert.ok(/\/index\.html[\s\S]*?Cache-Control:\s*no-cache/.test(headersRaw), 'public/_headers must mark /index.html no-cache');
   assert.ok(/https:\/\/challenges\.cloudflare\.com/.test(workerMod.SECURITY_HEADERS['Content-Security-Policy']), 'CSP must allow Turnstile origin');
-  assert.ok(distInfo.assetMap && Object.keys(distInfo.assetMap).length >= 18, 'buildCloudflareDist must hash all .js/.css files');
+  assert.ok(distInfo.assetMap && Object.keys(distInfo.assetMap).length === 3, 'buildCloudflareDist must emit 3 minified hashed bundles (styles, app, practice-data)');
   const distIndexHtml = fs.readFileSync(path.join(distInfo.distDir, 'index.html'), 'utf8');
   for (const [origFile, hashedPath] of Object.entries(distInfo.assetMap)) {
     assert.ok(/^assets\/.+\.[0-9a-f]{8}\.(?:js|css)$/.test(hashedPath), `Bad hashed path for ${origFile}: ${hashedPath}`);
     assert.ok(fs.existsSync(path.join(distInfo.distDir, hashedPath)), `Missing hashed asset on disk: ${hashedPath}`);
-    assert.ok(distIndexHtml.includes(hashedPath), `dist/index.html must reference ${hashedPath}`);
   }
+  assert.ok(distIndexHtml.includes(distInfo.assetMap['styles.css']), 'dist/index.html must reference minified styles bundle');
+  const distScriptTags = distIndexHtml.match(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script\s*>/gi) || [];
+  assert.equal(distScriptTags.length, 1, `dist/index.html must have exactly 1 initial <script src>, got ${distScriptTags.length}`);
+  assert.ok(distScriptTags[0].includes(distInfo.assetMap['app.js']), 'dist/index.html single script must reference hashed app bundle');
+  assert.equal(/data-[a-z0-9-]+\.js/i.test(distIndexHtml), false, 'dist/index.html must not eagerly load data-*.js');
+  assert.ok(
+    distIndexHtml.includes(`<meta name="meddig-practice-bundle" content="${distInfo.assetMap['practice-data.js']}">`),
+    'dist/index.html must expose lazy practice-data bundle via meta tag'
+  );
+  const minAppCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['app.js']), 'utf8');
+  new vm.Script(minAppCode, { filename: distInfo.assetMap['app.js'] });
+  const minPracticeCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['practice-data.js']), 'utf8');
+  const practiceBox = { window: null, globalThis: null };
+  practiceBox.window = practiceBox;
+  practiceBox.globalThis = practiceBox;
+  vm.createContext(practiceBox);
+  vm.runInContext(minPracticeCode, practiceBox, { filename: distInfo.assetMap['practice-data.js'] });
+  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 168, 'Minified practice-data bundle must populate all 168 categories');
+  assert.ok(distInfo.bundleStats.css.minBytes < distInfo.bundleStats.css.rawBytes, 'CSS bundle must be smaller after minification');
+  assert.ok(distInfo.bundleStats.coreJs.minBytes < distInfo.bundleStats.coreJs.rawBytes, 'Core JS bundle must be smaller after minification');
+  assert.ok(distInfo.bundleStats.practiceDataJs.minBytes < distInfo.bundleStats.practiceDataJs.rawBytes, 'Practice data JS bundle must be smaller after minification');
   assert.equal(fs.existsSync(path.join(__dirname, 'netlify.toml')), false, 'netlify.toml must be removed');
   assert.equal(fs.existsSync(path.join(__dirname, 'vercel.json')), false, 'vercel.json must be removed');
 }
@@ -3252,4 +3272,73 @@ console.log('14. Running Phase 4 checks (priors, percentiles, HMAC, cron finaliz
   assert.ok(appJsP4.includes('HMAC-SHA-256'), 'app.js legal modal must disclose salted HMAC rate limit handling');
 }
 console.log('   OK: Phase 4 checks passed.');
+
+// ---------------------------------------------------------------------------
+// 15. Phase 5 Checks (Minimalist Topbar, Lazy Practice Bundle, Quota Fallback)
+// ---------------------------------------------------------------------------
+console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFallback, quota fallback)...');
+{
+  // 15a. Desktop topbar reduced to <= 5 buttons with Settings menu consolidating tools
+  const topbarMatch = indexHtml.match(/<nav\s+class="topbar-actions"[\s\S]*?<\/nav>/i);
+  assert.ok(topbarMatch, 'index.html must contain desktop .topbar-actions nav');
+  const topbarHtml = topbarMatch[0];
+  const topbarButtons = topbarHtml.match(/<button\b/gi) || [];
+  assert.equal(topbarButtons.length, 5, `Desktop .topbar-actions must have 5 buttons, got ${topbarButtons.length}`);
+  assert.ok(topbarHtml.includes('id="btn-settings"'), 'Desktop topbar must include #btn-settings');
+  for (const removedId of ['btn-wiki-toggle', 'btn-legal', 'btn-custom-dict', 'btn-theme']) {
+    assert.equal(topbarHtml.includes(`id="${removedId}"`), false, `Desktop topbar must not include #${removedId}`);
+  }
+
+  const appJsP5 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(appJsP5.includes('id="setting-open-custom-dict"'), 'Settings modal must include Saját szótáram entry');
+  assert.ok(appJsP5.includes('function ensurePracticeDataLoaded('), 'app.js must implement ensurePracticeDataLoaded');
+  assert.ok(appJsP5.includes('async function loadDailyPuzzleSafe('), 'app.js must implement loadDailyPuzzleSafe');
+  assert.ok(appJsP5.includes('function buildCommunityFallbackBannerHtml('), 'app.js must implement buildCommunityFallbackBannerHtml');
+  assert.ok(appJsP5.includes('Nagy forgalom miatt a közösségi statisztika most szünetel'), 'app.js must explain quota fallback in Hungarian');
+
+  const renderHomeMatch = appJsP5.match(/function renderHome\(\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(renderHomeMatch, 'app.js must define renderHome()');
+  assert.equal(renderHomeMatch[0].includes('getDailyPuzzle('), false, 'renderHome() must not call getDailyPuzzle() eagerly');
+
+  // 15b. engine.loadOfficialDailyPuzzle({ noLocalFallback: true }) returns null on failure
+  const emptyCatSandbox = createSandbox({
+    location: { protocol: 'https:', host: 'meddig-teso.workers.dev' },
+    fetch: async () => new Response('Not found', { status: 404 })
+  });
+  emptyCatSandbox.MEDDIG_CATEGORIES = [];
+  const noFallbackPuzzle = await emptyCatSandbox.MeddigEngine.loadOfficialDailyPuzzle(999, { noLocalFallback: true });
+  assert.equal(noFallbackPuzzle, null, 'loadOfficialDailyPuzzle with noLocalFallback must return null on 404');
+  const dateLabelNoCats = emptyCatSandbox.MeddigEngine.formatHuDate(emptyCatSandbox.MeddigEngine.getDateFromDayNumber(50));
+  assert.ok(typeof dateLabelNoCats === 'string' && dateLabelNoCats.length >= 8, 'formatHuDate/getDateFromDayNumber must work without MEDDIG_CATEGORIES');
+
+  // 15c. wiki.getLastRarityError() reports 429 quota without permanently disabling API
+  let snapCall = 0;
+  const quotaSandbox = createSandbox({
+    location: { protocol: 'https:', host: 'meddig-teso.workers.dev' },
+    fetch: async () => {
+      snapCall += 1;
+      if (snapCall === 1) {
+        return new Response(JSON.stringify({ ok: false, error: 'rate_limited' }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return new Response(JSON.stringify({ ok: true, dayNum: 50, categories: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+  });
+  const q1 = await quotaSandbox.MeddigWiki.fetchDailyRaritySnapshot(50, 1000);
+  assert.equal(q1, null, '429 snapshot response must return null');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(quotaSandbox.MeddigWiki.getLastRarityError())),
+    { status: 429, reason: 'quota' },
+    '429 snapshot must record quota error reason'
+  );
+  const q2 = await quotaSandbox.MeddigWiki.fetchDailyRaritySnapshot(50, 1000);
+  assert.ok(q2 && q2.ok === true, '429 must not permanently disable rarityApiAvailable');
+  assert.equal(quotaSandbox.MeddigWiki.getLastRarityError(), null, 'Successful snapshot must clear lastRarityError');
+}
+console.log('   OK: Phase 5 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

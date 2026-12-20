@@ -986,12 +986,15 @@
     const cached = officialDailyPuzzles.get(d);
     if (cached) return cached;
 
+    const noLocalFallback = Boolean(options && options.noLocalFallback === true);
+    const fallbackResult = () => (noLocalFallback ? null : getDailyPuzzle(d));
+
     if (
       root.MEDDIG_SINGLE_BUNDLE === true ||
       typeof fetch !== 'function' ||
       (root.location && root.location.protocol === 'file:')
     ) {
-      return getDailyPuzzle(d);
+      return fallbackResult();
     }
 
     const timeoutMs = (options && Number(options.timeoutMs)) || 3000;
@@ -1005,15 +1008,15 @@
       }
       const res = await fetch('./days/' + d + '.json', controller ? { signal: controller.signal } : undefined);
       if (!res || !res.ok) {
-        return getDailyPuzzle(d);
+        return fallbackResult();
       }
       const json = await res.json();
       if (!isValidOfficialDayData(json, d)) {
-        return getDailyPuzzle(d);
+        return fallbackResult();
       }
-      return registerOfficialDailyPuzzle(json) || getDailyPuzzle(d);
+      return registerOfficialDailyPuzzle(json) || fallbackResult();
     } catch (_) {
-      return getDailyPuzzle(d);
+      return fallbackResult();
     } finally {
       if (timer) clearTimeout(timer);
     }
