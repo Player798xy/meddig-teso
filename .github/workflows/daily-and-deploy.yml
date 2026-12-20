@@ -24,6 +24,8 @@ jobs:
       # az `on: push` munkafolyamatot, így nincs végtelen ciklus.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -34,22 +36,26 @@ jobs:
       - name: Install pinned devDependencies
         run: npm ci
 
+      - name: Enforce immutability of committed days/*.json
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: node scripts/generate-days.mjs --check-immutability --base "${{ github.event.before }}" --head HEAD
+
       - name: Generate daily Wikipedia question pools
         run: node scripts/generate-daily.mjs
 
       - name: Verify data, engine, and Wikipedia coverage
         run: node verify.mjs
 
-      - name: Commit and push updated daily-questions.json
+      - name: Commit and push updated daily data
         run: |
-          if [ -n "$(git status --porcelain -- daily-questions.json)" ]; then
+          if [ -n "$(git status --porcelain -- daily-questions.json days)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add daily-questions.json
-            git commit -m "chore(daily): napi Wikipedia kérdéscsomag frissítése"
+            git add daily-questions.json days
+            git commit -m "chore(daily): napi Wikipedia kérdéscsomag és változtathatatlan napi fájlok"
             git push
           else
-            echo "daily-questions.json változatlan."
+            echo "daily-questions.json és days/ változatlan."
           fi
 
       - name: Build clean public static assets

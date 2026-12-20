@@ -7,12 +7,24 @@
 
   // Opcionális, statikus támogatói link (csak sima <a> hivatkozás, külső script/iframe nélkül)
   const DONATION_URL = '';
+  // Nyilvános Cloudflare Turnstile Site Key (a titkos kulcs kizárólag Worker secretként létezik!)
+  const TURNSTILE_SITE_KEY = (
+    typeof window !== 'undefined' &&
+    typeof window.MEDDIG_TURNSTILE_SITE_KEY === 'string' &&
+    window.MEDDIG_TURNSTILE_SITE_KEY.trim()
+  )
+    ? window.MEDDIG_TURNSTILE_SITE_KEY.trim()
+    : '0x4AAAAAAG5bWMHpeW2g8rqA';
+  const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  const TURNSTILE_ACTION = 'daily_submit';
+  const TURNSTILE_TOKEN_TTL_MS = 290000;
+  const MIN_RAREST_SUBMISSIONS = 5;
   const OPERATOR_INFO = {
     project: 'Meddig, tesó? — nyílt forráskódú, nem kereskedelmi hobbi projekt',
     maintainer: 'Player798xy',
     repoUrl: 'https://github.com/Player798xy/meddig-teso',
     contactEmail: 'playerxy798@gmail.com',
-    hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1) / GitHub Pages (GitHub, Inc.)'
+    hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
 
   const TIER_TAGLINES = {
@@ -78,6 +90,259 @@
   let roundState = null;
   let activeMap3D = null;
   let preferredCamMode = 'follow'; // 'follow' | 'overview' (used in Play & Reveal)
+  let todayOfficialLoadPromise = null;
+  let todayOfficialLoadDay = null;
+  let turnstileScriptPromise = null;
+  let activeTurnstileWidgetId = null;
+  let turnstileHostEl = null;
+  const finalCheckAttempted = new Set();
+  let yesterdayFinalNotice = null;
+
+  function ensureTurnstileHost() {
+    if (turnstileHostEl && turnstileHostEl.parentNode) return turnstileHostEl;
+    const existing = document.getElementById('turnstile-prewarm-host');
+    if (existing) {
+      turnstileHostEl = existing;
+      return existing;
+    }
+    const el = document.createElement('div');
+    el.id = 'turnstile-prewarm-host';
+    el.className = 'turnstile-prewarm-host';
+    el.setAttribute('aria-label', 'Bot-ellenőrzés');
+    document.body.appendChild(el);
+    turnstileHostEl = el;
+    return el;
+  }
+
+  function removeTurnstileWidget() {
+    if (activeTurnstileWidgetId !== null) {
+      try {
+        if (window.turnstile && typeof window.turnstile.remove === 'function') {
+          window.turnstile.remove(activeTurnstileWidgetId);
+        }
+      } catch (_) {}
+      activeTurnstileWidgetId = null;
+    }
+    if (turnstileHostEl) {
+      turnstileHostEl.classList.remove('is-active');
+    }
+  }
+
+  function isLiveOfficialDailyGame(gs) {
+    return Boolean(
+      gs &&
+      gs.mode === 'daily' &&
+      gs.puzzle &&
+      gs.puzzle.isOfficial === true &&
+      gs.puzzle.dayNum === MeddigEngine.getDayNumber()
+    );
+  }
+
+  function canUseTurnstile() {
+    return Boolean(
+      TURNSTILE_SITE_KEY &&
+      window.MEDDIG_SINGLE_BUNDLE !== true &&
+      window.location &&
+      (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    );
+  }
+
+  function startTurnstilePrewarm(gs) {
+    if (!gs || !canUseTurnstile() || !isLiveOfficialDailyGame(gs)) return;
+    if (gs.wasAlreadySaved) return;
+    if (gs.turnstile && gs.turnstile.widgetId !== null) return;
+
+    const tsState = gs.turnstile || {
+      token: null,
+      obtainedAt: 0,
+      widgetId: null,
+      waiters: []
+    };
+    gs.turnstile = tsState;
+
+    const notifyWaiters = (token) => {
+      const list = tsState.waiters.splice(0, tsState.waiters.length);
+      for (const fn of list) {
+        try { fn(token); } catch (_) {}
+      }
+    };
+
+    loadTurnstileScript().then((loaded) => {
+      if (gameState !== gs || !loaded || !window.turnstile || typeof window.turnstile.render !== 'function') {
+        notifyWaiters(null);
+        return;
+      }
+      if (tsState.widgetId !== null) return;
+      const host = ensureTurnstileHost();
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      try {
+        const wid = window.turnstile.render(host, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: TURNSTILE_ACTION,
+          appearance: 'interaction-only',
+          theme,
+          callback: (token) => {
+            if (gameState !== gs) return;
+            tsState.token = token;
+            tsState.obtainedAt = Date.now();
+            host.classList.remove('is-active');
+            notifyWaiters(token);
+          },
+          'expired-callback': () => {
+            if (gameState !== gs) return;
+            tsState.token = null;
+            tsState.obtainedAt = 0;
+            try {
+              if (window.turnstile && typeof window.turnstile.reset === 'function' && tsState.widgetId !== null) {
+                window.turnstile.reset(tsState.widgetId);
+              }
+            } catch (_) {}
+          },
+          'error-callback': () => {
+            if (gameState !== gs) return;
+            tsState.token = null;
+            tsState.obtainedAt = 0;
+            notifyWaiters(null);
+          },
+          'before-interactive-callback': () => {
+            if (gameState === gs) host.classList.add('is-active');
+          },
+          'after-interactive-callback': () => {
+            if (gameState === gs) host.classList.remove('is-active');
+          }
+        });
+        tsState.widgetId = wid;
+        activeTurnstileWidgetId = wid;
+      } catch (_) {
+        notifyWaiters(null);
+      }
+    });
+  }
+
+  function acquireFreshTurnstileToken(gs, timeoutMs) {
+    if (!gs || !canUseTurnstile()) return Promise.resolve(null);
+    const tsState = gs.turnstile;
+    if (
+      tsState &&
+      tsState.token &&
+      tsState.obtainedAt > 0 &&
+      (Date.now() - tsState.obtainedAt) < TURNSTILE_TOKEN_TTL_MS
+    ) {
+      return Promise.resolve(tsState.token);
+    }
+
+    startTurnstilePrewarm(gs);
+    const activeTs = gs.turnstile;
+    if (!activeTs) return Promise.resolve(null);
+
+    if (activeTs.token && (Date.now() - activeTs.obtainedAt) >= TURNSTILE_TOKEN_TTL_MS) {
+      activeTs.token = null;
+      activeTs.obtainedAt = 0;
+      try {
+        if (window.turnstile && typeof window.turnstile.reset === 'function' && activeTs.widgetId !== null) {
+          window.turnstile.reset(activeTs.widgetId);
+        }
+      } catch (_) {}
+    }
+
+    return new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        resolve(null);
+      }, timeoutMs || 12000);
+
+      activeTs.waiters.push((token) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(token || null);
+      });
+    });
+  }
+
+  async function reconcileFinalizedDay(dayNum) {
+    const d = Math.floor(Number(dayNum));
+    if (!Number.isInteger(d) || d < 1) return null;
+    if (finalCheckAttempted.has(d)) return null;
+    if (!window.MeddigWiki || typeof MeddigWiki.fetchDailyRarityFinal !== 'function') return null;
+    if (typeof MeddigEngine.applyFinalizedDailyResult !== 'function') return null;
+
+    const saved = MeddigEngine.getDailyResult(d);
+    if (!saved || saved.isFinalized === true || saved.isOfficial !== true) return null;
+
+    finalCheckAttempted.add(d);
+    const finalPayload = await MeddigWiki.fetchDailyRarityFinal(d, 2000);
+    if (!finalPayload || !finalPayload.ok) return null;
+
+    const applied = MeddigEngine.applyFinalizedDailyResult(
+      d,
+      finalPayload,
+      (km) => MeddigMap.getStopStatusForKm(km).milestoneName
+    );
+    return { ...applied, finalPayload };
+  }
+
+  function checkYesterdayFinalizedOnStartup() {
+    const todayDay = MeddigEngine.getDayNumber();
+    const yesterday = todayDay - 1;
+    if (yesterday < 1) return;
+    const saved = MeddigEngine.getDailyResult(yesterday);
+    if (!saved) return;
+
+    if (saved.isFinalized === true && typeof saved.provisionalKm === 'number') {
+      yesterdayFinalNotice = {
+        dayNum: yesterday,
+        finalKm: typeof saved.finalKm === 'number' ? saved.finalKm : saved.totalKm,
+        provisionalKm: saved.provisionalKm
+      };
+      return;
+    }
+
+    if (saved.isOfficial === true) {
+      reconcileFinalizedDay(yesterday).then((res) => {
+        if (res && res.updated) {
+          yesterdayFinalNotice = {
+            dayNum: yesterday,
+            finalKm: res.finalKm,
+            provisionalKm: res.provisionalKm
+          };
+          if (currentView === 'home' && (!modalBackdrop || !modalBackdrop.classList.contains('is-open'))) {
+            renderHome();
+          }
+        }
+      }).catch(() => {});
+    }
+  }
+
+  function loadTurnstileScript() {
+    if (
+      !TURNSTILE_SITE_KEY ||
+      window.MEDDIG_SINGLE_BUNDLE === true ||
+      !window.location ||
+      (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')
+    ) {
+      return Promise.resolve(false);
+    }
+    if (window.turnstile && typeof window.turnstile.render === 'function') {
+      return Promise.resolve(true);
+    }
+    if (turnstileScriptPromise) return turnstileScriptPromise;
+    turnstileScriptPromise = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = TURNSTILE_SCRIPT_URL;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve(Boolean(window.turnstile && typeof window.turnstile.render === 'function'));
+      script.onerror = () => {
+        turnstileScriptPromise = null;
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return turnstileScriptPromise;
+  }
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -415,6 +680,7 @@
       activeMap3D.destroy();
       activeMap3D = null;
     }
+    removeTurnstileWidget();
   }
 
   function setModePill(text) {
@@ -709,6 +975,7 @@
   // ==================== HOME VIEW ====================
   function renderHome() {
     clearActiveEffects();
+    removeTurnstileWidget();
     setCurrentView('home');
     gameState = null;
     roundState = null;
@@ -757,6 +1024,12 @@
               '<h1 class="hero-title">Meddig, tesó?</h1>' +
             '</div>' +
             '<p class="hero-sub">8 kategória, 30 mp/kör — minél ritkább a válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
+            (yesterdayFinalNotice
+              ? '<button type="button" class="yesterday-final-banner" id="btn-open-yesterday-final">' +
+                  MeddigIcons.icon('flag') +
+                  ' <span>Tegnapi végeredményed: <strong>' + yesterdayFinalNotice.finalKm + ' km</strong> (ideiglenesen ' + yesterdayFinalNotice.provisionalKm + ' km volt)</span>' +
+                '</button>'
+              : '') +
             '<div class="cta-row">' +
               '<button type="button" class="btn btn-primary btn-sheen" id="btn-start-daily">' +
                 MeddigIcons.icon('play') + ' ' +
@@ -827,10 +1100,28 @@
       });
     });
 
-    document.getElementById('btn-start-daily').addEventListener('click', () => {
+    document.getElementById('btn-start-daily').addEventListener('click', async () => {
       MeddigAudio.unlock();
+      const btnDaily = document.getElementById('btn-start-daily');
       const freshDay = MeddigEngine.getDayNumber();
-      const freshPuzzle = MeddigEngine.getDailyPuzzle(freshDay);
+      let freshPuzzle = typeof MeddigEngine.getOfficialDailyPuzzle === 'function'
+        ? MeddigEngine.getOfficialDailyPuzzle(freshDay)
+        : null;
+      if (!freshPuzzle && typeof MeddigEngine.loadOfficialDailyPuzzle === 'function') {
+        if (btnDaily) btnDaily.disabled = true;
+        try {
+          if (todayOfficialLoadPromise && todayOfficialLoadDay === freshDay) {
+            freshPuzzle = await todayOfficialLoadPromise;
+          } else {
+            freshPuzzle = await MeddigEngine.loadOfficialDailyPuzzle(freshDay);
+          }
+        } finally {
+          if (btnDaily) btnDaily.disabled = false;
+        }
+      }
+      if (!freshPuzzle) {
+        freshPuzzle = MeddigEngine.getDailyPuzzle(freshDay);
+      }
       const freshResult = MeddigEngine.getDailyResult(freshDay);
       if (freshResult) {
         MeddigAudio.playUiClick();
@@ -859,13 +1150,40 @@
         openLegalModal();
       });
     }
+
+    const btnYestFinal = document.getElementById('btn-open-yesterday-final');
+    if (btnYestFinal && yesterdayFinalNotice) {
+      const yDay = yesterdayFinalNotice.dayNum;
+      btnYestFinal.addEventListener('click', async () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const saved = MeddigEngine.getDailyResult(yDay);
+        if (!saved) return;
+        let puzzle = null;
+        try {
+          puzzle = typeof MeddigEngine.loadOfficialDailyPuzzle === 'function'
+            ? await MeddigEngine.loadOfficialDailyPuzzle(yDay)
+            : MeddigEngine.getDailyPuzzle(yDay);
+        } catch (_) {
+          puzzle = MeddigEngine.getDailyPuzzle(yDay);
+        }
+        openSummaryFromSaved('archive', puzzle, saved);
+      });
+    }
   }
 
   // ==================== GAME FLOW ====================
   function startGame(mode, puzzle) {
     clearActiveEffects();
+    removeTurnstileWidget();
     MeddigAudio.unlock();
     MeddigAudio.playStart();
+    const wasAlreadySaved = Boolean(
+      (mode === 'daily' || mode === 'archive') &&
+      puzzle &&
+      puzzle.dayNum &&
+      MeddigEngine.getDailyResult(puzzle.dayNum)
+    );
     gameState = {
       mode: mode, // 'daily' | 'archive' | 'practice'
       puzzle: puzzle,
@@ -873,20 +1191,51 @@
       totalKm: 0,
       rounds: [],
       zeroCount: 0,
-      isSavedReplay: false
+      isSavedReplay: false,
+      wasAlreadySaved,
+      recordedInSession: false,
+      raritySnapshot: null,
+      raritySnapshotPromise: null,
+      turnstile: null,
+      batchSubmit: null
     };
+    const isLiveOfficialDaily =
+      mode === 'daily' &&
+      puzzle &&
+      puzzle.isOfficial === true &&
+      puzzle.dayNum === MeddigEngine.getDayNumber();
+    if (
+      isLiveOfficialDaily &&
+      window.MeddigWiki &&
+      typeof MeddigWiki.fetchDailyRaritySnapshot === 'function'
+    ) {
+      const activeGame = gameState;
+      activeGame.raritySnapshotPromise = MeddigWiki.fetchDailyRaritySnapshot(puzzle.dayNum, 1500)
+        .then((snap) => {
+          if (gameState === activeGame && snap && snap.ok && snap.categories) {
+            activeGame.raritySnapshot = snap;
+          }
+          return snap;
+        })
+        .catch(() => null);
+    }
     renderPlayRound();
   }
 
   function updatePlayModePill() {
     if (!gameState) return;
+    const isUnofficial =
+      (gameState.mode === 'daily' || gameState.mode === 'archive') &&
+      gameState.puzzle &&
+      gameState.puzzle.isOfficial === false;
+    const suffix = isUnofficial ? ' · Nem hivatalos' : '';
     if (gameState.mode === 'practice') {
       const diff = (gameState.puzzle && gameState.puzzle.difficulty) || practiceDiff;
       setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
     } else if (gameState.mode === 'archive') {
-      setModePill('Archívum · #' + gameState.puzzle.dayNum);
+      setModePill('Archívum · #' + gameState.puzzle.dayNum + suffix);
     } else {
-      setModePill('Napi járat · #' + gameState.puzzle.dayNum);
+      setModePill('Napi járat · #' + gameState.puzzle.dayNum + suffix);
     }
   }
 
@@ -896,6 +1245,9 @@
     updatePlayModePill();
 
     const idx = gameState.roundIndex;
+    if (idx === 7 && isLiveOfficialDailyGame(gameState) && !gameState.wasAlreadySaved) {
+      startTurnstilePrewarm(gameState);
+    }
     const cat = gameState.puzzle.categories[idx];
     const groupInfo = MeddigEngine.GROUPS[cat.group] || { label: cat.group, id: cat.group };
     const status = MeddigMap.getStopStatusForKm(gameState.totalKm);
@@ -941,6 +1293,9 @@
               '<span class="km-counter">' + gameState.totalKm + ' km</span>' +
             '</div>' +
           '</div>' +
+          ((gameState.mode === 'daily' || gameState.mode === 'archive') && gameState.puzzle && gameState.puzzle.isOfficial === false
+            ? '<div class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Helyi tartalék napi rejtvény (nem hivatalos) — a közösségi statisztika nem rögzül.</span></div>'
+            : '') +
           '<div class="question-prompt-wrap">' +
             '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
             '<p class="question-hint">' + escapeHtml(cat.hint || '') + '</p>' +
@@ -1421,12 +1776,32 @@
 
     function finalizeAndReveal(roundRecord) {
       gameState.rounds.push(roundRecord);
+      // Persist & fire prewarmed Turnstile batch immediately when Round 8 ends
+      // so data is not lost if the player closes the tab during the final reveal.
+      if (gameState.roundIndex === 7 && isLiveOfficialDailyGame(gameState) && !gameState.wasAlreadySaved) {
+        const puzzle = gameState.puzzle;
+        const totalKm = gameState.totalKm;
+        const status = MeddigMap.getStopStatusForKm(totalKm);
+        if (!gameState.recordedInSession) {
+          MeddigEngine.recordDailyResult(
+            puzzle.dayNum,
+            totalKm,
+            gameState.rounds,
+            status.milestoneName,
+            true,
+            { isOfficial: true }
+          );
+          gameState.recordedInSession = true;
+        }
+        if (canUseTurnstile() && buildBatchAnswersPayload(puzzle, gameState.rounds).length > 0) {
+          triggerDailyBatchSubmission(puzzle, gameState.rounds.slice(), gameState);
+        }
+      }
       renderRevealView(roundRecord);
     }
 
     if (evalResult && evalResult.ok) {
       const priorTier = evalResult.tier;
-      const priorRarity = MeddigEngine.computeRarityPercent(cat.id, evalResult.canonical, priorTier);
       const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
       const canonicalKey =
         evalResult.canonicalKey ||
@@ -1434,7 +1809,21 @@
           ? MeddigEngine.getCanonicalKey(cat.id, evalResult.canonical, evalResult.wikidataId || null)
           : 'norm:' + MeddigEngine.normalizeText(evalResult.canonical, true));
 
-      const buildRecord = (finalTier, finalRarity, isCommunityRarity, communitySubmissions, communityHits) => {
+      const isLiveDaily =
+        gameState.mode === 'daily' &&
+        gameState.puzzle &&
+        gameState.puzzle.isOfficial === true &&
+        gameState.puzzle.dayNum === MeddigEngine.getDayNumber();
+
+      const catKnownKeys = (cat && cat.canonicalKeys && typeof cat.canonicalKeys === 'object')
+        ? cat.canonicalKeys
+        : null;
+      const isKnownCanonicalKey = Boolean(
+        catKnownKeys && Object.prototype.hasOwnProperty.call(catKnownKeys, canonicalKey)
+      );
+
+      const buildRecord = (eff, isCommunityRarity, communitySubmissions, communityHits) => {
+        const finalTier = eff.tier;
         const baseKm = MeddigEngine.TIERS[finalTier].km;
         const earnedKm = Math.round(baseKm * speed.mult);
         gameState.totalKm += earnedKm;
@@ -1448,12 +1837,17 @@
           canonicalKey: canonicalKey,
           userInput: rawUserInput || evalResult.canonical,
           tier: finalTier,
+          priorTier: priorTier,
           km: earnedKm,
           baseKm: baseKm,
           mult: speed.mult,
           speedIcon: speed.icon,
           speedShort: speed.short,
-          rarity: finalRarity,
+          rarity: eff.pct,
+          isEstimated: Boolean(eff.isEstimated),
+          priorSource: eff.priorSource || 'tier',
+          isKnownKey: isKnownCanonicalKey,
+          isProvisional: Boolean(isLiveDaily),
           isCommunityRarity: Boolean(isCommunityRarity),
           communitySubmissions: communitySubmissions || 0,
           communityHits: communityHits || 0,
@@ -1474,42 +1868,57 @@
         };
       };
 
-      const isLiveDaily =
-        gameState.mode === 'daily' &&
-        gameState.puzzle &&
-        gameState.puzzle.dayNum === MeddigEngine.getDayNumber();
-
-      if (
+      const snapCategories = (
         isLiveDaily &&
         !evalResult.isCustom &&
-        window.MeddigWiki &&
-        typeof MeddigWiki.submitCommunityRarity === 'function'
-      ) {
-        const activeGame = gameState;
-        MeddigWiki.submitCommunityRarity({
-          dayNum: gameState.puzzle.dayNum,
-          categoryId: cat.id,
-          canonicalKey: canonicalKey,
-          displayLabel: evalResult.canonical,
-          priorPct: priorRarity
-        }, 600).then((comm) => {
-          if (gameState !== activeGame) return;
-          if (comm && comm.ok && typeof comm.effectivePct === 'number') {
-            const cTier = (typeof comm.communityTier === 'number' && comm.communityTier >= 1 && comm.communityTier <= 7)
-              ? comm.communityTier
-              : priorTier;
-            finalizeAndReveal(buildRecord(cTier, comm.effectivePct, true, comm.totalSubmissions || 1, comm.hits || 1));
-          } else {
-            finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
-          }
-        }).catch(() => {
-          if (gameState !== activeGame) return;
-          finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
-        });
+        isKnownCanonicalKey &&
+        gameState.raritySnapshot &&
+        gameState.raritySnapshot.categories
+      )
+        ? gameState.raritySnapshot.categories
+        : null;
+      const catSnap = snapCategories && Object.prototype.hasOwnProperty.call(snapCategories, cat.id)
+        ? snapCategories[cat.id]
+        : null;
+
+      if (catSnap && typeof catSnap === 'object') {
+        const prevHits = Number((catSnap.counts && catSnap.counts[canonicalKey]) || 0);
+        const prevTotal = Number(catSnap.total || 0);
+        const hits = prevHits + 1;
+        const totalSubmissions = prevTotal + 1;
+        const histHits = Number((catSnap.historyCounts && catSnap.historyCounts[canonicalKey]) || 0);
+        const histTotal = Number(catSnap.historyTotal || 0);
+        const eff = typeof MeddigEngine.computeEffectiveRarity === 'function'
+          ? MeddigEngine.computeEffectiveRarity({
+              todayHits: hits,
+              todayTotal: totalSubmissions,
+              tier: priorTier,
+              historyHits: histHits,
+              historyTotal: histTotal
+            })
+          : {
+              pct: MeddigEngine.computeBayesianRarity(hits, totalSubmissions, MeddigEngine.computeRarityPercent(cat.id, evalResult.canonical, priorTier)),
+              tier: priorTier,
+              priorSource: 'tier',
+              isEstimated: totalSubmissions < 20
+            };
+        finalizeAndReveal(buildRecord(eff, true, totalSubmissions, hits));
         return;
       }
 
-      finalizeAndReveal(buildRecord(priorTier, priorRarity, false, 0, 0));
+      const fallbackEff = typeof MeddigEngine.computeEffectiveRarity === 'function'
+        ? MeddigEngine.computeEffectiveRarity({
+            todayHits: 0,
+            todayTotal: 0,
+            tier: priorTier
+          })
+        : {
+            pct: MeddigEngine.computeRarityPercent(cat.id, evalResult.canonical, priorTier),
+            tier: priorTier,
+            priorSource: 'tier',
+            isEstimated: true
+          };
+      finalizeAndReveal(buildRecord(fallbackEff, false, 0, 0));
       return;
     } else {
       const alts = MeddigEngine.TIERS[0].alts;
@@ -1555,6 +1964,155 @@
     }
   }
 
+  function buildVerifiedLabelLookupFromPuzzleCat(cat) {
+    const map = Object.create(null);
+    if (!cat || !cat.tiers || !cat.canonicalKeys) return map;
+    for (let t = 1; t <= 7; t++) {
+      const raw = cat.tiers[String(t)] !== undefined ? cat.tiers[String(t)] : cat.tiers[t];
+      if (typeof raw !== 'string' || !raw) continue;
+      const parts = raw.split('|');
+      for (const item of parts) {
+        const clean = item.trim();
+        if (!clean) continue;
+        const key = MeddigEngine.getCanonicalKey(cat.id, clean, null);
+        if (!Object.prototype.hasOwnProperty.call(cat.canonicalKeys, key)) continue;
+        if (!map[key]) {
+          map[key] = MeddigEngine.stripParens(clean) || clean;
+        }
+      }
+    }
+    return map;
+  }
+
+  function buildRevealDistributionHtml(round, puzzle, snapshot) {
+    if (!round || !snapshot || !snapshot.categories) return '';
+    const catSnap = Object.prototype.hasOwnProperty.call(snapshot.categories, round.catId)
+      ? snapshot.categories[round.catId]
+      : null;
+    if (!catSnap || typeof catSnap !== 'object') return '';
+
+    const puzzleCats = (puzzle && Array.isArray(puzzle.categories)) ? puzzle.categories : [];
+    const catObj = puzzleCats.find(c => c && c.id === round.catId) || null;
+    const allowedKeys = (catObj && catObj.canonicalKeys && typeof catObj.canonicalKeys === 'object')
+      ? catObj.canonicalKeys
+      : null;
+    const fallbackLabels = buildVerifiedLabelLookupFromPuzzleCat(catObj);
+    const snapLabels = (catSnap.labels && typeof catSnap.labels === 'object') ? catSnap.labels : {};
+
+    const mergedCounts = Object.create(null);
+    let total = 0;
+    const baseCounts = (catSnap.counts && typeof catSnap.counts === 'object') ? catSnap.counts : {};
+    for (const [key, rawHits] of Object.entries(baseCounts)) {
+      const hits = Math.max(0, Math.floor(Number(rawHits) || 0));
+      if (hits <= 0) continue;
+      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key)) continue;
+      if (!snapLabels[key] && !fallbackLabels[key]) continue;
+      mergedCounts[key] = hits;
+      total += hits;
+    }
+
+    const mineIncluded = Boolean(
+      round.tier > 0 &&
+      !round.isCustom &&
+      round.isCommunityRarity &&
+      round.canonicalKey &&
+      (!allowedKeys || Object.prototype.hasOwnProperty.call(allowedKeys, round.canonicalKey))
+    );
+    if (mineIncluded) {
+      mergedCounts[round.canonicalKey] = (mergedCounts[round.canonicalKey] || 0) + 1;
+      total += 1;
+    }
+
+    if (total <= 0) return '';
+
+    const rows = Object.keys(mergedCounts).map((key) => ({
+      key,
+      label: snapLabels[key] || fallbackLabels[key] || key,
+      hits: mergedCounts[key],
+      pct: Math.round((mergedCounts[key] / total) * 1000) / 10
+    }));
+    rows.sort((a, b) => b.hits - a.hits || a.label.localeCompare(b.label, 'hu'));
+
+    const top5 = rows.slice(0, 5);
+    const myKey = mineIncluded ? round.canonicalKey : null;
+    const myHits = myKey ? (mergedCounts[myKey] || 0) : 0;
+    const myInTop5 = Boolean(myKey && top5.some(r => r.key === myKey));
+
+    let peerText = '';
+    if (myHits > 1) {
+      peerText = 'Te és még ' + (myHits - 1) + ' játékos';
+    } else if (myHits === 1 && total > 1) {
+      peerText = 'Egyedül te írtad ezt ma!';
+    } else if (myHits === 1 && total === 1) {
+      peerText = 'Te vagy az első kitöltő ma';
+    }
+
+    const rowsHtml = top5.map((r) => {
+      const isMine = Boolean(myKey && r.key === myKey);
+      const barW = Math.max(4, Math.min(100, r.pct)).toFixed(1);
+      return (
+        '<div class="reveal-dist-row' + (isMine ? ' is-mine' : '') + '">' +
+          '<div class="reveal-dist-row-top">' +
+            '<span class="reveal-dist-label">' + escapeHtml(r.label) + (isMine ? ' (te)' : '') + '</span>' +
+            '<span class="reveal-dist-val">' + escapeHtml(MeddigEngine.formatHuDecimal(r.pct)) + '%</span>' +
+          '</div>' +
+          '<div class="reveal-dist-bar"><div class="reveal-dist-fill" style="width:' + barW + '%"></div></div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const myExtraHtml = (myKey && !myInTop5)
+      ? '<div class="reveal-dist-mine-extra">' +
+          escapeHtml(snapLabels[myKey] || fallbackLabels[myKey] || round.answer || '') +
+          ' (te): ' + escapeHtml(MeddigEngine.formatHuDecimal(Math.round((myHits / total) * 1000) / 10)) + '%</div>'
+      : '';
+
+    return (
+      '<div class="reveal-dist-box">' +
+        '<div class="reveal-dist-head">' +
+          '<span>Mai eloszlás · Top ' + top5.length + ' (' + total + ' fő)</span>' +
+          (peerText ? '<span class="reveal-dist-peer">' + escapeHtml(peerText) + '</span>' : '') +
+        '</div>' +
+        '<div class="reveal-dist-list">' + rowsHtml + '</div>' +
+        myExtraHtml +
+      '</div>'
+    );
+  }
+
+  function getRarestAnswerForCategory(cat, catData) {
+    if (!catData || typeof catData !== 'object') return null;
+    const total = Number(catData.total) || 0;
+    if (total < MIN_RAREST_SUBMISSIONS) return null;
+    const counts = (catData.counts && typeof catData.counts === 'object') ? catData.counts : {};
+    const labels = (catData.labels && typeof catData.labels === 'object') ? catData.labels : {};
+    const allowedKeys = (cat && cat.canonicalKeys && typeof cat.canonicalKeys === 'object') ? cat.canonicalKeys : null;
+    const fallbackLabels = buildVerifiedLabelLookupFromPuzzleCat(cat);
+
+    let best = null;
+    for (const [key, rawHits] of Object.entries(counts)) {
+      const hits = Math.max(0, Math.floor(Number(rawHits) || 0));
+      if (hits <= 0) continue;
+      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key)) continue;
+      const label = labels[key] || fallbackLabels[key];
+      if (!label) continue;
+      const tier = allowedKeys ? (Number(allowedKeys[key]) || 4) : 4;
+      if (
+        !best ||
+        hits < best.hits ||
+        (hits === best.hits && tier > best.tier)
+      ) {
+        best = {
+          key,
+          label,
+          hits,
+          tier,
+          pct: Math.round((hits / total) * 1000) / 10
+        };
+      }
+    }
+    return best;
+  }
+
   // ==================== REVEAL VIEW ====================
   function renderRevealView(round) {
     clearActiveEffects();
@@ -1584,12 +2142,21 @@
     let overlaySubHtml = '';
     if (round.tier > 0) {
       const speedText = MeddigEngine.formatHuDecimal(round.mult) + ' ' + getSpeedSuffix({ mult: round.mult });
-      const rarityLabel = round.isCommunityRarity
-        ? 'A játékosok ' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '%-a írta ezt ma' +
-          (round.communitySubmissions > 0
-            ? ' (' + (round.communityHits || 1) + '/' + round.communitySubmissions + ' szavazat)'
-            : '')
-        : '~' + escapeHtml(MeddigEngine.formatHuDecimal(round.rarity)) + '% játékos';
+      const pctStr = escapeHtml(MeddigEngine.formatHuDecimal(round.rarity));
+      let rarityLabel = '';
+      if (round.isCommunityRarity) {
+        if (round.isEstimated) {
+          rarityLabel = '~' + pctStr + '% (becsült' +
+            (round.communitySubmissions > 0
+              ? ' · ' + (round.communityHits || 1) + '/' + round.communitySubmissions + ' szavazat'
+              : '') + ')';
+        } else {
+          rarityLabel = 'A játékosok ' + pctStr + '%-a írta ezt ma' +
+            (round.isProvisional ? ' (ideiglenes)' : '');
+        }
+      } else {
+        rarityLabel = '~' + pctStr + '% játékos (becsült)';
+      }
       overlaySubHtml =
         '<span>' + rarityLabel + '</span>' +
         '<span class="hud-dot">·</span>' +
@@ -1702,6 +2269,7 @@
             '</div>' +
             '<div class="reveal-note-col">' + detailRightHtml + '</div>' +
           '</div>' +
+          buildRevealDistributionHtml(round, gameState.puzzle, gameState.raritySnapshot) +
 
           '<div class="reveal-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
@@ -1803,24 +2371,184 @@
   }
 
   // ==================== SUMMARY VIEW ====================
+  function buildBatchAnswersPayload(puzzle, rounds) {
+    const catsById = Object.create(null);
+    const cats = (puzzle && Array.isArray(puzzle.categories)) ? puzzle.categories : [];
+    for (const c of cats) {
+      if (c && c.id) catsById[c.id] = c;
+    }
+    const seen = new Set();
+    const out = [];
+    for (const r of (Array.isArray(rounds) ? rounds : [])) {
+      if (!r || r.tier <= 0 || r.isCustom || !r.catId || !r.canonicalKey) continue;
+      if (seen.has(r.catId)) continue;
+      seen.add(r.catId);
+      const cat = catsById[r.catId];
+      const isKnown = Boolean(
+        cat &&
+        cat.canonicalKeys &&
+        Object.prototype.hasOwnProperty.call(cat.canonicalKeys, r.canonicalKey)
+      );
+      if (isKnown) {
+        out.push({ categoryId: r.catId, canonicalKey: r.canonicalKey });
+      } else {
+        out.push({
+          categoryId: r.catId,
+          canonicalKey: r.canonicalKey,
+          pendingLabel: String(r.answer || '').trim().slice(0, 80)
+        });
+      }
+    }
+    return out;
+  }
+
+  function syncBatchSubmitStatusDom(gs) {
+    const statusEl = document.getElementById('batch-submit-status');
+    if (!statusEl || !gs || !gs.batchSubmit) return;
+    const bs = gs.batchSubmit;
+    statusEl.hidden = false;
+    if (bs.state === 'ok') {
+      statusEl.className = 'batch-submit-status is-ok';
+      statusEl.textContent = bs.message || 'Közösségi statisztika rögzítve.';
+    } else if (bs.state === 'retry') {
+      statusEl.className = 'batch-submit-status is-error';
+      statusEl.innerHTML =
+        '<span>' + escapeHtml(bs.message || 'A közösségi beküldés nem sikerült.') + '</span>' +
+        ' <button type="button" class="btn-batch-retry" id="btn-batch-retry">Újrapróbálás</button>';
+      const btnRetry = document.getElementById('btn-batch-retry');
+      if (btnRetry && typeof bs.retry === 'function') {
+        btnRetry.addEventListener('click', () => {
+          btnRetry.disabled = true;
+          bs.retry();
+        });
+      }
+    } else if (bs.state === 'error') {
+      statusEl.className = 'batch-submit-status is-error';
+      statusEl.textContent = bs.message || 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).';
+    } else {
+      statusEl.className = 'batch-submit-status';
+      statusEl.textContent = bs.message || 'Közösségi statisztika küldése...';
+    }
+  }
+
+  function triggerDailyBatchSubmission(puzzle, rounds, gsRef) {
+    const answers = buildBatchAnswersPayload(puzzle, rounds);
+    if (answers.length === 0) return;
+    if (!window.MeddigWiki || typeof MeddigWiki.submitDailyRarityBatch !== 'function') return;
+
+    const targetGs = gsRef || gameState;
+    if (targetGs && targetGs.batchSubmit && targetGs.batchSubmit.started) return;
+
+    const bs = {
+      started: true,
+      attempts: 0,
+      maxAttempts: 2,
+      state: 'pending',
+      message: 'Közösségi statisztika ellenőrzése...',
+      retry: null
+    };
+    if (targetGs) targetGs.batchSubmit = bs;
+
+    const updateState = (state, message) => {
+      bs.state = state;
+      bs.message = message;
+      if (currentView === 'summary' && (!targetGs || gameState === targetGs)) {
+        syncBatchSubmitStatusDom(bs === (targetGs && targetGs.batchSubmit) ? targetGs : { batchSubmit: bs });
+      }
+    };
+
+    const runAttempt = async () => {
+      if (bs.attempts >= bs.maxAttempts) return;
+      bs.attempts += 1;
+      updateState('pending', 'Közösségi statisztika ellenőrzése...');
+
+      const token = await acquireFreshTurnstileToken(targetGs, 15000);
+      if (!token) {
+        if (bs.attempts < bs.maxAttempts) {
+          bs.retry = runAttempt;
+          updateState('retry', 'A bot-ellenőrzés nem fejeződött be.');
+        } else {
+          removeTurnstileWidget();
+          updateState('error', 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).');
+        }
+        return;
+      }
+
+      try {
+        const res = await MeddigWiki.submitDailyRarityBatch({
+          dayNum: puzzle.dayNum,
+          turnstileToken: token,
+          answers
+        }, 5000);
+        if (res && res.ok) {
+          removeTurnstileWidget();
+          updateState('ok', 'Közösségi statisztika rögzítve.');
+        } else if (res && res.retryable && bs.attempts < bs.maxAttempts) {
+          if (targetGs && targetGs.turnstile) {
+            targetGs.turnstile.token = null;
+            targetGs.turnstile.obtainedAt = 0;
+          }
+          bs.retry = runAttempt;
+          updateState('retry', 'Átmeneti hiba a közösségi beküldéskor.');
+        } else {
+          removeTurnstileWidget();
+          updateState('error', 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).');
+        }
+      } catch (_) {
+        if (bs.attempts < bs.maxAttempts) {
+          bs.retry = runAttempt;
+          updateState('retry', 'Hálózati hiba a közösségi beküldéskor.');
+        } else {
+          removeTurnstileWidget();
+          updateState('error', 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).');
+        }
+      }
+    };
+
+    bs.retry = runAttempt;
+    runAttempt();
+  }
+
   function completeGameToSummary() {
     const totalKm = gameState.totalKm;
     const status = MeddigMap.getStopStatusForKm(totalKm);
     const puzzle = gameState.puzzle;
+    const roundsCopy = gameState.rounds.slice();
+    const isLiveToday = Boolean(puzzle.dayNum && puzzle.dayNum === MeddigEngine.getDayNumber());
+    const alreadySaved = Boolean(gameState.recordedInSession || (puzzle.dayNum && MeddigEngine.getDailyResult(puzzle.dayNum)));
 
-    if ((gameState.mode === 'daily' || gameState.mode === 'archive') && puzzle.dayNum) {
-      const isLiveToday = puzzle.dayNum === MeddigEngine.getDayNumber();
+    if ((gameState.mode === 'daily' || gameState.mode === 'archive') && puzzle.dayNum && !gameState.recordedInSession) {
       MeddigEngine.recordDailyResult(
         puzzle.dayNum,
         totalKm,
         gameState.rounds,
         status.milestoneName,
-        isLiveToday
+        isLiveToday,
+        { isOfficial: puzzle.isOfficial === true }
       );
+      gameState.recordedInSession = true;
     }
 
+    const shouldSubmitBatch = Boolean(
+      !alreadySaved &&
+      !(gameState.batchSubmit && gameState.batchSubmit.started) &&
+      gameState.mode === 'daily' &&
+      isLiveToday &&
+      puzzle.isOfficial === true &&
+      canUseTurnstile() &&
+      buildBatchAnswersPayload(puzzle, roundsCopy).length > 0
+    );
+
     MeddigAudio.playFinish(totalKm >= TARGET_KM);
-    renderSummaryView(gameState.mode, puzzle, totalKm, gameState.rounds);
+    renderSummaryView(gameState.mode, puzzle, totalKm, gameState.rounds, {
+      snapshot: gameState.raritySnapshot
+    });
+
+    if (shouldSubmitBatch) {
+      triggerDailyBatchSubmission(puzzle, roundsCopy, gameState);
+    } else if (gameState.batchSubmit) {
+      syncBatchSubmitStatusDom(gameState);
+    }
   }
 
   function openSummaryFromSaved(mode, puzzle, savedResult) {
@@ -1835,7 +2563,35 @@
       constraint: r.constraint || (cats[idx] && cats[idx].constraint) || null,
       lastRejected: r.tier === 0 ? (r.userInput || '') : ''
     }));
-    renderSummaryView(mode, puzzle, savedResult.totalKm, rounds);
+    renderSummaryView(mode, puzzle, savedResult.totalKm, rounds, { savedMeta: savedResult });
+
+    if (
+      puzzle &&
+      puzzle.dayNum &&
+      savedResult &&
+      savedResult.isOfficial === true &&
+      savedResult.isFinalized !== true &&
+      puzzle.dayNum < MeddigEngine.getDayNumber()
+    ) {
+      reconcileFinalizedDay(puzzle.dayNum).then((res) => {
+        if (res && res.updated && currentView === 'summary') {
+          const refreshed = res.record;
+          const rRounds = (refreshed.rounds || []).map((r, idx) => ({
+            ...r,
+            isWiki: Boolean(r.isWiki),
+            wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
+            wikiExtract: r.wikiExtract || '',
+            wikiUrl: r.wikiUrl || '',
+            constraint: r.constraint || (cats[idx] && cats[idx].constraint) || null,
+            lastRejected: r.tier === 0 ? (r.userInput || '') : ''
+          }));
+          renderSummaryView(mode, puzzle, refreshed.totalKm, rRounds, {
+            savedMeta: refreshed,
+            snapshot: res.finalPayload
+          });
+        }
+      }).catch(() => {});
+    }
   }
 
   function formatCountdownToMidnight() {
@@ -1846,20 +2602,27 @@
     return 'Következő napi menet: ' + h + ':' + m + ':' + s;
   }
 
-  function renderSummaryView(mode, puzzle, totalKm, rounds) {
+  function renderSummaryView(mode, puzzle, totalKm, rounds, options) {
     clearActiveEffects();
     setCurrentView('summary');
+
+    const opts = options && typeof options === 'object' ? options : {};
+    const savedMeta = opts.savedMeta || (puzzle && puzzle.dayNum ? MeddigEngine.getDailyResult(puzzle.dayNum) : null);
+    const snapshot = opts.snapshot || (gameState && gameState.raritySnapshot) || null;
+    const snapCats = (snapshot && snapshot.categories) ? snapshot.categories : null;
 
     const todayDay = MeddigEngine.getDayNumber();
     const isLiveToday = Boolean(puzzle.dayNum && puzzle.dayNum === todayDay);
 
+    const isUnofficialSummary = Boolean(puzzle && puzzle.dayNum && puzzle.isOfficial === false);
+    const unofficialPillSuffix = isUnofficialSummary ? ' · Nem hivatalos' : '';
     if (mode === 'practice' || !puzzle.dayNum) {
       const diff = (puzzle && puzzle.difficulty) || practiceDiff;
       setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
     } else if (isLiveToday) {
-      setModePill('Napi járat · #' + puzzle.dayNum);
+      setModePill('Napi járat · #' + puzzle.dayNum + unofficialPillSuffix);
     } else {
-      setModePill('Archívum · #' + puzzle.dayNum);
+      setModePill('Archívum · #' + puzzle.dayNum + unofficialPillSuffix);
     }
 
     const status = MeddigMap.getStopStatusForKm(totalKm);
@@ -1903,6 +2666,13 @@
       const wikiTopicSummaryTag = r.isWikiTopic
         ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>'
         : '';
+      const catDataForRarest = snapCats && Object.prototype.hasOwnProperty.call(snapCats, r.catId)
+        ? snapCats[r.catId]
+        : null;
+      const rarestItem = getRarestAnswerForCategory(puzzleCats[idx], catDataForRarest);
+      const rarestHtml = rarestItem
+        ? '<div class="round-rarest-line">Nap legritkábbja: <strong>' + escapeHtml(rarestItem.label) + '</strong> (' + escapeHtml(MeddigEngine.formatHuDecimal(rarestItem.pct)) + '%)</div>'
+        : '';
 
       return (
         '<div class="round-row" data-tier="' + r.tier + '" style="--stagger-idx:' + idx + '">' +
@@ -1919,6 +2689,7 @@
                     ? '<span>Tipp: ' + escapeHtml(rejectedWord) + '</span>' + actionHtml
                     : '<span class="round-row-empty">Nem született érvényes válasz</span>')) +
               '</div>' +
+              rarestHtml +
             '</div>' +
           '</div>' +
           '<div class="round-row-km">+' + r.km + ' km</div>' +
@@ -1964,7 +2735,7 @@
           '</div>' +
           '<div class="summary-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Eredmény másolása</button>' +
-            (puzzle.dayNum
+            (puzzle.dayNum && puzzle.isOfficial !== false
               ? '<button type="button" class="btn btn-secondary" id="btn-community-votes">' + MeddigIcons.icon('sparkle') + ' Szavazatok</button>'
               : '') +
             '<button type="button" class="btn btn-secondary" id="btn-play-practice">' + MeddigIcons.icon('route') + ' Gyakorló menet</button>' +
@@ -1972,6 +2743,16 @@
             renderDonationLinkHtml('btn btn-ghost btn-donation-link') +
           '</div>' +
           '<p class="countdown-note" id="midnight-countdown">' + escapeHtml(countdownText) + '</p>' +
+          (savedMeta && savedMeta.isFinalized && typeof savedMeta.provisionalKm === 'number'
+            ? '<p class="summary-final-note">Végleges eredmény: <strong>' + (typeof savedMeta.finalKm === 'number' ? savedMeta.finalKm : totalKm) + ' km</strong> (ideiglenesen ' + savedMeta.provisionalKm + ' km volt)</p>'
+            : (isLiveToday && puzzle.isOfficial === true
+              ? '<p class="summary-provisional-note">Ideiglenes pontszám — budapesti éjfél után véglegesedik.</p>'
+              : '')) +
+          '<div id="turnstile-batch-mount" class="turnstile-batch-mount"></div>' +
+          '<p id="batch-submit-status" class="batch-submit-status" role="status" aria-live="polite" hidden></p>' +
+          (isUnofficialSummary
+            ? '<p class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Nem hivatalos, helyben számolt napi rejtvény — közösségi ritkasági adat nem került beküldésre.</span></p>'
+            : '') +
         '</div>' +
 
         '<div class="summary-mobile-tabs" role="tablist" aria-label="Összefoglaló nézetek">' +
@@ -2421,7 +3202,8 @@
           '<ul class="rules-list">' +
             '<li><strong>Nincs cookie és nincs követés:</strong> Az oldal semmilyen analitikai, reklám- vagy marketing sütit nem használ, így az ePrivacy 5. cikk (3) alapján nincs szükség cookie-bannerre.</li>' +
             '<li><strong>Helyi adattárolás:</strong> A játékállás, archívum, statisztika, saját szótár és beállítások kizárólag a saját eszközödön (<code>localStorage</code>) tárolódnak.</li>' +
-            '<li><strong>Közösségi ritkaság (EU D1):</strong> Cloudflare-en a napi menet érvényes válaszai kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül.</li>' +
+            '<li><strong>Közösségi ritkaság (EU D1):</strong> A napi menet érvényes, ellenőrzött válaszai egyetlen kötegelt kérésben kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül. Az éjfél utáni véglegesített pillanatkép (<code>daily_final</code>) és az összesített kategória-előzmények (<code>category_history</code>) kizárólag anonim darabszámokat tartalmaznak; az ismeretlen (pl. Wikipédia-alapú) kulcsok csak egy nem nyilvános ellenőrzési táblába kerülnek.</li>' +
+            '<li><strong>Rate limiting &amp; bot-ellenőrzés (Cloudflare Turnstile):</strong> Visszaélés elleni védelemhez az IP-címet átmenetileg, titkos sóval képzett HMAC-SHA-256 hash-ként kezeljük a memóriában, nem tároljuk és nem naplózzuk. A napi beküldést az utolsó forduló elején lustán betöltött Cloudflare Turnstile védi, amelyet a Cloudflare, Inc. adatfeldolgozóként üzemeltet; saját sütit nem használunk.</li>' +
             '<li><strong>Élő Wikipédia &amp; Wikidata:</strong> Cloudflare-en EU-s szerveroldali proxyn keresztül fut (a játékos IP-címe nem kerül át a Wikimediához). Közvetlen/statikus módban a Beállításokban bármikor bekapcsolható a <strong>„Csak helyi szótár (100% offline)”</strong> mód.</li>' +
           '</ul>' +
         '</div>' +
@@ -2451,6 +3233,8 @@
         if (typeof MeddigEngine.clearAllLocalData === 'function') {
           MeddigEngine.clearAllLocalData();
         }
+        yesterdayFinalNotice = null;
+        finalCheckAttempted.clear();
         manualTheme = false;
         applyTheme('light');
         if (window.MeddigWiki && typeof MeddigWiki.clearCache === 'function') {
@@ -2510,7 +3294,7 @@
       container.innerHTML =
         '<p class="votes-status-note">' +
           'Élő közösségi szavazatszámlálás (0 süti, 0 személyes adat) a Cloudflare Workers + EU D1 szerveren fut. ' +
-          'Statikus módban (pl. GitHub Pages) a saját mai válaszaid és a becsült ritkaság látszik.' +
+          'Offline vagy helyi módban a saját mai válaszaid és a becsült ritkaság látszik.' +
         '</p>' +
         cardsHtml;
     };
@@ -2597,16 +3381,28 @@
       return;
     }
 
+    const yDay = todayDay - 1;
+    const ySaved = yDay >= 1 ? history[String(yDay)] : null;
+    if (ySaved && ySaved.isOfficial === true && ySaved.isFinalized !== true && !finalCheckAttempted.has(yDay)) {
+      reconcileFinalizedDay(yDay).then((res) => {
+        if (res && res.updated && modalBackdrop.classList.contains('is-open') && modalTitle.textContent === 'Archívum') {
+          yesterdayFinalNotice = { dayNum: yDay, finalKm: res.finalKm, provisionalKm: res.provisionalKm };
+          openArchiveModal();
+        }
+      }).catch(() => {});
+    }
+
     const items = [];
     for (let d = todayDay - 1; d >= 1; d--) {
       const saved = history[String(d)] || null;
       const dateStr = MeddigEngine.formatHuDate(MeddigEngine.getDateFromDayNumber(d));
+      const finalBadge = saved && saved.isFinalized ? ' · végleges' : '';
       items.push(
         '<button type="button" class="archive-item' + (saved ? ' is-done' : '') + '" data-day="' + d + '">' +
           '<div>#' + d + ' · ' + escapeHtml(dateStr) + '</div>' +
           '<div style="font-size:12.5px;color:var(--text-muted)">' +
             (saved
-              ? '<strong style="color:var(--text)">' + saved.totalKm + ' km</strong> · ' + escapeHtml(saved.stopName)
+              ? '<strong style="color:var(--text)">' + saved.totalKm + ' km</strong> · ' + escapeHtml(saved.stopName) + finalBadge
               : 'Még nem játszottad →') +
           '</div>' +
         '</button>'
@@ -2616,9 +3412,19 @@
     openModal('Archívum', '<div class="archive-grid">' + items.join('') + '</div>', 'archive');
 
     modalBody.querySelectorAll('.archive-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        MeddigAudio.unlock();
+        btn.disabled = true;
         const d = Number(btn.getAttribute('data-day'));
-        const puzzle = MeddigEngine.getDailyPuzzle(d);
+        let puzzle = null;
+        try {
+          puzzle = typeof MeddigEngine.loadOfficialDailyPuzzle === 'function'
+            ? await MeddigEngine.loadOfficialDailyPuzzle(d)
+            : MeddigEngine.getDailyPuzzle(d);
+        } finally {
+          btn.disabled = false;
+        }
         const saved = MeddigEngine.getDailyResult(d);
         closeModal();
         if (saved) {
@@ -2668,6 +3474,17 @@
       '<div class="tier-dist-list">' + distRows + '</div>';
 
     openModal('Statisztika', html, 'stats');
+
+    const yDay = MeddigEngine.getDayNumber() - 1;
+    const ySaved = yDay >= 1 ? MeddigEngine.getDailyResult(yDay) : null;
+    if (ySaved && ySaved.isOfficial === true && ySaved.isFinalized !== true && !finalCheckAttempted.has(yDay)) {
+      reconcileFinalizedDay(yDay).then((res) => {
+        if (res && res.updated && modalBackdrop.classList.contains('is-open') && modalTitle.textContent === 'Statisztika') {
+          yesterdayFinalNotice = { dayNum: yDay, finalKm: res.finalKm, provisionalKm: res.provisionalKm };
+          openStatsModal();
+        }
+      }).catch(() => {});
+    }
   }
 
   function getCategoryPromptMap() {
@@ -2804,6 +3621,13 @@
       }
     }
     return false;
+  }
+
+  function prefetchTodayOfficialPuzzle() {
+    if (typeof MeddigEngine.loadOfficialDailyPuzzle !== 'function') return;
+    const day = MeddigEngine.getDayNumber();
+    todayOfficialLoadDay = day;
+    todayOfficialLoadPromise = MeddigEngine.loadOfficialDailyPuzzle(day).catch(() => MeddigEngine.getDailyPuzzle(day));
   }
 
   function fetchExternalDailyData() {
@@ -2945,7 +3769,9 @@
     });
 
     preloadCachedDailyData();
+    checkYesterdayFinalizedOnStartup();
     renderHome();
+    prefetchTodayOfficialPuzzle();
     fetchExternalDailyData();
   }
 

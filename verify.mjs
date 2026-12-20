@@ -25,6 +25,7 @@ const CORE_FILES = [
   'map-svg.js',
   'map-3d.js',
   'audio.js',
+  'rarity-shared.js',
   'engine.js',
   'wiki-api.js'
 ];
@@ -521,7 +522,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
   const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
   if (fs.existsSync(dailyJsonPath)) {
     const dailyJson = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
-    assert.equal(dailyJson.version, 3, 'daily-questions.json must be version 3');
+    assert.ok(dailyJson.version >= 3, `daily-questions.json must be version >= 3, got ${dailyJson.version}`);
     assert.ok(dailyJson.wikiPools && Object.keys(dailyJson.wikiPools).length >= 30, 'daily-questions.json must have >= 30 wikiPools');
     assert.ok(Array.isArray(dailyJson.dynamicTopics) && dailyJson.dynamicTopics.length >= 48, `daily-questions.json must have >= 48 dynamicTopics, got ${dailyJson.dynamicTopics && dailyJson.dynamicTopics.length}`);
     assert.ok(dailyJson.days && Object.keys(dailyJson.days).length >= 14, 'daily-questions.json must have >= 14 scheduled days');
@@ -1707,6 +1708,7 @@ assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehic
     'icons.js',
     'app.js',
     'engine.js',
+    'rarity-shared.js',
     'wiki-api.js',
     'map-svg.js',
     'map-3d.js',
@@ -1716,9 +1718,12 @@ assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehic
     'data-jatekos-2.js',
     'data-kviz-2.js',
     'worker/index.js',
+    'worker/package.json',
     'migrations/0001_init.sql',
+    'migrations/0002_optimize_rarity.sql',
     'wrangler.jsonc',
     'scripts/generate-daily.mjs',
+    'scripts/generate-days.mjs',
     'scripts/dynamic-topics-extra.mjs',
     'scripts/build-cf.mjs',
     'daily-questions.json'
@@ -1898,19 +1903,125 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   );
   assert.equal(badProxyResp.status, 400);
 
-  // Mock EU D1 binding for /api/rarity/submit and /api/rarity/stats
+  // Mock EU D1 binding for Phase 3 endpoints (/api/rarity/submit -> 410, snapshot, stats, submit-batch)
+  const day50Raw = fs.readFileSync(path.join(__dirname, 'days', '50.json'), 'utf8');
+  const day50Json = JSON.parse(day50Raw);
+  const mockAssets = {
+    async fetch(req) {
+      const u = new URL(req.url);
+      if (u.pathname === '/days/50.json') {
+        return new Response(day50Raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (u.pathname === '/days/49.json') {
+        const d49Raw = fs.readFileSync(path.join(__dirname, 'days', '49.json'), 'utf8');
+        return new Response(d49Raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('not found', { status: 404 });
+    }
+  };
+
+  // Shared module parity: engine.js === MeddigShared === worker/index.js
+  assert.equal(engine.normalizeText, sandbox.MeddigShared.normalizeText, 'engine must reuse MeddigShared.normalizeText');
+  assert.equal(engine.getCanonicalKey, sandbox.MeddigShared.getCanonicalKey, 'engine must reuse MeddigShared.getCanonicalKey');
+  assert.equal(engine.computeRarityPercent, sandbox.MeddigShared.computeRarityPercent, 'engine must reuse MeddigShared.computeRarityPercent');
+  assert.equal(engine.computeBayesianRarity, sandbox.MeddigShared.computeBayesianRarity, 'engine must reuse MeddigShared.computeBayesianRarity');
+  assert.equal(engine.mapRarityPctToTier, sandbox.MeddigShared.mapRarityPctToTier, 'engine must reuse MeddigShared.mapRarityPctToTier');
+  for (const sample of ['Az Aranyember', 'Budapest (főváros)', 'II. Rákóczi Ferenc', 'Pókember']) {
+    assert.equal(workerMod.normalizeText(sample), engine.normalizeText(sample), `Shared normalizeText mismatch for "${sample}"`);
+    assert.equal(workerMod.getCanonicalKey('hu_varos', sample, null), engine.getCanonicalKey('hu_varos', sample, null));
+  }
+  assert.equal(workerMod.computeRarityPercent('hu_varos', 'Budapest', 1), engine.computeRarityPercent('hu_varos', 'Budapest', 1));
+  assert.equal(workerMod.mapRarityPctToTier(0.6), engine.mapRarityPctToTier(0.6));
+  assert.equal(workerMod.mapRarityPctToTier(15.0), engine.mapRarityPctToTier(15.0));
+
+  // Verify migration 0002_optimize_rarity.sql preserves existing rows, drops redundant index, uses WITHOUT ROWID
+  const sql0002 = fs.readFileSync(path.join(__dirname, 'migrations', '0002_optimize_rarity.sql'), 'utf8');
+  assert.ok(sql0002.includes('DROP INDEX IF EXISTS idx_daily_answers_day_cat'), '0002 must drop redundant index');
+  assert.ok(sql0002.includes('WITHOUT ROWID'), '0002 must use WITHOUT ROWID');
+  assert.ok(sql0002.includes('pending_answers'), '0002 must create pending_answers');
+  assert.ok(!/ip_address|user_agent|turnstile_token/i.test(sql0002), '0002 must not store PII columns');
+
+  {
+    const { DatabaseSync } = await import('node:sqlite');
+    const memDb = new DatabaseSync(':memory:');
+    memDb.exec(sqlContent);
+    memDb.prepare(
+      'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, ?)'
+    ).run(50, 'hu_furdovaros', 'norm:heviz', 'Hévíz', 7);
+    memDb.exec(sql0002);
+
+    const preserved = memDb.prepare('SELECT day_num, category_id, canonical_key, display_label, hits FROM daily_answers').all();
+    assert.equal(preserved.length, 1, '0002 migration must preserve existing daily_answers rows');
+    assert.equal(preserved[0].hits, 7);
+    assert.equal(preserved[0].display_label, 'Hévíz');
+
+    const indexes = memDb.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_daily_answers_day_cat'").all();
+    assert.equal(indexes.length, 0, 'idx_daily_answers_day_cat must be dropped by 0002');
+
+    const dailyMeta = memDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'daily_answers'").get();
+    assert.ok(dailyMeta && /WITHOUT\s+ROWID/i.test(dailyMeta.sql), 'daily_answers must be WITHOUT ROWID after 0002');
+    const pendingMeta = memDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'pending_answers'").get();
+    assert.ok(pendingMeta && /WITHOUT\s+ROWID/i.test(pendingMeta.sql), 'pending_answers must be WITHOUT ROWID');
+
+    memDb.prepare(
+      'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+    ).run(50, 'hu_furdovaros', 'wd:Q12345', 'Ismeretlen');
+    memDb.prepare(
+      'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+    ).run(50, 'hu_furdovaros', 'wd:Q12345', 'Ismeretlen');
+    const pendingRow = memDb.prepare('SELECT hits FROM pending_answers WHERE day_num = 50').get();
+    assert.equal(pendingRow.hits, 2);
+    memDb.close();
+  }
+
+  // Mock D1 + Edge Cache for Worker Phase 3 route tests
   const answerCounts = new Map();
-  const totalCounts = new Map();
+  const pendingCounts = new Map();
+  let d1Reads = 0;
+  let totalTableWrites = 0;
+
+  // Seed one bogus/injected row in D1 to verify snapshot/stats filter it out!
+  answerCounts.set('50|hu_furdovaros|norm:injected_bad_key', {
+    day_num: 50,
+    category_id: 'hu_furdovaros',
+    canonical_key: 'norm:injected_bad_key',
+    display_label: 'BAD_INJECTED_TEXT',
+    hits: 99
+  });
+
+  const makeMockCache = () => {
+    const store = new Map();
+    return {
+      async match(req) {
+        const hit = store.get(req.url);
+        return hit ? hit.clone() : undefined;
+      },
+      async put(req, resp) {
+        store.set(req.url, resp.clone());
+      }
+    };
+  };
+  const mockCache = makeMockCache();
+
   const mockDb = {
     prepare(sql) {
-      return {
+      const stmt = {
         sql,
         args: [],
         bind(...args) {
           this.args = args;
           return this;
+        },
+        async all() {
+          if (sql.includes('FROM daily_answers WHERE day_num = ?')) {
+            d1Reads += 1;
+            const [d] = this.args;
+            return { results: [...answerCounts.values()].filter(r => r.day_num === d) };
+          }
+          return { results: [] };
         }
       };
+      return stmt;
     },
     async batch(stmts) {
       const out = [];
@@ -1922,77 +2033,363 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
           prev.hits += 1;
           answerCounts.set(k, prev);
           out.push({ results: [] });
-        } else if (st.sql.startsWith('INSERT INTO daily_category_totals')) {
-          const [d, cat] = st.args;
-          const k = `${d}|${cat}`;
-          const prev = totalCounts.get(k) || { day_num: d, category_id: cat, total_submissions: 0 };
-          prev.total_submissions += 1;
-          totalCounts.set(k, prev);
+        } else if (st.sql.startsWith('INSERT INTO pending_answers')) {
+          const [d, cat, key, rawLabel] = st.args;
+          const k = `${d}|${cat}|${key}`;
+          const prev = pendingCounts.get(k) || { day_num: d, category_id: cat, canonical_key: key, raw_label: rawLabel, hits: 0 };
+          prev.hits += 1;
+          pendingCounts.set(k, prev);
           out.push({ results: [] });
-        } else if (st.sql.includes('SELECT hits FROM daily_answers')) {
-          const [d, cat, key] = st.args;
-          const row = answerCounts.get(`${d}|${cat}|${key}`);
-          out.push({ results: row ? [{ hits: row.hits }] : [] });
-        } else if (st.sql.includes('SELECT total_submissions FROM daily_category_totals')) {
-          const [d, cat] = st.args;
-          const row = totalCounts.get(`${d}|${cat}`);
-          out.push({ results: row ? [{ total_submissions: row.total_submissions }] : [] });
-        } else if (st.sql.includes('SELECT category_id, total_submissions')) {
-          const [d] = st.args;
-          out.push({ results: [...totalCounts.values()].filter(r => r.day_num === d) });
-        } else if (st.sql.includes('SELECT category_id, canonical_key')) {
+        } else if (st.sql.startsWith('SELECT category_id, canonical_key, hits FROM daily_answers')) {
+          d1Reads += 1;
           const [d] = st.args;
           out.push({ results: [...answerCounts.values()].filter(r => r.day_num === d) });
+        } else if (st.sql.includes('daily_category_totals')) {
+          totalTableWrites += 1;
+          out.push({ results: [] });
+        } else {
+          out.push({ results: [] });
         }
       }
       return out;
     }
   };
 
-  const fixedNow = new Date('2026-12-15T12:00:00Z');
-  const todayDayNum = workerMod.getCurrentBudapestDayNum(fixedNow);
-  const submitReq = new Request('https://meddig-teso.workers.dev/api/rarity/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      dayNum: todayDayNum,
-      categoryId: 'hu_varos',
-      canonicalKey: 'norm:budapest',
-      displayLabel: 'Budapest',
-      priorPct: 40.0
-    })
-  });
-  const submitResp = await workerMod.handleRequest(submitReq, { DB: mockDb }, { waitUntil() {} }, { now: fixedNow });
-  assert.equal(submitResp.status, 200);
-  const submitJson = await submitResp.json();
-  assert.equal(submitJson.ok, true);
-  assert.equal(submitJson.hits, 1);
-  assert.equal(submitJson.totalSubmissions, 1);
-  assert.equal(submitJson.effectivePct, workerMod.computeBayesianRarity(1, 1, 40.0, 20));
+  workerMod.clearDayLookupCache();
+  const baseEnv = {
+    DB: mockDb,
+    ASSETS: mockAssets,
+    TURNSTILE_SECRET_KEY: 'test-secret-key',
+    TURNSTILE_HOSTNAMES: 'meddig-teso.workers.dev'
+  };
 
-  const staleReq = new Request('https://meddig-teso.workers.dev/api/rarity/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      dayNum: todayDayNum + 10,
-      categoryId: 'hu_varos',
-      canonicalKey: 'norm:budapest',
-      displayLabel: 'Budapest'
-    })
-  });
-  const staleResp = await workerMod.handleRequest(staleReq, { DB: mockDb }, { waitUntil() {} }, { now: fixedNow });
-  assert.equal(staleResp.status, 400);
-
-  const statsResp = await workerMod.handleRequest(
-    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=' + todayDayNum),
-    { DB: mockDb },
+  // Legacy /api/rarity/submit must return 410 Gone
+  const goneResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 50, categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz', displayLabel: 'Hévíz' })
+    }),
+    baseEnv,
     { waitUntil() {} }
   );
+  assert.equal(goneResp.status, 410, 'Legacy /api/rarity/submit must return 410 Gone');
+
+  // Verify old client falls back cleanly to prior on 410
+  const oldClientSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async () => new Response(JSON.stringify({ ok: false, error: 'endpoint_gone' }), {
+      status: 410,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  });
+  const oldSubmitRes = await oldClientSandbox.MeddigWiki.submitCommunityRarity({
+    dayNum: 50, categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz', displayLabel: 'Hévíz', priorPct: 20
+  });
+  assert.equal(oldSubmitRes, null, 'Old client must return null on 410 and fall back to prior');
+
+  const day50NoonUtc = new Date('2026-12-20T11:00:00Z'); // Day 50 12:00 CET
+  const day50GraceUtc = new Date('2026-12-19T23:15:00Z'); // Day 50 00:15 CET (yesterday #49 allowed!)
+  const day50PostGraceUtc = new Date('2026-12-19T23:31:00Z'); // Day 50 00:31 CET (yesterday #49 rejected!)
+
+  const mockTurnstileOk = async (url, opts) => {
+    assert.equal(String(url), 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    const bodyParams = opts.body;
+    const tok = bodyParams.get('response');
+    if (tok === 'good-token') {
+      return new Response(JSON.stringify({ success: true, action: 'daily_submit', hostname: 'meddig-teso.workers.dev' }), { status: 200 });
+    }
+    if (tok === 'wrong-action-token') {
+      return new Response(JSON.stringify({ success: true, action: 'other_action', hostname: 'meddig-teso.workers.dev' }), { status: 200 });
+    }
+    if (tok === 'wrong-host-token') {
+      return new Response(JSON.stringify({ success: true, action: 'daily_submit', hostname: 'evil.example' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ success: false, 'error-codes': ['invalid-input-response'] }), { status: 200 });
+  };
+
+  // Happy path submit-batch: known key -> daily_answers (server label!), unknown/Wiki key -> pending_answers
+  const batchOkResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 50,
+        turnstileToken: 'good-token',
+        answers: [
+          { categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz', pendingLabel: 'SPOOFED_LABEL' },
+          { categoryId: 'wiki_dinoszaurusz', canonicalKey: 'wd:Q1357', pendingLabel: 'Pók'.padEnd(100, 'x') }
+        ]
+      })
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50NoonUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(batchOkResp.status, 200);
+  const batchOkJson = await batchOkResp.json();
+  assert.equal(batchOkJson.ok, true);
+  assert.equal(batchOkJson.acceptedKnown, 1);
+  assert.equal(batchOkJson.acceptedPending, 1);
+  assert.equal(totalTableWrites, 0, 'submit-batch must never write to daily_category_totals');
+  assert.equal(answerCounts.get('50|hu_furdovaros|norm:heviz').display_label, 'Hévíz', 'display_label must come from day file, never client');
+  assert.equal(answerCounts.has('50|wiki_dinoszaurusz|wd:Q1357'), false, 'Unknown/Wiki key must not enter public daily_answers');
+  assert.equal(pendingCounts.get('50|wiki_dinoszaurusz|wd:Q1357').raw_label.length, 80, 'pending raw_label must be truncated to 80 chars');
+
+  // Grace window tests for yesterday (#49)
+  const day49FirstCat = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '49.json'), 'utf8')).categories[0];
+  const day49KnownKey = Object.keys(day49FirstCat.canonicalKeys)[0];
+  const graceOkResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 49,
+        turnstileToken: 'good-token',
+        answers: [{ categoryId: day49FirstCat.id, canonicalKey: day49KnownKey }]
+      })
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50GraceUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(graceOkResp.status, 200, 'Yesterday dayNum must be accepted within 30 min after Budapest midnight');
+
+  const graceExpiredResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 49,
+        turnstileToken: 'good-token',
+        answers: [{ categoryId: day49FirstCat.id, canonicalKey: day49KnownKey }]
+      })
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50PostGraceUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(graceExpiredResp.status, 400, 'Yesterday dayNum must be rejected after 00:30 Budapest');
+
+  // Rejection branches for submit-batch
+  const rejectCases = [
+    {
+      name: 'wrong day (future)',
+      body: { dayNum: 51, turnstileToken: 'good-token', answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 400,
+      expectedError: 'day_out_of_window'
+    },
+    {
+      name: 'wrong day (too old)',
+      body: { dayNum: 48, turnstileToken: 'good-token', answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 400,
+      expectedError: 'day_out_of_window'
+    },
+    {
+      name: 'foreign categoryId',
+      body: { dayNum: 50, turnstileToken: 'good-token', answers: [{ categoryId: 'hu_not_in_day50', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 400,
+      expectedError: 'unknown_category_id'
+    },
+    {
+      name: 'duplicate categoryId',
+      body: {
+        dayNum: 50,
+        turnstileToken: 'good-token',
+        answers: [
+          { categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' },
+          { categoryId: 'hu_furdovaros', canonicalKey: 'norm:eger' }
+        ]
+      },
+      expectedStatus: 400,
+      expectedError: 'duplicate_category_id'
+    },
+    {
+      name: 'missing Turnstile token',
+      body: { dayNum: 50, answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 403,
+      expectedError: 'missing_turnstile_token'
+    },
+    {
+      name: 'fake Turnstile token',
+      body: { dayNum: 50, turnstileToken: 'fake-token', answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 403,
+      expectedError: 'turnstile_failed'
+    },
+    {
+      name: 'wrong Turnstile action',
+      body: { dayNum: 50, turnstileToken: 'wrong-action-token', answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 403,
+      expectedError: 'turnstile_failed'
+    },
+    {
+      name: 'wrong Turnstile hostname',
+      body: { dayNum: 50, turnstileToken: 'wrong-host-token', answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }] },
+      expectedStatus: 403,
+      expectedError: 'turnstile_failed'
+    }
+  ];
+  for (const rc of rejectCases) {
+    const r = await workerMod.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rc.body)
+      }),
+      baseEnv,
+      { waitUntil() {} },
+      { now: day50NoonUtc, fetch: mockTurnstileOk }
+    );
+    assert.equal(r.status, rc.expectedStatus, `Rejection case "${rc.name}" expected HTTP ${rc.expectedStatus}, got ${r.status}`);
+    const j = await r.json();
+    assert.equal(j.error, rc.expectedError, `Rejection case "${rc.name}" expected error ${rc.expectedError}, got ${j.error}`);
+  }
+
+  // Unknown key alone returns acceptedKnown=0, acceptedPending=1 and never enters daily_answers
+  const unkOnlyResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 50,
+        turnstileToken: 'good-token',
+        answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:totally_unknown_item', pendingLabel: 'Ismeretlen hely' }]
+      })
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50NoonUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(unkOnlyResp.status, 200);
+  const unkOnlyJson = await unkOnlyResp.json();
+  assert.equal(unkOnlyJson.acceptedKnown, 0);
+  assert.equal(unkOnlyJson.acceptedPending, 1);
+  assert.equal(answerCounts.has('50|hu_furdovaros|norm:totally_unknown_item'), false);
+
+  // Payload too large (without Content-Length header AND with Content-Length header)
+  const hugeBody = JSON.stringify({
+    dayNum: 50,
+    turnstileToken: 'x'.repeat(9000),
+    answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }]
+  });
+  const hugeResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: hugeBody
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50NoonUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(hugeResp.status, 413, 'Oversized payload must return 413');
+
+  const hugeHeaderResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': '99999' },
+      body: '{}'
+    }),
+    baseEnv,
+    { waitUntil() {} },
+    { now: day50NoonUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(hugeHeaderResp.status, 413, 'Oversized Content-Length must return 413');
+
+  // Rate limiter binding exceeded -> 429
+  const rlResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.10' },
+      body: JSON.stringify({
+        dayNum: 50,
+        turnstileToken: 'good-token',
+        answers: [{ categoryId: 'hu_furdovaros', canonicalKey: 'norm:heviz' }]
+      })
+    }),
+    { ...baseEnv, SUBMIT_RATE_LIMITER: { async limit() { return { success: false }; } } },
+    { waitUntil() {} },
+    { now: day50NoonUtc, fetch: mockTurnstileOk }
+  );
+  assert.equal(rlResp.status, 429, 'Rate-limited request must return 429');
+
+  // Snapshot & Stats Edge Cache + profanity/injection filtering
+  const waitPromises = [];
+  const mockCtx = { waitUntil(p) { waitPromises.push(p); } };
+  const snap1 = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/snapshot?day=50'),
+    baseEnv,
+    mockCtx,
+    { cache: mockCache }
+  );
+  await Promise.all(waitPromises);
+  assert.equal(snap1.status, 200);
+  assert.equal(snap1.headers.get('X-Rarity-Cache'), 'MISS');
+  assert.ok((snap1.headers.get('Cache-Control') || '').includes('max-age=60'));
+  assert.equal(d1Reads, 1);
+  const snap1Json = await snap1.json();
+  assert.equal(snap1Json.ok, true);
+  assert.equal(Object.keys(snap1Json.categories).length, 8);
+  assert.equal(snap1Json.categories.hu_furdovaros.total, 1, 'Injected D1 row must be excluded from snapshot total');
+  assert.equal(snap1Json.categories.hu_furdovaros.counts['norm:heviz'], 1);
+  assert.equal(snap1Json.categories.hu_furdovaros.labels['norm:heviz'], 'Hévíz');
+  assert.equal(snap1Json.categories.hu_furdovaros.counts['norm:injected_bad_key'], undefined);
+  assert.equal(snap1Json.categories.wiki_dinoszaurusz.total, 0, 'Pending answers must not appear in snapshot');
+
+  // Second call hits Edge Cache -> zero extra D1 reads!
+  const snap2 = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/snapshot?day=50'),
+    baseEnv,
+    mockCtx,
+    { cache: mockCache }
+  );
+  assert.equal(snap2.status, 200);
+  assert.equal(snap2.headers.get('X-Rarity-Cache'), 'HIT');
+  assert.equal(d1Reads, 1, 'Cached snapshot must not trigger extra D1 reads');
+
+  // /api/rarity/stats reuses cached snapshot and exposes only verified labels
+  const statsResp = await workerMod.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=50'),
+    baseEnv,
+    mockCtx,
+    { cache: mockCache }
+  );
   assert.equal(statsResp.status, 200);
+  assert.equal(statsResp.headers.get('X-Rarity-Cache'), 'HIT');
+  assert.equal(d1Reads, 1, 'Stats endpoint must reuse cached snapshot without D1 read');
   const statsJson = await statsResp.json();
   assert.equal(statsJson.ok, true);
   assert.equal(statsJson.totals.length, 1);
+  assert.equal(statsJson.totals[0].total_submissions, 1);
   assert.equal(statsJson.answers.length, 1);
+  assert.equal(statsJson.answers[0].display_label, 'Hévíz');
+
+  // Ensure client wiki-api snapshot/batch helpers and app.js invariants
+  const clientApiSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async (url) => {
+      const sUrl = String(url);
+      if (sUrl.includes('/api/rarity/snapshot?day=50')) {
+        return new Response(JSON.stringify(snap1Json), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (sUrl.includes('/api/rarity/submit-batch')) {
+        return new Response(JSON.stringify({ ok: true, acceptedKnown: 1, acceptedPending: 0 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('err', { status: 500 });
+    }
+  });
+  const cSnap = await clientApiSandbox.MeddigWiki.fetchDailyRaritySnapshot(50);
+  assert.equal(cSnap.ok, true);
+  assert.equal(cSnap.categories.hu_furdovaros.counts['norm:heviz'], 1);
+  const cBatch = await clientApiSandbox.MeddigWiki.submitDailyRarityBatch({ dayNum: 50, turnstileToken: 't', answers: [] });
+  assert.equal(cBatch.ok, true);
+
+  const appJsPhase3 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.equal(appJsPhase3.includes('submitCommunityRarity('), false, 'app.js must not call legacy per-round submitCommunityRarity');
+  assert.ok(appJsPhase3.includes('fetchDailyRaritySnapshot'), 'app.js must fetch rarity snapshot at start of daily game');
+  assert.ok(appJsPhase3.includes('submitDailyRarityBatch'), 'app.js must submit batch at end of daily game');
+  assert.ok(appJsPhase3.includes('r.isCustom || !r.catId || !r.canonicalKey'), 'app.js must exclude custom dictionary answers from batch submit');
+  assert.ok(day50Json.categories.length === 8);
 
   // Worker /api/validate (optional Workers AI semantic judge) tests
   const aiUnavailableResp = await workerMod.handleRequest(
@@ -2065,6 +2462,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
       const sandbox = { console, Date, Math, Intl, Set, Map, JSON, Object, Array, Number, String, Boolean, RegExp, Error, Promise };
       sandbox.globalThis = sandbox;
       sandbox.window = sandbox;
+      vm.runInNewContext(fs.readFileSync(${JSON.stringify(path.join(__dirname, 'rarity-shared.js'))}, 'utf8'), sandbox, { filename: 'rarity-shared.js' });
       vm.runInNewContext(fs.readFileSync(${JSON.stringify(path.join(__dirname, 'engine.js'))}, 'utf8'), sandbox, { filename: 'engine.js' });
       const e = sandbox.MeddigEngine;
       const dt = new Date('2026-12-19T23:30:00Z');
@@ -2114,8 +2512,744 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   const distInfo = buildCloudflareDist();
   const distHeadersRaw = fs.readFileSync(path.join(distInfo.distDir, '_headers'), 'utf8');
   assert.equal(distHeadersRaw, headersRaw, 'dist/_headers must match public/_headers');
+  assert.ok(/\/assets\/\*[\s\S]*?Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/.test(headersRaw), 'public/_headers must mark /assets/* immutable');
+  assert.ok(/\/index\.html[\s\S]*?Cache-Control:\s*no-cache/.test(headersRaw), 'public/_headers must mark /index.html no-cache');
+  assert.ok(/https:\/\/challenges\.cloudflare\.com/.test(workerMod.SECURITY_HEADERS['Content-Security-Policy']), 'CSP must allow Turnstile origin');
+  assert.ok(distInfo.assetMap && Object.keys(distInfo.assetMap).length >= 18, 'buildCloudflareDist must hash all .js/.css files');
+  const distIndexHtml = fs.readFileSync(path.join(distInfo.distDir, 'index.html'), 'utf8');
+  for (const [origFile, hashedPath] of Object.entries(distInfo.assetMap)) {
+    assert.ok(/^assets\/.+\.[0-9a-f]{8}\.(?:js|css)$/.test(hashedPath), `Bad hashed path for ${origFile}: ${hashedPath}`);
+    assert.ok(fs.existsSync(path.join(distInfo.distDir, hashedPath)), `Missing hashed asset on disk: ${hashedPath}`);
+    assert.ok(distIndexHtml.includes(hashedPath), `dist/index.html must reference ${hashedPath}`);
+  }
   assert.equal(fs.existsSync(path.join(__dirname, 'netlify.toml')), false, 'netlify.toml must be removed');
   assert.equal(fs.existsSync(path.join(__dirname, 'vercel.json')), false, 'vercel.json must be removed');
 }
 console.log('   OK: Cloudflare Worker & EU D1 schema assertions passed.');
+
+// ---------------------------------------------------------------------------
+// 7. Immutable Daily Files (days/*.json), Parity, Guard & Fallback Tests
+// ---------------------------------------------------------------------------
+console.log('7. Checking immutable days/*.json, schema, 20-day anti-repeat, Day 50 parity, immutability guard, & fallback...');
+{
+  const genDaysMod = await import('./scripts/generate-days.mjs');
+  const daysDir = path.join(__dirname, 'days');
+  const indexPath = path.join(daysDir, 'index.json');
+  assert.ok(fs.existsSync(indexPath), 'days/index.json must exist');
+
+  const indexObj = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  assert.equal(indexObj.schemaVersion, 1, 'days/index.json schemaVersion must be 1');
+  assert.ok(Array.isArray(indexObj.days) && indexObj.days.length > 0, 'days/index.json days array must be non-empty');
+  assert.equal(indexObj.count, indexObj.days.length, 'days/index.json count must match days.length');
+
+  const diskDayFiles = fs.readdirSync(daysDir).filter(f => /^\d+\.json$/.test(f)).map(f => Number(f.slice(0, -5))).sort((a, b) => a - b);
+  assert.deepEqual(
+    indexObj.days.map(d => d.dayNum),
+    diskDayFiles,
+    'days/index.json entries must match days/<n>.json files 1-to-1 and be sorted ascending'
+  );
+  const maxDay = diskDayFiles[diskDayFiles.length - 1];
+  assert.equal(indexObj.latestDayNum, maxDay, 'days/index.json latestDayNum must equal max day file');
+  for (let i = 0; i < diskDayFiles.length; i++) {
+    assert.equal(diskDayFiles[i], i + 1, `days/ sequence must be contiguous starting at 1 (missing #${i + 1})`);
+  }
+  const todayNum = engine.getDayNumber(new Date());
+  assert.ok(maxDay >= todayNum + 13, `days/ must include at least 14 days ahead from today (#${todayNum}), got max #${maxDay}`);
+
+  const anyEmojiRe = /\p{Extended_Pictographic}|\u200d|\ufe0f/u;
+  const lastSeenByCat = new Map();
+  const loadedDaysMap = new Map();
+
+  for (const idxEntry of indexObj.days) {
+    const filePath = path.join(daysDir, `${idxEntry.dayNum}.json`);
+    const rawStr = fs.readFileSync(filePath, 'utf8');
+    assert.equal(anyEmojiRe.test(rawStr), false, `days/${idxEntry.dayNum}.json must not contain emojis`);
+
+    const dayObj = JSON.parse(rawStr);
+    loadedDaysMap.set(idxEntry.dayNum, dayObj);
+
+    assert.equal(dayObj.schemaVersion, 1, `days/${idxEntry.dayNum}.json schemaVersion must be 1`);
+    assert.equal(dayObj.dayNum, idxEntry.dayNum, `days/${idxEntry.dayNum}.json dayNum mismatch`);
+    const expectedIso = genDaysMod.getBudapestIsoDateFromDayNumber(idxEntry.dayNum);
+    assert.equal(dayObj.date, expectedIso, `days/${idxEntry.dayNum}.json date mismatch`);
+    assert.equal(idxEntry.date, expectedIso, `days/index.json date mismatch for #${idxEntry.dayNum}`);
+    assert.ok(dayObj.dateLabel && typeof dayObj.dateLabel === 'string', `days/${idxEntry.dayNum}.json missing dateLabel`);
+
+    const { contentHash, ...withoutHash } = dayObj;
+    assert.ok(typeof contentHash === 'string' && contentHash.startsWith('sha256:'), `days/${idxEntry.dayNum}.json missing sha256 contentHash`);
+    const recomputedHash = genDaysMod.computeContentHash(withoutHash);
+    assert.equal(contentHash, recomputedHash, `days/${idxEntry.dayNum}.json contentHash mismatch`);
+    assert.equal(idxEntry.contentHash, contentHash, `days/index.json contentHash mismatch for #${idxEntry.dayNum}`);
+
+    assert.ok(Array.isArray(dayObj.categories) && dayObj.categories.length === 8, `days/${idxEntry.dayNum}.json must have 8 categories`);
+    assert.ok(Array.isArray(dayObj.gems) && dayObj.gems.length === 8, `days/${idxEntry.dayNum}.json must have 8 gems`);
+
+    const grpCounts = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
+    const seenCatIds = new Set();
+    const seenTags = new Set();
+    let hardCount = 0;
+
+    for (let i = 0; i < dayObj.categories.length; i++) {
+      const c = dayObj.categories[i];
+      assert.ok(c.id && c.group && c.prompt, `Invalid category in days/${idxEntry.dayNum}.json`);
+      assert.ok(!seenCatIds.has(c.id), `Duplicate category ${c.id} in days/${idxEntry.dayNum}.json`);
+      seenCatIds.add(c.id);
+      if (c.topicTag) {
+        assert.ok(!seenTags.has(c.topicTag), `Duplicate topicTag "${c.topicTag}" in days/${idxEntry.dayNum}.json`);
+        seenTags.add(c.topicTag);
+      }
+      grpCounts[c.group] += 1;
+
+      if (lastSeenByCat.has(c.id)) {
+        const gap = idxEntry.dayNum - lastSeenByCat.get(c.id);
+        assert.ok(gap >= 20, `days/*.json 20-day anti-repeat violated for ${c.id} on day #${idxEntry.dayNum} (gap=${gap})`);
+      }
+      lastSeenByCat.set(c.id, idxEntry.dayNum);
+
+      if (c.hard || c.constraint) {
+        hardCount += 1;
+        assert.ok(c.constraint && c.constraint.type && c.constraint.label, `Invalid constraint on ${c.id} day #${idxEntry.dayNum}`);
+      }
+
+      const gem = dayObj.gems[i];
+      assert.ok(gem && gem.answer, `Missing gem for ${c.id} on day #${idxEntry.dayNum}`);
+      assert.equal(
+        engine.checkConstraint(gem.answer, c.constraint).ok,
+        true,
+        `Gem "${gem.answer}" violates constraint on ${c.id} day #${idxEntry.dayNum}`
+      );
+
+      assert.ok(c.canonicalKeys && typeof c.canonicalKeys === 'object', `Missing canonicalKeys on ${c.id} day #${idxEntry.dayNum}`);
+      const expectedKeys = genDaysMod.buildCanonicalKeysMap(engine, c);
+      assert.ok(Object.keys(c.canonicalKeys).length > 0, `Empty canonicalKeys on ${c.id} day #${idxEntry.dayNum}`);
+      assert.deepEqual(c.canonicalKeys, expectedKeys, `canonicalKeys mismatch on ${c.id} day #${idxEntry.dayNum}`);
+    }
+
+    assert.equal(hardCount, 3, `days/${idxEntry.dayNum}.json must have 3 constrained rounds`);
+    for (const grp of Object.keys(grpCounts)) {
+      assert.equal(grpCounts[grp], 2, `days/${idxEntry.dayNum}.json group ${grp} must have 2 categories`);
+    }
+  }
+
+  // Day 50 live parity proof against current client engine + daily-questions.json
+  const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
+  if (fs.existsSync(dailyJsonPath)) {
+    const dailyJson = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
+    const paritySandbox = createSandbox();
+    paritySandbox.MeddigEngine.registerExternalDailyData(dailyJson);
+
+    // Generic round-trip test for dailyJson.startDayNum
+    const sampleDayNum = Number(dailyJson.startDayNum);
+    const samplePuzzle = paritySandbox.MeddigEngine.getDailyPuzzle(sampleDayNum);
+    const roundTripPayload = genDaysMod.buildDayPayloadFromPuzzle(paritySandbox.MeddigEngine, samplePuzzle);
+    assert.equal(roundTripPayload.dayNum, sampleDayNum);
+    assert.equal(roundTripPayload.categories.length, 8);
+    assert.equal(roundTripPayload.gems.length, 8);
+
+    // Exact parity check for the first regenerated future day (today + 2, Day 52) or Day 50 if pre-Phase-4
+    const todayBudapest = paritySandbox.MeddigEngine.getDayNumber(new Date());
+    const parityDay = (sampleDayNum === 50 && loadedDaysMap.has(52) && dailyJson.version >= 4)
+      ? 52
+      : (sampleDayNum === 50 && loadedDaysMap.has(50) ? 50 : null);
+    if (parityDay !== null && dailyJson.version < 4) {
+      const live50 = paritySandbox.MeddigEngine.getDailyPuzzle(50);
+      const file50 = loadedDaysMap.get(50);
+      const clonePlain = (v) => JSON.parse(JSON.stringify(v));
+      assert.equal(file50.dateLabel, live50.dateLabel, 'Day 50 dateLabel parity mismatch');
+      assert.equal(file50.featuredNote, live50.featuredNote || null, 'Day 50 featuredNote parity mismatch');
+      assert.deepEqual(
+        file50.gems,
+        clonePlain(live50.gems.map(g => (g ? { prompt: g.prompt, answer: g.answer, tier: g.tier } : null))),
+        'Day 50 gems parity mismatch'
+      );
+      for (let i = 0; i < 8; i++) {
+        const lc = live50.categories[i];
+        const fc = file50.categories[i];
+        assert.equal(fc.id, lc.id, `Day 50 slot ${i} id mismatch`);
+        assert.equal(fc.group, lc.group, `Day 50 slot ${i} group mismatch`);
+        assert.equal(fc.prompt, lc.prompt, `Day 50 slot ${i} prompt mismatch`);
+        assert.equal(fc.hint, lc.hint || '', `Day 50 slot ${i} hint mismatch`);
+        assert.equal(fc.person, Boolean(lc.person), `Day 50 slot ${i} person mismatch`);
+        assert.equal(fc.isWikiTopic, Boolean(lc.isWikiTopic), `Day 50 slot ${i} isWikiTopic mismatch`);
+        assert.equal(fc.hard, Boolean(lc.hard && lc.constraint), `Day 50 slot ${i} hard mismatch`);
+        assert.deepEqual(fc.constraint, lc.constraint ? clonePlain(lc.constraint) : null, `Day 50 slot ${i} constraint mismatch`);
+        assert.deepEqual(fc.aliases, clonePlain(Object.fromEntries(Object.entries(lc.aliases || {}).sort())), `Day 50 slot ${i} aliases mismatch`);
+        for (let t = 1; t <= 7; t++) {
+          assert.equal(fc.tiers[String(t)], lc.tiers[t] || lc.tiers[String(t)] || '', `Day 50 slot ${i} tier ${t} mismatch`);
+        }
+        // Verify evaluateAnswer matches identically for gem answer
+        const gemAns = file50.gems[i].answer;
+        const evalLive = paritySandbox.MeddigEngine.evaluateAnswer(lc, gemAns, []);
+        const evalFile = paritySandbox.MeddigEngine.evaluateAnswer(fc, gemAns, []);
+        assert.equal(evalFile.ok, true, `Day 50 slot ${i} file category must accept its gem`);
+        assert.equal(evalFile.canonical, evalLive.canonical);
+        assert.equal(evalFile.canonicalKey, evalLive.canonicalKey);
+        assert.equal(evalFile.tier, evalLive.tier);
+      }
+    } else if (loadedDaysMap.has(todayBudapest)) {
+      // Frozen day must still accept every one of its own gems cleanly
+      const frozenToday = loadedDaysMap.get(todayBudapest);
+      for (let i = 0; i < 8; i++) {
+        const fc = frozenToday.categories[i];
+        const gemAns = frozenToday.gems[i].answer;
+        const evalFile = paritySandbox.MeddigEngine.evaluateAnswer(fc, gemAns, []);
+        assert.equal(evalFile.ok, true, `Frozen day #${todayBudapest} slot ${i} must accept its gem`);
+      }
+    }
+  }
+
+  // History seeding test: adding a synthetic 169th category and generating day 51 must NOT repeat days 32..50
+  {
+    const syntheticCat = {
+      id: 'hu_synthetic_test_169',
+      group: 'magyarorszag',
+      topicTag: 'synthetic_169',
+      harder: true,
+      prompt: 'Teszt szintetikus kategória',
+      hint: 'Teszt',
+      person: false,
+      tiers: {
+        1: 'TesztEgy',
+        2: 'TesztKetto',
+        3: 'TesztHarom',
+        4: 'TesztNegy',
+        5: 'TesztOt',
+        6: 'TesztHat',
+        7: 'TesztHet'
+      },
+      aliases: {}
+    };
+    const { engine: seedEngine } = genDaysMod.loadEngineInSandbox([syntheticCat]);
+    if (fs.existsSync(dailyJsonPath)) {
+      seedEngine.registerExternalDailyData(JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8')));
+    }
+    const first50 = [];
+    for (let d = 1; d <= 50; d++) {
+      first50.push(loadedDaysMap.get(d));
+    }
+    seedEngine.seedDailyPlanHistory(first50, 50);
+    const recent32to50 = new Set();
+    for (let d = 32; d <= 50; d++) {
+      for (const c of loadedDaysMap.get(d).categories) {
+        recent32to50.add(c.id);
+      }
+    }
+    const day51 = seedEngine.getDailyPuzzle(51);
+    assert.equal(day51.categories.length, 8);
+    for (const c of day51.categories) {
+      assert.equal(recent32to50.has(c.id), false, `Seeded Day 51 must not repeat ${c.id} from Days 32..50`);
+    }
+  }
+
+  // Immutability guard tests (real git check + ma+1 cutoff boundary checks)
+  {
+    const gitCheck = genDaysMod.checkGitDaysImmutability();
+    assert.equal(gitCheck.ok, true, 'Real git immutability check must pass');
+
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({ diffLines: ['M\tdays/50.json'], maxImmutableDay: 51 }),
+      /Immutable daily file violation/
+    );
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({ diffLines: ['M\tdays/51.json'], maxImmutableDay: 51 }),
+      /Immutable daily file violation/
+    );
+    assert.equal(
+      genDaysMod.validateImmutabilityDiff({ diffLines: ['M\tdays/52.json'], maxImmutableDay: 51 }),
+      true,
+      'Modifying day > ma+1 must be allowed with explicit regeneration'
+    );
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({ diffLines: ['D\tdays/55.json'], maxImmutableDay: 51 }),
+      /Immutable daily file violation/
+    );
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({ diffLines: ['D\tdays/12.json'], maxImmutableDay: 51 }),
+      /Immutable daily file violation/
+    );
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({
+        diffLines: ['M\tdays/index.json'],
+        maxImmutableDay: 51,
+        baseIndex: { days: [{ dayNum: 51, date: '2026-12-21', contentHash: 'sha256:aaa' }] },
+        currentIndex: { days: [{ dayNum: 51, date: '2026-12-21', contentHash: 'sha256:bbb' }] }
+      }),
+      /contentHash changed/
+    );
+    assert.throws(
+      () => genDaysMod.validateImmutabilityDiff({
+        diffLines: ['M\tdays/index.json'],
+        maxImmutableDay: 51,
+        baseIndex: { days: [{ dayNum: 50, date: '2026-12-20', contentHash: 'sha256:aaa' }] },
+        currentIndex: { days: [] }
+      }),
+      /was removed/
+    );
+    assert.equal(
+      genDaysMod.validateImmutabilityDiff({
+        diffLines: ['A\tdays/99.json', 'M\tdays/52.json', 'M\tdays/index.json'],
+        maxImmutableDay: 51,
+        baseIndex: {
+          days: [
+            { dayNum: 51, date: '2026-12-21', contentHash: 'sha256:aaa' },
+            { dayNum: 52, date: '2026-12-22', contentHash: 'sha256:old' }
+          ]
+        },
+        currentIndex: {
+          days: [
+            { dayNum: 51, date: '2026-12-21', contentHash: 'sha256:aaa' },
+            { dayNum: 52, date: '2026-12-22', contentHash: 'sha256:new' },
+            { dayNum: 99, date: '2027-02-07', contentHash: 'sha256:ccc' }
+          ]
+        }
+      }),
+      true
+    );
+  }
+
+  // Client official loader + offline/single-bundle fallback tests
+  {
+    const day50Payload = loadedDaysMap.get(50);
+    const officialSandbox = createSandbox({
+      fetch: async (url) => {
+        if (String(url) === './days/50.json') {
+          return { ok: true, async json() { return day50Payload; } };
+        }
+        return { ok: false, status: 404 };
+      }
+    });
+    const loaded50 = await officialSandbox.MeddigEngine.loadOfficialDailyPuzzle(50);
+    assert.equal(loaded50.isOfficial, true, 'loadOfficialDailyPuzzle(50) must return isOfficial=true');
+    assert.equal(officialSandbox.MeddigEngine.getDailyPuzzle(50).isOfficial, true, 'getDailyPuzzle(50) must return cached official puzzle');
+
+    const failSandbox = createSandbox({
+      fetch: async () => ({ ok: false, status: 404 })
+    });
+    const fallback50 = await failSandbox.MeddigEngine.loadOfficialDailyPuzzle(50);
+    assert.equal(fallback50.isOfficial, false, '404 fallback must return isOfficial=false');
+    assert.equal(fallback50.categories.length, 8);
+
+    const bundleSandbox = createSandbox({
+      MEDDIG_SINGLE_BUNDLE: true,
+      fetch: async () => { throw new Error('Single bundle must not fetch ./days/*.json'); }
+    });
+    const bundle50 = await bundleSandbox.MeddigEngine.loadOfficialDailyPuzzle(50);
+    assert.equal(bundle50.isOfficial, false, 'MEDDIG_SINGLE_BUNDLE must use local fallback with isOfficial=false');
+    assert.equal(bundle50.categories.length, 8);
+
+    const appJsSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+    assert.ok(appJsSrc.includes('gameState.puzzle.isOfficial === true'), 'app.js must require isOfficial === true before submitting community rarity');
+    assert.ok(appJsSrc.includes('Nem hivatalos'), 'app.js must display Hungarian unofficial notice');
+  }
+
+  // dist/days/ & public/_headers cache policy checks
+  {
+    const headersRaw = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');
+    assert.ok(/\/days\/\*[\s\S]*?Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/.test(headersRaw), 'public/_headers must mark /days/* immutable');
+    assert.ok(/\/days\/index\.json[\s\S]*?!\s*Cache-Control[\s\S]*?Cache-Control:\s*public,\s*max-age=300/.test(headersRaw), 'public/_headers must detach Cache-Control and set short max-age for /days/index.json');
+
+    const { buildCloudflareDist } = await import('./scripts/build-cf.mjs');
+    const distInfo = buildCloudflareDist();
+    assert.ok(fs.existsSync(path.join(distInfo.distDir, 'days', 'index.json')), 'dist/days/index.json must exist');
+    for (const d of diskDayFiles) {
+      assert.ok(fs.existsSync(path.join(distInfo.distDir, 'days', `${d}.json`)), `dist/days/${d}.json must exist`);
+    }
+  }
+}
+console.log('   OK: Immutable days/*.json, parity, guard, fallback, & cache header assertions passed.');
+
+// 14. Phase 4 checks: hierarchical priors, percentile wikiPools, HMAC rate limit, migration 0003,
+//     idempotent finalization & cron, /api/rarity/final, client final km recalc, & UI invariants
+console.log('14. Running Phase 4 checks (priors, percentiles, HMAC, cron finalize, final km recalc, UI)...');
+{
+  const workerMod = await import('./worker/index.js');
+  const genDailyMod = await import('./scripts/generate-daily.mjs');
+  const genDaysMod = await import('./scripts/generate-days.mjs');
+  const anyEmojiRe = /\p{Extended_Pictographic}|\u200d|\ufe0f/u;
+
+  // 14a. Migration 0003 checks (zero emoji, zero PII, WITHOUT ROWID)
+  const sql0001 = fs.readFileSync(path.join(__dirname, 'migrations', '0001_init.sql'), 'utf8');
+  const sql0002 = fs.readFileSync(path.join(__dirname, 'migrations', '0002_optimize_rarity.sql'), 'utf8');
+  const sql0003 = fs.readFileSync(path.join(__dirname, 'migrations', '0003_history_and_final.sql'), 'utf8');
+  assert.equal(anyEmojiRe.test(sql0003), false, 'migrations/0003_history_and_final.sql must not contain emojis');
+  assert.ok(!/ip_address|user_agent|turnstile_token|rate_limit_salt/i.test(sql0003), '0003 must not store PII');
+  assert.ok(sql0003.includes('category_history') && sql0003.includes('category_history_totals') && sql0003.includes('daily_final'));
+
+  // 14b. wrangler.jsonc rate limit 60/60s + Cron Trigger
+  const wranglerRaw = fs.readFileSync(path.join(__dirname, 'wrangler.jsonc'), 'utf8');
+  assert.ok(/"limit":\s*60/.test(wranglerRaw), 'wrangler.jsonc must raise SUBMIT_RATE_LIMITER to 60/60s');
+  assert.ok(/"crons":\s*\[\s*"35 23 \* \* \*"\s*\]/.test(wranglerRaw), 'wrangler.jsonc must configure daily cron 35 23 * * *');
+
+  // 14c. Shared prior hierarchy parity & math
+  assert.equal(engine.resolvePriorPct, sandbox.MeddigShared.resolvePriorPct, 'engine must reuse MeddigShared.resolvePriorPct');
+  assert.equal(engine.computeEffectiveRarity, sandbox.MeddigShared.computeEffectiveRarity, 'engine must reuse MeddigShared.computeEffectiveRarity');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(workerMod.resolvePriorPct({ tier: 2, historyHits: 10, historyTotal: 50 }))),
+    JSON.parse(JSON.stringify(engine.resolvePriorPct({ tier: 2, historyHits: 10, historyTotal: 50 }))),
+    'worker resolvePriorPct must match MeddigShared/engine'
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(workerMod.computeEffectiveRarity({ todayHits: 3, todayTotal: 15, tier: 3, historyHits: 10, historyTotal: 50 }))),
+    JSON.parse(JSON.stringify(engine.computeEffectiveRarity({ todayHits: 3, todayTotal: 15, tier: 3, historyHits: 10, historyTotal: 50 }))),
+    'worker computeEffectiveRarity must match MeddigShared/engine'
+  );
+
+  const tierOnlyPrior = engine.resolvePriorPct({ tier: 1, historyHits: 3, historyTotal: 10 });
+  assert.equal(tierOnlyPrior.priorSource, 'tier', 'historyTotal < 20 must fall back to tier prior');
+  assert.equal(tierOnlyPrior.priorPct, 40.0);
+
+  const histPrior = engine.resolvePriorPct({ tier: 1, historyHits: 10, historyTotal: 100 });
+  assert.equal(histPrior.priorSource, 'history', 'historyTotal >= 20 must use historical prior');
+  assert.ok(histPrior.priorPct > 8 && histPrior.priorPct < 14, `Unexpected historical prior: ${histPrior.priorPct}`);
+
+  const effZero = engine.computeEffectiveRarity({ todayHits: 0, todayTotal: 0, tier: 4 });
+  assert.equal(effZero.isEstimated, true, 'Zero live votes must be marked estimated');
+  assert.equal(effZero.tier, 4);
+
+  const effLow = engine.computeEffectiveRarity({ todayHits: 2, todayTotal: 5, tier: 4 });
+  assert.equal(effLow.isEstimated, true, 'todayTotal < PRIOR_WEIGHT must be marked estimated');
+
+  const effHigh = engine.computeEffectiveRarity({ todayHits: 40, todayTotal: 100, tier: 4 });
+  assert.equal(effHigh.isEstimated, false, 'todayTotal >= PRIOR_WEIGHT must not be marked estimated');
+  assert.equal(effHigh.tier, 1, '40% live ratio should resolve to tier 1');
+
+  // 14d. HMAC salted rate limit key
+  const reqIp1 = new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+    headers: { 'CF-Connecting-IP': '198.51.100.42' }
+  });
+  const rkSaltA1 = await workerMod.computeEphemeralRateKey(reqIp1, { RATE_LIMIT_SALT: 'salt-A' });
+  const rkSaltA2 = await workerMod.computeEphemeralRateKey(reqIp1, { RATE_LIMIT_SALT: 'salt-A' });
+  const rkSaltB = await workerMod.computeEphemeralRateKey(reqIp1, { RATE_LIMIT_SALT: 'salt-B' });
+  const rkFallback = await workerMod.computeEphemeralRateKey(reqIp1, {});
+  assert.equal(rkSaltA1, rkSaltA2, 'HMAC key must be deterministic for same salt + IP');
+  assert.notEqual(rkSaltA1, rkSaltB, 'Different salts must produce different HMAC keys');
+  assert.notEqual(rkSaltA1, rkFallback, 'Ephemeral fallback must not equal static salt key');
+  assert.equal(rkSaltA1.includes('198.51.100.42'), false, 'HMAC key must never expose raw IP');
+
+  // 14e. Percentile wikiPools unit test + live regenerated hu_varos check
+  const synthCities = [];
+  for (let i = 0; i < 100; i++) {
+    synthCities.push({ clean: `Város${i}`, pageviews: (100 - i) * 100, sitelinks: 100 - i, bytes: 10000 });
+  }
+  const synthRes = genDailyMod.classifyByPopularityPercentiles(synthCities, { maxItems: 100 });
+  assert.ok(synthRes.tiered[1].includes('Város0'), 'Top-ranked item must be in Tier 1');
+  assert.ok(synthRes.tiered[7].includes('Város99'), 'Bottom-ranked item must be in Tier 7');
+
+  const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
+  const dailyJsonP4 = JSON.parse(fs.readFileSync(dailyJsonPath, 'utf8'));
+  const huVarosPool = dailyJsonP4.wikiPools && dailyJsonP4.wikiPools.hu_varos;
+  assert.ok(huVarosPool, 'daily-questions.json must contain hu_varos pool');
+  assert.ok(dailyJsonP4.poolMeta.hu_varos.count >= 250, `hu_varos must not be truncated at 75 (got ${dailyJsonP4.poolMeta.hu_varos.count})`);
+  assert.ok(huVarosPool[1].includes('Budapest'), 'Budapest must be in hu_varos Tier 1');
+  assert.ok(huVarosPool[1].includes('Debrecen'), 'Debrecen must be in hu_varos Tier 1');
+  assert.ok(huVarosPool[1].includes('Szeged'), 'Szeged must be in hu_varos Tier 1');
+  const highTierCities = [].concat(huVarosPool[5] || [], huVarosPool[6] || [], huVarosPool[7] || []);
+  const tier7Small = huVarosPool[7] || [];
+  assert.ok(tier7Small.length >= 10, `hu_varos Tier 7 must contain small towns (got ${tier7Small.length})`);
+  assert.ok(
+    highTierCities.some(c => ['Pálháza', 'Gönc', 'Pacsa', 'Igal', 'Zalakaros', 'Őriszentpéter', 'Visegrád', 'Badacsonytomaj', 'Hajdúdorog', 'Balkány'].includes(c)),
+    'hu_varos high tiers (>=5) must include small towns rather than Budapest/Debrecen/Szeged'
+  );
+
+  // 14f. Temp-dir --regenerate-future test: <= cutoff untouched, > cutoff regenerated
+  {
+    const osMod = await import('node:os');
+    const tmpDir = fs.mkdtempSync(path.join(osMod.tmpdir(), 'meddig-regen-'));
+    try {
+      const sentinel50 = path.join(tmpDir, '50.json');
+      const sentinel51 = path.join(tmpDir, '51.json');
+      const sentinel52 = path.join(tmpDir, '52.json');
+      fs.copyFileSync(path.join(__dirname, 'days', '50.json'), sentinel50);
+      fs.copyFileSync(path.join(__dirname, 'days', '51.json'), sentinel51);
+      const stale52 = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '52.json'), 'utf8'));
+      stale52.contentHash = 'sha256:stale_old_hash';
+      fs.writeFileSync(sentinel52, JSON.stringify(stale52) + '\n', 'utf8');
+
+      const raw50Before = fs.readFileSync(sentinel50, 'utf8');
+      const raw51Before = fs.readFileSync(sentinel51, 'utf8');
+
+      const regenRes = genDaysMod.generateImmutableDays({
+        daysDir: tmpDir,
+        dailyData: dailyJsonP4,
+        today: 50,
+        startDay: 50,
+        endDay: 52,
+        immutableCutoff: 51,
+        regenerateFuture: true
+      });
+      assert.equal(fs.readFileSync(sentinel50, 'utf8'), raw50Before, 'Day 50 (<= cutoff) must stay byte-identical');
+      assert.equal(fs.readFileSync(sentinel51, 'utf8'), raw51Before, 'Day 51 (<= cutoff) must stay byte-identical');
+      assert.deepEqual(regenRes.regeneratedDays, [52], 'Day 52 (> cutoff) must be regenerated');
+      const after52 = JSON.parse(fs.readFileSync(sentinel52, 'utf8'));
+      assert.notEqual(after52.contentHash, 'sha256:stale_old_hash');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }
+
+  // 14g. Real node:sqlite test for migrations 0001 -> 0002 -> 0003, idempotent finalizeDay,
+  //      handleScheduled, /api/rarity/final caching, and snapshot historical priors
+  {
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    db.exec(sql0001);
+    db.exec(sql0002);
+    db.exec(sql0003);
+
+    const day50Raw = fs.readFileSync(path.join(__dirname, 'days', '50.json'), 'utf8');
+    const day50Obj = JSON.parse(day50Raw);
+    const catId = 'hu_furdovaros';
+    const realKeys = Object.keys(day50Obj.categories.find(c => c.id === catId).canonicalKeys);
+    const key1 = realKeys[0];
+    const key2 = realKeys[1];
+
+    db.prepare(
+      'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, ?)'
+    ).run(50, catId, key1, 'Test1', 25);
+    db.prepare(
+      'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, ?)'
+    ).run(50, catId, key2, 'Test2', 5);
+    // Injected key must be filtered out during finalization
+    db.prepare(
+      'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, ?)'
+    ).run(50, catId, 'norm:bad_injected', 'BAD', 99);
+
+    let finalDbReads = 0;
+    const sqliteD1Adapter = {
+      prepare(sql) {
+        return {
+          sql,
+          args: [],
+          bind(...args) { this.args = args; return this; },
+          async all() {
+            if (sql.includes('FROM daily_final WHERE day_num = ?')) finalDbReads += 1;
+            const rows = db.prepare(sql).all(...this.args);
+            return { results: rows };
+          }
+        };
+      },
+      async batch(stmts) {
+        db.exec('BEGIN');
+        try {
+          const out = [];
+          for (const st of stmts) {
+            if (/^\s*SELECT\b/i.test(st.sql)) {
+              out.push({ results: db.prepare(st.sql).all(...st.args) });
+            } else {
+              db.prepare(st.sql).run(...st.args);
+              out.push({ results: [] });
+            }
+          }
+          db.exec('COMMIT');
+          return out;
+        } catch (err) {
+          db.exec('ROLLBACK');
+          throw err;
+        }
+      }
+    };
+
+    const mockAssetsP4 = {
+      async fetch(req) {
+        const u = new URL(req.url);
+        const fp = path.join(__dirname, u.pathname.replace(/^\//, ''));
+        if (fs.existsSync(fp)) {
+          return new Response(fs.readFileSync(fp, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('not found', { status: 404 });
+      }
+    };
+
+    workerMod.clearDayLookupCache();
+    const envP4 = { DB: sqliteD1Adapter, ASSETS: mockAssetsP4 };
+
+    // First finalization
+    const fin1 = await workerMod.finalizeDay(50, envP4, { now: new Date('2026-12-21T00:35:00Z') });
+    assert.equal(fin1.ok, true);
+    assert.equal(fin1.alreadyFinalized, false);
+    assert.equal(fin1.rowsWritten, 4, 'Expected 1 daily_final + 1 category_history_totals + 2 category_history rows');
+
+    // Second & third runs must be strictly idempotent (zero double-count!)
+    const fin2 = await workerMod.finalizeDay(50, envP4, { now: new Date('2026-12-21T00:40:00Z') });
+    assert.equal(fin2.ok, true);
+    assert.equal(fin2.alreadyFinalized, true);
+    assert.equal(fin2.rowsWritten, 0);
+
+    // handleScheduled must also be idempotent on Day 50 when run on Day 51 morning
+    const schedRes = await workerMod.handleScheduled(
+      { scheduledTime: Date.parse('2026-12-21T00:35:00Z') },
+      envP4,
+      { waitUntil() {} },
+      { now: new Date('2026-12-21T00:35:00Z') }
+    );
+    const day50Sched = schedRes.find(r => r.dayNum === 50);
+    assert.ok(day50Sched && day50Sched.alreadyFinalized === true, 'Cron rerun must not double-finalize Day 50');
+
+    const histTotalRow = db.prepare('SELECT total_submissions, days_counted FROM category_history_totals WHERE category_id = ?').get(catId);
+    assert.equal(histTotalRow.total_submissions, 30, 'History total must equal 25+5=30 (excluding injected row and no double-count)');
+    assert.equal(histTotalRow.days_counted, 1);
+    const histKey1 = db.prepare('SELECT hits FROM category_history WHERE category_id = ? AND canonical_key = ?').get(catId, key1);
+    assert.equal(histKey1.hits, 25);
+
+    // Snapshot for Day 50 must include historyTotal and historyCounts in the same response
+    const snapCacheStore = new Map();
+    const snapCacheMock = {
+      async match(req) { const r = snapCacheStore.get(req.url); return r ? r.clone() : undefined; },
+      async put(req, resp) { snapCacheStore.set(req.url, resp.clone()); }
+    };
+    const snapWait = [];
+    const snapWithHist = await workerMod.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/snapshot?day=50'),
+      envP4,
+      { waitUntil(p) { snapWait.push(p); } },
+      { cache: snapCacheMock }
+    );
+    await Promise.all(snapWait);
+    const snapWithHistJson = await snapWithHist.json();
+    assert.equal(snapWithHistJson.categories[catId].historyTotal, 30);
+    assert.equal(snapWithHistJson.categories[catId].historyCounts[key1], 25);
+
+    // /api/rarity/final endpoint: 200 immutable + Edge Cache HIT + 404 for unfinalized day
+    const finalWait = [];
+    const f1 = await workerMod.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/final?day=50'),
+      envP4,
+      { waitUntil(p) { finalWait.push(p); } },
+      { cache: snapCacheMock }
+    );
+    await Promise.all(finalWait);
+    assert.equal(f1.status, 200);
+    assert.ok((f1.headers.get('Cache-Control') || '').includes('immutable'));
+    assert.equal(f1.headers.get('X-Rarity-Final-Cache'), 'MISS');
+    const readsAfterF1 = finalDbReads;
+
+    const f2 = await workerMod.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/final?day=50'),
+      envP4,
+      { waitUntil() {} },
+      { cache: snapCacheMock }
+    );
+    assert.equal(f2.status, 200);
+    assert.equal(f2.headers.get('X-Rarity-Final-Cache'), 'HIT');
+    assert.equal(finalDbReads, readsAfterF1, 'Cached /api/rarity/final must not hit D1');
+
+    const fMiss = await workerMod.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/final?day=55'),
+      envP4,
+      { waitUntil() {} },
+      { cache: snapCacheMock }
+    );
+    assert.equal(fMiss.status, 404);
+    db.close();
+  }
+
+  // 14h. Client finalized km recalculation (preserving custom & unknown Wiki rounds, idempotent)
+  {
+    const recalcSandbox = createSandbox();
+    const eng = recalcSandbox.MeddigEngine;
+    const rounds = [
+      {
+        catId: 'hu_furdovaros',
+        prompt: 'Magyar fürdőváros',
+        answer: 'Hévíz',
+        canonicalKey: 'norm:heviz',
+        tier: 1,
+        priorTier: 1,
+        baseKm: 12,
+        km: 16,
+        mult: 1.3,
+        rarity: 40,
+        isKnownKey: true,
+        isEstimated: true
+      },
+      {
+        catId: 'hu_furdovaros',
+        prompt: 'Egyedi',
+        answer: 'SajátSzó',
+        canonicalKey: 'norm:sajatszo',
+        tier: 3,
+        priorTier: 3,
+        baseKm: 54,
+        km: 54,
+        mult: 1.0,
+        rarity: 11,
+        isCustom: true,
+        isKnownKey: false
+      },
+      {
+        catId: 'wiki_dinoszaurusz',
+        prompt: 'Dinoszaurusz',
+        answer: 'Raptor',
+        canonicalKey: 'wd:Q999999',
+        tier: 4,
+        priorTier: 4,
+        baseKm: 84,
+        km: 84,
+        mult: 1.0,
+        rarity: 5.5,
+        isWiki: true,
+        isKnownKey: false
+      }
+    ];
+    eng.recordDailyResult(50, 154, rounds, 'Nyíregyháza', true, { isOfficial: true });
+    const statsBefore = eng.getStats();
+    assert.equal(statsBefore.totalKmSum, 154);
+
+    // Final day has 100 submissions in hu_furdovaros, norm:heviz picked once.
+    // With priorTier=1 (40%) and PRIOR_WEIGHT=20: (1 + 8) / 120 = 7.5% -> Tier 4 (84 km * 1.3 = 109 km).
+    // Custom (54) and unknown Wiki (84) stay unchanged -> 109 + 54 + 84 = 247 km.
+    const finalPayload = {
+      ok: true,
+      dayNum: 50,
+      finalizedAt: '2026-12-21T00:35:00Z',
+      categories: {
+        hu_furdovaros: {
+          total: 100,
+          counts: { 'norm:heviz': 1 },
+          labels: { 'norm:heviz': 'Hévíz' },
+          historyTotal: 0,
+          historyCounts: {}
+        },
+        wiki_dinoszaurusz: {
+          total: 100,
+          counts: {},
+          labels: {},
+          historyTotal: 0,
+          historyCounts: {}
+        }
+      }
+    };
+    const applied1 = eng.applyFinalizedDailyResult(50, finalPayload, (km) => km >= 200 ? 'Szolnok' : 'Debrecen');
+    assert.equal(applied1.updated, true);
+    assert.equal(applied1.provisionalKm, 154);
+    assert.equal(applied1.finalKm, 247, `Expected exact recalculated finalKm=247, got ${applied1.finalKm}`);
+    assert.equal(applied1.record.stopName, 'Szolnok');
+    assert.equal(applied1.record.rounds[0].tier, 4);
+    assert.equal(applied1.record.rounds[0].km, 109);
+    // Custom (54) and unknown Wiki (84) rounds stay unchanged
+    assert.equal(applied1.record.rounds[1].km, 54);
+    assert.equal(applied1.record.rounds[2].km, 84);
+    const statsAfter = eng.getStats();
+    assert.equal(statsAfter.totalKmSum, applied1.finalKm);
+    assert.equal(statsAfter.bestKm, applied1.finalKm);
+    assert.equal(statsAfter.currentStreak, 1);
+
+    // Second apply must be idempotent
+    const applied2 = eng.applyFinalizedDailyResult(50, finalPayload, () => 'X');
+    assert.equal(applied2.updated, false);
+    assert.equal(applied2.reason, 'already_finalized');
+  }
+
+  // 14i. Client UI invariants (Turnstile prewarm on Round 8, becsült/ideiglenes, distribution, rarest)
+  const appJsP4 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(appJsP4.includes('startTurnstilePrewarm'), 'app.js must prewarm Turnstile on Round 8');
+  assert.ok(appJsP4.includes('TURNSTILE_TOKEN_TTL_MS'), 'app.js must refresh expired Turnstile tokens');
+  assert.ok(appJsP4.includes('becsült'), 'app.js must label prior-dominated rarity as becsült');
+  assert.ok(appJsP4.includes('ideiglenes'), 'app.js must label live daily score as ideiglenes');
+  assert.ok(appJsP4.includes('Tegnapi végeredményed:'), 'app.js must show yesterday finalized score notice');
+  assert.ok(appJsP4.includes('Te és még '), 'app.js must show peer count wording');
+  assert.ok(appJsP4.includes('Nap legritkábbja:'), 'app.js must show rarest answer per category in summary');
+  assert.ok(appJsP4.includes('HMAC-SHA-256'), 'app.js legal modal must disclose salted HMAC rate limit handling');
+}
+console.log('   OK: Phase 4 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

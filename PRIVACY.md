@@ -7,7 +7,7 @@
 - **Üzemeltető / Fejlesztő:** Player798xy
 - **Kapcsolat (e-mail):** playerxy798@gmail.com
 - **Forráskód:** https://github.com/Player798xy/meddig-teso
-- **Tárhelyszolgáltató:** Cloudflare, Inc. (EU Edge & EU D1 adatbázis) / GitHub Pages (GitHub, Inc.).
+- **Tárhelyszolgáltató:** Cloudflare, Inc. (EU Edge & EU D1 adatbázis).
 - **Önkéntes támogatás:** Amennyiben a felületen megjelenik támogatói hivatkozás, az kizárólag önkéntes, ellenszolgáltatás nélküli hozzájárulás a hobbi projekt fenntartásához; nem minősül kereskedelmi szolgáltatásnak, és semmilyen külső követőkódot vagy beágyazott widgetet nem használ.
 
 ## 2. Sütimentes működés (GDPR és ePrivacy megfelelés)
@@ -23,11 +23,12 @@
   - megjelenítési és hangbeállítások (`meddig_theme_v1`, `meddig_muted_v1`, `meddig_wiki_enabled_v1`).
 - Ezek az adatok **soha nem hagyják el a felhasználó böngészőjét**, és a játékban található *„Minden helyi adatom törlése”* gombbal egy kattintással véglegesen törölhetők.
 
-## 3. Közösségi ritkaságszámítás (EU D1 adatbázis)
+## 3. Közösségi ritkaságszámítás (EU D1 adatbázis), rate limiting és bot-ellenőrzés (Turnstile)
 
-- Cloudflare Workers környezetben a napi menet érvényes válaszai anonim aggregált számlálókat növelnek az Európai Unión belül tárolt D1 adatbázisban (`--jurisdiction=eu`).
-- Az adatbázis kizárólag a nap sorszámát, a kategória azonosítóját, a válasz kanonikus kulcsát és az összesített darabszámot tárolja.
-- **Személyes adatot (IP-cím, User-Agent, böngésző-ujjlenyomat, felhasználói azonosító) a szerver sem az adatbázisba nem ment, sem a naplókban nem rögzít.**
+- Cloudflare Workers környezetben a napi hivatalos menet indulásakor a kliens egy gyorsítótárazott pillanatképet (`/api/rarity/snapshot`) kér le (amely a kategória történeti priorját is tartalmazza), és az utolsó forduló végén **egyetlen kötegelt kéréssel** (`/api/rarity/submit-batch`) küldi be az érvényes, nem saját szótáras válaszokat.
+- Az adatbázis (`--jurisdiction=eu`) kizárólag anonim aggregált számlálókat tárol (nap sorszáma, kategória azonosítója, kanonikus kulcs, darabszám, véglegesített napi pillanatkép a `daily_final` táblában és összesített kategória-előzmények a `category_history` táblákban). Az előre nem szereplő (pl. Wikipédia-alapú) kulcsok külön, **nem nyilvános** ellenőrzési táblába (`pending_answers`) kerülnek, és nem jelennek meg a nyilvános statisztikában.
+- **Visszaélés elleni védelem (rate limiting):** az IP-címet kizárólag a kérésszám ideiglenes korlátozásához, titkos sóval képzett HMAC-SHA-256 hash-ként, átmenetileg kezeljük a memóriában. **Az IP-címet, a hash-t, a User-Agentet, a felhasználói azonosítót és a Turnstile tokent sem az adatbázisba nem mentjük, sem a naplókban nem rögzítjük.**
+- A kötegelt beküldést a napi hivatalos játék utolsó (8.) fordulójának elején lustán betöltött **Cloudflare Turnstile** védi, amelyet a **Cloudflare, Inc.** adatfeldolgozóként üzemeltet a visszaélések megelőzésére. Saját sütit nem használunk.
 
 ## 4. Élő Wikipédia- és Wikidata-ellenőrzés
 
@@ -38,7 +39,7 @@
 
 - **Saját felelősségre történő használat („jelenlegi állapotában” / AS IS):** A játék ingyenes, nem kereskedelmi hobbi projekt, amely „jelenlegi állapotában” (AS IS), mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a vonatkozó jogszabályok által megengedett legteljesebb mértékben kizár minden felelősséget a játék használatából, elérhetetlenségéből, hibás működéséből vagy helyi adatvesztéséből (pl. böngésző `localStorage` törlődése) eredő bármilyen közvetlen vagy közvetett kárért.
 - **Tartalmi és adatbázis-hibák:** A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról és Wikidatáról automatikusan lekért adatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért, naprakészségükért, illetve az esetleges elírásokért, hibás/téves találatokért, elfogadott vagy elutasított válaszokért a fejlesztő semmilyen felelősséget nem vállal.
-- **Harmadik felek infrastruktúrája, technikai naplók és analitika:** A fejlesztő saját maga nem futtat sütiket és nem gyűjt személyes analitikai adatokat; az oldal kiszolgálásában vagy lekérdezéseiben részt vevő harmadik felek (pl. tárhelyszolgáltatók — Cloudflare / GitHub Pages —, tartalomszolgáltatók — Wikimedia / Wikipédia / Wikidata —, illetve a felhasználó böngészője vagy internetszolgáltatója) által automatikusan mentett technikai hálózati naplókért, statisztikákért, analitikai adatokért vagy azok adatkezelési gyakorlatáért a fejlesztő nem vállal felelősséget.
+- **Harmadik felek infrastruktúrája, technikai naplók és analitika:** A fejlesztő saját maga nem futtat sütiket és nem gyűjt személyes analitikai adatokat; az oldal kiszolgálásában vagy lekérdezéseiben részt vevő harmadik felek (pl. tárhelyszolgáltató és bot-ellenőrzés — Cloudflare / Turnstile —, tartalomszolgáltatók — Wikimedia / Wikipédia / Wikidata —, illetve a felhasználó böngészője vagy internetszolgáltatója) által automatikusan mentett technikai hálózati naplókért, statisztikákért, analitikai adatokért vagy azok adatkezelési gyakorlatáért a fejlesztő nem vállal felelősséget.
 - **Hibajelzés és eltávolítási kérés:** Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a `playerxy798@gmail.com` e-mail-címre.
 
 ## 6. Licenc és forrásmegjelölés

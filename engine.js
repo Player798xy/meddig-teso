@@ -1,4 +1,22 @@
 (function (root) {
+  const shared = root.MeddigShared;
+  if (!shared) {
+    throw new Error('MeddigShared (rarity-shared.js) must be loaded before engine.js');
+  }
+  const {
+    HISTORY_MIN_SUBMISSIONS,
+    stripParens,
+    normalizeText,
+    getCanonicalKey,
+    hashString,
+    computeRarityPercent,
+    computeBayesianRarity,
+    getTierPriorPct,
+    resolvePriorPct,
+    computeEffectiveRarity,
+    mapRarityPctToTier
+  } = shared;
+
   const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Nap #1)
 
   const GROUPS = {
@@ -127,10 +145,6 @@
     }
   };
 
-  function stripParens(str) {
-    return String(str || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-  }
-
   const ROMAN_TO_ARABIC = {
     i: '1', ii: '2', iii: '3', iv: '4', v: '5',
     vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
@@ -245,42 +259,6 @@
     }
 
     return out;
-  }
-
-  function getCanonicalKey(catId, canonical, wikidataId) {
-    if (wikidataId && /^Q\d+$/i.test(String(wikidataId).trim())) {
-      return 'wd:' + String(wikidataId).trim().toUpperCase();
-    }
-    const clean = stripParens(canonical) || String(canonical || '');
-    const norm = normalizeText(clean, true) || normalizeText(clean, false);
-    return 'norm:' + (norm || String(catId || 'unknown'));
-  }
-
-  function normalizeText(str, stripArticle = true) {
-    if (!str) return '';
-    let s = String(str)
-      .trim()
-      .toLowerCase()
-      .replace(/\+/g, ' plus ')
-      .replace(/#/g, ' sharp ')
-      .replace(/ß/g, 'ss')
-      .replace(/ł/g, 'l')
-      .replace(/đ/g, 'd')
-      .replace(/ø/g, 'o')
-      .replace(/æ/g, 'ae')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/['’`".,!?;:()[\]{}\/\\–—-]+/g, ' ')
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (stripArticle) {
-      const words = s.split(' ');
-      if (words.length > 1 && (words[0] === 'a' || words[0] === 'az')) {
-        s = words.slice(1).join(' ');
-      }
-    }
-    return s;
   }
 
   function levenshtein(a, b) {
@@ -764,15 +742,6 @@
     };
   }
 
-  function hashString(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -792,37 +761,6 @@
       copy[j] = tmp;
     }
     return copy;
-  }
-
-  function computeRarityPercent(categoryId, canonical, tier) {
-    if (tier === 0) return 0;
-    const tInfo = TIERS[tier] || TIERS[4];
-    const [minP, maxP] = tInfo.range;
-    const h = hashString(categoryId + '::' + normalizeText(canonical, true));
-    const ratio = (h % 1000) / 1000;
-    const val = minP + ratio * (maxP - minP);
-    return Number(val.toFixed(1));
-  }
-
-  function computeBayesianRarity(hits, totalSubmissions, priorPct, priorWeight = 20) {
-    const h = Math.max(0, Number(hits) || 0);
-    const total = Math.max(0, Number(totalSubmissions) || 0);
-    const prior = Math.max(0.1, Math.min(100, Number(priorPct) || 5.0));
-    const w = Math.max(1, Number(priorWeight) || 20);
-    const pct = ((h + w * (prior / 100)) / (total + w)) * 100;
-    return Number(Math.max(0.1, Math.min(99.9, pct)).toFixed(1));
-  }
-
-  function mapRarityPctToTier(pct) {
-    const p = Number(pct);
-    if (!Number.isFinite(p) || p <= 0) return 0;
-    if (p <= 0.6) return 7;
-    if (p <= 1.7) return 6;
-    if (p <= 3.9) return 5;
-    if (p <= 7.9) return 4;
-    if (p <= 14.9) return 3;
-    if (p <= 27.9) return 2;
-    return 1;
   }
 
   function getSpeedInfo(activeElapsedSec) {
@@ -950,6 +888,7 @@
   ]);
 
   let externalDailyData = null;
+  const officialDailyPuzzles = new Map(); // dayNum -> normalized official puzzle
   let dailyPlanCache = {
     extRef: null,
     catCount: 0,
@@ -966,6 +905,118 @@
       plans: new Map(),
       lastUsedDay: new Map()
     };
+  }
+
+  function seedDailyPlanHistory(existingDays, upToDay) {
+    resetDailyPlanCache();
+    const list = Array.isArray(existingDays)
+      ? existingDays
+          .filter(d => d && typeof d.dayNum === 'number' && Array.isArray(d.categories))
+          .slice()
+          .sort((a, b) => a.dayNum - b.dayNum)
+      : [];
+    let maxSeededDay = 0;
+    for (const day of list) {
+      const d = Math.max(1, Math.floor(day.dayNum));
+      dailyPlanCache.plans.set(d, day.categories);
+      for (const cat of day.categories) {
+        if (cat && cat.id) {
+          dailyPlanCache.lastUsedDay.set(cat.id, d);
+        }
+      }
+      if (d > maxSeededDay) maxSeededDay = d;
+    }
+    dailyPlanCache.maxDay = typeof upToDay === 'number'
+      ? Math.max(0, Math.floor(upToDay))
+      : maxSeededDay;
+    return dailyPlanCache.maxDay;
+  }
+
+  function isValidOfficialDayData(data, expectedDayNum) {
+    if (!data || typeof data !== 'object') return false;
+    if (data.schemaVersion !== 1) return false;
+    const d = Number(data.dayNum);
+    if (!Number.isInteger(d) || d < 1) return false;
+    if (expectedDayNum !== undefined && expectedDayNum !== null && d !== Math.max(1, Math.floor(expectedDayNum))) {
+      return false;
+    }
+    if (!Array.isArray(data.categories) || data.categories.length !== 8) return false;
+    if (!Array.isArray(data.gems) || data.gems.length !== 8) return false;
+    for (const c of data.categories) {
+      if (!c || typeof c !== 'object') return false;
+      if (typeof c.id !== 'string' || !c.id) return false;
+      if (typeof c.group !== 'string' || !c.group) return false;
+      if (typeof c.prompt !== 'string' || !c.prompt) return false;
+      if (!c.tiers || typeof c.tiers !== 'object') return false;
+    }
+    return true;
+  }
+
+  function registerOfficialDailyPuzzle(data) {
+    if (!isValidOfficialDayData(data)) return null;
+    const d = Math.floor(Number(data.dayNum));
+    const normalized = {
+      schemaVersion: data.schemaVersion,
+      dayNum: d,
+      date: data.date || null,
+      dateLabel: data.dateLabel || formatHuDate(getDateFromDayNumber(d)),
+      featuredNote: data.featuredNote || null,
+      categories: data.categories,
+      gems: data.gems,
+      contentHash: data.contentHash || null,
+      isOfficial: true,
+      source: 'official',
+      externalData: null
+    };
+    officialDailyPuzzles.set(d, normalized);
+    return normalized;
+  }
+
+  function getOfficialDailyPuzzle(dayNum) {
+    const d = Math.max(1, Math.floor(dayNum));
+    return officialDailyPuzzles.get(d) || null;
+  }
+
+  function clearOfficialDailyPuzzles() {
+    officialDailyPuzzles.clear();
+  }
+
+  async function loadOfficialDailyPuzzle(dayNum, options) {
+    const d = Math.max(1, Math.floor(dayNum));
+    const cached = officialDailyPuzzles.get(d);
+    if (cached) return cached;
+
+    if (
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function' ||
+      (root.location && root.location.protocol === 'file:')
+    ) {
+      return getDailyPuzzle(d);
+    }
+
+    const timeoutMs = (options && Number(options.timeoutMs)) || 3000;
+    let timer = null;
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      if (controller) {
+        timer = setTimeout(() => {
+          try { controller.abort(); } catch (_) {}
+        }, timeoutMs);
+      }
+      const res = await fetch('./days/' + d + '.json', controller ? { signal: controller.signal } : undefined);
+      if (!res || !res.ok) {
+        return getDailyPuzzle(d);
+      }
+      const json = await res.json();
+      if (!isValidOfficialDayData(json, d)) {
+        return getDailyPuzzle(d);
+      }
+      return registerOfficialDailyPuzzle(json) || getDailyPuzzle(d);
+    } catch (_) {
+      return getDailyPuzzle(d);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   function registerExternalDailyData(data) {
@@ -1525,6 +1576,9 @@
 
   function getDailyPuzzle(dayNum) {
     const d = Math.max(1, Math.floor(dayNum));
+    const official = officialDailyPuzzles.get(d);
+    if (official) return official;
+
     ensureDailyPlanUpTo(d);
     const picked = (dailyPlanCache.plans.get(d) || []).slice();
 
@@ -1564,7 +1618,9 @@
       featuredNote: (dayExt && (dayExt.featuredNote || dayExt.bonusNote || dayExt.note || dayExt.featuredTheme || dayExt.theme)) ||
         (externalDailyData && (externalDailyData.featuredNote || externalDailyData.bonusNote)) ||
         null,
-      externalData: dayExt
+      externalData: dayExt,
+      isOfficial: false,
+      source: 'local-fallback'
     };
   }
 
@@ -1804,26 +1860,37 @@
     return h[String(dayNum)] || null;
   }
 
-  function recordDailyResult(dayNum, totalKm, rounds, stopName, isLiveToday) {
+  function recordDailyResult(dayNum, totalKm, rounds, stopName, isLiveToday, meta) {
     const history = getDailyHistory();
     const key = String(dayNum);
     const alreadyPlayed = Boolean(history[key]);
+    const safeMeta = meta && typeof meta === 'object' ? meta : {};
 
     if (!alreadyPlayed) {
       history[key] = {
         dayNum,
         totalKm,
+        provisionalKm: totalKm,
+        finalKm: safeMeta.isFinalized ? totalKm : null,
+        isFinalized: Boolean(safeMeta.isFinalized),
+        finalizedAt: safeMeta.finalizedAt || null,
+        isOfficial: Boolean(safeMeta.isOfficial),
         stopName,
         rounds: rounds.map(r => ({
           catId: r.catId,
           prompt: r.prompt,
           answer: r.answer,
+          canonicalKey: r.canonicalKey || null,
           userInput: r.userInput,
           tier: r.tier,
+          priorTier: r.priorTier || r.tier,
           km: r.km,
           baseKm: r.baseKm,
           mult: r.mult,
           rarity: r.rarity,
+          isKnownKey: Boolean(r.isKnownKey),
+          isEstimated: Boolean(r.isEstimated),
+          priorSource: r.priorSource || null,
           isCustom: Boolean(r.isCustom),
           isWiki: Boolean(r.isWiki),
           isWikiTopic: Boolean(r.isWikiTopic),
@@ -1868,6 +1935,161 @@
     return history[key];
   }
 
+  function recalculateFinalDailyResult(savedRecord, finalPayload, resolveStopName) {
+    if (!savedRecord || typeof savedRecord !== 'object' || !Array.isArray(savedRecord.rounds)) {
+      return null;
+    }
+    const cats = (finalPayload && finalPayload.categories && typeof finalPayload.categories === 'object')
+      ? finalPayload.categories
+      : {};
+    const provisionalKm = typeof savedRecord.provisionalKm === 'number'
+      ? savedRecord.provisionalKm
+      : (Number(savedRecord.totalKm) || 0);
+
+    let finalKm = 0;
+    const updatedRounds = savedRecord.rounds.map((r) => {
+      if (!r || r.tier <= 0 || r.isCustom || !r.canonicalKey) {
+        const keepKm = Math.max(0, Number(r && r.km) || 0);
+        finalKm += keepKm;
+        return { ...r };
+      }
+
+      const catFinal = Object.prototype.hasOwnProperty.call(cats, r.catId) ? cats[r.catId] : null;
+      const catTotal = catFinal ? Math.max(0, Number(catFinal.total) || 0) : 0;
+      const counts = (catFinal && catFinal.counts && typeof catFinal.counts === 'object') ? catFinal.counts : {};
+      const hasInCounts = Object.prototype.hasOwnProperty.call(counts, r.canonicalKey);
+      const canRecalc = catTotal > 0 && (r.isKnownKey === true || (!r.isWiki && hasInCounts) || hasInCounts);
+
+      if (!canRecalc) {
+        finalKm += Math.max(0, Number(r.km) || 0);
+        return { ...r };
+      }
+
+      const todayHits = Math.max(0, Number(counts[r.canonicalKey]) || 0);
+      const historyCounts = (catFinal.historyCounts && typeof catFinal.historyCounts === 'object')
+        ? catFinal.historyCounts
+        : {};
+      const historyHits = Math.max(0, Number(historyCounts[r.canonicalKey]) || 0);
+      const historyTotal = Math.max(0, Number(catFinal.historyTotal) || 0);
+      const baseTier = Number(r.priorTier) || Number(r.tier) || 4;
+
+      const eff = computeEffectiveRarity({
+        todayHits,
+        todayTotal: catTotal,
+        tier: baseTier,
+        historyHits,
+        historyTotal
+      });
+      const newTier = eff.tier;
+      const newBaseKm = TIERS[newTier] ? TIERS[newTier].km : (Number(r.baseKm) || 0);
+      const mult = Number(r.mult) || 1;
+      const newKm = Math.round(newBaseKm * mult);
+      finalKm += newKm;
+
+      return {
+        ...r,
+        tier: newTier,
+        priorTier: baseTier,
+        baseKm: newBaseKm,
+        km: newKm,
+        rarity: eff.pct,
+        isEstimated: eff.isEstimated,
+        priorSource: eff.priorSource,
+        isCommunityRarity: true,
+        communityHits: todayHits,
+        communitySubmissions: catTotal
+      };
+    });
+
+    const stopName = typeof resolveStopName === 'function'
+      ? resolveStopName(finalKm)
+      : savedRecord.stopName;
+
+    return {
+      provisionalKm,
+      finalKm,
+      stopName,
+      rounds: updatedRounds
+    };
+  }
+
+  function applyFinalizedDailyResult(dayNum, finalPayload, resolveStopName) {
+    const history = getDailyHistory();
+    const key = String(dayNum);
+    const saved = history[key];
+    if (!saved) {
+      return { updated: false, reason: 'missing', record: null };
+    }
+    if (saved.isFinalized === true) {
+      return {
+        updated: false,
+        reason: 'already_finalized',
+        record: saved,
+        provisionalKm: typeof saved.provisionalKm === 'number' ? saved.provisionalKm : saved.totalKm,
+        finalKm: typeof saved.finalKm === 'number' ? saved.finalKm : saved.totalKm
+      };
+    }
+
+    const recalc = recalculateFinalDailyResult(saved, finalPayload, resolveStopName);
+    if (!recalc) {
+      return { updated: false, reason: 'invalid', record: saved };
+    }
+
+    const oldTotalKm = Number(saved.totalKm) || 0;
+    const oldRounds = Array.isArray(saved.rounds) ? saved.rounds : [];
+
+    const updatedRecord = {
+      ...saved,
+      provisionalKm: recalc.provisionalKm,
+      totalKm: recalc.finalKm,
+      finalKm: recalc.finalKm,
+      stopName: recalc.stopName,
+      rounds: recalc.rounds,
+      isFinalized: true,
+      finalizedAt: (finalPayload && finalPayload.finalizedAt) || new Date().toISOString()
+    };
+    history[key] = updatedRecord;
+    SafeStorage.setJSON(KEYS.DAILY_HISTORY, history);
+
+    // Update aggregate stats cleanly using finalized totals & tiers
+    const stats = getStats();
+    stats.totalKmSum = Math.max(0, (Number(stats.totalKmSum) || 0) - oldTotalKm + recalc.finalKm);
+    if (oldTotalKm >= 1200 && recalc.finalKm < 1200) {
+      stats.sopronCount = Math.max(0, (Number(stats.sopronCount) || 0) - 1);
+    } else if (oldTotalKm < 1200 && recalc.finalKm >= 1200) {
+      stats.sopronCount = (Number(stats.sopronCount) || 0) + 1;
+    }
+    for (const r of oldRounds) {
+      const t = (r && r.tier) || 0;
+      stats.tierCounts[t] = Math.max(0, (Number(stats.tierCounts[t]) || 0) - 1);
+    }
+    for (const r of recalc.rounds) {
+      const t = (r && r.tier) || 0;
+      stats.tierCounts[t] = (Number(stats.tierCounts[t]) || 0) + 1;
+    }
+
+    let bestKm = 0;
+    let bestDay = null;
+    for (const entry of Object.values(history)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const km = Number(entry.totalKm) || 0;
+      if (km >= bestKm) {
+        bestKm = km;
+        bestDay = Number(entry.dayNum) || bestDay;
+      }
+    }
+    stats.bestKm = bestKm;
+    stats.bestDay = bestDay;
+    SafeStorage.setJSON(KEYS.STATS, stats);
+
+    return {
+      updated: true,
+      record: updatedRecord,
+      provisionalKm: recalc.provisionalKm,
+      finalKm: recalc.finalKm
+    };
+  }
+
   function generateShareText(modeLabel, totalKm, stopName, rounds) {
     const header = `Meddig, tesó? ${modeLabel} · ${totalKm} km (${stopName})`;
     const marks = rounds.map(r => (r.tier > 0 ? String(r.tier) : '-')).join(' ');
@@ -1893,8 +2115,12 @@
     checkConstraint,
     applyHardConstraint,
     evaluateAnswer,
+    HISTORY_MIN_SUBMISSIONS,
     computeRarityPercent,
     computeBayesianRarity,
+    getTierPriorPct,
+    resolvePriorPct,
+    computeEffectiveRarity,
     mapRarityPctToTier,
     getSpeedInfo,
     formatHuDecimal,
@@ -1903,6 +2129,11 @@
     getDayNumber,
     getMsUntilNextBudapestMidnight,
     getCategoriesByGroup,
+    seedDailyPlanHistory,
+    registerOfficialDailyPuzzle,
+    getOfficialDailyPuzzle,
+    clearOfficialDailyPuzzles,
+    loadOfficialDailyPuzzle,
     getDailyPuzzle,
     getPracticePuzzle,
     registerExternalDailyData,
@@ -1918,6 +2149,8 @@
     getDailyHistory,
     getDailyResult,
     recordDailyResult,
+    recalculateFinalDailyResult,
+    applyFinalizedDailyResult,
     generateShareText
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

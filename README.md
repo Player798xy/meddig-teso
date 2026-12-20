@@ -34,6 +34,19 @@ npx wrangler deploy --dry-run
 python3 -m http.server 8000
 ```
 
+## Változtathatatlan napi fájlok (`days/`)
+
+Minden nap hivatalos rejtvénye egyetlen, véglegesített, statikus JSON-fájlban készül (`days/<dayNum>.json`). A fájl egyszer jön létre a meglévő `engine.js` logikájával, utána soha nem módosul.
+
+- **`days/<dayNum>.json` mezői**:
+  - `schemaVersion` (`1`), `dayNum`, `date` (Budapest `YYYY-MM-DD`), `dateLabel` (`YYYY. MM. DD.`), `featuredNote`.
+  - `categories` (8 végleges sorrendű kategória): `id`, `group`, `topicTag`, `prompt`, `hint`, `person`, `basic`, `harder`, `hard`, `isWikiTopic`, `constraint`, opcionális `externalNote`/`wikiHints`/`enWikiHints`, véglegesen beolvasztott `tiers` (`"1".."7"`), `aliases`, és előre kiszámolt `canonicalKeys` (`{ "norm:...": tier }`, későbbi szerveroldali ellenőrzéshez).
+  - `gems` (8 gyöngyszem: `prompt`, `answer`, `tier`).
+  - `contentHash`: `sha256:` kezdetű hash a fájl többi tartalmáról.
+- **`days/index.json`**: az elérhető napok rendezett listája (`schemaVersion`, `latestDayNum`, `count`, `days: [{ dayNum, date, contentHash }]`).
+- **Előregenerálás és változatlanság**: a `scripts/generate-daily.mjs` a `scripts/generate-days.mjs`-szel mindig a következő 14 nap fájljait is előállítja a meglévő `days/*.json` előzményeiből. A változatlansági szabály a `dayNum <= ma + 1` (Budapest) napokra kötelező: ezeket a fájlokat semmilyen módon nem szabad módosítani vagy törölni, és a CI `--check-immutability` ellenőrzése ilyenkor elbukik. A még el nem érkezett jövőbeli napok (`dayNum > ma + 1`) kizárólag a kifejezett `--regenerate-future` kapcsolóval generálhatók újra (pl. `node scripts/generate-daily.mjs --regenerate-future`), miközben a 20 napos ismétlésmentesség továbbra is a változatlan napokból van seedelve.
+- **Kliens fallback**: a játék és az archívum elsőként a `./days/<dayNum>.json` fájlt tölti be. Offline módban, helyi fájlok nélküli futtatáskor vagy az egyfájlos `build-single.mjs` csomagban helyi fallbackre vált, „Nem hivatalos” jelzést mutat, és nem küld közösségi ritkasági adatot (`/api/rarity/submit-batch`). A gyakorló mód továbbra is a `data-*.js` fájlokból dolgozik.
+
 ## Közzététel Cloudflare Workersre (Free csomag + EU D1)
 
 A játék egyetlen hoszton fut: **Cloudflare Workers + Static Assets + EU-jurisdikciójú D1 adatbázis**, a Workers Free csomag keretein belül.
@@ -55,4 +68,18 @@ A játék egyetlen hoszton fut: **Cloudflare Workers + Static Assets + EU-jurisd
    - Állítsd be a következő két GitHub Actions secretet a repository beállításaiban (*Settings -> Secrets and variables -> Actions*):
      - `CLOUDFLARE_API_TOKEN`
      - `CLOUDFLARE_ACCOUNT_ID`
-5. *(Opcionális)* Szemantikus AI-válaszellenőrzés (`/api/validate`, Edge Cache-sel) engedélyezéséhez add hozzá a `wrangler.jsonc`-hez az `"ai": { "binding": "AI" }` blokkot. Enélkül is 100%-ban működik a helyi szótár + Wikipédia + Wikidata validáció.
+5. **Közösségi ritkaság, cache busting és Turnstile (3. fázis)**:
+   - A `scripts/build-cf.mjs` tartalom-hash-elt fájlnevekkel (`dist/assets/<név>.<hash>.<ext>`) építi a `.js`/`.css` fájlokat (`immutable` cache), az `index.html` pedig `no-cache` fejléccel érkezik.
+   - A kliens és a Worker egy közös `rarity-shared.js` modult használ a normalizáláshoz és a Bayes-féle ritkaság-számításhoz.
+   - Játékosonként legfeljebb 2 Worker-kérés: induláskor `GET /api/rarity/snapshot?day=N` (60 mp Edge Cache), a napi játék végén egyetlen `POST /api/rarity/submit-batch` (Turnstile-lal védve, szerveroldalon a `days/<dayNum>.json` alapján ellenőrizve; az ismeretlen/Wikipédia kulcsok a nem nyilvános `pending_answers` táblába kerülnek). A régi `/api/rarity/submit` végpont `410 Gone` választ ad.
+   - Hozz létre egy ingyenes Cloudflare Turnstile widgetet (*Managed* vagy *Invisible* mód, a `workers.dev` / egyedi domain hostnévvel), állítsd be a nyilvános Site Key-t (`TURNSTILE_SITE_KEY` / `window.MEDDIG_TURNSTILE_SITE_KEY` az `app.js`-ben), majd a titkos kulcsot Worker secretként:
+     ```bash
+     npx wrangler secret put TURNSTILE_SECRET_KEY
+     ```
+   - *(Kötelező a 4. fázishoz)* A `migrations/0003_history_and_final.sql` létrehozza a `category_history`, `category_history_totals` és `daily_final` táblákat. A napi `35 23 * * *` (UTC) Cron Trigger éjfél után (`00:35 CET` / `01:35 CEST`) idempotensen véglegesíti az előző nap eloszlását (`GET /api/rarity/final?day=N`, hosszú immutable cache-sel) és inkrementálisan frissíti a kategória-történeti priorokat.
+   - Állítsd be a HMAC rate-limiting sótitkot is Worker secretként (a rate limit `60/60 mp` IP-hash-enként, a magyar mobil CGNAT és iskolai hálózatok miatt):
+     ```bash
+     npx wrangler secret put RATE_LIMIT_SALT
+     ```
+   - *(Opcionális)* A `migrations/0002_optimize_rarity.sql` eldobja a felesleges indexet, a `daily_answers` táblát `WITHOUT ROWID`-ra alakítja (a meglévő sorok megőrzésével), és létrehozza a `pending_answers` táblát.
+   - *(Opcionális)* Szemantikus AI-válaszellenőrzés (`/api/validate`, Edge Cache-sel) engedélyezéséhez add hozzá a `wrangler.jsonc`-hez az `"ai": { "binding": "AI" }` blokkot. Enélkül is 100%-ban működik a helyi szótár + Wikipédia + Wikidata validáció.

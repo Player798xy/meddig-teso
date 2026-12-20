@@ -2211,12 +2211,134 @@
         const data = await resp.json();
         return data && data.ok ? data : null;
       }
-      if (!resp || resp.status === 404 || resp.status === 405 || resp.status === 501 || resp.status === 503 || !ct.toLowerCase().includes('json')) {
+      if (
+        !resp ||
+        resp.status === 404 ||
+        resp.status === 405 ||
+        resp.status === 410 ||
+        resp.status === 501 ||
+        resp.status === 503 ||
+        !ct.toLowerCase().includes('json')
+      ) {
         rarityApiAvailable = false;
       }
       return null;
     } catch (_) {
       rarityApiAvailable = false;
+      return null;
+    }
+  }
+
+  async function fetchDailyRaritySnapshot(dayNum, timeoutMs) {
+    if (
+      !isHttpOriginContext() ||
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      rarityApiAvailable === false ||
+      typeof fetch !== 'function'
+    ) {
+      return null;
+    }
+    try {
+      const resp = await fetchWithTimeout(
+        '/api/rarity/snapshot?day=' + encodeURIComponent(String(dayNum)),
+        timeoutMs || 1500
+      );
+      const ct = (resp && resp.headers && typeof resp.headers.get === 'function')
+        ? String(resp.headers.get('content-type') || '')
+        : 'application/json';
+      const isJson = ct.toLowerCase().includes('json');
+      if (resp && resp.ok && isJson) {
+        rarityApiAvailable = true;
+        const data = await resp.json();
+        return data && data.ok && data.categories ? data : null;
+      }
+      if (
+        !resp ||
+        resp.status === 405 ||
+        resp.status === 501 ||
+        resp.status === 503 ||
+        !isJson
+      ) {
+        rarityApiAvailable = false;
+      }
+      return null;
+    } catch (_) {
+      rarityApiAvailable = false;
+      return null;
+    }
+  }
+
+  async function submitDailyRarityBatch(payload, timeoutMs) {
+    if (
+      !isHttpOriginContext() ||
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function'
+    ) {
+      return { ok: false, status: 0, error: 'offline', retryable: false };
+    }
+    try {
+      const resp = await fetchWithTimeout('/api/rarity/submit-batch', timeoutMs || 5000, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp) {
+        return { ok: false, status: 0, error: 'network_error', retryable: true };
+      }
+      const ct = (resp.headers && typeof resp.headers.get === 'function')
+        ? String(resp.headers.get('content-type') || '')
+        : '';
+      const data = ct.toLowerCase().includes('json')
+        ? await resp.json().catch(() => null)
+        : null;
+      if (resp.ok && data && data.ok) {
+        rarityApiAvailable = true;
+        return { ok: true, status: resp.status, data };
+      }
+      const retryable = resp.status === 429 || resp.status >= 500;
+      return {
+        ok: false,
+        status: resp.status,
+        error: (data && data.error) || 'submit_failed',
+        retryable
+      };
+    } catch (_) {
+      return { ok: false, status: 0, error: 'network_error', retryable: true };
+    }
+  }
+
+  async function fetchDailyRarityFinal(dayNum, timeoutMs) {
+    if (
+      !isHttpOriginContext() ||
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      rarityApiAvailable === false ||
+      typeof fetch !== 'function'
+    ) {
+      return null;
+    }
+    try {
+      const resp = await fetchWithTimeout(
+        '/api/rarity/final?day=' + encodeURIComponent(String(dayNum)),
+        timeoutMs || 2000
+      );
+      const ct = (resp && resp.headers && typeof resp.headers.get === 'function')
+        ? String(resp.headers.get('content-type') || '')
+        : 'application/json';
+      const isJson = ct.toLowerCase().includes('json');
+      if (resp && resp.ok && isJson) {
+        rarityApiAvailable = true;
+        const data = await resp.json();
+        return data && data.ok && data.categories ? data : null;
+      }
+      if (resp && resp.status === 404) {
+        return null;
+      }
+      if (!resp || resp.status === 405 || resp.status === 501 || resp.status === 503 || !isJson) {
+        rarityApiAvailable = false;
+      }
+      return null;
+    } catch (_) {
       return null;
     }
   }
@@ -2256,6 +2378,9 @@
     clearCache,
     resetApiAvailability,
     submitCommunityRarity,
+    fetchDailyRaritySnapshot,
+    submitDailyRarityBatch,
+    fetchDailyRarityFinal,
     fetchDailyRarityStats,
     mapViewsToTier,
     mapEnViewsToTier,

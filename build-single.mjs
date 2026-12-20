@@ -19,6 +19,7 @@ const SCRIPT_FILES = [
   'map-svg.js',
   'map-3d.js',
   'audio.js',
+  'rarity-shared.js',
   'engine.js',
   'wiki-api.js',
   'app.js'
@@ -78,7 +79,8 @@ function isAllowedExternalUrl(cleaned) {
     cleaned.startsWith('https://creativecommons.org/licenses/by-sa/4.0/') ||
     cleaned.startsWith('https://creativecommons.org/publicdomain/zero/1.0/') ||
     cleaned === 'https://github.com/Player798xy/meddig-teso' ||
-    cleaned.startsWith('https://github.com/Player798xy/meddig-teso/')
+    cleaned.startsWith('https://github.com/Player798xy/meddig-teso/') ||
+    cleaned.startsWith('https://challenges.cloudflare.com/turnstile/v0/api.js')
   );
 }
 
@@ -293,11 +295,12 @@ export function buildBundle(outPath) {
     throw new Error('Unexpected external stylesheet <link> remaining after inlining styles.css');
   }
 
-  // Inline JS files (embedding daily-questions.json right before app.js if present)
+  // Inline JS files (marking standalone single-file bundle and embedding daily-questions.json right before app.js if present)
   const dailyJsonPath = path.join(__dirname, 'daily-questions.json');
-  const dailyPreloadScript = fs.existsSync(dailyJsonPath)
+  const singleBundleFlagScript = `<script>\nwindow.MEDDIG_SINGLE_BUNDLE = true;\n</script>\n`;
+  const dailyPreloadScript = singleBundleFlagScript + (fs.existsSync(dailyJsonPath)
     ? `<script>\nwindow.MEDDIG_BUNDLED_DAILY = ${escapeScriptClose(fs.readFileSync(dailyJsonPath, 'utf8').trim())};\n</script>\n`
-    : '';
+    : '');
 
   for (const file of SCRIPT_FILES) {
     const fullPath = path.join(__dirname, file);

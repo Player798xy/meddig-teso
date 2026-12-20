@@ -1,26 +1,104 @@
+import shared from '../rarity-shared.js';
+
+const {
+  PRIOR_WEIGHT,
+  HISTORY_MIN_SUBMISSIONS,
+  stripParens,
+  normalizeText,
+  getCanonicalKey,
+  computeRarityPercent,
+  computeBayesianRarity,
+  getTierPriorPct,
+  resolvePriorPct,
+  computeEffectiveRarity,
+  mapRarityPctToTier
+} = shared;
+
+export {
+  PRIOR_WEIGHT,
+  HISTORY_MIN_SUBMISSIONS,
+  stripParens,
+  normalizeText,
+  getCanonicalKey,
+  computeRarityPercent,
+  computeBayesianRarity,
+  getTierPriorPct,
+  resolvePriorPct,
+  computeEffectiveRarity,
+  mapRarityPctToTier
+};
+
 const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Day #1)
-const PRIOR_WEIGHT = 20;
+const BUDAPEST_TZ = 'Europe/Budapest';
 const WIKIMEDIA_UA = 'MeddigTeso/2.0 (https://github.com/Player798xy/meddig-teso)';
+const TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const TURNSTILE_EXPECTED_ACTION = 'daily_submit';
+const SNAPSHOT_CACHE_TTL_SEC = 60;
+const FINAL_CACHE_TTL_SEC = 604800; // 7 days immutable cache
+const FINAL_NOT_FOUND_CACHE_TTL_SEC = 300;
+const MAX_HISTORY_KEYS_PER_CATEGORY = 100;
+const MAX_BATCH_PAYLOAD_BYTES = 8192;
+const MAX_DAY_CACHE_ENTRIES = 32;
+const YESTERDAY_GRACE_MINUTES = 30;
+const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
+
+let cachedHmacSecretStr = null;
+let cachedHmacKeyPromise = null;
+let ephemeralFallbackSaltBytes = null;
 
 export const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()'
 };
 
-export function getCurrentBudapestDayNum(now = new Date()) {
+const dayLookupCache = new Map();
+
+export function clearDayLookupCache() {
+  dayLookupCache.clear();
+}
+
+export function getBudapestDateTimeParts(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Budapest',
+    timeZone: BUDAPEST_TZ,
     year: 'numeric',
     month: '2-digit',
-    day: '2-digit'
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
   }).formatToParts(now);
   const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-  const midnightUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
+  const rawHour = Number(map.hour);
+  return {
+    year: Number(map.year),
+    month: Number(map.month),
+    day: Number(map.day),
+    hour: rawHour === 24 ? 0 : rawHour,
+    minute: Number(map.minute),
+    second: Number(map.second)
+  };
+}
+
+export function getCurrentBudapestDayNum(now = new Date()) {
+  const p = getBudapestDateTimeParts(now);
+  const midnightUtc = Date.UTC(p.year, p.month - 1, p.day);
   return Math.max(1, Math.floor((midnightUtc - EPOCH_UTC) / 86400000) + 1);
+}
+
+export function isSubmitDayAllowed(dayNum, now = new Date()) {
+  if (!Number.isInteger(dayNum) || dayNum < 1) return false;
+  const p = getBudapestDateTimeParts(now);
+  const todayNum = Math.max(1, Math.floor((Date.UTC(p.year, p.month - 1, p.day) - EPOCH_UTC) / 86400000) + 1);
+  if (dayNum === todayNum) return true;
+  if (dayNum === todayNum - 1 && p.hour === 0 && p.minute < YESTERDAY_GRACE_MINUTES) {
+    return true;
+  }
+  return false;
 }
 
 export function isAllowedWikimediaUrl(rawUrl) {
@@ -55,62 +133,301 @@ export function isAllowedWikimediaUrl(rawUrl) {
   return false;
 }
 
-export function computeBayesianRarity(hits, totalSubmissions, priorPct, priorWeight = PRIOR_WEIGHT) {
-  const h = Math.max(0, Number(hits) || 0);
-  const total = Math.max(0, Number(totalSubmissions) || 0);
-  const prior = Math.max(0.1, Math.min(100, Number(priorPct) || 5.0));
-  const w = Math.max(1, Number(priorWeight) || PRIOR_WEIGHT);
-  const pct = ((h + w * (prior / 100)) / (total + w)) * 100;
-  return Number(Math.max(0.1, Math.min(99.9, pct)).toFixed(1));
+function sanitizeLabel(raw, maxLen = 80) {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(CONTROL_CHARS_RE, '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
 }
 
-export function mapRarityPctToTier(pct) {
-  const p = Number(pct);
-  if (!Number.isFinite(p) || p <= 0) return 0;
-  if (p <= 0.6) return 7;
-  if (p <= 1.7) return 6;
-  if (p <= 3.9) return 5;
-  if (p <= 7.9) return 4;
-  if (p <= 14.9) return 3;
-  if (p <= 27.9) return 2;
-  return 1;
-}
-
-export function validateSubmitPayload(body, currentDayNum) {
-  if (!body || typeof body !== 'object') {
-    return { ok: false, error: 'invalid_json' };
+export function buildDayLookup(dayJson) {
+  if (
+    !dayJson ||
+    typeof dayJson !== 'object' ||
+    (dayJson.schemaVersion !== 1 && dayJson.schemaVersion !== 2) ||
+    !Array.isArray(dayJson.categories)
+  ) {
+    return null;
   }
+
+  const categories = [];
+  const byCategoryId = new Map();
+
+  for (const cat of dayJson.categories) {
+    if (!cat || typeof cat !== 'object' || typeof cat.id !== 'string' || !cat.id) continue;
+    const allowedKeysObj = (cat.canonicalKeys && typeof cat.canonicalKeys === 'object') ? cat.canonicalKeys : {};
+    const keyToInfo = new Map();
+
+    // Derive verified display labels and priors strictly from tiers["1".."7"]
+    if (cat.tiers && typeof cat.tiers === 'object') {
+      for (let t = 1; t <= 7; t++) {
+        const rawList = cat.tiers[String(t)] !== undefined ? cat.tiers[String(t)] : cat.tiers[t];
+        if (typeof rawList !== 'string' || !rawList) continue;
+        const items = rawList.split('|');
+        for (const rawItem of items) {
+          const item = rawItem.trim();
+          if (!item) continue;
+          const key = getCanonicalKey(cat.id, item, null);
+          if (!Object.prototype.hasOwnProperty.call(allowedKeysObj, key)) continue;
+          if (!keyToInfo.has(key)) {
+            const tierNum = Number(allowedKeysObj[key]);
+            const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : t;
+            const displayLabel = stripParens(item) || item;
+            keyToInfo.set(key, {
+              displayLabel,
+              tier: resolvedTier,
+              priorPct: computeRarityPercent(cat.id, item, resolvedTier)
+            });
+          }
+        }
+      }
+    }
+
+    // Check aliases as secondary source for display labels (still restricted to canonicalKeys)
+    if (cat.aliases && typeof cat.aliases === 'object') {
+      for (const aliasTarget of Object.values(cat.aliases)) {
+        if (typeof aliasTarget !== 'string' || !aliasTarget.trim()) continue;
+        const item = aliasTarget.trim();
+        const key = getCanonicalKey(cat.id, item, null);
+        if (!Object.prototype.hasOwnProperty.call(allowedKeysObj, key) || keyToInfo.has(key)) continue;
+        const tierNum = Number(allowedKeysObj[key]);
+        const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : 4;
+        const displayLabel = stripParens(item) || item;
+        keyToInfo.set(key, {
+          displayLabel,
+          tier: resolvedTier,
+          priorPct: computeRarityPercent(cat.id, item, resolvedTier)
+        });
+      }
+    }
+
+    // Fallback for any remaining key present in canonicalKeys (supports schemaVersion 2 optional labels map)
+    const explicitLabels = (cat.labels && typeof cat.labels === 'object') ? cat.labels : null;
+    for (const [key, rawTier] of Object.entries(allowedKeysObj)) {
+      if (keyToInfo.has(key)) continue;
+      const tierNum = Number(rawTier);
+      const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : 4;
+      const fallbackLabel = (explicitLabels && typeof explicitLabels[key] === 'string' && explicitLabels[key].trim())
+        ? explicitLabels[key].trim()
+        : (key.startsWith('norm:') ? key.slice(5) : key);
+      keyToInfo.set(key, {
+        displayLabel: fallbackLabel,
+        tier: resolvedTier,
+        priorPct: computeRarityPercent(cat.id, fallbackLabel, resolvedTier)
+      });
+    }
+
+    const entry = {
+      id: cat.id,
+      prompt: cat.prompt || '',
+      keyToInfo
+    };
+    categories.push(entry);
+    byCategoryId.set(cat.id, entry);
+  }
+
+  return {
+    dayNum: Number(dayJson.dayNum),
+    schemaVersion: dayJson.schemaVersion,
+    categories,
+    byCategoryId
+  };
+}
+
+async function loadDayLookup(dayNum, env, baseUrl = 'https://meddig-teso.invalid') {
+  if (!Number.isInteger(dayNum) || dayNum < 1) return null;
+  if (dayLookupCache.has(dayNum)) {
+    return dayLookupCache.get(dayNum);
+  }
+  if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== 'function') {
+    return null;
+  }
+
+  try {
+    const assetUrl = new URL('/days/' + dayNum + '.json', baseUrl).toString();
+    const assetReq = new Request(assetUrl, { method: 'GET' });
+    const resp = await env.ASSETS.fetch(assetReq);
+    if (!resp || !resp.ok) return null;
+    const parsed = await resp.json();
+    if (!parsed || Number(parsed.dayNum) !== dayNum) return null;
+    const lookup = buildDayLookup(parsed);
+    if (!lookup) return null;
+
+    if (dayLookupCache.size >= MAX_DAY_CACHE_ENTRIES) {
+      const oldestKey = dayLookupCache.keys().next().value;
+      if (oldestKey !== undefined) dayLookupCache.delete(oldestKey);
+    }
+    dayLookupCache.set(dayNum, lookup);
+    return lookup;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function validateSubmitBatchPayload(body, now = new Date()) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, status: 400, error: 'invalid_json' };
+  }
+
   const dayNum = Number(body.dayNum);
   if (!Number.isInteger(dayNum) || dayNum < 1) {
-    return { ok: false, error: 'invalid_day_num' };
+    return { ok: false, status: 400, error: 'invalid_day_num' };
   }
-  const refDay = Number.isInteger(currentDayNum) ? currentDayNum : getCurrentBudapestDayNum();
-  if (Math.abs(dayNum - refDay) > 1) {
-    return { ok: false, error: 'day_out_of_window' };
-  }
-
-  const categoryId = typeof body.categoryId === 'string' ? body.categoryId.trim() : '';
-  if (!categoryId || categoryId.length > 80 || !/^[a-z0-9_]+$/i.test(categoryId)) {
-    return { ok: false, error: 'invalid_category_id' };
+  if (!isSubmitDayAllowed(dayNum, now)) {
+    return { ok: false, status: 400, error: 'day_out_of_window' };
   }
 
-  const canonicalKey = typeof body.canonicalKey === 'string' ? body.canonicalKey.trim() : '';
-  if (!canonicalKey || canonicalKey.length > 120) {
-    return { ok: false, error: 'invalid_canonical_key' };
+  const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
+  if (!turnstileToken || turnstileToken.length > 2048) {
+    return { ok: false, status: 403, error: 'missing_turnstile_token' };
   }
 
-  const displayLabel = typeof body.displayLabel === 'string' ? body.displayLabel.trim() : '';
-  if (!displayLabel || displayLabel.length > 120) {
-    return { ok: false, error: 'invalid_display_label' };
+  if (!Array.isArray(body.answers) || body.answers.length === 0 || body.answers.length > 8) {
+    return { ok: false, status: 400, error: 'invalid_answers' };
   }
 
-  const rawPrior = body.priorPct === undefined ? 5.0 : Number(body.priorPct);
-  const priorPct = Number.isFinite(rawPrior) ? Math.max(0.1, Math.min(100, rawPrior)) : 5.0;
+  const seenCats = new Set();
+  const answers = [];
+  for (const item of body.answers) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { ok: false, status: 400, error: 'invalid_answer_entry' };
+    }
+    const categoryId = typeof item.categoryId === 'string' ? item.categoryId.trim() : '';
+    if (!categoryId || categoryId.length > 80 || !/^[a-z0-9_]+$/i.test(categoryId)) {
+      return { ok: false, status: 400, error: 'invalid_category_id' };
+    }
+    if (seenCats.has(categoryId)) {
+      return { ok: false, status: 400, error: 'duplicate_category_id' };
+    }
+    seenCats.add(categoryId);
+
+    const canonicalKey = typeof item.canonicalKey === 'string' ? item.canonicalKey.trim() : '';
+    if (!canonicalKey || canonicalKey.length > 120 || CONTROL_CHARS_RE.test(canonicalKey)) {
+      return { ok: false, status: 400, error: 'invalid_canonical_key' };
+    }
+
+    const pendingLabel = sanitizeLabel(item.pendingLabel, 80);
+    answers.push({ categoryId, canonicalKey, pendingLabel });
+  }
 
   return {
     ok: true,
-    value: { dayNum, categoryId, canonicalKey, displayLabel, priorPct }
+    value: { dayNum, turnstileToken, answers }
   };
+}
+
+async function getHmacKey(env) {
+  const configuredSalt = env && typeof env.RATE_LIMIT_SALT === 'string'
+    ? env.RATE_LIMIT_SALT.trim()
+    : '';
+  const cacheId = configuredSalt ? 'env:' + configuredSalt : 'ephemeral';
+  if (cachedHmacSecretStr === cacheId && cachedHmacKeyPromise) {
+    return cachedHmacKeyPromise;
+  }
+
+  let keyBytes;
+  if (configuredSalt) {
+    keyBytes = new TextEncoder().encode(configuredSalt);
+  } else {
+    if (!ephemeralFallbackSaltBytes) {
+      ephemeralFallbackSaltBytes = new Uint8Array(32);
+      crypto.getRandomValues(ephemeralFallbackSaltBytes);
+    }
+    keyBytes = ephemeralFallbackSaltBytes;
+  }
+
+  cachedHmacSecretStr = cacheId;
+  cachedHmacKeyPromise = crypto.subtle.importKey(
+    'raw',
+    keyBytes,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  return cachedHmacKeyPromise;
+}
+
+export async function computeEphemeralRateKey(request, env) {
+  const rawIp = request.headers.get('CF-Connecting-IP') || '';
+  if (!rawIp) return 'anon';
+  try {
+    if (
+      typeof crypto !== 'undefined' &&
+      crypto.subtle &&
+      typeof crypto.subtle.importKey === 'function' &&
+      typeof crypto.subtle.sign === 'function'
+    ) {
+      const key = await getHmacKey(env);
+      const data = new TextEncoder().encode(rawIp);
+      const sig = await crypto.subtle.sign('HMAC', key, data);
+      const bytes = new Uint8Array(sig);
+      let hex = '';
+      for (let i = 0; i < 8; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return 'h:' + hex;
+    }
+  } catch (_) {}
+  return 'anon';
+}
+
+function getAllowedTurnstileHostnames(request, env) {
+  const configured = env && typeof env.TURNSTILE_HOSTNAMES === 'string'
+    ? env.TURNSTILE_HOSTNAMES.split(',').map(h => h.trim().toLowerCase()).filter(Boolean)
+    : [];
+  if (configured.length > 0) {
+    return new Set(configured);
+  }
+  try {
+    return new Set([new URL(request.url).hostname.toLowerCase()]);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+async function verifyTurnstileToken(token, request, env, fetchImpl) {
+  const secret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
+  if (!secret) {
+    return { ok: false, status: 503, error: 'turnstile_not_configured' };
+  }
+
+  const allowedHostnames = getAllowedTurnstileHostnames(request, env);
+  if (allowedHostnames.size === 0) {
+    return { ok: false, status: 403, error: 'turnstile_failed' };
+  }
+
+  const formParams = new URLSearchParams({
+    secret,
+    response: token
+  });
+  const remoteIp = request.headers.get('CF-Connecting-IP');
+  if (remoteIp) {
+    formParams.set('remoteip', remoteIp);
+  }
+
+  let result;
+  try {
+    const resp = await fetchImpl(TURNSTILE_SITEVERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(8000)
+        : undefined,
+      body: formParams
+    });
+    if (!resp || !resp.ok) {
+      return { ok: false, status: 403, error: 'turnstile_failed' };
+    }
+    result = await resp.json();
+  } catch (_) {
+    return { ok: false, status: 403, error: 'turnstile_failed' };
+  }
+
+  const hostOk = typeof result.hostname === 'string' && allowedHostnames.has(result.hostname.toLowerCase());
+  const actionOk = result.action === TURNSTILE_EXPECTED_ACTION;
+  if (!result || result.success !== true || !actionOk || !hostOk) {
+    return { ok: false, status: 403, error: 'turnstile_failed' };
+  }
+
+  return { ok: true };
 }
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
@@ -125,7 +442,7 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
 }
 
 function logEvent(level, fields) {
-  // GDPR: strictly structured logs with zero IP addresses, zero User-Agent, zero personal identifiers
+  // GDPR: strictly structured logs with zero IP addresses, zero User-Agent, zero tokens, zero personal identifiers
   const line = JSON.stringify({
     ts: new Date().toISOString(),
     ...fields
@@ -137,7 +454,344 @@ function logEvent(level, fields) {
   }
 }
 
-async function handleWikiProxy(request, ctx, fetchImpl = fetch) {
+function getEdgeCache(deps) {
+  if (deps && deps.cache !== undefined) return deps.cache;
+  return typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
+}
+
+function extractResultsFromBatchItem(item) {
+  return (item && Array.isArray(item.results)) ? item.results : [];
+}
+
+async function querySnapshotBundle(db, dayNum, categoryIds) {
+  const dailyStmt = db.prepare(
+    'SELECT category_id, canonical_key, hits FROM daily_answers WHERE day_num = ?'
+  ).bind(dayNum);
+
+  if (!Array.isArray(categoryIds) || categoryIds.length === 0) {
+    if (typeof dailyStmt.all === 'function') {
+      const res = await dailyStmt.all();
+      return { dailyRows: extractResultsFromBatchItem(res), histTotalsRows: [], histRows: [] };
+    }
+    const batchRes = await db.batch([dailyStmt]);
+    return { dailyRows: extractResultsFromBatchItem(batchRes && batchRes[0]), histTotalsRows: [], histRows: [] };
+  }
+
+  const placeholders = categoryIds.map(() => '?').join(', ');
+  const histTotalsStmt = db.prepare(
+    `SELECT category_id, total_submissions, days_counted FROM category_history_totals WHERE category_id IN (${placeholders})`
+  ).bind(...categoryIds);
+  const histRowsStmt = db.prepare(
+    `SELECT category_id, canonical_key, hits FROM category_history WHERE category_id IN (${placeholders})`
+  ).bind(...categoryIds);
+
+  try {
+    if (typeof db.batch === 'function') {
+      const batchRes = await db.batch([dailyStmt, histTotalsStmt, histRowsStmt]);
+      return {
+        dailyRows: extractResultsFromBatchItem(batchRes && batchRes[0]),
+        histTotalsRows: extractResultsFromBatchItem(batchRes && batchRes[1]),
+        histRows: extractResultsFromBatchItem(batchRes && batchRes[2])
+      };
+    }
+  } catch (_) {
+    // Graceful fallback if migration 0003 has not yet been applied
+  }
+
+  let dailyRows = [];
+  if (typeof dailyStmt.all === 'function') {
+    dailyRows = extractResultsFromBatchItem(await dailyStmt.all());
+  } else {
+    const batchRes = await db.batch([dailyStmt]);
+    dailyRows = extractResultsFromBatchItem(batchRes && batchRes[0]);
+  }
+  return { dailyRows, histTotalsRows: [], histRows: [] };
+}
+
+function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows) {
+  const categories = Object.create(null);
+  for (const cat of dayLookup.categories) {
+    categories[cat.id] = {
+      total: 0,
+      counts: Object.create(null),
+      labels: Object.create(null),
+      historyTotal: 0,
+      historyCounts: Object.create(null)
+    };
+  }
+
+  for (const row of (histTotalsRows || [])) {
+    if (!row || typeof row.category_id !== 'string') continue;
+    const bucket = categories[row.category_id];
+    if (!bucket) continue;
+    bucket.historyTotal = Math.max(0, Math.floor(Number(row.total_submissions) || 0));
+  }
+
+  for (const row of (histRows || [])) {
+    if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
+    const catLookup = dayLookup.byCategoryId.get(row.category_id);
+    if (!catLookup || !catLookup.keyToInfo.has(row.canonical_key)) continue;
+    const hits = Math.max(0, Math.floor(Number(row.hits) || 0));
+    if (hits <= 0) continue;
+    categories[row.category_id].historyCounts[row.canonical_key] = hits;
+  }
+
+  for (const row of (dailyRows || [])) {
+    if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
+    const catLookup = dayLookup.byCategoryId.get(row.category_id);
+    if (!catLookup) continue;
+    const keyInfo = catLookup.keyToInfo.get(row.canonical_key);
+    if (!keyInfo) continue;
+    const hits = Math.max(0, Math.floor(Number(row.hits) || 0));
+    if (hits <= 0) continue;
+
+    const bucket = categories[row.category_id];
+    bucket.total += hits;
+    bucket.counts[row.canonical_key] = (bucket.counts[row.canonical_key] || 0) + hits;
+    // Always serve verified display label from the immutable day file, never from DB/client
+    bucket.labels[row.canonical_key] = keyInfo.displayLabel;
+  }
+
+  return categories;
+}
+
+async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps) {
+  const edgeCache = getEdgeCache(deps);
+  const cacheKey = new Request('https://meddig-teso.invalid/api/rarity/snapshot?day=' + dayNum, { method: 'GET' });
+
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        const cachedPayload = await cached.json();
+        return { ok: true, payload: cachedPayload, cacheStatus: 'HIT' };
+      }
+    } catch (_) {}
+  }
+
+  const dayLookup = await loadDayLookup(dayNum, env, request.url);
+  if (!dayLookup) {
+    return { ok: false, status: 404, error: 'day_not_found' };
+  }
+
+  const catIds = dayLookup.categories.map(c => c.id);
+  const { dailyRows, histTotalsRows, histRows } = await querySnapshotBundle(env.DB, dayNum, catIds);
+  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows);
+
+  const payload = { ok: true, dayNum, categories };
+
+  if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+    const cacheResp = new Response(JSON.stringify(payload), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': `public, max-age=${SNAPSHOT_CACHE_TTL_SEC}, s-maxage=${SNAPSHOT_CACHE_TTL_SEC}`
+      }
+    });
+    ctx.waitUntil(edgeCache.put(cacheKey, cacheResp));
+  }
+
+  return { ok: true, payload, cacheStatus: 'MISS' };
+}
+
+export async function finalizeDay(dayNum, env, deps = {}) {
+  const d = Math.floor(Number(dayNum));
+  if (!Number.isInteger(d) || d < 1) {
+    return { ok: false, error: 'invalid_day_num', rowsWritten: 0 };
+  }
+  if (!env || !env.DB) {
+    return { ok: false, error: 'db_unavailable', rowsWritten: 0 };
+  }
+
+  // Step A: Idempotency check — never double-finalize or double-count history
+  const existingStmt = env.DB.prepare('SELECT day_num FROM daily_final WHERE day_num = ?').bind(d);
+  let existingRows = [];
+  if (typeof existingStmt.all === 'function') {
+    existingRows = extractResultsFromBatchItem(await existingStmt.all());
+  } else {
+    const res = await env.DB.batch([existingStmt]);
+    existingRows = extractResultsFromBatchItem(res && res[0]);
+  }
+  if (existingRows.length > 0) {
+    return { ok: true, alreadyFinalized: true, dayNum: d, rowsWritten: 0 };
+  }
+
+  // Step B: Load immutable day lookup
+  const dayLookup = await loadDayLookup(d, env, deps.baseUrl || 'https://meddig-teso.invalid');
+  if (!dayLookup) {
+    return { ok: false, error: 'day_not_found', dayNum: d, rowsWritten: 0 };
+  }
+
+  // Step C: Read day answers + historical priors BEFORE adding dayNum
+  const catIds = dayLookup.categories.map(c => c.id);
+  const { dailyRows, histTotalsRows, histRows } = await querySnapshotBundle(env.DB, d, catIds);
+  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows);
+
+  const finalizedAt = (deps.now instanceof Date ? deps.now : new Date()).toISOString();
+  const finalPayload = {
+    ok: true,
+    dayNum: d,
+    finalizedAt,
+    categories
+  };
+
+  // Step D: Single atomic batch — plain INSERT into daily_final guarantees zero double-count
+  const stmts = [
+    env.DB.prepare(
+      'INSERT INTO daily_final (day_num, finalized_at, snapshot_json) VALUES (?, ?, ?)'
+    ).bind(d, finalizedAt, JSON.stringify(finalPayload))
+  ];
+
+  for (const cat of dayLookup.categories) {
+    const bucket = categories[cat.id];
+    if (!bucket || bucket.total <= 0) continue;
+
+    stmts.push(
+      env.DB.prepare(
+        'INSERT INTO category_history_totals (category_id, total_submissions, days_counted) VALUES (?, ?, 1) ON CONFLICT(category_id) DO UPDATE SET total_submissions = total_submissions + excluded.total_submissions, days_counted = days_counted + 1'
+      ).bind(cat.id, bucket.total)
+    );
+
+    const sortedKeys = Object.entries(bucket.counts)
+      .filter(([, hits]) => Number(hits) > 0)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, MAX_HISTORY_KEYS_PER_CATEGORY);
+
+    for (const [canonicalKey, hits] of sortedKeys) {
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO category_history (category_id, canonical_key, hits) VALUES (?, ?, ?) ON CONFLICT(category_id, canonical_key) DO UPDATE SET hits = hits + excluded.hits'
+        ).bind(cat.id, canonicalKey, Math.floor(hits))
+      );
+    }
+  }
+
+  try {
+    await env.DB.batch(stmts);
+    return {
+      ok: true,
+      alreadyFinalized: false,
+      dayNum: d,
+      finalizedAt,
+      rowsWritten: stmts.length
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    // If a concurrent invocation inserted daily_final first, treat as idempotent success
+    if (/UNIQUE constraint failed/i.test(msg) && /daily_final/i.test(msg)) {
+      return { ok: true, alreadyFinalized: true, dayNum: d, rowsWritten: 0 };
+    }
+    throw err;
+  }
+}
+
+export async function handleScheduled(controller, env, ctx, deps = {}) {
+  const now = deps.now instanceof Date
+    ? deps.now
+    : (controller && typeof controller.scheduledTime === 'number' ? new Date(controller.scheduledTime) : new Date());
+  const todayNum = getCurrentBudapestDayNum(now);
+  const targets = [];
+  if (todayNum - 1 >= 1) targets.push(todayNum - 1);
+  if (todayNum - 2 >= 1) targets.push(todayNum - 2);
+
+  const results = [];
+  for (const targetDay of targets) {
+    try {
+      const res = await finalizeDay(targetDay, env, { ...deps, now });
+      results.push(res);
+      logEvent('info', {
+        event: 'daily_finalize',
+        dayNum: targetDay,
+        ok: Boolean(res.ok),
+        alreadyFinalized: Boolean(res.alreadyFinalized),
+        rowsWritten: Number(res.rowsWritten) || 0,
+        error: res.error || null
+      });
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      results.push({ ok: false, dayNum: targetDay, error: errorMsg, rowsWritten: 0 });
+      logEvent('error', {
+        event: 'daily_finalize_error',
+        dayNum: targetDay,
+        error: errorMsg
+      });
+    }
+  }
+  return results;
+}
+
+async function handleRarityFinal(request, env, ctx, deps) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
+  }
+  if (!env || !env.DB) {
+    return jsonResponse({ ok: false, error: 'db_unavailable' }, 503);
+  }
+
+  const url = new URL(request.url);
+  const dayNum = Number(url.searchParams.get('day'));
+  if (!Number.isInteger(dayNum) || dayNum < 1) {
+    return jsonResponse({ ok: false, error: 'invalid_day_num' }, 400);
+  }
+
+  const edgeCache = getEdgeCache(deps);
+  const cacheKey = new Request('https://meddig-teso.invalid/api/rarity/final?day=' + dayNum, { method: 'GET' });
+
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) hitHeaders.set(k, v);
+        hitHeaders.set('X-Rarity-Final-Cache', 'HIT');
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const stmt = env.DB.prepare('SELECT finalized_at, snapshot_json FROM daily_final WHERE day_num = ?').bind(dayNum);
+    let rows = [];
+    if (typeof stmt.all === 'function') {
+      rows = extractResultsFromBatchItem(await stmt.all());
+    } else {
+      const batchRes = await env.DB.batch([stmt]);
+      rows = extractResultsFromBatchItem(batchRes && batchRes[0]);
+    }
+
+    if (rows.length === 0) {
+      return jsonResponse(
+        { ok: false, error: 'not_finalized', dayNum },
+        404,
+        {
+          'Cache-Control': `public, max-age=${FINAL_NOT_FOUND_CACHE_TTL_SEC}`,
+          'X-Rarity-Final-Cache': 'MISS'
+        }
+      );
+    }
+
+    const row = rows[0];
+    const parsed = JSON.parse(row.snapshot_json);
+    const resp = jsonResponse(parsed, 200, {
+      'Cache-Control': `public, max-age=${FINAL_CACHE_TTL_SEC}, s-maxage=${FINAL_CACHE_TTL_SEC}, immutable`,
+      'X-Rarity-Final-Cache': 'MISS'
+    });
+
+    if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(edgeCache.put(cacheKey, resp.clone()));
+    }
+
+    return resp;
+  } catch (err) {
+    logEvent('error', {
+      event: 'rarity_final_error',
+      error: err instanceof Error ? err.message : String(err)
+    });
+    return jsonResponse({ ok: false, error: 'db_error' }, 500, { 'Cache-Control': 'no-store' });
+  }
+}
+
+async function handleWikiProxy(request, ctx, fetchImpl = fetch, deps = {}) {
   if (request.method !== 'GET') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
   }
@@ -149,7 +803,7 @@ async function handleWikiProxy(request, ctx, fetchImpl = fetch) {
   }
 
   const normalizedTarget = new URL(targetRaw).toString();
-  const edgeCache = typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
+  const edgeCache = getEdgeCache(deps);
   const cacheKey = new Request(normalizedTarget, { method: 'GET' });
 
   if (edgeCache) {
@@ -200,77 +854,39 @@ async function handleWikiProxy(request, ctx, fetchImpl = fetch) {
   }
 }
 
-async function handleRaritySubmit(request, env, now = new Date()) {
-  if (request.method !== 'POST') {
-    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+async function handleRaritySnapshot(request, env, ctx, deps) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
   }
   if (!env || !env.DB) {
     return jsonResponse({ ok: false, error: 'db_unavailable' }, 503);
   }
 
-  const contentLength = Number(request.headers.get('content-length') || '0');
-  if (contentLength > 4096) {
-    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413);
+  const url = new URL(request.url);
+  const dayNum = Number(url.searchParams.get('day'));
+  if (!Number.isInteger(dayNum) || dayNum < 1) {
+    return jsonResponse({ ok: false, error: 'invalid_day_num' }, 400);
   }
-
-  let body;
-  try {
-    body = await request.json();
-  } catch (_) {
-    return jsonResponse({ ok: false, error: 'invalid_json' }, 400);
-  }
-
-  const validation = validateSubmitPayload(body, getCurrentBudapestDayNum(now));
-  if (!validation.ok) {
-    return jsonResponse({ ok: false, error: validation.error }, 400);
-  }
-
-  const { dayNum, categoryId, canonicalKey, displayLabel, priorPct } = validation.value;
 
   try {
-    const results = await env.DB.batch([
-      env.DB.prepare(
-        'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-      ).bind(dayNum, categoryId, canonicalKey, displayLabel),
-      env.DB.prepare(
-        'INSERT INTO daily_category_totals (day_num, category_id, total_submissions) VALUES (?, ?, 1) ON CONFLICT(day_num, category_id) DO UPDATE SET total_submissions = total_submissions + 1'
-      ).bind(dayNum, categoryId),
-      env.DB.prepare(
-        'SELECT hits FROM daily_answers WHERE day_num = ? AND category_id = ? AND canonical_key = ?'
-      ).bind(dayNum, categoryId, canonicalKey),
-      env.DB.prepare(
-        'SELECT total_submissions FROM daily_category_totals WHERE day_num = ? AND category_id = ?'
-      ).bind(dayNum, categoryId)
-    ]);
-
-    const hitsRow = results && results[2] && Array.isArray(results[2].results) ? results[2].results[0] : null;
-    const totalRow = results && results[3] && Array.isArray(results[3].results) ? results[3].results[0] : null;
-    const hits = Number((hitsRow && hitsRow.hits) || 1);
-    const totalSubmissions = Number((totalRow && totalRow.total_submissions) || 1);
-    const effectivePct = computeBayesianRarity(hits, totalSubmissions, priorPct, PRIOR_WEIGHT);
-    const communityTier = mapRarityPctToTier(effectivePct);
-
-    return jsonResponse({
-      ok: true,
-      dayNum,
-      categoryId,
-      canonicalKey,
-      hits,
-      totalSubmissions,
-      priorPct,
-      effectivePct,
-      communityTier
-    }, 200, { 'Cache-Control': 'no-store' });
+    const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps);
+    if (!snap.ok) {
+      return jsonResponse({ ok: false, error: snap.error }, snap.status || 404, { 'Cache-Control': 'no-store' });
+    }
+    return jsonResponse(snap.payload, 200, {
+      'Cache-Control': `public, max-age=${SNAPSHOT_CACHE_TTL_SEC}, s-maxage=${SNAPSHOT_CACHE_TTL_SEC}`,
+      'X-Rarity-Cache': snap.cacheStatus
+    });
   } catch (err) {
     logEvent('error', {
-      event: 'rarity_submit_db_error',
+      event: 'rarity_snapshot_error',
       error: err instanceof Error ? err.message : String(err)
     });
     return jsonResponse({ ok: false, error: 'db_error' }, 500);
   }
 }
 
-async function handleRarityStats(request, env) {
+async function handleRarityStats(request, env, ctx, deps) {
   if (request.method !== 'GET') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
   }
@@ -289,28 +905,168 @@ async function handleRarityStats(request, env) {
   }
 
   try {
-    const totalsStmt = categoryId
-      ? env.DB.prepare('SELECT category_id, total_submissions FROM daily_category_totals WHERE day_num = ? AND category_id = ?').bind(dayNum, categoryId)
-      : env.DB.prepare('SELECT category_id, total_submissions FROM daily_category_totals WHERE day_num = ?').bind(dayNum);
+    const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps);
+    if (!snap.ok) {
+      return jsonResponse({ ok: false, error: snap.error }, snap.status || 404, { 'Cache-Control': 'no-store' });
+    }
 
-    const answersStmt = categoryId
-      ? env.DB.prepare('SELECT category_id, canonical_key, display_label, hits FROM daily_answers WHERE day_num = ? AND category_id = ? ORDER BY hits DESC LIMIT 100').bind(dayNum, categoryId)
-      : env.DB.prepare('SELECT category_id, canonical_key, display_label, hits FROM daily_answers WHERE day_num = ? ORDER BY category_id ASC, hits DESC LIMIT 250').bind(dayNum);
+    const cats = snap.payload.categories || {};
+    const targetIds = categoryId
+      ? (Object.prototype.hasOwnProperty.call(cats, categoryId) ? [categoryId] : [])
+      : Object.keys(cats).sort();
 
-    const [totalsRes, answersRes] = await env.DB.batch([totalsStmt, answersStmt]);
+    const totals = [];
+    const answers = [];
+    for (const cid of targetIds) {
+      const bucket = cats[cid];
+      if (!bucket) continue;
+      const total = Number(bucket.total) || 0;
+      if (total > 0 || categoryId) {
+        totals.push({ category_id: cid, total_submissions: total });
+      }
+      const counts = bucket.counts || {};
+      const labels = bucket.labels || {};
+      const rows = Object.keys(counts).map((key) => ({
+        category_id: cid,
+        canonical_key: key,
+        display_label: labels[key] || key,
+        hits: Number(counts[key]) || 0
+      }));
+      rows.sort((a, b) => b.hits - a.hits);
+      const perCatLimit = categoryId ? 100 : 250;
+      for (const r of rows.slice(0, perCatLimit)) {
+        answers.push(r);
+      }
+    }
 
+    const trimmedAnswers = categoryId ? answers.slice(0, 100) : answers.slice(0, 250);
     return jsonResponse({
       ok: true,
       dayNum,
-      totals: (totalsRes && totalsRes.results) || [],
-      answers: (answersRes && answersRes.results) || []
-    }, 200, { 'Cache-Control': 'public, max-age=30' });
+      totals,
+      answers: trimmedAnswers
+    }, 200, {
+      'Cache-Control': `public, max-age=${SNAPSHOT_CACHE_TTL_SEC}, s-maxage=${SNAPSHOT_CACHE_TTL_SEC}`,
+      'X-Rarity-Cache': snap.cacheStatus
+    });
   } catch (err) {
     logEvent('error', {
-      event: 'rarity_stats_db_error',
+      event: 'rarity_stats_error',
       error: err instanceof Error ? err.message : String(err)
     });
     return jsonResponse({ ok: false, error: 'db_error' }, 500);
+  }
+}
+
+async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl = fetch) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+  }
+  if (!env || !env.DB) {
+    return jsonResponse({ ok: false, error: 'db_unavailable' }, 503);
+  }
+
+  if (env.SUBMIT_RATE_LIMITER && typeof env.SUBMIT_RATE_LIMITER.limit === 'function') {
+    try {
+      const rateKey = await computeEphemeralRateKey(request, env);
+      const limitRes = await env.SUBMIT_RATE_LIMITER.limit({ key: rateKey });
+      if (!limitRes || !limitRes.success) {
+        return jsonResponse(
+          { ok: false, error: 'rate_limited' },
+          429,
+          { 'Retry-After': '60', 'Cache-Control': 'no-store' }
+        );
+      }
+    } catch (_) {
+      // Fail open on rate limiter internal glitch; Turnstile + payload validation still protect D1
+    }
+  }
+
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader !== null && Number(contentLengthHeader) > MAX_BATCH_PAYLOAD_BYTES) {
+    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, { 'Cache-Control': 'no-store' });
+  }
+
+  let rawText;
+  try {
+    rawText = await request.text();
+  } catch (_) {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, { 'Cache-Control': 'no-store' });
+  }
+  if (new TextEncoder().encode(rawText).byteLength > MAX_BATCH_PAYLOAD_BYTES) {
+    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, { 'Cache-Control': 'no-store' });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawText);
+  } catch (_) {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, { 'Cache-Control': 'no-store' });
+  }
+
+  const validation = validateSubmitBatchPayload(body, now);
+  if (!validation.ok) {
+    return jsonResponse({ ok: false, error: validation.error }, validation.status || 400, { 'Cache-Control': 'no-store' });
+  }
+
+  const { dayNum, turnstileToken, answers } = validation.value;
+
+  const dayLookup = await loadDayLookup(dayNum, env, request.url);
+  if (!dayLookup) {
+    return jsonResponse({ ok: false, error: 'day_not_found' }, 404, { 'Cache-Control': 'no-store' });
+  }
+
+  for (const ans of answers) {
+    if (!dayLookup.byCategoryId.has(ans.categoryId)) {
+      return jsonResponse({ ok: false, error: 'unknown_category_id' }, 400, { 'Cache-Control': 'no-store' });
+    }
+  }
+
+  const turnstileRes = await verifyTurnstileToken(turnstileToken, request, env, fetchImpl);
+  if (!turnstileRes.ok) {
+    return jsonResponse({ ok: false, error: turnstileRes.error }, turnstileRes.status || 403, { 'Cache-Control': 'no-store' });
+  }
+
+  const stmts = [];
+  let acceptedKnown = 0;
+  let acceptedPending = 0;
+
+  for (const ans of answers) {
+    const catLookup = dayLookup.byCategoryId.get(ans.categoryId);
+    const known = catLookup.keyToInfo.get(ans.canonicalKey);
+    if (known) {
+      acceptedKnown += 1;
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+        ).bind(dayNum, ans.categoryId, ans.canonicalKey, known.displayLabel)
+      );
+    } else {
+      acceptedPending += 1;
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+        ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
+      );
+    }
+  }
+
+  try {
+    if (stmts.length > 0) {
+      await env.DB.batch(stmts);
+    }
+    return jsonResponse({
+      ok: true,
+      dayNum,
+      acceptedKnown,
+      acceptedPending
+    }, 200, { 'Cache-Control': 'no-store' });
+  } catch (err) {
+    logEvent('error', {
+      event: 'rarity_submit_batch_db_error',
+      error: err instanceof Error ? err.message : String(err)
+    });
+    return jsonResponse({ ok: false, error: 'db_error' }, 500, { 'Cache-Control': 'no-store' });
   }
 }
 
@@ -359,7 +1115,7 @@ function parseAiVerdict(rawText, fallbackAnswer) {
   }
 }
 
-async function handleAiValidate(request, env, ctx) {
+async function handleAiValidate(request, env, ctx, deps) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
   }
@@ -385,8 +1141,8 @@ async function handleAiValidate(request, env, ctx) {
   }
 
   const { categoryId, prompt, hint, constraintLabel, answer } = validation.value;
-  const normKey = (categoryId + '::' + answer.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim() + '::' + constraintLabel.toLowerCase()).slice(0, 240);
-  const edgeCache = typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
+  const normKey = (categoryId + '::' + normalizeText(answer, false) + '::' + constraintLabel.toLowerCase()).slice(0, 240);
+  const edgeCache = getEdgeCache(deps);
   const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/' + encodeURIComponent(normKey), { method: 'GET' });
 
   if (edgeCache) {
@@ -459,13 +1215,23 @@ export async function handleRequest(request, env, ctx, deps = {}) {
 
   let response;
   if (pathname === '/api/wiki-proxy') {
-    response = await handleWikiProxy(request, ctx, fetchImpl);
+    response = await handleWikiProxy(request, ctx, fetchImpl, deps);
+  } else if (pathname === '/api/rarity/snapshot') {
+    response = await handleRaritySnapshot(request, env, ctx, deps);
+  } else if (pathname === '/api/rarity/final') {
+    response = await handleRarityFinal(request, env, ctx, deps);
+  } else if (pathname === '/api/rarity/submit-batch') {
+    response = await handleRaritySubmitBatch(request, env, now, fetchImpl);
   } else if (pathname === '/api/rarity/submit') {
-    response = await handleRaritySubmit(request, env, now);
+    response = jsonResponse(
+      { ok: false, error: 'endpoint_gone', replacement: '/api/rarity/submit-batch' },
+      410,
+      { 'Cache-Control': 'no-store' }
+    );
   } else if (pathname === '/api/rarity/stats') {
-    response = await handleRarityStats(request, env);
+    response = await handleRarityStats(request, env, ctx, deps);
   } else if (pathname === '/api/validate') {
-    response = await handleAiValidate(request, env, ctx);
+    response = await handleAiValidate(request, env, ctx, deps);
   } else if (pathname.startsWith('/api/')) {
     response = jsonResponse({ ok: false, error: 'not_found' }, 404);
   } else if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
@@ -499,5 +1265,8 @@ export async function handleRequest(request, env, ctx, deps = {}) {
 export default {
   async fetch(request, env, ctx) {
     return handleRequest(request, env, ctx);
+  },
+  async scheduled(controller, env, ctx) {
+    return handleScheduled(controller, env, ctx);
   }
 };

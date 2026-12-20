@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "latestDayNum": 64,
+  "count": 64,
+  "days": [
+    {
+      "dayNum": 1,
+      "date": "2026-11-01",
+      "contentHash": "sha256:98f9df6f1e796800d882b11edd15858f17ccd85595357f01b7d1c87259d94590"
+    },
+    {
+      "dayNum": 2,
+      "date": "2026-11-02",
+      "contentHash": "sha256:734a22209a27f6bb4bb81d69f961820d2547b6752cff4fddab8b23c5eb322c35"
+    },
+    {
+      "dayNum": 3,
+      "date": "2026-11-03",
+      "contentHash": "sha256:455c59750d55a33476902ce11e503184eaca952d5ba41dfbd0d98b11c4afa184"
+    },
+    {
+      "dayNum": 4,
+      "date": "2026-11-04",
+      "contentHash": "sha256:6ab85947432298c466265b9829ddc2303a9c78ba5586074bef8d69ebb0344bb0"
+    },
+    {
+      "dayNum": 5,
+      "date": "2026-11-05",
+      "contentHash": "sha256:1d37a9e511bfc9e71de75fc6d4684b637ff7ce5d7d90e0a89f5835e38a74e817"
+    },
+    {
+      "dayNum": 6,
+      "date": "2026-11-06",
+      "contentHash": "sha256:5fc27c5efb4b314f201b9c12b4b3d68586d7cdfa8a3df0ee0c4a07963e93861c"
+    },
+    {
+      "dayNum": 7,
+      "date": "2026-11-07",
+      "contentHash": "sha256:002678ad9050c6965f9baac28da52ea62d862979b5d10a00e1b58cc0bd9837c0"
+    },
+    {
+      "dayNum": 8,
+      "date": "2026-11-08",
+      "contentHash": "sha256:10302a67f0c8727abff74364082083402101f7230d5cc7663eef9ab9fe89c9cd"
+    },
+    {
+      "dayNum": 9,
+      "date": "2026-11-09",
+      "contentHash": "sha256:09d31db525b0bbe1bb95a8e5152d40cf287ac87f025d8eb908e3d620f79201dc"
+    },
+    {
+      "dayNum": 10,
+      "date": "2026-11-10",
+      "contentHash": "sha256:c9a4454b1e7df382f77559db494e9270b0e6d08900d19f6dbc6acfdf99489865"
+    },
+    {
+      "dayNum": 11,
+      "date": "2026-11-11",
+      "contentHash": "sha256:eff209f966ef51c61a60ba69482b275ad33cdf120a38df2b71f0eb6ce1d41a28"
+    },
+    {
+      "dayNum": 12,
+      "date": "2026-11-12",
+      "contentHash": "sha256:b378cdf9c2231955e03c35ce1b6a5f2c4412f90206fd29ab2e7a1264f00d0ef3"
+    },
+    {
+      "dayNum": 13,
+      "date": "2026-11-13",
+      "contentHash": "sha256:3c1a9743f38b2cb0ff1469ed234aa205b5d4e54ecc0006233017668a154038d7"
+    },
+    {
+      "dayNum": 14,
+      "date": "2026-11-14",
+      "contentHash": "sha256:e40bb8015e5cc3487505351652e7b3046c57fb53525dcd212a7e68031642b4ce"
+    },
+    {
+      "dayNum": 15,
+      "date": "2026-11-15",
+      "contentHash": "sha256:a38af92164e9271886cf86d234348846ed74a28681a2f1169bc8b86e3de0dbfa"
+    },
+    {
+      "dayNum": 16,
+      "date": "2026-11-16",
+      "contentHash": "sha256:5440b91c7675f40cddc2ff648ec24b4ca11ff24f941fd0a8b0455d64e709d0eb"
+    },
+    {
+      "dayNum": 17,
+      "date": "2026-11-17",
+      "contentHash": "sha256:43ec62a25081c511659899c52f26bd3912e3377eaff80cf134fb7c63d72bc70e"
+    },
+    {
+      "dayNum": 18,
+      "date": "2026-11-18",
+      "contentHash": "sha256:5a019a5833219fb14a653108bc5005dead0d5121f0f57f1ae7bced5ff774b481"
+    },
+    {
+      "dayNum": 19,
+      "date": "2026-11-19",
+      "contentHash": "sha256:8cbf055bb814608e450aec343c352c88fa034a3d4342f753dc1fef1867904427"
+    },
+    {
+      "dayNum": 20,
+      "date": "2026-11-20",
+      "contentHash": "sha256:373e1df0e6200f5e09eba7735200e7700be15aeaa43bb8233df37d8caf54cb2f"
+    },
+    {
+      "dayNum": 21,
+      "date": "2026-11-21",
+      "contentHash": "sha256:e29b97ba9d8236312d4c7e5c41b841c4504dae9d2aede0e72bcfac38dd6571fe"
+    },
+    {
+      "dayNum": 22,
+      "date": "2026-11-22",
+      "contentHash": "sha256:7c2baabad8ba2cbbe1e1bb9121e2958d6cf7140d80c535a5ec6973b0d5e7a740"
+    },
+    {
+      "dayNum": 23,
+      "date": "2026-11-23",
+      "contentHash": "sha256:8cf82ce766c105ae7047f47fbdda254f72354443c2b4cee7951687d814367393"
+    },
+    {
+      "dayNum": 24,
+      "date": "2026-11-24",
+      "contentHash": "sha256:c48a377640a4b2e9ed348dccd99e673fc18f76d7813fd295c58d1c34b2c317b1"
+    },
+    {
+      "dayNum": 25,
+      "date": "2026-11-25",
+      "contentHash": "sha256:b49757eba9312cdb430518747de11eb5398486dd1574f22502c5cfcf8379091a"
+    },
+    {
+      "dayNum": 26,
+      "date": "2026-11-26",
+      "contentHash": "sha256:80350da3ab8a57d5095156c364326190d5a7f5a8aee74c5d7e477ed572cdf339"
+    },
+    {
+      "dayNum": 27,
+      "date": "2026-11-27",
+      "contentHash": "sha256:fa48e05b2194737976bd95a9e0bfaf44f14a5077c91ac2e47835877d4e0b7172"
+    },
+    {
+      "dayNum": 28,
+      "date": "2026-11-28",
+      "contentHash": "sha256:a03435089491b8ce65b8b4c1abf758cdb741358fe96f39b0e13c519ee270b177"
+    },
+    {
+      "dayNum": 29,
+      "date": "2026-11-29",
+      "contentHash": "sha256:eee94801769244aa85d968259ed73a0527b76c7e840bca769cf1f5240dcd5b23"
+    },
+    {
+      "dayNum": 30,
+      "date": "2026-11-30",
+      "contentHash": "sha256:29e9d42bd92e3962564ad971ea4ed2553200b5c7a3cd4e8c6da8086024e838e0"
+    },
+    {
+      "dayNum": 31,
+      "date": "2026-12-01",
+      "contentHash": "sha256:e5ce154429258ffda4329031218e1d0c17d7699ff67f2d5cff31f7130680946c"
+    },
+    {
+      "dayNum": 32,
+      "date": "2026-12-02",
+      "contentHash": "sha256:975da83ea59e34f310cddeb97ec41bc2c0bdcdac15a411c350ce171a775a6369"
+    },
+    {
+      "dayNum": 33,
+      "date": "2026-12-03",
+      "contentHash": "sha256:2e71becea2e1da141a1e8552c5dc9b7449e129724660fb1a190a2334df3a7940"
+    },
+    {
+      "dayNum": 34,
+      "date": "2026-12-04",
+      "contentHash": "sha256:2b7531ebb9aecc42b24b9e228344470a0cd70a08444c88d8d0ee56ce7e0393e8"
+    },
+    {
+      "dayNum": 35,
+      "date": "2026-12-05",
+      "contentHash": "sha256:be3834241873e25013e601be67055faebe55ce03cf21643b4683157d068c77a2"
+    },
+    {
+      "dayNum": 36,
+      "date": "2026-12-06",
+      "contentHash": "sha256:d07d8cc824f772e8b0899e713662a2a2d4e40499f9c2e70d1803b3b152f2204d"
+    },
+    {
+      "dayNum": 37,
+      "date": "2026-12-07",
+      "contentHash": "sha256:93675df947e8a94ec2f77df124fa83bb9beb636dbcb496f12534852a313582ce"
+    },
+    {
+      "dayNum": 38,
+      "date": "2026-12-08",
+      "contentHash": "sha256:17e669ed71248bd4d57dbbe422e78679910196e58211a787334c3eab3a7082d9"
+    },
+    {
+      "dayNum": 39,
+      "date": "2026-12-09",
+      "contentHash": "sha256:931226a64e626baf81685c4ee2004981f1a2168c255749634689e6603c179c0e"
+    },
+    {
+      "dayNum": 40,
+      "date": "2026-12-10",
+      "contentHash": "sha256:ac8eacd0cf5606d332fab8a8a7eb5d3a27d0f88e9bbe43d03f2b12ad36782764"
+    },
+    {
+      "dayNum": 41,
+      "date": "2026-12-11",
+      "contentHash": "sha256:cb1339e00f72b6c65299bc58a10580e9d5dd00454fe38259c79d9e17e2f04db6"
+    },
+    {
+      "dayNum": 42,
+      "date": "2026-12-12",
+      "contentHash": "sha256:2c421e5a622f6a69df9bb1dce58b8a621ccc2882a48230ebc272f281dafdf75c"
+    },
+    {
+      "dayNum": 43,
+      "date": "2026-12-13",
+      "contentHash": "sha256:7a2e92dd55f84c24f4a5d41fda7a9d2d63858ed0bed118bdb2a15fb2b50c06b0"
+    },
+    {
+      "dayNum": 44,
+      "date": "2026-12-14",
+      "contentHash": "sha256:51371fc2c0e0076a5818d2b7c8886c386b7e0710c570a8c1587eca5dbecc34b2"
+    },
+    {
+      "dayNum": 45,
+      "date": "2026-12-15",
+      "contentHash": "sha256:557d07f78b284d801c6d99b0f3c6998255026e973ea1374786238cd90b14e3f5"
+    },
+    {
+      "dayNum": 46,
+      "date": "2026-12-16",
+      "contentHash": "sha256:25e7d892f4d53d2cbe87ee8d8e0de16a25aa51aa13f9179e372f2618eec8a661"
+    },
+    {
+      "dayNum": 47,
+      "date": "2026-12-17",
+      "contentHash": "sha256:7fc95988407240c3552d13cda147ff821e4c1571cfe49a7f41d7ac7e12dfab2a"
+    },
+    {
+      "dayNum": 48,
+      "date": "2026-12-18",
+      "contentHash": "sha256:55a7041bef18dd4ebf8859dff3a79bd07fd768a9be1bab9c33b82020823217e0"
+    },
+    {
+      "dayNum": 49,
+      "date": "2026-12-19",
+      "contentHash": "sha256:372e41c12fc01734adda6617583916cbf162376b244ce3a9ed500311cebcd82f"
+    },
+    {
+      "dayNum": 50,
+      "date": "2026-12-20",
+      "contentHash": "sha256:2b6842ae984edd3193d5a74ab2c5a6769c4ce6e6bdba93a6dd81fd0d33772196"
+    },
+    {
+      "dayNum": 51,
+      "date": "2026-12-21",
+      "contentHash": "sha256:39ff2bee0f834ad26a2fcb13faf39a5b80b9cd73020fee960c8d014effda138f"
+    },
+    {
+      "dayNum": 52,
+      "date": "2026-12-22",
+      "contentHash": "sha256:a4680ffd0c02e27515e017279de74b4115a39db7bf37916650f7708d1ea8bb1d"
+    },
+    {
+      "dayNum": 53,
+      "date": "2026-12-23",
+      "contentHash": "sha256:292ad3296255c6d2d85706ac9e1086ae8b59e1af658cf19a7bd0966c82f7166d"
+    },
+    {
+      "dayNum": 54,
+      "date": "2026-12-24",
+      "contentHash": "sha256:cf59b1ff7870602af90e8387fbc2d17aa42886e977af2b0e60e618c6d46f0253"
+    },
+    {
+      "dayNum": 55,
+      "date": "2026-12-25",
+      "contentHash": "sha256:c3472ef10bd77630be89503569996e357a9c553bebef642cf4ce63dd9549d48f"
+    },
+    {
+      "dayNum": 56,
+      "date": "2026-12-26",
+      "contentHash": "sha256:96574ea3aba18805714e29aea639bd6be26a2ee19999f7d7993c1f5c7e50b056"
+    },
+    {
+      "dayNum": 57,
+      "date": "2026-12-27",
+      "contentHash": "sha256:380b4a0098e91b472516a0122f3040165c4518c151a037a88fba7715174ce044"
+    },
+    {
+      "dayNum": 58,
+      "date": "2026-12-28",
+      "contentHash": "sha256:fa44c43c28db67ae740ed2966968c95f2dd1117d130fb936ddecb949a86599e6"
+    },
+    {
+      "dayNum": 59,
+      "date": "2026-12-29",
+      "contentHash": "sha256:7fefb440289397de0476040d9ee3da8430560ec2a6cfb51bfaef8f0e15d4564e"
+    },
+    {
+      "dayNum": 60,
+      "date": "2026-12-30",
+      "contentHash": "sha256:3ef92b7ff96d94458f438cabd3b3dcadb900d1ad39a0c2de1c4d50fa9d8cc452"
+    },
+    {
+      "dayNum": 61,
+      "date": "2026-12-31",
+      "contentHash": "sha256:e9d1a8bea23f0783a216cf706fa1b2d8aaec0709dcc3af3e9205dd4511174500"
+    },
+    {
+      "dayNum": 62,
+      "date": "2027-01-01",
+      "contentHash": "sha256:c64664a14ae83104842604b97878d39daf806cd115b853736a8f8b5b630ff71e"
+    },
+    {
+      "dayNum": 63,
+      "date": "2027-01-02",
+      "contentHash": "sha256:790b0733ac48dd3161e3e6b966073baa2ca0d910ef2e08234a002228befd1471"
+    },
+    {
+      "dayNum": 64,
+      "date": "2027-01-03",
+      "contentHash": "sha256:03a56fd644df85d24a0fe3d9cd6c5f4832b0073b5337d42fc4e39e30942f5618"
+    }
+  ]
+}

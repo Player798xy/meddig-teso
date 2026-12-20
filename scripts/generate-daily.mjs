@@ -4,6 +4,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTRA_DYNAMIC_TOPIC_SPECS } from './dynamic-topics-extra.mjs';
+import { generateImmutableDays, readExistingDays, HORIZON_FUTURE_DAYS } from './generate-days.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
@@ -16,13 +17,19 @@ const OUT_FILE = path.join(ROOT_DIR, 'daily-questions.json');
 
 const USER_AGENT = 'MeddigTesoBot/2.0 (https://github.com/Player798xy/meddig-teso)';
 const WIKI_API = 'https://hu.wikipedia.org/w/api.php';
-const PV_API = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/hu.wikipedia/all-access/user';
+const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
 const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Nap #1)
-const SCHEDULE_DAYS = 14;
-const REQUEST_TIMEOUT_MS = 8000;
-const PV_TIMEOUT_MS = 2200;
-const PV_CONCURRENCY = 2;
-const API_DELAY_MS = 180;
+const SCHEDULE_DAYS = 15;
+const REQUEST_TIMEOUT_MS = 10000;
+const API_CONCURRENCY = 2;
+const API_DELAY_MS = 140;
+const WIKI_BATCH_SIZE = 25;
+const MAX_MEMBERS_PER_SOURCE = 600;
+const MAX_DYNAMIC_MEMBERS_PER_SOURCE = 200;
+const MAX_POOL_ITEMS = 400;
+const MAX_DYNAMIC_LIVE_ITEMS = 90;
+const PAGEVIEW_DAYS = 14;
+const SITELINK_SCORE_MULT = 15;
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -33,7 +40,10 @@ const POOL_SPECS = [
   {
     id: 'hu_varos',
     label: 'Magyar városok',
-    sources: [{ category: 'Kategória:Magyarország városai', cmtype: 'page', limit: 120 }],
+    sources: [
+      { category: 'Kategória:Magyarország megyei jogú városai', cmtype: 'page' },
+      { category: 'Kategória:Magyarország városai', cmtype: 'page' }
+    ],
     excludeExact: ['Magyarország városai'],
     fallback: ['Abádszalók', 'Abony', 'Adony', 'Albertirsa', 'Bácsalmás', 'Balassagyarmat', 'Berettyóújfalu', 'Biatorbágy', 'Bicske', 'Bonyhád', 'Csongrád', 'Csorna', 'Dombóvár', 'Dorog', 'Dunaföldvár', 'Gárdony', 'Hajdúböszörmény', 'Heves', 'Kisvárda', 'Komló']
   },
@@ -921,38 +931,31 @@ function getPreviousMonthRange() {
 }
 
 const categoryFetchCache = new Map();
+const titleMetricsCache = new Map();
+const sitelinkCountCache = new Map();
 
-async function fetchCategoryMembersWithInfo(category, cmtype, limit) {
-  const cacheKey = `${category}|${cmtype}|${limit}`;
-  if (categoryFetchCache.has(cacheKey)) {
-    return categoryFetchCache.get(cacheKey);
-  }
-
-  const ns = cmtype === 'subcat' ? '14' : '0';
-  const params = new URLSearchParams({
-    action: 'query',
-    generator: 'categorymembers',
-    gcmtitle: category,
-    gcmlimit: String(limit),
-    gcmnamespace: ns,
-    gcmtype: cmtype,
-    prop: 'info',
-    format: 'json'
-  });
-  const url = `${WIKI_API}?${params.toString()}`;
-
+async function fetchJsonWithRetry(url, label, fetchOpts = null) {
   let lastErr = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     await sleep(API_DELAY_MS * (attempt + 1));
     try {
-      const res = await fetch(url, {
-        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+      const reqInit = {
+        method: (fetchOpts && fetchOpts.method) || 'GET',
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'application/json',
+          ...((fetchOpts && fetchOpts.headers) || {})
+        },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      });
+      };
+      if (fetchOpts && fetchOpts.body !== undefined) {
+        reqInit.body = fetchOpts.body;
+      }
+      const res = await fetch(url, reqInit);
       if (res.status === 429 || res.status >= 500) {
         const retrySec = Number(res.headers.get('retry-after')) || 0;
-        const waitMs = Math.max(1500 * (attempt + 1), Math.min(8000, retrySec * 1000));
-        lastErr = new Error(`HTTP ${res.status} for ${category}`);
+        const waitMs = Math.max(1500 * Math.pow(2, attempt), Math.min(12000, retrySec * 1000));
+        lastErr = new Error(`HTTP ${res.status} for ${label}`);
         if (attempt < 2) {
           await sleep(waitMs);
           continue;
@@ -960,85 +963,384 @@ async function fetchCategoryMembersWithInfo(category, cmtype, limit) {
         throw lastErr;
       }
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status} for ${category}`);
+        throw new Error(`HTTP ${res.status} for ${label}`);
       }
-      const data = await res.json();
-      const pages = Object.values(data?.query?.pages || {});
-      const members = pages
-        .map(p => ({ title: p.title, length: typeof p.length === 'number' ? p.length : 4000 }))
-        .filter(item => Boolean(item.title));
-      categoryFetchCache.set(cacheKey, members);
-      return members;
+      return await res.json();
     } catch (err) {
       lastErr = err;
-      if (attempt < 2) await sleep(1200 * (attempt + 1));
+      if (attempt < 2) await sleep(1200 * Math.pow(2, attempt));
     }
   }
-  throw lastErr || new Error(`Failed for ${category}`);
+  throw lastErr || new Error(`Failed for ${label}`);
 }
 
-let pvRateLimited = false;
+export async function fetchAllCategoryMembers(category, cmtype, maxItems = MAX_MEMBERS_PER_SOURCE) {
+  const cap = Math.max(1, Math.min(MAX_MEMBERS_PER_SOURCE, Number(maxItems) || MAX_MEMBERS_PER_SOURCE));
+  const cacheKey = `${category}|${cmtype}|${cap}`;
+  if (categoryFetchCache.has(cacheKey)) {
+    return categoryFetchCache.get(cacheKey);
+  }
 
-async function fetchSinglePageviews(title, range) {
-  if (pvRateLimited) return null;
-  const slug = encodeURIComponent(String(title).replace(/ /g, '_'));
-  const url = `${PV_API}/${slug}/monthly/${range.startStr}/${range.endStr}`;
-  try {
-    await sleep(100);
-    const res = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
-      signal: AbortSignal.timeout(PV_TIMEOUT_MS)
+  const ns = cmtype === 'subcat' ? '14' : '0';
+  const collected = [];
+  const seenTitles = new Set();
+  let cmcontinue = null;
+
+  for (let pageIdx = 0; pageIdx < 10 && collected.length < cap; pageIdx++) {
+    const remaining = cap - collected.length;
+    const params = new URLSearchParams({
+      action: 'query',
+      list: 'categorymembers',
+      cmtitle: category,
+      cmnamespace: ns,
+      cmtype: cmtype,
+      cmlimit: String(Math.min(500, remaining)),
+      format: 'json'
     });
-    if (res.status === 429) {
-      pvRateLimited = true;
-      return null;
+    if (cmcontinue) {
+      params.set('cmcontinue', cmcontinue);
     }
-    if (!res.ok) return null;
-    const data = await res.json();
-    const items = Array.isArray(data?.items) ? data.items : [];
-    if (items.length === 0) return null;
-    return items.reduce((sum, it) => sum + (Number(it.views) || 0), 0);
-  } catch (_) {
-    return null;
+
+    const data = await fetchJsonWithRetry(`${WIKI_API}?${params.toString()}`, category);
+    const cms = Array.isArray(data?.query?.categorymembers) ? data.query.categorymembers : [];
+    for (const cm of cms) {
+      if (!cm || typeof cm.title !== 'string' || !cm.title.trim()) continue;
+      if (seenTitles.has(cm.title)) continue;
+      seenTitles.add(cm.title);
+      collected.push({ title: cm.title, length: 0 });
+      if (collected.length >= cap) break;
+    }
+
+    cmcontinue = data?.continue?.cmcontinue || null;
+    if (!cmcontinue || cms.length === 0) break;
   }
+
+  categoryFetchCache.set(cacheKey, collected);
+  return collected;
 }
 
-async function classifyTitlesByTier(entries, lengthMap, pvCache, pvRange, maxPvSample = 4) {
-  const pvCandidates = [];
-  const sortedByLen = entries
-    .map(e => ({
-      ...e,
-      bytes: e.bytes || lengthMap.get(normalizeKey(e.clean)) || lengthMap.get(normalizeKey(e.rawTitle)) || 4000
-    }))
-    .sort((a, b) => b.bytes - a.bytes);
-
-  if (!pvRateLimited && sortedByLen.length > 0 && maxPvSample > 0) {
-    const step = Math.max(1, Math.floor(sortedByLen.length / maxPvSample));
-    for (let i = 0; i < sortedByLen.length && pvCandidates.length < maxPvSample; i += step) {
-      if (!pvCache.has(sortedByLen[i].clean)) {
-        pvCandidates.push(sortedByLen[i]);
-      }
+function sumPageviews(pvObj) {
+  if (!pvObj || typeof pvObj !== 'object') return { hasData: false, sum: 0 };
+  let hasData = false;
+  let sum = 0;
+  for (const val of Object.values(pvObj)) {
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      hasData = true;
+      sum += val;
     }
   }
+  return { hasData, sum };
+}
 
-  for (let i = 0; i < pvCandidates.length; i += PV_CONCURRENCY) {
-    if (pvRateLimited) break;
-    const batch = pvCandidates.slice(i, i + PV_CONCURRENCY);
+export async function fetchBatchedPageviewsAndProps(rawTitles, cache = titleMetricsCache) {
+  const unique = [];
+  const seen = new Set();
+  for (const t of (rawTitles || [])) {
+    if (typeof t !== 'string' || !t.trim()) continue;
+    if (seen.has(t) || cache.has(t)) continue;
+    seen.add(t);
+    unique.push(t);
+  }
+
+  const batches = [];
+  for (let i = 0; i < unique.length; i += WIKI_BATCH_SIZE) {
+    batches.push(unique.slice(i, i + WIKI_BATCH_SIZE));
+  }
+
+  for (let i = 0; i < batches.length; i += API_CONCURRENCY) {
+    const group = batches.slice(i, i + API_CONCURRENCY);
     await Promise.all(
-      batch.map(async (item) => {
-        const views = await fetchSinglePageviews(item.rawTitle || item.clean, pvRange);
-        pvCache.set(item.clean, views);
+      group.map(async (batch) => {
+        try {
+          const params = new URLSearchParams({
+            action: 'query',
+            titles: batch.join('|'),
+            prop: 'pageviews|info|pageprops',
+            pvipdays: String(PAGEVIEW_DAYS),
+            ppprop: 'wikibase_item',
+            redirects: '1',
+            format: 'json'
+          });
+          let data = await fetchJsonWithRetry(WIKI_API, `pageviews(${batch.length})`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString()
+          });
+
+          const pageById = new Map();
+          const normMap = new Map();
+          const redirMap = new Map();
+
+          const mergeResponse = (respData) => {
+            for (const n of (respData?.query?.normalized || [])) {
+              normMap.set(n.from, n.to);
+            }
+            for (const r of (respData?.query?.redirects || [])) {
+              redirMap.set(r.from, r.to);
+            }
+            for (const p of Object.values(respData?.query?.pages || {})) {
+              if (!p || !p.title) continue;
+              const prev = pageById.get(p.title) || { title: p.title, length: 0, qid: null, pvHasData: false, pvSum: 0, missing: false };
+              if (p.missing !== undefined) prev.missing = true;
+              if (typeof p.length === 'number') prev.length = p.length;
+              if (p.pageprops && typeof p.pageprops.wikibase_item === 'string') {
+                prev.qid = p.pageprops.wikibase_item;
+              }
+              const pv = sumPageviews(p.pageviews);
+              if (pv.hasData) {
+                prev.pvHasData = true;
+                prev.pvSum += pv.sum;
+              }
+              pageById.set(p.title, prev);
+            }
+          };
+
+          mergeResponse(data);
+
+          let contCount = 0;
+          while (data?.continue?.pvipcontinue && contCount < 6) {
+            contCount += 1;
+            const contParams = new URLSearchParams(params);
+            contParams.set('pvipcontinue', data.continue.pvipcontinue);
+            if (data.continue.continue) contParams.set('continue', data.continue.continue);
+            data = await fetchJsonWithRetry(WIKI_API, `pageviews-cont(${batch.length})`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: contParams.toString()
+            });
+            mergeResponse(data);
+          }
+
+          const resolveTarget = (orig) => {
+            let cur = orig;
+            for (let step = 0; step < 5; step++) {
+              if (normMap.has(cur)) {
+                cur = normMap.get(cur);
+                continue;
+              }
+              if (redirMap.has(cur)) {
+                cur = redirMap.get(cur);
+                continue;
+              }
+              break;
+            }
+            return cur;
+          };
+
+          for (const origTitle of batch) {
+            const target = resolveTarget(origTitle);
+            const info = pageById.get(target) || pageById.get(origTitle) || null;
+            if (!info || info.missing) {
+              cache.set(origTitle, {
+                pageviews: null,
+                bytes: 0,
+                qid: null,
+                signal: 'bytes_fallback'
+              });
+            } else {
+              cache.set(origTitle, {
+                pageviews: info.pvHasData ? info.pvSum : null,
+                bytes: info.length || 0,
+                qid: info.qid || null,
+                signal: info.pvHasData ? 'pageviews' : 'pending'
+              });
+            }
+          }
+        } catch (err) {
+          console.warn(`[generate-daily] pageviews batch hiba (${batch.length} cím): ${err.message}`);
+          for (const origTitle of batch) {
+            if (!cache.has(origTitle)) {
+              cache.set(origTitle, { pageviews: null, bytes: 0, qid: null, signal: 'bytes_fallback' });
+            }
+          }
+        }
       })
     );
   }
 
-  const tiered = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
-  for (const item of sortedByLen) {
-    const views = pvCache.get(item.clean);
-    const tier = typeof views === 'number' ? mapViewsToTier(views) : mapLengthToTier(item.bytes);
-    tiered[tier].push(item.clean);
+  return cache;
+}
+
+export async function fetchBatchedWikidataSitelinks(qids, cache = sitelinkCountCache) {
+  const unique = [];
+  const seen = new Set();
+  for (const q of (qids || [])) {
+    if (typeof q !== 'string' || !/^Q\d+$/i.test(q)) continue;
+    const uq = q.toUpperCase();
+    if (seen.has(uq) || cache.has(uq)) continue;
+    seen.add(uq);
+    unique.push(uq);
   }
-  return tiered;
+
+  const batches = [];
+  for (let i = 0; i < unique.length; i += WIKI_BATCH_SIZE) {
+    batches.push(unique.slice(i, i + WIKI_BATCH_SIZE));
+  }
+
+  for (let i = 0; i < batches.length; i += API_CONCURRENCY) {
+    const group = batches.slice(i, i + API_CONCURRENCY);
+    await Promise.all(
+      group.map(async (batch) => {
+        try {
+          const params = new URLSearchParams({
+            action: 'wbgetentities',
+            ids: batch.join('|'),
+            props: 'sitelinks',
+            format: 'json'
+          });
+          const data = await fetchJsonWithRetry(`${WIKIDATA_API}?${params.toString()}`, `wikidata-sitelinks(${batch.length})`);
+          const entities = data?.entities || {};
+          for (const qid of batch) {
+            const ent = entities[qid];
+            const count = (ent && ent.sitelinks && typeof ent.sitelinks === 'object')
+              ? Object.keys(ent.sitelinks).length
+              : 0;
+            cache.set(qid, count);
+          }
+        } catch (err) {
+          console.warn(`[generate-daily] Wikidata sitelinks batch hiba (${batch.length} QID): ${err.message}`);
+          for (const qid of batch) {
+            if (!cache.has(qid)) cache.set(qid, null);
+          }
+        }
+      })
+    );
+  }
+
+  return cache;
+}
+
+export function classifyByPopularityPercentiles(items, options = {}) {
+  const maxItems = Number(options.maxItems) || MAX_POOL_ITEMS;
+  const list = Array.isArray(items) ? items.slice() : [];
+  const tiered = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+  const signalCounts = { pageviews: 0, sitelinks: 0, bytes_fallback: 0 };
+
+  if (list.length === 0) {
+    return { tiered, signalCounts, usedBytesFallback: false, total: 0 };
+  }
+
+  // Group priority: pageviews (measured) -> sitelinks (secondary) -> bytes_fallback (last resort)
+  const enriched = list.map((it) => {
+    const hasPv = typeof it.pageviews === 'number' && Number.isFinite(it.pageviews) && it.pageviews >= 0;
+    const hasSl = typeof it.sitelinks === 'number' && Number.isFinite(it.sitelinks) && it.sitelinks > 0;
+    let signal = 'bytes_fallback';
+    let score = Number(it.bytes) || 0;
+    let rankGroup = 2;
+    if (hasPv) {
+      signal = 'pageviews';
+      score = it.pageviews;
+      rankGroup = 0;
+    } else if (hasSl) {
+      signal = 'sitelinks';
+      score = it.sitelinks * SITELINK_SCORE_MULT;
+      rankGroup = 1;
+    }
+    return {
+      clean: it.clean,
+      signal,
+      rankGroup,
+      score,
+      sitelinks: hasSl ? it.sitelinks : 0,
+      bytes: Number(it.bytes) || 0
+    };
+  });
+
+  // Assign percentiles independently per signal group (pageviews / sitelinks / bytes_fallback)
+  // so a major entity that fell back to sitelinks still ranks near the top of its cohort.
+  const assignTierForPercentile = (idx, groupSize) => {
+    if (groupSize <= 1) return 1;
+    const p = idx / groupSize;
+    if (p < 0.05) return 1;
+    if (p < 0.15) return 2;
+    if (p < 0.30) return 3;
+    if (p < 0.50) return 4;
+    if (p < 0.70) return 5;
+    if (p < 0.88) return 6;
+    return 7;
+  };
+
+  const groups = [0, 1, 2].map(rg =>
+    enriched
+      .filter(it => it.rankGroup === rg)
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.sitelinks !== a.sitelinks) return b.sitelinks - a.sitelinks;
+        if (b.bytes !== a.bytes) return b.bytes - a.bytes;
+        return String(a.clean).localeCompare(String(b.clean), 'hu');
+      })
+  );
+
+  let selected = [];
+  for (const grp of groups) {
+    const gLen = grp.length;
+    for (let i = 0; i < gLen; i++) {
+      selected.push({ ...grp[i], tier: assignTierForPercentile(i, gLen) });
+    }
+  }
+
+  // If pool exceeds maxItems, stratify evenly across tiers so every tier keeps its distribution
+  if (selected.length > maxItems) {
+    const byT = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+    for (const s of selected) byT[s.tier].push(s);
+    const ratios = { 1: 0.05, 2: 0.10, 3: 0.15, 4: 0.20, 5: 0.20, 6: 0.18, 7: 0.12 };
+    const picked = [];
+    for (let t = 1; t <= 7; t++) {
+      const bucket = byT[t];
+      const quota = Math.max(1, Math.round(maxItems * ratios[t]));
+      if (bucket.length <= quota) {
+        picked.push(...bucket);
+      } else {
+        const step = bucket.length / quota;
+        for (let k = 0; k < quota; k++) {
+          picked.push(bucket[Math.min(bucket.length - 1, Math.floor(k * step))]);
+        }
+      }
+    }
+    selected = picked.slice(0, maxItems);
+  }
+
+  for (const item of selected) {
+    tiered[item.tier].push(item.clean);
+    signalCounts[item.signal] = (signalCounts[item.signal] || 0) + 1;
+  }
+
+  return {
+    tiered,
+    signalCounts,
+    usedBytesFallback: signalCounts.bytes_fallback > 0,
+    total: selected.length
+  };
+}
+
+async function classifyEntriesWithLiveMetrics(entries, maxItems = MAX_POOL_ITEMS) {
+  const rawTitles = entries.map(e => e.rawTitle || e.clean);
+  await fetchBatchedPageviewsAndProps(rawTitles, titleMetricsCache);
+
+  const missingPvQids = [];
+  for (const e of entries) {
+    const m = titleMetricsCache.get(e.rawTitle || e.clean);
+    if (m && m.pageviews === null && m.qid) {
+      missingPvQids.push(m.qid);
+    }
+  }
+  if (missingPvQids.length > 0) {
+    await fetchBatchedWikidataSitelinks(missingPvQids, sitelinkCountCache);
+  }
+
+  const measured = entries.map((e) => {
+    const m = titleMetricsCache.get(e.rawTitle || e.clean) || {};
+    const qid = m.qid ? m.qid.toUpperCase() : null;
+    const sitelinks = (qid && sitelinkCountCache.has(qid)) ? sitelinkCountCache.get(qid) : null;
+    return {
+      clean: e.clean,
+      pageviews: typeof m.pageviews === 'number' ? m.pageviews : null,
+      sitelinks: typeof sitelinks === 'number' ? sitelinks : null,
+      bytes: typeof m.bytes === 'number' && m.bytes > 0 ? m.bytes : (Number(e.bytes) || 0)
+    };
+  });
+
+  return classifyByPopularityPercentiles(measured, { maxItems });
 }
 
 function getBudapestDateParts(date = new Date()) {
@@ -1105,24 +1407,22 @@ function pickDeterministic(items, count, seedStr) {
   return copy.slice(0, Math.min(count, copy.length));
 }
 
-async function collectSpecEntries(spec) {
+async function collectSpecEntries(spec, maxPerSource = MAX_MEMBERS_PER_SOURCE) {
   const excludeSet = new Set((spec.excludeExact || []).map(normalizeKey));
   const seen = new Set();
   const entries = [];
-  const lengthMap = new Map();
   let fetchedAnyLive = false;
 
   for (const src of spec.sources) {
     try {
-      const members = await fetchCategoryMembersWithInfo(src.category, src.cmtype, src.limit);
+      const members = await fetchAllCategoryMembers(src.category, src.cmtype, maxPerSource);
       for (const m of members) {
         const clean = cleanWikiTitle(m.title, src.cmtype === 'subcat', excludeSet);
         if (!clean) continue;
         const norm = normalizeKey(clean);
         if (seen.has(norm)) continue;
         seen.add(norm);
-        entries.push({ clean, rawTitle: src.cmtype === 'subcat' ? clean : m.title, bytes: m.length });
-        lengthMap.set(norm, m.length);
+        entries.push({ clean, rawTitle: src.cmtype === 'subcat' ? clean : m.title, bytes: m.length || 0 });
       }
       if (members.length > 0) fetchedAnyLive = true;
     } catch (err) {
@@ -1130,16 +1430,20 @@ async function collectSpecEntries(spec) {
     }
   }
 
-  return { entries, seen, lengthMap, fetchedAnyLive };
+  return { entries, seen, fetchedAnyLive };
 }
 
-async function buildPools(pvCache, pvRange) {
+async function buildPools() {
   const wikiPools = {};
   const poolMeta = {};
   let livePoolCount = 0;
 
-  for (const spec of POOL_SPECS) {
-    const { entries, seen, lengthMap, fetchedAnyLive } = await collectSpecEntries(spec);
+  for (let pi = 0; pi < POOL_SPECS.length; pi++) {
+    const spec = POOL_SPECS[pi];
+    if (pi === 0 || (pi + 1) % 10 === 0 || pi + 1 === POOL_SPECS.length) {
+      console.log(`[generate-daily] Pools: ${pi + 1}/${POOL_SPECS.length} (${spec.id})...`);
+    }
+    const { entries, seen, fetchedAnyLive } = await collectSpecEntries(spec, MAX_MEMBERS_PER_SOURCE);
     let usedFallback = false;
 
     if (entries.length < 8) {
@@ -1157,15 +1461,19 @@ async function buildPools(pvCache, pvRange) {
       livePoolCount += 1;
     }
 
-    const capped = entries.slice(0, 75);
-    const tiered = await classifyTitlesByTier(capped, lengthMap, pvCache, pvRange, 4);
+    const result = usedFallback
+      ? classifyByPopularityPercentiles(entries, { maxItems: MAX_POOL_ITEMS })
+      : await classifyEntriesWithLiveMetrics(entries, MAX_POOL_ITEMS);
 
-    const totalInPool = Object.values(tiered).reduce((sum, arr) => sum + arr.length, 0);
-    wikiPools[spec.id] = tiered;
+    wikiPools[spec.id] = result.tiered;
     poolMeta[spec.id] = {
       label: spec.label,
-      count: totalInPool,
-      live: fetchedAnyLive && !usedFallback
+      count: result.total,
+      rawCount: entries.length,
+      live: fetchedAnyLive && !usedFallback,
+      ranking: 'percentile',
+      signalCounts: result.signalCounts,
+      usedBytesFallback: usedFallback || result.usedBytesFallback
     };
   }
 
@@ -1179,15 +1487,19 @@ async function buildPools(pvCache, pvRange) {
   return { wikiPools, poolMeta, source, livePoolCount };
 }
 
-async function buildDynamicTopics(pvCache, pvRange) {
+async function buildDynamicTopics() {
   const dynamicTopics = [];
   let liveTopics = 0;
 
-  for (const spec of DYNAMIC_TOPIC_SPECS) {
-    const { entries, lengthMap, fetchedAnyLive } = await collectSpecEntries(spec);
+  for (let ti = 0; ti < DYNAMIC_TOPIC_SPECS.length; ti++) {
+    const spec = DYNAMIC_TOPIC_SPECS[ti];
+    if (ti === 0 || (ti + 1) % 15 === 0 || ti + 1 === DYNAMIC_TOPIC_SPECS.length) {
+      console.log(`[generate-daily] Dynamic topics: ${ti + 1}/${DYNAMIC_TOPIC_SPECS.length} (${spec.id})...`);
+    }
+    const { entries, fetchedAnyLive } = await collectSpecEntries(spec, MAX_DYNAMIC_MEMBERS_PER_SOURCE);
     if (fetchedAnyLive && entries.length >= 12) liveTopics += 1;
 
-    // Seed with curated 7-tier baseline, then merge live Wikipedia members into exact tiers
+    // Seed with curated 7-tier baseline, then merge live Wikipedia members ranked by percentiles
     const seen = new Set();
     const byTier = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
 
@@ -1208,12 +1520,11 @@ async function buildDynamicTopics(pvCache, pvRange) {
         if (!nk || seen.has(nk)) continue;
         seen.add(nk);
         liveUnique.push(e);
-        if (liveUnique.length >= 45) break;
       }
       if (liveUnique.length > 0) {
-        const tieredLive = await classifyTitlesByTier(liveUnique, lengthMap, pvCache, pvRange, 3);
+        const rankedLive = await classifyEntriesWithLiveMetrics(liveUnique, MAX_DYNAMIC_LIVE_ITEMS);
         for (let t = 1; t <= 7; t++) {
-          for (const title of tieredLive[t]) {
+          for (const title of rankedLive.tiered[t]) {
             byTier[t].push(title);
           }
         }
@@ -1261,10 +1572,24 @@ function pickTieredSubsetFromPool(tieredPool, count, seedStr) {
   return out;
 }
 
-function buildSchedule(wikiPools, dynamicTopics, startDayNum) {
+function buildSchedule(wikiPools, dynamicTopics, startDayNum, existingDays) {
   const days = {};
   const poolIds = Object.keys(wikiPools);
   const lastUsedTopicDay = new Map();
+
+  if (existingDays instanceof Map && existingDays.size > 0) {
+    const sortedDayNums = [...existingDays.keys()].sort((a, b) => a - b);
+    for (const d of sortedDayNums) {
+      if (d >= startDayNum) continue;
+      const dayObj = existingDays.get(d);
+      if (!dayObj || !Array.isArray(dayObj.categories)) continue;
+      for (const cat of dayObj.categories) {
+        if (cat && cat.id && cat.isWikiTopic) {
+          lastUsedTopicDay.set(cat.id, d);
+        }
+      }
+    }
+  }
 
   for (let offset = 0; offset < SCHEDULE_DAYS; offset++) {
     const dayNum = startDayNum + offset;
@@ -1315,19 +1640,23 @@ function buildSchedule(wikiPools, dynamicTopics, startDayNum) {
   return days;
 }
 
-async function main() {
-  const startDay = getDayNumberBudapest();
-  const pvCache = new Map();
-  const pvRange = getPreviousMonthRange();
+export { POOL_SPECS, DYNAMIC_TOPIC_SPECS };
 
-  const { wikiPools, poolMeta, source, livePoolCount } = await buildPools(pvCache, pvRange);
-  const { dynamicTopics, liveTopics } = await buildDynamicTopics(pvCache, pvRange);
-  const days = buildSchedule(wikiPools, dynamicTopics, startDay);
+async function main() {
+  const args = process.argv.slice(2);
+  const regenerateFuture = args.includes('--regenerate-future');
+  const startDay = getDayNumberBudapest();
+
+  const existingDays = readExistingDays();
+  const { wikiPools, poolMeta, source, livePoolCount } = await buildPools();
+  const { dynamicTopics, liveTopics } = await buildDynamicTopics();
+  const days = buildSchedule(wikiPools, dynamicTopics, startDay, existingDays);
 
   const payload = {
-    version: 3,
+    version: 4,
     generatedAt: new Date().toISOString(),
     source,
+    ranking: 'pageviews-percentile-v1',
     startDayNum: startDay,
     scheduleDays: SCHEDULE_DAYS,
     poolMeta,
@@ -1338,17 +1667,33 @@ async function main() {
 
   fs.writeFileSync(OUT_FILE, JSON.stringify(payload, null, 2) + '\n', 'utf8');
 
+  const dayResult = generateImmutableDays({
+    dailyData: payload,
+    startDay,
+    endDay: startDay + HORIZON_FUTURE_DAYS,
+    regenerateFuture
+  });
+
   const totalItems = Object.values(poolMeta).reduce((acc, m) => acc + (m.count || 0), 0);
+  const fallbackPools = Object.entries(poolMeta).filter(([, m]) => m.usedBytesFallback).map(([id]) => id);
   console.log(
     `[generate-daily] Kész: ${OUT_FILE}\n` +
     `  Forrás: ${source} (${livePoolCount}/${POOL_SPECS.length} élő pool, ${liveTopics}/${DYNAMIC_TOPIC_SPECS.length} élő dinamikus téma)\n` +
-    `  Pool kategóriák: ${POOL_SPECS.length}, összesített tételek: ${totalItems}\n` +
+    `  Pool kategóriák: ${POOL_SPECS.length}, összesített tételek: ${totalItems} (bájtméret tartalékos poolok: ${fallbackPools.length})\n` +
     `  Dinamikus Wikipédia-témák: ${dynamicTopics.length}\n` +
-    `  Ütemezett napok: #${startDay}..#${startDay + SCHEDULE_DAYS - 1}`
+    `  Ütemezett napok: #${startDay}..#${startDay + SCHEDULE_DAYS - 1}\n` +
+    `  Változatlan határ: <= #${dayResult.immutableCutoff}\n` +
+    `  Új napi fájlok (days/*.json): ${dayResult.createdDays.length} (összes: ${dayResult.totalDays}, utolsó: #${dayResult.latestDayNum})` +
+    (regenerateFuture
+      ? `\n  Újragenerált jövőbeli napok: ${dayResult.regeneratedDays.length}${dayResult.regeneratedDays.length > 0 ? ' (#' + dayResult.regeneratedDays.join(', #') + ')' : ''}`
+      : '')
   );
 }
 
-main().catch(err => {
-  console.error('[generate-daily] Váratlan hiba:', err);
-  process.exitCode = 1;
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch(err => {
+    console.error('[generate-daily] Váratlan hiba:', err);
+    process.exitCode = 1;
+  });
+}
