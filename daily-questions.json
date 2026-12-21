@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-21T17:25:31.314Z",
+  "generatedAt": "2026-12-21T17:32:13.670Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 51,
@@ -1904,8 +1904,8 @@
         "Szigligeti vár",
         "Salamon-torony",
         "Kantavár",
-        "Salgóvár",
         "Mosonmagyaróvári vár",
+        "Salgóvár",
         "Szolnoki vár",
         "Püspökvár",
         "Szabolcsi földvár",
@@ -5500,7 +5500,7 @@
       "tiers": {
         "1": "Budavári Palota|Egri vár|Pannonhalmi Főapátság|Esztergomi vár|Gödöllői Királyi Kastély|Budai Várnegyed|Citadella|Taródi-vár|Komáromi erődrendszer|Pécsváradi bencés kolostor",
         "2": "Visegrádi fellegvár|Diósgyőri vár|Festetics-kastély|Eszterházy-kastély|Tihanyi apátság|Sümegi vár|Visegrádi vár|Tátika-vár|Ecsedi vár|Várpalotai vár|Tatai vár|Kinizsi-vár|Szarvaskő vára|Szegedi vár",
-        "3": "Boldogkő vára|Füzéri vár|Sárospataki vár|Szigetvári vár|Kőszegi vár|Gyulai vár|Brunszvik-kastély|Bory-vár|Csókakő vára|Barbakán|Salamon-torony|Kantavár|Salgóvár|Mosonmagyaróvári vár|Szolnoki vár|Püspökvár|Szabolcsi földvár|Ozorai Pipó vára|Veszprém vára|Rezi vár|Gesztesi vár",
+        "3": "Boldogkő vára|Füzéri vár|Sárospataki vár|Szigetvári vár|Kőszegi vár|Gyulai vár|Brunszvik-kastély|Bory-vár|Csókakő vára|Barbakán|Salamon-torony|Kantavár|Mosonmagyaróvári vár|Salgóvár|Szolnoki vár|Püspökvár|Szabolcsi földvár|Ozorai Pipó vára|Veszprém vára|Rezi vár|Gesztesi vár",
         "4": "Cseszneki vár|Hollókői vár|Siklósi vár|Sárvári vár|Tata vára|Nádasdy-kastély|Wenckheim-kastély|Károlyi-kastély|Jáki apátság|Kisvárdai vár|Kula-vár|Bátorkő|Déli védelmi rendszer|Kutyavár|Vaja várkastélya|Erdődy-kastély|Pápai vár|Egervári várkastély|Pécsi vár|Devecseri vár|Zádor-vár|Hegyesdi vár|Aynard vára|Essegvár|Soproni vár",
         "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Körmendi várkastély|Bolondvár|Oroszlánkő vára|Solymári vár|Csővár vára|Óbudai királyi vár|Nemzeti Kastélyprogram és Nemzeti Várprogram|Sibrik-vár|Csonka-torony|Szombathely vára|Gerencsérvár|Jakab-hegyi őskori földvár|Damásd vára|Árpádvár|Csákánydoroszlói várkastély|Zuvár|Hölgykő vára",
         "6": "Simontornyai vár|Nógrádi vár|Szádvár|Márévár|Csobánc vára|Szigligeti vár|Forgách-kastély|Andrássy-kastély|Almássy-kastély|L’Huillier–Coburg-kastély|Várak a 11–13. századi Magyarországon|Kállói vár|Sárvár|Sípoló-hegy|Margitszigeti johannita vár|Büdy-vár|Modus Hungaricus|Kemend vára|Neszmélyi vár|Kerekvár|Bajoni földvár|Csiklingvár|Jászberényi palánkvár|Ráró vára|Szigliget-Óvár",
@@ -8980,7 +8980,7 @@
           ],
           "4": [
             "Ozorai Pipó vára",
-            "Mosonmagyaróvári vár",
+            "Salgóvár",
             "Pápai vár"
           ],
           "5": [
