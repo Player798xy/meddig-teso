@@ -51,11 +51,15 @@ const POOL_SPECS = [
     id: 'hu_folyo_to',
     label: 'Magyar folyók és tavak',
     sources: [
-      { category: 'Kategória:Magyarország folyóvizei', cmtype: 'page', limit: 80 },
-      { category: 'Kategória:Magyarország tavai', cmtype: 'page', limit: 40 }
+      { category: 'Kategória:Magyarország folyóvizei', cmtype: 'page', limit: 120 },
+      { category: 'Kategória:Magyarország folyói', cmtype: 'page', limit: 120 },
+      { category: 'Kategória:Magyarország tavai', cmtype: 'page', limit: 120 },
+      { category: 'Kategória:Budapest tavai', cmtype: 'page', limit: 60 },
+      { category: 'Kategória:Magyarország patakjai', cmtype: 'page', limit: 100 },
+      { category: 'Kategória:Magyarország víztározói', cmtype: 'page', limit: 60 }
     ],
     excludeExact: ['Magyarország legbővizűbb folyóinak listája', 'Magyarország tavainak listája'],
-    fallback: ['Által-ér', 'Berettyó', 'Bodrog', 'Bódva', 'Dráva', 'Duna', 'Galga', 'Hernád', 'Ipoly', 'Kapos', 'Körös', 'Kraszna', 'Lajta', 'Marcal', 'Maros', 'Mura', 'Rába', 'Sajó', 'Sió', 'Szamos', 'Tarna', 'Tisza', 'Túr', 'Zagyva', 'Zala']
+    fallback: ['Által-ér', 'Berettyó', 'Bodrog', 'Bódva', 'Bokodi-tó', 'Dráva', 'Duna', 'Feneketlen-tó', 'Galga', 'Hámori-tó', 'Hernád', 'Ipoly', 'Kapos', 'Körös', 'Kraszna', 'Lajta', 'Lupa-tó', 'Marcal', 'Maros', 'Mura', 'Naplás-tó', 'Rába', 'Sajó', 'Sió', 'Szamos', 'Tarna', 'Tisza', 'Túr', 'Városligeti-tó', 'Zagyva', 'Zala']
   },
   {
     id: 'hu_iro',

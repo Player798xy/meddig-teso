@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-21T02:04:37.058Z",
+  "generatedAt": "2026-12-21T17:23:27.929Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 51,
@@ -21,12 +21,12 @@
     },
     "hu_folyo_to": {
       "label": "Magyar folyók és tavak",
-      "count": 58,
-      "rawCount": 58,
+      "count": 72,
+      "rawCount": 72,
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
-        "pageviews": 58,
+        "pageviews": 72,
         "sitelinks": 0,
         "bytes_fallback": 0
       },
@@ -156,11 +156,11 @@
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
-        "pageviews": 264,
+        "pageviews": 314,
         "sitelinks": 0,
-        "bytes_fallback": 50
+        "bytes_fallback": 0
       },
-      "usedBytesFallback": true
+      "usedBytesFallback": false
     },
     "hu_film": {
       "label": "Magyar filmek",
@@ -583,11 +583,11 @@
         "Pápa",
         "Pétervására",
         "Szekszárd",
+        "Ózd",
         "Hódmezővásárhely",
         "Mezőkövesd",
         "Kőszeg",
         "Kisvárda",
-        "Ózd",
         "Balassagyarmat",
         "Érd",
         "Salgótarján",
@@ -845,13 +845,13 @@
         "Tiszacsege",
         "Jászárokszállás",
         "Aba",
+        "Újszász",
         "Izsák",
         "Kiskunmajsa",
         "Csepreg",
         "Polgárdi",
         "Nyékládháza",
         "Vámospércs",
-        "Újszász",
         "Csorvás",
         "Dunavarsány",
         "Hajdúhadház",
@@ -912,18 +912,19 @@
       "1": [
         "Duna",
         "Tisza",
-        "Dráva"
+        "Dráva",
+        "Zala"
       ],
       "2": [
-        "Zala",
         "Mura",
         "Rába",
         "Zagyva",
         "Szamos",
-        "Maros"
+        "Maros",
+        "Sajó",
+        "Feneketlen-tó"
       ],
       "3": [
-        "Sajó",
         "Lajta",
         "Sárvíz",
         "Ipoly",
@@ -931,25 +932,29 @@
         "Séd",
         "Keleti-főcsatorna",
         "Hernád",
-        "Berettyó"
+        "Berettyó",
+        "Sugovica",
+        "Tarna",
+        "Naplás-tó"
       ],
       "4": [
-        "Sugovica",
         "Hortobágy",
         "Kapos",
         "Kraszna",
         "Mosoni-Duna",
         "Túr",
         "Marcal",
+        "Galga",
         "Répce",
         "Rábca",
         "Bódva",
-        "Ráckevei-Duna"
-      ],
-      "5": [
+        "Ráckevei-Duna",
         "Által-ér",
         "Gyöngyös",
-        "Pinka",
+        "Pinka"
+      ],
+      "5": [
+        "Városligeti-tó",
         "Karcsa",
         "Hortobágy-Berettyó",
         "Kerka",
@@ -958,28 +963,37 @@
         "Ér",
         "Lapincs",
         "Szentendrei-Duna",
-        "Koppány"
-      ],
-      "6": [
+        "Koppány",
+        "Gőtés-tó",
         "Fűzvölgyi-csatorna",
         "Cserta",
         "Kösely",
+        "Szilas-tó"
+      ],
+      "6": [
         "Kis-Rába",
+        "Béka-tó",
         "Csigere-patak",
         "Kis-Koppány",
         "Kálló",
         "Rüdiger-tó",
         "Belső-tó",
         "Batár-patak",
-        "Alsó-Válicka"
-      ],
-      "7": [
+        "Alsó-Válicka",
         "Mágocs-ér",
         "Lendva-patak",
         "Hajagos-patak",
-        "Felső-Válicka",
+        "Felső-Válicka"
+      ],
+      "7": [
+        "Nagy-Vasfazék-patak",
+        "Cserei-ér",
+        "Szén-patak",
         "Körös-éri-főcsatorna",
-        "Bittva"
+        "Bittva",
+        "Nacsagromi-patak",
+        "Zsidi-patak",
+        "Szoros-patak"
       ]
     },
     "hu_iro": {
@@ -998,7 +1012,7 @@
         "Choli Daróczi József",
         "Darvasi László",
         "Borbély Szilárd",
-        "Bozók Ferenc",
+        "Batsányi János",
         "Devecseri Gábor",
         "Borsi Bálint",
         "Eörsi István",
@@ -1429,26 +1443,26 @@
         "Avar István",
         "Benedek Miklós",
         "Csankó Zoltán",
+        "Damu Roland",
         "Dunai Tamás",
-        "Balkay Géza",
+        "Elek Ferenc",
         "Benkő Péter",
-        "Bezerédi Zoltán",
-        "Debreczeny Csaba",
+        "Csernák János",
+        "Adányi Alex",
         "Benkő Gyula",
-        "Both Béla",
+        "Czető Roland",
         "Csáky Attila",
         "Andorai Péter",
-        "Béres Bence",
+        "Bányai Kelemen Barna",
         "Bács Ferenc",
-        "Ádám Tamás",
+        "Bánhidi László",
         "Bicskey Lukács",
         "Agárdy Gábor",
-        "Bálint András",
         "Csurka László",
         "Csiby Gergely",
         "Antal Nimród",
         "Dánielfy Gergely",
-        "Babicsek Bernát",
+        "Csányi János",
         "Csonka Endre",
         "Dobránszky Zoltán",
         "Dióssi Gábor",
@@ -1479,31 +1493,31 @@
         "Áron László",
         "Dégi János",
         "Dobai Attila",
+        "Borbiczki Ferenc",
         "Barabás Kiss Zoltán",
         "Dévai Balázs",
-        "Derzsi János",
+        "Bencze Ferenc",
         "Dányi Krisztián",
-        "Borovics Tamás",
         "Cserna Antal",
         "Borsányi Dániel",
         "Dósa Mátyás",
         "Bánffy György",
         "Csikos Sándor",
-        "Benedek Tibor",
-        "Berzsenyi Zoltán",
-        "Bihari József",
-        "Bodor Tibor",
-        "Egri István",
         "Barlay Gusztáv",
+        "Bán Zoltán",
+        "Berzsenyi Zoltán",
+        "Dózsa Zoltán",
+        "Bodor Tibor",
+        "Dino Benjamin",
         "Csősz Boglárka",
         "Boncsér Gergely",
-        "Csizmadia Gergely",
-        "Ambrus András",
-        "Dóra Béla",
-        "Almási Sándor",
-        "Ajtay Andor",
-        "Dánielfy Zsolt",
         "Bodrogi Attila",
+        "Csizmadia Gergely",
+        "Csengeri Attila",
+        "Dóra Béla",
+        "Barát Attila",
+        "Ajtay Andor",
+        "Boros Zoltán",
         "Csákvári Krisztián",
         "Ascher Oszkár",
         "Baradlay Viktor",
@@ -1532,22 +1546,22 @@
         "Egyed Attila",
         "Durkó Zoltán",
         "Bakai László",
-        "Egyed Brigitta",
-        "Ekanem Bálint",
-        "Borbíró András",
-        "Barna Zsombor",
-        "Börcsök Olivér",
         "Apáthi Imre",
-        "Barsy Béla",
+        "Deák Sándor",
+        "Ekanem Bálint",
+        "Bata János",
+        "Braga Nikita",
+        "Börcsök Olivér",
+        "Dömötör András",
+        "Csapó János",
         "Czukor Balázs",
         "Both András",
-        "Bán Bálint",
-        "Braga Nikita",
+        "Brachfeld Siegfried",
         "Bakay Lajos",
         "Baracsi Ferenc",
         "Barabás Botond",
         "Bicskey Károly",
-        "Dimulász Miklós",
+        "Bogdán Zsolt",
         "Dézsy Szabó Gábor",
         "Bányai Miklós",
         "Bregyán Péter",
@@ -1555,8 +1569,8 @@
         "Bárnai Péter",
         "Derzsi György",
         "Darvasi Áron",
+        "Böröndi Bence",
         "Balogh András",
-        "Bokor Barna",
         "Blaskó Balázs",
         "Albert Gábor",
         "Bálint György",
@@ -1574,8 +1588,8 @@
         "Boncz Ádám",
         "Beratin Gábor",
         "Beregi Oszkár",
+        "Bars József",
         "Berényi Ottó",
-        "Bozsó József",
         "Barkó György",
         "Berczy Géza",
         "Csendes Olivér",
@@ -1585,10 +1599,10 @@
         "Balázs Zoltán",
         "Balogh János",
         "Dénes György",
+        "Bakó László",
         "Chajnóczki Balázs",
-        "Arany Tamás",
+        "Angler Balázs",
         "Bálint István",
-        "Barsi Ödön",
         "Deésy Alfréd",
         "Csányi Dávid",
         "Csendes László",
@@ -1614,16 +1628,16 @@
         "Bellus Attila",
         "Bajka Pál",
         "Blazsovszky Ákos",
-        "Benedek Árpád",
+        "Cservenák Vilmos",
+        "Andrássy Máté",
         "Bocsárszky Attila",
-        "Basa István",
+        "Csík Csaba",
         "Bánföldi Szilárd",
-        "Csadi Zoltán",
+        "Bartus Gyula",
         "Bergendi Barnabás",
-        "Dávid Sándor",
+        "Dénes Oszkár",
         "Dora György",
         "Bernáth Tamás",
-        "Cservenák Vilmos",
         "Baumann Károly",
         "Bárdi Ödön",
         "Balogh Bodor Attila",
@@ -1663,21 +1677,21 @@
         "Balassa Gábor",
         "Agárdi László",
         "Delly Ferenc",
+        "Berky Ferenc",
         "Cselepák Balázs",
-        "Csillag Botond",
+        "Andrási Márton",
         "Csathó Norbert",
-        "Deák Ferenc",
+        "Csapó Jenő",
         "Bánhidy József",
-        "Benczédi Sándor",
+        "Dobsa Lajos",
         "Dóczi János",
-        "Bálint Péter",
+        "Antal D. Csaba",
         "Ábrahám István",
-        "Berki Antal",
+        "Egressy Ákos",
         "Bor Viktor",
         "Dezsényi Péter",
-        "Boross Géza",
+        "Andai Ernő",
         "Bodnár Zoltán",
-        "Berky Ferenc",
         "Deák Tamás",
         "Elek Ányos",
         "Ecsedi Kovács Gyula",
@@ -1866,8 +1880,8 @@
         "Kőszegi vár",
         "Somlói vár",
         "Tátika-vár",
-        "Siklósi vár",
-        "Ecsedi vár"
+        "Ecsedi vár",
+        "Siklósi vár"
       ],
       "3": [
         "Cseszneki vár",
@@ -1915,6 +1929,7 @@
         "Zádor-vár",
         "Hegyesdi vár",
         "Aynard vára",
+        "Essegvár",
         "Soproni vár",
         "Körmendi várkastély",
         "Bolondvár",
@@ -1922,7 +1937,6 @@
         "Solymári vár",
         "Csővár vára",
         "Óbudai királyi vár",
-        "Essegvár",
         "Sibrik-vár",
         "Csonka-torony",
         "Szombathely vára",
@@ -2116,28 +2130,32 @@
         "Risztov Éva",
         "Nagy Tímea",
         "Kós Hubert",
-        "Benedek Tibor",
         "Kovács István",
+        "Benedek Tibor",
         "Schmitt Pál",
         "Varga Dániel",
         "Hosszú Katinka",
         "Csapó Gábor",
+        "Egerszegi Krisztina",
         "Csollány Szilveszter",
+        "Gyurta Dániel",
         "Kovács Ágnes",
-        "Hosnyánszky Norbert",
-        "Dombi Rudolf",
-        "Dónusz Éva",
-        "Dömölky Lídia"
+        "Hosnyánszky Norbert"
       ],
       "2": [
         "Kocsis Sándor",
+        "Hajós Alfréd",
         "Bozsik József",
         "Szűcs Lajos",
         "Milák Kristóf",
+        "Gyarmati Dezső",
         "Keleti Ágnes",
         "Varga Dénes",
         "Kásás Tamás",
         "Bene Ferenc",
+        "Grosics Gyula",
+        "Fazekas László",
+        "Dusev-Janics Natasa",
         "Czibor Zoltán",
         "Balczó András",
         "Hidegkuti Nándor",
@@ -2145,73 +2163,71 @@
         "Darnyi Tamás",
         "Szilágyi Áron",
         "Hesz Mihály",
+        "Gedó György",
         "Madaras Norbert",
         "Dalnoki Jenő",
         "Kammerer Zoltán",
         "Növényi Norbert",
         "Kárpáti György",
+        "Faragó Tamás",
         "Rasovszky Kristóf",
         "Kiss Gergely",
         "Székely Éva",
         "Martin Miklós",
-        "Borkai Zsolt",
-        "Varga Zoltán",
-        "Dömötör Zoltán",
-        "Dunai Antal",
-        "Dunai Lajos",
-        "Dusev-Janics Natasa",
-        "Egerszegi Krisztina"
+        "Borkai Zsolt"
       ],
       "3": [
+        "Varga Zoltán",
         "Ónodi Henrietta",
         "Buzánszky Jenő",
+        "Zakariás József",
         "Berki Krisztián",
         "Kovács Katalin",
         "Budai László",
         "Kulcsár Győző",
+        "Lóránt Gyula",
         "Márton Viviana",
+        "Gulyás Michelle",
         "Hegedűs Csaba",
         "Magyar Zoltán",
-        "Zakariás József",
         "Ihász Kálmán",
         "Varga Zsolt",
-        "Lóránt Gyula",
+        "Szentmihályi Antal",
+        "Gyulay Zsolt",
         "Liu Shaolin Sándor",
         "Szabó Bence",
-        "Szentmihályi Antal",
         "Zsivótzky Gyula",
         "Czene Attila",
         "Kolonics György",
         "Lantos Mihály",
         "Lőrincz Tamás",
         "Szabó Gabriella",
+        "Farkas János",
+        "Igaly Diána",
         "Siklósi Gergely",
         "Steinmetz Ádám",
         "Wladár Sándor",
         "Móna István",
+        "Gerevich Aladár",
         "Csik Ferenc",
-        "Igaly Diána",
         "Szécsi Zoltán",
         "Kozák Danuta",
+        "Dunai Antal",
+        "Gergely István",
+        "Fodor Rajmund",
         "Lemhényi Dezső",
         "Kovács Antal",
+        "Farkas Péter",
         "Biros Péter",
         "Szász Emese",
         "Märcz Tamás",
         "Liu Shaoang",
         "Varga Tamás",
-        "Nagy László",
-        "Novák Dezső",
-        "Páncsics Miklós",
-        "Elek Ilona",
-        "Énekes István",
-        "Erdős Sándor",
-        "Fábián Dezső",
-        "Fábián László",
-        "Faragó Tamás",
-        "Farkas János"
+        "Nagy László"
       ],
       "4": [
+        "Novák Dezső",
+        "Páncsics Miklós",
         "Markovits Kálmán",
         "Kökény Roland",
         "Molnár Tamás",
@@ -2224,17 +2240,21 @@
         "Kabos Endre",
         "Kósz Zoltán",
         "Kőbán Rita",
-        "Storcz Botond",
         "Mizsér Attila",
+        "Storcz Botond",
+        "Halassy Olivér",
+        "Noskó Ernő",
         "Kárpáti Rudolf",
         "Benedek Gábor",
         "Pulai Imre",
         "Tass Olga",
-        "Noskó Ernő",
         "Csipes Tamara",
+        "Elek Ilona",
         "Rejtő Ildikó",
         "Kozma István",
         "Palotai Károly",
+        "Földi Imre",
+        "Gerendás György",
         "Vajda Attila",
         "Szőke Katalin",
         "Palotás Péter",
@@ -2245,17 +2265,20 @@
         "Bolvári Antal",
         "Tótka Sándor",
         "Novák Ilona",
+        "Fuchs Jenő",
         "Juhász István",
         "Szívós István",
         "Novák Éva",
         "Kiss Balázs",
+        "Fenyvesi Csaba",
+        "Vörös Zsuzsanna",
         "Kovács Imre",
         "Komora Imre",
+        "Dombi Rudolf",
         "Menczel Iván",
         "Zombori Ödön",
         "Polyák Imre",
         "Repka Attila",
-        "Vörös Zsuzsanna",
         "Kovács Pál",
         "Varga János",
         "Bodnár András",
@@ -2264,20 +2287,11 @@
         "Csipes Ferenc",
         "Vereckei Ákos",
         "Csordás Lajos",
-        "Farkas Péter",
-        "Fatér Károly",
-        "Fazekas László",
-        "Fazekas-Zur Krisztina",
-        "Felkai László",
-        "Fenyvesi Csaba",
-        "Fodor Rajmund",
-        "Foltán László",
-        "Földes Dezső",
-        "Földi Imre"
+        "Tarics Sándor"
       ],
       "5": [
-        "Tarics Sándor",
         "Martinek János",
+        "Gelei József",
         "Mező Ferenc",
         "Vaskuti István",
         "Koch Máté",
@@ -2288,9 +2302,10 @@
         "Kanizsa Tivadar",
         "Lőrincz Márton",
         "Magay Dániel",
+        "Temes Judit",
         "Székely Bulcsú",
         "Tersztyánszky Ödön",
-        "Temes Judit",
+        "Gyenge Valéria",
         "Majoros István",
         "Takács Károly",
         "Németh Imre",
@@ -2303,11 +2318,13 @@
         "Ábrahám Attila",
         "Horkai György",
         "Csák Ibolya",
+        "Hammerl László",
         "Boros Ottó",
         "Weisz Richárd",
         "Török Gyula",
         "Parti János",
         "Nébald György",
+        "Dömölky Lídia",
         "Szepesi Gusztáv",
         "Sike András",
         "Mayer Mihály",
@@ -2326,25 +2343,18 @@
         "Tordasi Ildikó",
         "Hódos Imre",
         "Csernai Tibor",
+        "Fábián Dezső",
         "Knoch Viktor",
+        "Halmay Zoltán",
+        "Fazekas-Zur Krisztina",
         "Tatai Tibor",
         "Nagy Dávid",
-        "Fuchs Jenő",
-        "Gábor Tamás",
-        "Garay János",
-        "Gedó György",
-        "Gedővári Imre",
-        "Gelei József",
-        "Gerde Oszkár",
-        "Gerendás György",
-        "Gerevich Aladár",
-        "Gergely István"
-      ],
-      "6": [
         "Orbán Árpád",
         "Kutasi György",
         "Szondy István",
-        "Sudár Attila",
+        "Sudár Attila"
+      ],
+      "6": [
         "Szabó József",
         "Berczelly Tibor",
         "Horváth Zoltán",
@@ -2354,27 +2364,38 @@
         "Csermák József",
         "Kovácsi Aladár",
         "Harangi Imre",
+        "Dónusz Éva",
         "Sárközi István",
         "Pócsik Dénes",
         "Cservenyák Tibor",
+        "Halasy Gyula",
         "Barta István",
         "Szilvásy Miklós",
+        "Fatér Károly",
         "Horváth Gábor",
         "Keresztes Lajos",
         "Korondi Margit",
+        "Dömötör Zoltán",
         "Konrád Ferenc",
         "Horváth Csaba",
+        "Fábián László",
         "Bóbis Gyula",
         "Rajczy Imre",
         "Urányi János",
         "Bodó Andrea",
+        "Énekes István",
+        "Gedővári Imre",
         "Juhász Katalin",
+        "Foltán László",
+        "Garay János",
         "Szarka Zoltán",
+        "Gyarmati Olga",
         "Nemere Zoltán",
         "Czigány Kinga",
         "Mendelényi Tamás",
         "Kocsis Antal",
         "B. Nagy Pál",
+        "Felkai László",
         "Köteles Erzsébet",
         "Ambrus Miklós",
         "Bródy György",
@@ -2385,41 +2406,39 @@
         "Ivády Sándor",
         "Rády József",
         "Marosi Paula",
+        "Pelle István",
+        "Gerde Oszkár",
         "Pataki Ferenc",
         "Nógrádi Ferenc",
         "Nagy Ernő",
-        "Piller György",
-        "Glykais Gyula",
-        "Gombos Sándor",
-        "Grosics Gyula",
-        "Gulyás Michelle",
-        "Gyarmati Dezső",
-        "Gyarmati Olga",
-        "Gyenge Valéria",
-        "Gyulay Zsolt",
-        "Gyurta Dániel"
+        "Kárász Anna"
       ],
       "7": [
+        "Piller György",
         "Németh János",
         "Prokopp Sándor",
         "Rusorán Péter",
+        "Vízvári György",
         "Hódosi Sándor",
         "Osztrics István",
         "Hámori Jenő",
         "Katona Sándor",
         "Németh Ferenc",
-        "Kárász Anna",
         "Vértesy József",
+        "Gábor Tamás",
         "Nagy Imre",
         "Keserű Alajos",
-        "Pelle István",
         "Berty László",
+        "Glykais Gyula",
         "Antal Róbert",
         "Keresztes Attila",
+        "Hadvina Dóra",
         "Kausz István",
+        "Erdős Sándor",
         "Sárkány Miklós",
-        "Vízvári György",
         "Hazai Kálmán",
+        "Dunai Lajos",
+        "Földes Dezső",
         "Novák Ferenc",
         "Mészáros Erika",
         "Brandi Jenő",
@@ -2427,16 +2446,11 @@
         "Delneky Gábor",
         "Keserű Ferenc",
         "Mészáros Ervin",
+        "Gombos Sándor",
         "Schenker Zoltán",
         "Werkner Lajos",
         "Bozsi Mihály",
-        "Tóth Péter",
-        "Hadvina Dóra",
-        "Hajós Alfréd",
-        "Halassy Olivér",
-        "Halasy Gyula",
-        "Halmay Zoltán",
-        "Hammerl László"
+        "Tóth Péter"
       ]
     },
     "hu_film": {
@@ -2491,9 +2505,9 @@
         "Generál",
         "Korál",
         "Kowalsky meg a Vega",
+        "AWS",
         "Napoleon Boulevard",
         "A Grund – vígszínházi fiúzenekar",
-        "AWS",
         "Prosectura",
         "Corvina",
         "Blahalouisiana",
@@ -2502,12 +2516,12 @@
         "Zanzibar",
         "Sugarloaf",
         "East",
-        "United",
         "Aurora",
+        "United",
+        "Road",
         "Syrius",
         "Ivan & The Parazol",
         "Sex Action",
-        "Road",
         "Dinamit",
         "Prognózis"
       ],
@@ -2543,15 +2557,15 @@
         "Azok a fiúk",
         "Roy & Ádám Trió",
         "Syconor",
+        "KGB",
         "Dance",
         "Black-Out",
-        "KGB",
         "Voga–Turnovszky-duó",
         "Subscribe",
-        "Isten Háta Mögött"
+        "Mystery Gang"
       ],
       "4": [
-        "Mystery Gang",
+        "Isten Háta Mögött",
         "Rolls Frakció",
         "Rómeó Vérzik",
         "Panta Rhei",
@@ -2571,14 +2585,14 @@
         "No Sugar",
         "V’73",
         "Belmondo",
-        "Dorothy",
         "Senator",
+        "Dorothy",
         "Stúdió 11",
         "After Crying",
         "Lóci játszik",
+        "Hollywood Rose",
         "Gesarol",
         "Old Boys",
-        "Hollywood Rose",
         "Nyers",
         "Tompox",
         "Gerilla",
@@ -2593,8 +2607,8 @@
         "Middlemist Red",
         "Spoon 21",
         "Dördülő Cövek",
-        "Fran Palermo",
         "Kamara Rock Trio",
+        "Fran Palermo",
         "RockBand",
         "Liversing",
         "Hit",
@@ -2620,10 +2634,10 @@
         "De Facto",
         "Óceán",
         "Titán",
+        "Doggos",
         "Pannónia",
         "Flash",
         "Yesterdays",
-        "Doggos",
         "Bill és a Box Company",
         "Árnyak",
         "Keresztes Ildikó Band",
@@ -2673,33 +2687,33 @@
         "Pair o’Dice",
         "Gustave Tiger",
         "Headbengs",
+        "Jump Rock Band",
         "Futurama",
         "Kényes Foltok",
         "ZUP",
         "M.Á.K.",
+        "Alapítvány",
         "Soffi",
-        "Jump Rock Band",
         "Feed The Mogul",
         "Calandra",
         "Nelson",
         "Esclin Syndo",
         "Land of Charon",
         "Fekete Pont",
-        "Alapítvány",
         "Carbovaris",
         "Bulldózer",
         "Elon",
         "Persona Non Grata",
         "Auraleak",
         "The Sign",
+        "Kon-Tiki",
         "Roncsipar",
         "InterYou",
         "Testi Egyenleg Ska Kollektíva",
         "Quo Vadis",
         "Baby Bone",
         "Spacesh!t",
-        "Heartkiller",
-        "Kon-Tiki"
+        "Heartkiller"
       ],
       "7": [
         "Reactor",
@@ -3247,11 +3261,11 @@
         "Nepál",
         "Burkina Faso",
         "Eritrea",
+        "Libanon",
         "Elefántcsontpart",
         "Bhután",
         "Etiópia",
         "Egyesült Arab Emírségek",
-        "Libanon",
         "Algéria",
         "Jemen"
       ],
@@ -3374,8 +3388,8 @@
       "2": [
         "Stradivarius",
         "Nagybőgő",
-        "Háromhúros brácsa",
         "Viola da gamba",
+        "Háromhúros brácsa",
         "Vonós hangszerek",
         "Erhu"
       ],
@@ -3393,8 +3407,8 @@
       "4": [
         "Arpeggione",
         "Oktobasszus",
-        "Baryton",
         "Violinofon",
+        "Baryton",
         "Pochette",
         "Lira da gamba",
         "Basszuskohu",
@@ -3616,20 +3630,21 @@
         "Videoton FC Fehérvár",
         "Crystal Palace FC",
         "Hull City AFC",
+        "Atlético de Madrid",
         "Villarreal CF",
-        "Szombathelyi Haladás",
-        "Real Sociedad"
+        "Szombathelyi Haladás"
       ],
       "2": [
-        "Diósgyőri VTK",
+        "Tottenham Hotspur FC",
         "Leicester City FC",
+        "Diósgyőri VTK",
         "Stadler FC",
-        "Atlético de Madrid",
         "Zalaegerszegi TE FC",
         "Nyíregyháza Spartacus FC",
         "Paksi FC",
         "RC Deportivo de La Coruña",
         "Fleetwood Town FC",
+        "Dunaújváros FC",
         "Newcastle United FC",
         "Dorogi Bányász FC",
         "FC Tatabánya",
@@ -3637,73 +3652,72 @@
         "Kisvárda FC",
         "CA Osasuna",
         "Brentford FC",
-        "BVSC-Zugló",
         "Pécsi Mecsek FC",
+        "Málaga CF",
         "Levante UD",
-        "Vác FC",
+        "Sunderland AFC",
         "West Bromwich Albion FC",
         "Everton FC",
         "Kaposvári Rákóczi FC",
         "Valencia CF",
         "Mezőkövesd Zsóry FC",
         "Csepel SC",
-        "Rákospalotai EAC",
+        "West Ham United FC",
         "Kecskeméti TE",
         "BFC Siófok",
         "AFC Bournemouth",
-        "Sunderland AFC",
         "Fulham FC",
         "Budapesti TC",
         "Békéscsaba 1912 Előre",
         "Deportivo Alavés",
+        "Brighton & Hove Albion FC",
         "FC Sopron",
         "Kazincbarcikai SC",
-        "Brighton & Hove Albion FC",
-        "Nagyváradi AC",
-        "Budafoki MTE"
+        "Budafoki MTE",
+        "Nagyváradi AC"
       ],
       "3": [
         "III. Kerületi TVE",
         "Blackburn Rovers FC",
         "Szeged-Csanád Grosics Akadémia",
         "Gázszer FC",
+        "Real Madrid Castilla",
         "Soroksár SC",
         "Balmazújvárosi FC",
-        "Girona FC",
+        "Bradford City AFC",
         "Sevilla FC",
         "Gyirmót FC Győr",
         "Elche CF",
         "Burnley FC",
-        "Real Madrid Castilla",
         "BKV Előre SC",
         "Racing de Santander",
         "RC Celta de Vigo",
+        "CD Castellón",
         "Salgótarjáni BTC",
         "33 FC",
         "Törekvés SE",
         "Gyulai Termál FC",
-        "Bolton Wanderers FC",
+        "Queens Park Rangers FC",
+        "Ipswich Town FC",
         "Magyar AC",
-        "CD Castellón",
         "Millwall FC",
         "Gamma FC",
         "UD Almería",
+        "Debreceni EAC",
         "Hidasnémeti",
         "Plymouth Argyle FC",
+        "1908 Szentlőrinci AC KSE",
         "Budapesti Postás SE",
-        "Bristol City FC",
         "Sporting de Gijón",
-        "Birmingham City FC",
         "Erzsébeti Spartacus MTK LE",
-        "Debreceni EAC",
-        "Király SE",
+        "Birmingham City FC",
+        "FC Nagykanizsa",
         "Eger SE",
         "Pápai Perutz FC",
         "VM Egyetértés SK",
         "Sheffield Wednesday FC",
         "Műegyetemi AFC",
-        "Ipswich Town FC",
-        "Ganz-MÁVAG SE",
+        "HR-Rent Kozármisleny FC",
         "Wolverhampton Wanderers FC",
         "VLS Veszprém",
         "Stoke City FC",
@@ -3714,14 +3728,14 @@
         "Tiszakécskei FC",
         "DAC 1912 FC",
         "FC Felcsút",
+        "FC Ajka",
         "Charlton Athletic FC",
         "Szegedi EAC",
-        "Haladás VSE",
+        "Budapesti EAC",
         "Szegedi AK",
         "Elektromos SE",
         "Pénzügyőr SE",
         "Mosonmagyaróvári TE",
-        "FC Ajka",
         "Tiszakécskei LC"
       ],
       "4": [
@@ -3788,39 +3802,39 @@
         "RCD Mallorca",
         "Termálfürdő FC Tiszaújváros",
         "FC United of Manchester",
+        "Celldömölki VSE",
         "Soproni VSE",
         "FC Cartagena",
-        "Kaposvölgye VSC",
+        "AFC Wimbledon",
         "PTE-PEAC",
         "Dagenham & Redbridge FC",
         "Yeovil Town FC",
         "Rotherham United FC",
         "Middlesbrough FC",
-        "Budapesti MÁVAG",
+        "Albacete Balompié",
         "Vasasi Bányász TC",
+        "Terézvárosi TC",
         "Kelenföldi Goldberger SE",
         "Tokodi Üveggyári SC",
         "Vecsési FC",
         "Fővárosi TK",
-        "Swindon Town FC",
-        "Port Vale FC",
-        "Real Murcia CF"
+        "Swindon Town FC"
       ],
       "5": [
-        "Albacete Balompié",
+        "Real Murcia CF",
+        "Barnsley FC",
         "FC Halifax Town",
         "UD Ibiza",
         "Szekszárdi UFC",
         "Tiszafüred VSE",
         "Sabaria FC",
-        "Gillingham FC",
+        "Forest Green Rovers FC",
         "Real Unión",
         "CD Baskonia",
         "Burgos CF",
         "Sevilla Atlético",
         "CD Lugo",
         "Huddersfield Town FC",
-        "Celldömölki VSE",
         "Monor SE",
         "Chesterfield FC",
         "Rákosszentmihályi SC",
@@ -3844,16 +3858,16 @@
         "Lipót Pékség SE",
         "Újbuda FC",
         "Stockport County FC",
+        "Jászberényi FC",
         "Ikarus BSE",
         "SD Eibar",
-        "Bajai LSE",
+        "Hajdúböszörményi TE",
         "Recreativo de Huelva",
         "Anger réti SFAC 1900 SE",
         "Fűzfői AK",
         "Phöbus FC",
         "VII. Kerületi SC",
         "Budapesti Partizán SC",
-        "Jászberényi FC",
         "Walsall FC",
         "Shrewsbury Town FC",
         "York City FC",
@@ -3861,23 +3875,23 @@
         "CD Numancia",
         "Racing de Ferrol",
         "Córdoba CF",
+        "Hereford FC",
         "Kidderminster Harriers FC",
         "Peterborough United FC",
         "Ceglédi VSE",
         "Hartlepool United FC",
         "Bőcs KSC",
-        "Burton Albion FC",
+        "Üllő SE",
         "Százhalombattai LK",
         "Bicskei TC",
         "Ungvári AC",
         "Zuglói SE",
         "Northampton Town FC",
         "Kőbányai Barátság",
-        "Stevenage FC",
+        "Valencia CF Mestalla",
         "SD Huesca",
         "Xerez CD",
         "Arenas Club de Getxo",
-        "Rochdale AFC",
         "CD Ourense",
         "Bury FC",
         "Atlético Malagueño",
@@ -3892,36 +3906,36 @@
         "Boston United FC",
         "Putnok VSE",
         "Accrington Stanley FC",
+        "Macclesfield Town FC",
         "Pécs-Baranya FC",
         "Tisztviselők LE",
         "Erzsébeti TC",
-        "Körmendi FC",
+        "Dombóvári FC",
         "Magyar FC",
         "Real Jaén CF",
         "UD Salamanca",
+        "Cartagena FC",
         "Vinogradar Labdarúgó-egyesület",
         "Écija Balompié",
-        "Orihuela CF",
         "Exeter City FC",
+        "Salgótarján BFC",
         "Halásztelek FC",
         "Kiszombor KSK",
         "FC Hatvan",
         "Southend United FC",
-        "Létavértes SC ’97",
         "UD Logroñés",
+        "Internationale CdFSE",
         "Gárdonyi VSC",
         "SD Leioa",
         "SC Sopron",
-        "Macclesfield Town FC",
         "Taksony SE",
         "Cambridge United FC",
-        "Crawley Town FC",
+        "Barakaldo CF",
         "CP Cacereño",
         "CD Atlético Baleares",
         "Real Sociedad B",
         "CD Constancia",
         "Hashtag United FC",
-        "Cartagena FC",
         "Mansfield Town FC",
         "Colchester United FC",
         "Hereford United FC",
@@ -3935,32 +3949,32 @@
         "Duna SK",
         "San Fernando CD",
         "Baktalórántháza VSE",
+        "Harrogate Town AFC",
         "Algeciras CF",
         "CD Toledo",
         "SD Amorebieta",
         "SCD Durango",
         "Polideportivo Ejido",
         "Elche CF Ilicitano",
-        "Doncaster Rovers FC",
+        "Villarreal CF B",
         "Bristol Rovers FC",
         "UD Vecindario",
         "Pilisvörösvári UFC",
         "Clapton CFC",
         "Newport County AFC",
-        "Santutxu FC",
+        "Zarautz KE",
         "Záhonyi VSE",
         "Lorca Atlético CF",
         "Darlington FC",
         "Újpesti Törekvés SE",
         "Ózdi Kohász SC",
         "Balatonlelle SE",
-        "Aldershot Town FC",
+        "Győrszemere KSK",
         "Rushden & Diamonds FC",
         "Tápéi ESK",
         "Tököl VSK",
         "Sárvári FC",
-        "Morecambe FC",
-        "CD Badajoz"
+        "Morecambe FC"
       ],
       "7": [
         "RS Gimnástica de Torrelavega",
@@ -4171,8 +4185,8 @@
         "Munkács ostroma",
         "Nedao melletti csata",
         "Morgarteni csata",
-        "Ankarai csata",
         "Grozniji csata",
+        "Ankarai csata",
         "Yorktowni csata",
         "Vízaknai ütközet",
         "Kircholmi csata",
@@ -4252,10 +4266,11 @@
         "Toulouse-i csata",
         "Nyitra ostroma",
         "Kantoni csata",
-        "Cecorai csata",
-        "Légrádi csata"
+        "Szabadkai támadás",
+        "Cecorai csata"
       ],
       "6": [
+        "Légrádi csata",
         "Čegari csata",
         "Podhajcei csata",
         "Pitscheni csata",
@@ -4270,16 +4285,15 @@
         "Lipniți csata",
         "Korenicai csata",
         "Csanádi támadás",
-        "Szabadkai támadás",
         "Vízvári csata",
         "Weissensteini csata",
+        "Tanai csata",
         "Orašjei csata",
         "Vorszkla menti csata",
         "Erie-tavi csata",
         "Sződfalvi csata",
         "Névai csata",
         "Głogów védelme",
-        "Tanai csata",
         "Baçentei csata",
         "Püspöki csata",
         "Thames folyó menti csata",
@@ -4410,16 +4424,16 @@
         "Edmund Husserl",
         "Georg Wilhelm Friedrich Hegel",
         "Paracelsus",
-        "Gottfried Wilhelm Leibniz"
+        "Friedrich Schiller"
       ],
       "2": [
-        "Friedrich Schiller",
+        "Gottfried Wilhelm Leibniz",
         "Eckhart mester",
         "Keresztes Szent Terézia Benedikta",
         "Ernst Jünger",
         "Oswald Spengler",
-        "Theodor Adorno",
         "Alexandriai Hüpatia",
+        "Theodor Adorno",
         "Alexandriai Philón",
         "Johann Gottlieb Fichte",
         "Walter Benjamin",
@@ -4472,11 +4486,12 @@
         "Moses Hess",
         "Aby Warburg",
         "Franz Rosenzweig",
+        "Carl Friedrich von Weizsäcker",
         "Eduard Spranger",
-        "Ferdinand Ulrich",
-        "Nicolai Hartmann"
+        "Ferdinand Ulrich"
       ],
       "4": [
+        "Nicolai Hartmann",
         "Hannes Böhringer",
         "Müia",
         "Christian Thomasius",
@@ -4489,7 +4504,6 @@
         "Karneadész",
         "Franz Brentano",
         "Menipposz",
-        "Carl Friedrich von Weizsäcker",
         "Sextus Empiricus",
         "Joscha Bach",
         "Andreas Böhm",
@@ -4548,6 +4562,7 @@
         "Erich Przywara",
         "Johann Ritter",
         "Vaskovics László Árpád",
+        "Odo Marquard",
         "Karl-Otto Apel",
         "Heymann Steinthal",
         "Adolf Lasson",
@@ -4571,16 +4586,15 @@
         "Nikoklész",
         "Simon Friedrich Frenzel",
         "Kratipposz",
-        "Tarentumi Lüszisz",
-        "Paraibatész"
+        "Tarentumi Lüszisz"
       ],
       "6": [
+        "Paraibatész",
         "Nausziphanész",
         "Theagész",
         "Szimmiasz",
         "Ptolemaiosz Marathón",
         "Aiszara",
-        "Odo Marquard",
         "Robert Kurz",
         "Friedrich Jodl",
         "Areszasz",
@@ -4654,8 +4668,8 @@
       "1": [
         "Winston Churchill",
         "Anne Carson",
-        "Kertész Imre",
         "Ernest Hemingway",
+        "Kertész Imre",
         "Thomas Mann",
         "Albert Camus"
       ],
@@ -4712,8 +4726,8 @@
         "Gerhart Hauptmann",
         "Louise Glück",
         "Jean-Marie Gustave Le Clézio",
-        "Elias Canetti",
         "François Mauriac",
+        "Elias Canetti",
         "Theodor Mommsen",
         "Toni Morrison",
         "John Galsworthy",
@@ -4722,9 +4736,9 @@
       "5": [
         "Halldór Laxness",
         "Abdulrazak Gurnah",
+        "Sinclair Lewis",
         "Władysław Reymont",
         "Elfriede Jelinek",
-        "Sinclair Lewis",
         "Alice Munro",
         "Pearl S. Buck",
         "Czesław Miłosz",
@@ -4738,19 +4752,19 @@
         "Wole Soyinka",
         "Salvatore Quasimodo",
         "Camilo José Cela",
+        "Claude Simon",
         "Nadine Gordimer",
         "Giosuè Carducci",
-        "Claude Simon",
         "Kavabata Jaszunari",
         "Sully Prudhomme",
         "Gabriela Mistral"
       ],
       "6": [
+        "Seamus Heaney",
         "Dario Fo",
         "Patrick Modiano",
         "Vidiadhar Surajprasad Naipaul",
         "Jaroslav Seifert",
-        "Seamus Heaney",
         "Octavio Paz",
         "Paul Heyse",
         "Pär Fabian Lagerkvist",
@@ -4899,8 +4913,8 @@
         "Gobbi Alajos",
         "Koháry Mária Antónia",
         "Carl Maria von Weber",
-        "Barbárfivérek",
         "Móczán Péter",
+        "Siegfried Wagner",
         "Kadosa Pál",
         "Dred",
         "Georg Philipp Telemann",
@@ -5262,10 +5276,10 @@
         "Arcturus",
         "Aldebaran",
         "Antares",
-        "Vörös óriás"
+        "Capella"
       ],
       "3": [
-        "Capella",
+        "Vörös óriás",
         "TRAPPIST-1",
         "Vörös törpe",
         "Barnard-csillag",
@@ -5371,13 +5385,13 @@
       ],
       "enWikiHints": [],
       "tiers": {
-        "1": "Egerszegi Krisztina|Hosszú Katinka|Milák Kristóf|Papp László|Gerevich Aladár|Hajós Alfréd|Benedek Tibor|Kovács István|Csollány Szilveszter|Hosnyánszky Norbert|Dónusz Éva",
-        "2": "Darnyi Tamás|Kovács Katalin|Janics Natasa|Gyurta Dániel|Szilágyi Áron|Keleti Ágnes|Kárpáti Rudolf|Kásás Tamás|Bene Ferenc|Madaras Norbert|Kárpáti György|Martin Miklós|Buzánszky Jenő|Hegedűs Csaba|Dömötör Zoltán|Dunai Lajos",
-        "3": "Kozák Danuta|Kammerer Zoltán|Storcz Botond|Balczó András|Németh Miklós|Kulcsár Győző|Kovács Pál|Bárány István|Csik Ferenc|Lóránt Gyula|Czene Attila|Lantos Mihály|Igaly Diána|Biros Péter|Markovits Kálmán|Kökény Roland|Mizsér Attila|Csipes Tamara|Kocsis Lajos|Juhász István|Erdős Sándor|Fábián Dezső|Faragó Tamás",
-        "4": "Fenyvesi Csaba|Rejtő Ildikó|Tordasi Ildikó|Nagy Tímea|Szász Emese|Kovács Antal|Varga Zoltán|Magyar Zoltán|Borkai Zsolt|Ónodi Henrietta|Kiss Balázs|Kovács Imre|Menczel Iván|Kertész Alice|Molnár Endre|Csordás Lajos|Mező Ferenc|Koch Máté|Jeney László|Littomeritzky Mária|Kanizsa Tivadar|Majoros István|Hevesi István|Kocsis Ferenc|Fatér Károly|Fazekas-Zur Krisztina|Felkai László|Foltán László",
-        "5": "Berki Krisztián|Pars Krisztián|Risztov Éva|Vajda Attila|Kőbán Rita|Szabó Bence|Nébald György|Gedó György|Török Ferenc|Török Gyula|Baczakó Péter|Ábrahám Attila|Boros Ottó|Kenéz György|Andrásfi Tibor|Ágoston Judit|Kis Gábor|Csernai Tibor|Berczelly Tibor|Konrád János|Bujdosó Imre|Csermák József|Harangi Imre|Földi Imre|Fuchs Jenő|Garay János|Gelei József|Gerendás György",
-        "6": "Liu Shaolin Sándor|Liu Shaoang|Burján Csaba|Knoch Viktor|Lőrincz Tamás|Tótka Sándor|Kopasz Bálint|Rasovszky Kristóf|Kós Hubert|Márton Viviana|Barta István|Horváth Gábor|Korondi Margit|Horváth Csaba|Bodó Andrea|Juhász Katalin|Mendelényi Tamás|Köteles Erzsébet|Bródy György|Csongrádi László|Marosi Paula|Hámori Jenő|Glykais Gyula|Gombos Sándor|Gyarmati Dezső|Gyenge Valéria",
-        "7": "Kabos Endre|Petschauer Attila|Rády József|Fülöp Mihály|Elek Ilona|Csák Ibolya|Bozsik József|Grosics Gyula|Hidegkuti Nándor|Kocsis Sándor|Czibor Zoltán|Sándor Károly|Zombori Ödön|Lőrincz Márton|Kárpáti Károly|Hódos Imre|Kozma István|Kárász Anna|Keserű Alajos|Antal Róbert|Keresztes Attila|Hazai Kálmán|Brandi Jenő|Delneky Gábor|Mészáros Ervin|Hadvina Dóra|Halassy Olivér"
+        "1": "Egerszegi Krisztina|Hosszú Katinka|Milák Kristóf|Papp László|Gerevich Aladár|Hajós Alfréd|Kovács István|Benedek Tibor|Csollány Szilveszter|Kovács Ágnes|Gyarmati Dezső",
+        "2": "Darnyi Tamás|Kovács Katalin|Janics Natasa|Gyurta Dániel|Szilágyi Áron|Keleti Ágnes|Kárpáti Rudolf|Bene Ferenc|Fazekas László|Hesz Mihály|Dalnoki Jenő|Faragó Tamás|Kiss Gergely|Buzánszky Jenő|Lóránt Gyula|Hegedűs Csaba",
+        "3": "Kozák Danuta|Kammerer Zoltán|Storcz Botond|Balczó András|Németh Miklós|Kulcsár Győző|Kovács Pál|Bárány István|Csik Ferenc|Gyulay Zsolt|Czene Attila|Lantos Mihály|Farkas János|Dunai Antal|Fodor Rajmund|Lemhényi Dezső|Biros Péter|Markovits Kálmán|Kökény Roland|Mizsér Attila|Benedek Gábor|Csipes Tamara|Gerendás György",
+        "4": "Fenyvesi Csaba|Rejtő Ildikó|Tordasi Ildikó|Nagy Tímea|Szász Emese|Kovács Antal|Varga Zoltán|Magyar Zoltán|Borkai Zsolt|Ónodi Henrietta|Bolvári Antal|Fuchs Jenő|Kiss Balázs|Komora Imre|Dombi Rudolf|Bodnár András|Molnár Endre|Csordás Lajos|Martinek János|Mező Ferenc|Keglovich László|Jeney László|Littomeritzky Mária|Magay Dániel|Majoros István|Bauer Rudolf|Kocsis Ferenc|Ábrahám Attila",
+        "5": "Berki Krisztián|Pars Krisztián|Risztov Éva|Vajda Attila|Kőbán Rita|Szabó Bence|Nébald György|Gedó György|Török Ferenc|Török Gyula|Hammerl László|Boros Ottó|Mayer Mihály|Hasznos István|Ágoston Judit|Básti István|Homonnai Márton|Fábián Dezső|Fazekas-Zur Krisztina|Berczelly Tibor|Horváth Zoltán|Bujdosó Imre|Csermák József|Harangi Imre|Dónusz Éva|Halasy Gyula|Fatér Károly|Keresztes Lajos",
+        "6": "Liu Shaolin Sándor|Liu Shaoang|Burján Csaba|Knoch Viktor|Lőrincz Tamás|Tótka Sándor|Kopasz Bálint|Rasovszky Kristóf|Kós Hubert|Márton Viviana|Dömötör Zoltán|Konrád Ferenc|Fábián László|Bodó Andrea|Gedővári Imre|Juhász Katalin|Garay János|Czigány Kinga|Kocsis Antal|Felkai László|Ambrus Miklós|Csongrádi László|Marosi Paula|Gerde Oszkár|Hódosi Sándor|Katona Sándor",
+        "7": "Kabos Endre|Petschauer Attila|Rády József|Fülöp Mihály|Elek Ilona|Csák Ibolya|Bozsik József|Grosics Gyula|Hidegkuti Nándor|Kocsis Sándor|Czibor Zoltán|Sándor Károly|Zombori Ödön|Lőrincz Márton|Kárpáti Károly|Hódos Imre|Kozma István|Keserű Alajos|Berty László|Antal Róbert|Keresztes Attila|Kausz István|Hazai Kálmán|Dunai Lajos|Mészáros Erika|Delneky Gábor|Keserű Ferenc"
       },
       "aliases": {
         "egerszegi": "Egerszegi Krisztina",
@@ -5447,7 +5461,7 @@
       "tiers": {
         "1": "Semmelweis Ignác|Szent-Györgyi Albert|Rubik Ernő|Neumann János|Teller Ede|Bíró László József|Bojár Gábor|Kiss László|Leisztinger Tamás|A marslakók|Mechwart András",
         "2": "Jedlik Ányos|Puskás Tivadar|Karikó Katalin|Krausz Ferenc|Szilárd Leó|Wigner Jenő|Bolyai János|Katz Sándor|Kabay János|Zettwitz Sándor|Császár Elemér|Kálmán Rudolf Emil|Hell Miksa|Kroó Norbert|Berényi Dénes|Bodor Péter",
-        "3": "Eötvös Loránd|Kandó Kálmán|Bánki Donát|Csonka János|Gábor Dénes|Oláh György|Békésy György|Harsányi János|Jánosi Marcell|Nemes Tihamér|Losonczi Áron|Bor Zsolt|Holakovszky László|Korda Dezső|Lovas Rezső|Petróczy István|Just Sándor|Mester Endre|Kürti Miklós|Feszty Adolf|Jókay-Ihász Lajos|Szerelmey Miklós",
+        "3": "Eötvös Loránd|Kandó Kálmán|Bánki Donát|Csonka János|Gábor Dénes|Oláh György|Békésy György|Harsányi János|Jánosi Marcell|Nemes Tihamér|Losonczi Áron|Bor Zsolt|Holakovszky László|Korda Dezső|Lovas Rezső|Petróczy István|Just Sándor|Jókay-Ihász Lajos|Lovas István|Selényi Pál|Csikai Gyula|Szerelmey Miklós",
         "4": "Irinyi János|Déri Miksa|Bláthy Ottó Titusz|Zipernowsky Károly|Galamb József|Asbóth Oszkár|Fonó Albert|Kármán Tódor|Erdős Pál|Leslie L. Vadász|Sugár Péter|Soós Ferenc|De Châtel Péter|Forgó László|Fröhlich Georgina|Kiss Dezső|Legeza Örs|Jurányi Zsófia|Széles Lajos|Bencze Gyula|Hidas Pál|Horváth József|Haggenmacher Károly|Báder Imre|Fröhlich Pál|Kürti Jenő|Ursitz József",
         "5": "Bolyai Farkas|Kempelen Farkas|Hell József Károly|Segner János András|Riesz Frigyes|Fejér Lipót|Haar Alfréd|Lovász László|Szemerédi Endre|Bársony István|Hell Máté Kornél|Bermann Miksa|Huszty Dénes|Kuti Gyula|Fényes Imre|Thorotzkai Péter|Doleschall Pál|Cser László|Molnár Lombár László|Rybár István|Mohi Rezső|Faigel Gyula|Kolláth Zoltán|Gránásy László|Holenda Barnabás|Patai Imre|Zipernovszky Ferenc",
         "6": "Bay Zoltán|Simonyi Károly|Telkes Mária|Pavlics Ferenc|Richter Gedeon|Bródy Imre|Mihály Dénes|Tihanyi Kálmán|Polányi Mihály|Ketskeméty István|Born Gyula|Farkas Henrik|Gáspár Rezső|Győrffy Balázs|Csillag László|Gestetner Dávid|Farkas Győző|Raisz Iván|Kézsmárki István|Földi Tivadar|Kádár György|Doktorics Benő|Grossmann Ignác|Forró László|Hoór-Tempis Móric",
@@ -5487,8 +5501,8 @@
         "1": "Budavári Palota|Egri vár|Pannonhalmi Főapátság|Esztergomi vár|Gödöllői Királyi Kastély|Budai Várnegyed|Citadella|Taródi-vár|Komáromi erődrendszer|Pécsváradi bencés kolostor",
         "2": "Visegrádi fellegvár|Diósgyőri vár|Festetics-kastély|Eszterházy-kastély|Tihanyi apátság|Sümegi vár|Visegrádi vár|Tátika-vár|Ecsedi vár|Várpalotai vár|Tatai vár|Kinizsi-vár|Szarvaskő vára|Szegedi vár",
         "3": "Boldogkő vára|Füzéri vár|Sárospataki vár|Szigetvári vár|Kőszegi vár|Gyulai vár|Brunszvik-kastély|Bory-vár|Csókakő vára|Barbakán|Salamon-torony|Kantavár|Salgóvár|Mosonmagyaróvári vár|Szolnoki vár|Püspökvár|Szabolcsi földvár|Ozorai Pipó vára|Veszprém vára|Rezi vár|Gesztesi vár",
-        "4": "Cseszneki vár|Hollókői vár|Siklósi vár|Sárvári vár|Tata vára|Nádasdy-kastély|Wenckheim-kastély|Károlyi-kastély|Jáki apátság|Kisvárdai vár|Kula-vár|Bátorkő|Déli védelmi rendszer|Kutyavár|Vaja várkastélya|Erdődy-kastély|Pápai vár|Egervári várkastély|Pécsi vár|Devecseri vár|Zádor-vár|Hegyesdi vár|Aynard vára|Soproni vár|Körmendi várkastély",
-        "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Bolondvár|Oroszlánkő vára|Solymári vár|Csővár vára|Óbudai királyi vár|Essegvár|Nemzeti Kastélyprogram és Nemzeti Várprogram|Sibrik-vár|Csonka-torony|Szombathely vára|Gerencsérvár|Jakab-hegyi őskori földvár|Damásd vára|Árpádvár|Csákánydoroszlói várkastély|Zuvár|Hölgykő vára",
+        "4": "Cseszneki vár|Hollókői vár|Siklósi vár|Sárvári vár|Tata vára|Nádasdy-kastély|Wenckheim-kastély|Károlyi-kastély|Jáki apátság|Kisvárdai vár|Kula-vár|Bátorkő|Déli védelmi rendszer|Kutyavár|Vaja várkastélya|Erdődy-kastély|Pápai vár|Egervári várkastély|Pécsi vár|Devecseri vár|Zádor-vár|Hegyesdi vár|Aynard vára|Essegvár|Soproni vár",
+        "5": "Regéci vár|Drégely vára|Siroki vár|Somlói vár|Kisnána vára|Zirci apátság|Bélapátfalvi apátság|Pannonhalma|Grassalkovich-kastély|Körmendi várkastély|Bolondvár|Oroszlánkő vára|Solymári vár|Csővár vára|Óbudai királyi vár|Nemzeti Kastélyprogram és Nemzeti Várprogram|Sibrik-vár|Csonka-torony|Szombathely vára|Gerencsérvár|Jakab-hegyi őskori földvár|Damásd vára|Árpádvár|Csákánydoroszlói várkastély|Zuvár|Hölgykő vára",
         "6": "Simontornyai vár|Nógrádi vár|Szádvár|Márévár|Csobánc vára|Szigligeti vár|Forgách-kastély|Andrássy-kastély|Almássy-kastély|L’Huillier–Coburg-kastély|Várak a 11–13. századi Magyarországon|Kállói vár|Sárvár|Sípoló-hegy|Margitszigeti johannita vár|Büdy-vár|Modus Hungaricus|Kemend vára|Neszmélyi vár|Kerekvár|Bajoni földvár|Csiklingvár|Jászberényi palánkvár|Ráró vára|Szigliget-Óvár",
         "7": "Dégi Festetics-kastély|Tóalmási Andrássy-kastély|Fehérvárcsurgói Károlyi-kastély|Szabadkígyósi Wenckheim-kastély|Pákozd|Bánffy-kastély|Kőszegvár|Várgesztesi vár|Vitányvár|Ozorai várkastély|Vársziget|Zalavári vár|Márványkő vára|Várkesző vára|Ilonavár|Margitszigeti érseki vár|Újpalánk vára|Gara-halom|Ösküi vár|Domahidy-hegy"
       },
@@ -6180,8 +6194,8 @@
         "2": "Pollack Mihály|Hild József|Hauszmann Alajos|Feszl Frigyes|Kós Károly|Breuer Marcell|Baumhorn Lipót|Balázs Mihály|Benczúr László|Debreczenyi János|Freund Vilmos|Csete György|Erő Zoltán|Ferencz István|Demeter Nóra",
         "3": "Fadrusz János|Zala György|Stróbl Alajos|Kisfaludi Strobl Zsigmond|Borsos Miklós|Melocco Miklós|Varga Imre|Dávid Károly|Csorba Zoltán|Földes László|Bodonyi Csaba|Csernyus Lőrinc|Bierbauer István|Baumgarten Sándor|Feszty Adolf|Basa Péter|Cselovszki Zoltán|Farkas Gábor|Callmeyer Ferenc|Czigány Tamás|Borsos József",
         "4": "Alpár Ignác|Petschacher Gusztáv|Lajta Béla|Korb Flóris|Giergl Kálmán|Medgyaszay István|Finta József|Forbát Alfréd|Álgyay Hubert Pál|Ágoston Emil|Bachmann Károly|Csordás Tibor|Almási Balogh Loránd|Böhm Henrik|Falus Elek|Bánki Zsuzsa|Borkó Károly|Adler Károly|Bauer Emil|Csánk Rottmann Elemér|Diebold Hermann|Fodor Gyula|Berczik Gyula|Balassa Árpád|Bach János",
-        "5": "Ferenczy István|Izsó Miklós|Ligeti Miklós|Medgyessy Ferenc|Ferenczy Béni|Pátzay Pál|Amerigo Tot|Schaár Erzsébet|Csikós Attila|Ferkai András|O. Ecker Judit|Fiala Géza|Csaba Rezső|Bernovits Gusztáv|Dékány Csabáné|Borsos László|Csontos Csaba|Csikós Mihály|Füredi Oszkár|Fischer Ferenc|Beregszászi Nagy Pál|Boross Zoltán|Benkhard Ágost|Batár Attila|Gábor Anna|Friedrich Loránd",
-        "6": "Vilt Tibor|Somogyi József|Rieger Tibor|Magyar Ede|Komor Marcell|Jakab Dezső|Bálint Zoltán|Jámbor Lajos|Berger Dezső|Barát Béla|Gábor László|Angyal László|Csíkszentmihályi Péter|Frisch Vilmos|Dobovszky József István|Ámon József|Feszl László|Farkas Tibor|Dittler Ferenc|Bábolnay József|K. Császár Ferenc|Edelényi Dezső|Benedek Gábor|Ács Aurél",
+        "5": "Ferenczy István|Izsó Miklós|Ligeti Miklós|Medgyessy Ferenc|Ferenczy Béni|Pátzay Pál|Amerigo Tot|Schaár Erzsébet|Csikós Attila|Ferkai András|O. Ecker Judit|Fiala Géza|Csaba Rezső|Bernovits Gusztáv|Dékány Csabáné|Feszty Gyula|Buzzi Bódog|Bohn Alajos|Balogh István|Aczél Gábor|Erdei Ferenc|Eberling Béla|Ágostházi László|Berzenczey Domokos|Dienes Szabolcs|Benedek Dezső",
+        "6": "Vilt Tibor|Somogyi József|Rieger Tibor|Magyar Ede|Komor Marcell|Jakab Dezső|Bálint Zoltán|Jámbor Lajos|Benes Imre|Fort Sándor|Frey Lajos|Fenyves Károly|Bernthaller Adolf|Frisch Vilmos|Dobovszky József István|Ámon József|Feszl László|Farkas Tibor|Dittler Ferenc|Bábolnay József|K. Császár Ferenc|Edelényi Dezső|Benedek Gábor|Ács Aurél",
         "7": "Fellner Jakab|Hillebrandt Franz Anton|Czigler Győző|Kallina Mór|Pecz Samu|Foerk Ernő|Rimanóczy Gyula|Molnár Farkas|Fischer József|Lauber László|Nyiri István|Janáky István|Ekler Dezső|Turi Attila|Faulwetter Eckárd|Breuer Imre|Csabai-Wágner József|Dümmerling Ödön|Fekete Elek|Báthory István|Baumann Károly Bernát|Frecska János|Benedicty József|Bartunek Ferenc"
       },
       "aliases": {
@@ -6211,7 +6225,7 @@
         "1": "Szabó István|Tarr Béla|Nemes Jeles László|Jancsó Miklós|Fábri Zoltán|Bergendy Péter|Bódis Kriszta|Gát György|Balázs Béla|Gulyás Gyula",
         "2": "Enyedi Ildikó|Makk Károly|Huszárik Zoltán|Bacsó Péter|Ternovszky Béla|Antal Nimród|Dobray György|Dömölky János|Gábor Pál|Erdélyi János|Elek Judit|Benedekffy Katalin|Bujtás János|Czigány Zoltán|Forgács Péter",
         "3": "Kertész Mihály|Korda Sándor|Mészáros Márta|Gothár Péter|Bereményi Géza|Tímár Péter|Koltai Róbert|Esztergályos Krisztina|Erdély Miklós|Fabricius Gábor|Gyarmathy Lívia|Glósz Róbert|Deme Zoltán|Böszörményi Géza|Hajdufy Miklós|Banovich Tamás|Gerencsér Tamás|Fekete Ibolya|Gaál Béla|Ferenczi Gábor|Dettre Gábor",
-        "4": "Mundruczó Kornél|Pálfi György|Hajdu Szabolcs|Herendi Gábor|Török Ferenc|Fliegauf Bence|Deák Kristóf|Bokor Péter|Bodzsár Márk|Fehér Imre|Ardai Tamás|Groó Diana|Deésy Alfréd|Gózon Francisco|Császi Ádám|Dombrovszky Linda|Born Ádám|Erdélyi Dániel|Basilides Ábris|Fogarasi Gergely|Gerő Péter|Elbert Márta|Bánovits Ottó|Czabán György|Fazekas Máté",
+        "4": "Mundruczó Kornél|Pálfi György|Hajdu Szabolcs|Herendi Gábor|Török Ferenc|Fliegauf Bence|Deák Kristóf|Bokor Péter|Bodzsár Márk|Bednai Nándor|Böszörményi Zsuzsa|Groó Diana|Deésy Alfréd|Gózon Francisco|Dombrovszky Linda|Géczy Dávid|Fazakas Péter|Erdélyi Dániel|Basilides Ábris|Fogarasi Gergely|Gerő Péter|Elbert Márta|Bánovits Ottó|Czabán György|Fazekas Máté",
         "5": "Radványi Géza|Szőts István|Várkonyi Zoltán|Keleti Márton|Bán Frigyes|Gaál István|Kósa Ferenc|Sára Sándor|Dévényi László|Czigány Tamás|Erdőss Pál|Czabarka Péter|Gerebics Sándor|Böjte József|Bicskei Zoltán|Antoniewicz Roland|Fenyő Emil|Garas Márton|Fazekas Csaba|Dénes Gábor|Bokor László|Bodrossy Félix|Duló Károly|Bonta Zoltán|Gaál Albert|Farkas Zoltán",
         "6": "Dargay Attila|Jankovics Marcell|Nepp József|Foky Ottó|Bódy Gábor|Xantus János|Szász János|Kamondi Zoltán|Bollók Csaba|Faur Anna|Halász Glória|Bali János|Aracsi Norbert|Forgács Antal|Erdélyi Pupa Balázs|Füle Zoltán|Paul Czinner|Fiáth András|Nicolas Gessner|Deák Júlia|Eszterhás Péter|Hajdú Eszter|Csepreghy Béla|El Eini Sonia|Gyalui Jenő",
         "7": "Janovics Jenő|Balogh Béla|Székely István|Bánky Viktor|Kalmár László|Hamza D. Ákos|Révész György|Gertler Viktor|Fehér György|Grunwalsky Ferenc|András Ferenc|Sándor Pál|Gárdos Péter|Kenyeres Bálint|Reisz Gábor|Szilágyi Zsófia|Deltai Károly|Béres Dániel|Farkas Miklós|B. Farkas Tamás|Fröhlich János|Cserépy Arzén|Fodor Ágnes|Czencz József|Gere Mara|Aczél Pál"
@@ -6308,7 +6322,7 @@
         "3": "Műcsarnok|Ludwig Múzeum|Természettudományi Múzeum|Operettszínház|Örkény Színház|Radnóti Színház|Walter Rózsi-villa|Magyar Természettudományi Múzeum|Ráth György-villa|Magyar Mezőgazdasági Múzeum|Magyar Zsidó Múzeum és Levéltár|Magyar Műszaki és Közlekedési Múzeum|Országos Színháztörténeti Múzeum és Intézet|Ernst Múzeum|Nemzeti Szalon|Light Art Museum Budapest",
         "4": "Petőfi Irodalmi Múzeum|Iparművészeti Múzeum|Közlekedési Múzeum|Hadtörténeti Múzeum|Szentendrei Skanzen|Magyar Zene Háza|Öntödei Múzeum|Gomba|Bajor Gizi Színészmúzeum|Magyar Olimpiai és Sportmúzeum|Róth Miksa Emlékház|Malomipari Múzeum|Hopp Ferenc Ázsiai Művészeti Múzeum|Aeropark|Ady Endre Emlékmúzeum|Erdős Renée Ház|Várfok Galéria|Liget Budapest|Történelmi Képcsarnok",
         "5": "Aquincumi Múzeum|Vasarely Múzeum|Kiscelli Múzeum|Mezőgazdasági Múzeum|Thália Színház|József Attila Színház|Centrál Színház|Kodály Zoltán Emlékmúzeum és Archívum|KMO Művelődési Központ és Könyvtár|Magyar Munkásmozgalmi Múzeum|Rendőrmúzeum|Kovács Gábor Művészeti Alapítvány|Húsipari Múzeum|Országos Pedagógiai Könyvtár és Múzeum|Nemzeti Emlékezet Múzeuma|Telefónia Múzeum|Gaál Imre Galéria|Lengyel Múzeum|Gázmúzeum|Barlanglakás-kiállítás|Országos Képtár",
-        "6": "Hop Ferenc Ázsiai Művészeti Múzeum|Semmelweis Orvostörténeti Múzeum|Postamúzeum|Bélyegmúzeum|Sziklakórház|Csokonai Színház|Pécsi Nemzeti Színház|Zászlómúzeum|Holokauszt Dokumentációs Központ és Emlékgyűjtemény|Kispesti Helytörténeti Gyűjtemény|Józsefvárosi Galéria|Országgyűlési Múzeum|Pesterzsébeti Múzeum|Könyves Kálmán Szalon|Vigadó Galéria|Nemzeti Fotóművészeti Múzeum|Kispesti Futball Ház|Köztisztasági Múzeum|Tamás Galéria",
+        "6": "Hop Ferenc Ázsiai Művészeti Múzeum|Semmelweis Orvostörténeti Múzeum|Postamúzeum|Bélyegmúzeum|Sziklakórház|Csokonai Színház|Pécsi Nemzeti Színház|Zászlómúzeum|Kispesti Helytörténeti Gyűjtemény|Holokauszt Dokumentációs Központ és Emlékgyűjtemény|Józsefvárosi Galéria|Országgyűlési Múzeum|Pesterzsébeti Múzeum|Könyves Kálmán Szalon|Vigadó Galéria|Nemzeti Fotóművészeti Múzeum|Kispesti Futball Ház|Köztisztasági Múzeum|Tamás Galéria",
         "7": "Déri Múzeum|Móra Ferenc Múzeum|Janus Pannonius Múzeum|Dobó István Vármúzeum|Herman Ottó Múzeum|Rippl-Rónai Múzeum|Savaria Múzeum|Laczkó Dezső Múzeum|Szent István Király Múzeum|Xántus János Múzeum|Jósa András Múzeum|Damjanich János Múzeum|Munkácsy Mihály Múzeum|Göcseji Múzeum|Ponton Galéria|Tűzoltómúzeum|Történelmi Városfal Bemutatóhely|K Galéria|Rákospalotai Múzeum|Szépművészeti Kiállítások Helyisége|Csepel Galéria és Helytörténeti Gyűjtemény"
       },
       "aliases": {
@@ -6337,10 +6351,10 @@
       "tiers": {
         "1": "Omega|LGT|Tankcsapda|Quimby|Azahriah|Bergendy-együttes|Honeybeast|4S Street|Bëlga|Kuplung",
         "2": "Illés|Edda Művek|Republic|Kispál és a Borz|Halott Pénz|Carson Coma|Krúbi|Dolly Roll|Fresh|Corvina|100 Folk Celsius|Fonográf|Sugarloaf|Kozmix|Jazz+Az|Magashegyi Underground",
-        "3": "Bikini|P. Mobil|Beatrice|Neoton Família|Hungária|Hobo Blues Band|Vad Fruttik|30Y|Bagossy Brothers Company|Akkezdet Phiai|Neo|Kócbabák|Children of Distance|Alma együttes|Kistehén Tánczenekar|Hősök|Ricsárdgír|Fish!|C’est La Vie|Ocho Macho|KGB|Mystery Gang|Echo",
+        "3": "Bikini|P. Mobil|Beatrice|Neoton Família|Hungária|Hobo Blues Band|Vad Fruttik|30Y|Bagossy Brothers Company|Akkezdet Phiai|Neo|Kócbabák|Children of Distance|Emberek|Kistehén Tánczenekar|Hősök|Ricsárdgír|Fish!|C’est La Vie|KGB|Besh o droM|Mystery Gang|Echo",
         "4": "Csík Zenekar|Punnany Massif|Irie Maffia|Wellhello|Follow the Flow|Elefánt|Esti Kornél|Blahalouisiana|Margaret Island|Kelemen Kabátban|The KOLIN|Tárkány Művek|Club 54|New Level Empire|Tolcsvay-trió|Non-Stop|Misztrál|No Sugar|Korai Öröm|Kávészünet zenekar|Mayberian Sanskülotts|Old Boys|Konyha|Suhancos|Eleven Hold|M.É.Z.|Spoon 21",
-        "5": "Kowalsky meg a Vega|Road|Depresszió|Alvin és a Mókusok|Ossian|Pokolgép|Lord|Karthago|Piramis|Skorpió|Metro|Cairo|Dr. Beat|Ando Drom|Thomastic|Inflagranti|Kiwi|Sör És Fű|Erik Sumo Band|Mester és tanítványai|Emelet|Pedrofon|Minisztár|Shell Beach|Kállay Saunders Band|Kortársak|Meteor|MDC|Muzzaik",
-        "6": "Európa Kiadó|Kontroll Csoport|Trabant|URH|Balaton|Vágtázó Halottkémek|KFT|Első Emelet|R-GO|Bonanza Banzai|Ákos|Koncz Zsuzsa|Zorán|Gorilla|Harmadik Figyelmeztetés|Carpathia Project|Banchieri Énekegyüttes|Dirty Slippers|The Moog|Cabaret Medrano|Kényes Foltok|TheShowCrew|Emma Undressed|Land of Charon|Alapítvány|The Silver Shine|The Moon and the Nightspirit|Rehab Nation|Testi Egyenleg Ska Kollektíva",
+        "5": "Kowalsky meg a Vega|Road|Depresszió|Alvin és a Mókusok|Ossian|Pokolgép|Lord|Karthago|Piramis|Skorpió|Metro|Cairo|Dr. Beat|Emelet|Ef Zámbó Happy Dead Band|Jazztelen|Bijou|MyCream|Drum & Piano Project|Mantra|Historica|Pedrofon|Minisztár|Shell Beach|Kállay Saunders Band|Kortársak|IFS|Harmadik Figyelmeztetés|Fórum",
+        "6": "Európa Kiadó|Kontroll Csoport|Trabant|URH|Balaton|Vágtázó Halottkémek|KFT|Első Emelet|R-GO|Bonanza Banzai|Ákos|Koncz Zsuzsa|Zorán|Sziasztok Lányok|Budapest Voices|Carpathia Project|Banchieri Énekegyüttes|Dirty Slippers|The Moog|Cabaret Medrano|Kényes Foltok|Alapítvány|Feed The Mogul|Ezüst-Patak|The Matter|The Silver Shine|The Moon and the Nightspirit|Kon-Tiki|InterYou",
         "7": "Syrius|Mini|Taurus|Dinamit|Korál|East|Solaris|After Crying|Thy Catafalque|Sear Bliss|Dalriada|Leander Kills|AWS|Bohemian Betyars|Parno Graszt|Aurevoir.|Fran Palermo|Platon Karataev|Beton.Hofi|Pogány Induló|Dzsúdló|Extensive|Sound Height 69|Praha|Free Style Chamber Orchestra|Brain Drain|Realistic Crew|Naked Truckers|The Challenger In Pieces|Nemtom|Sapphyre Project"
       },
       "aliases": {
@@ -6791,11 +6805,11 @@
       ],
       "tiers": {
         "1": "Real Madrid|FC Barcelona|Manchester United|Liverpool|Bayern München|SS Lazio|Manchester United FC|Juventus FC|Arsenal FC|Como 1907",
-        "2": "Juventus|AC Milan|Inter Milan|Arsenal|Chelsea|Manchester City|Paris Saint-Germain|Ferencváros|Hull City AFC|Tottenham Hotspur FC|Frosinone Calcio|ACF Fiorentina|Newcastle United FC|Brentford FC|Everton FC|West Ham United FC|Sunderland AFC",
-        "3": "Borussia Dortmund|Atlético Madrid|Tottenham Hotspur|Ajax|Benfica|FC Porto|Napoli|AS Roma|Újpest|Coventry City FC|Brighton & Hove Albion FC|Nottingham Forest FC|Bradford City AFC|Palermo FC|Udinese Calcio|Wimbledon FC|Genoa CFC|Queens Park Rangers FC|Plymouth Argyle FC|Bologna FC 1909|Birmingham City FC|Sheffield Wednesday FC|Ipswich Town FC",
+        "2": "Juventus|AC Milan|Inter Milan|Arsenal|Chelsea|Manchester City|Paris Saint-Germain|Ferencváros|Hull City AFC|Tottenham Hotspur FC|Frosinone Calcio|ACF Fiorentina|Newcastle United FC|Brentford FC|West Bromwich Albion FC|UC Sampdoria|AFC Bournemouth",
+        "3": "Borussia Dortmund|Atlético Madrid|Tottenham Hotspur|Ajax|Benfica|FC Porto|Napoli|AS Roma|Újpest|Coventry City FC|Brighton & Hove Albion FC|Nottingham Forest FC|Bradford City AFC|Palermo FC|Udinese Calcio|Wimbledon FC|Genoa CFC|Queens Park Rangers FC|Millwall FC|Plymouth Argyle FC|Bologna FC 1909|AC ChievoVerona|Brescia Calcio",
         "4": "RB Leipzig|Bayer Leverkusen|Sevilla|Valencia|Olympique Marseille|Olympique Lyon|Lazio|Fiorentina|Atalanta|PSV|Feyenoord|Celtic|Rangers|Wolverhampton Wanderers FC|Preston North End FC|US Lecce|Charlton Athletic FC|Spezia Calcio 1906|Luton Town FC|Salernitana Calcio 1919|US Cremonese|Calcio Catania|Ascoli Calcio 1898|Wigan Athletic FC|Norwich City FC|AS Livorno Calcio|AC Pisa|Southampton FC|Leyton Orient FC|Reading FC|Tranmere Rovers FC",
         "5": "Newcastle United|Aston Villa|West Ham United|Everton|Leicester City|Athletic Bilbao|Real Sociedad|Villarreal|Real Betis|Eintracht Frankfurt|Schalke 04|VfB Stuttgart|Sporting CP|Galatasaray|Fenerbahçe|Perugia Calcio|AC Mantova|FC United of Manchester|AFC Wimbledon|Yeovil Town FC|AS Bari|ACR Messina|Vicenza Calcio|Swindon Town FC|Barnsley FC|UC AlbinoLeffe|Forest Green Rovers FC|Empoli FC|Calcio Padova|AC Ancona|Barrow AFC|Delfino Pescara 1936|Oxford United FC",
-        "6": "Nottingham Forest|Leeds United|Wolverhampton|Brighton|Crystal Palace|Fulham|AS Monaco|Lille|Bologna|Torino|Genoa|Parma|Sampdoria|Hamburger SV|Werder Bremen|Borussia Mönchengladbach|Beşiktaş|Olympiakosz|Panathinaikosz|Juventus II|Walsall FC|York City FC|Hereford FC|Peterborough United FC|Hartlepool United FC|AS Lucchese Libertas 1905|Stevenage FC|Varese Calcio SSD|Scunthorpe United FC|US Avellino 1912|Accrington Stanley FC|FC Crotone|Southend United FC|Cambridge United FC|Hashtag United FC",
+        "6": "Nottingham Forest|Leeds United|Wolverhampton|Brighton|Crystal Palace|Fulham|AS Monaco|Lille|Bologna|Torino|Genoa|Parma|Sampdoria|Hamburger SV|Werder Bremen|Borussia Mönchengladbach|Beşiktaş|Olympiakosz|Panathinaikosz|Juventus II|Walsall FC|York City FC|Rochdale AFC|Kidderminster Harriers FC|Novara Calcio|Burton Albion FC|Northampton Town FC|Varese Calcio SSD|Scunthorpe United FC|US Avellino 1912|Accrington Stanley FC|Trapani Calcio|Exeter City FC|Cambridge United FC|Hashtag United FC",
         "7": "Anderlecht|Club Brugge|Standard Liège|Basel|Young Boys|Red Bull Salzburg|Rapid Wien|Austria Wien|Sparta Praha|Slavia Praha|Legia Warszawa|Lech Poznań|Dinamo Zagreb|Hajduk Split|Crvena Zvezda|Partizan|Steaua București|CFR Cluj|Slovan Bratislava|København|Malmö FF|Rosenborg|Bodø/Glimt|Sahtar Doneck|Dinamo Kijev|Debreceni VSC|Fehérvár FC|Paksi FC|MTK|Budapest Honvéd|Győri ETO|Hereford United FC|Carlisle United FC|San Marino Calcio|Welling United FC|Doncaster Rovers FC|Clapton CFC|FBC Torinese|Aldershot Town FC|Morecambe FC|Dartford FC"
       },
       "aliases": {
@@ -7550,7 +7564,7 @@
           ],
           "4": [
             "Seychelle-szigetek",
-            "Bhután",
+            "Elefántcsontpart",
             "Szíria",
             "Nepál"
           ],
@@ -7570,29 +7584,29 @@
           ]
         },
         "hu_folyo_to": {
-          "2": [
-            "Zagyva",
-            "Mura"
-          ],
           "3": [
-            "Sajó",
-            "Keleti-főcsatorna",
-            "Lajta",
-            "Bodrog"
+            "Sárvíz"
           ],
           "4": [
             "Marcal",
-            "Répce",
-            "Hortobágy"
+            "Rábca",
+            "Hortobágy",
+            "Gyöngyös",
+            "Túr",
+            "Galga"
           ],
           "5": [
-            "Ronyva"
+            "Kerka"
           ],
           "6": [
-            "Kis-Koppány",
-            "Csigere-patak",
-            "Kis-Rába",
-            "Belső-tó"
+            "Mágocs-ér",
+            "Felső-Válicka",
+            "Rüdiger-tó"
+          ],
+          "7": [
+            "Nagy-Vasfazék-patak",
+            "Bittva",
+            "Zsidi-patak"
           ]
         },
         "alt_eu_hegy_sziget": {
@@ -7680,17 +7694,17 @@
             "Jakob Böhme"
           ],
           "3": [
-            "Nicolai Hartmann"
+            "Ferdinand Ulrich"
           ],
           "5": [
-            "Philodémosz",
-            "Kratipposz",
-            "Peregrinosz",
+            "Karl Friedrich Bachmann",
+            "Simon Friedrich Frenzel",
+            "Thomas Abbt",
             "Szmürnai Theón"
           ],
           "6": [
             "Paeaniosz",
-            "Ptolemaiosz Marathón",
+            "Szimmiasz",
             "Ammóniosz",
             "Pamphilosz",
             "Moosburgi Bertold"
@@ -7866,7 +7880,7 @@
         "kviz_csata": {
           "3": [
             "Stamford Bridge-i csata",
-            "Ankarai csata"
+            "Grozniji csata"
           ],
           "4": [
             "Bolia menti csata",
@@ -7874,7 +7888,7 @@
             "Bouvines-i csata"
           ],
           "5": [
-            "Légrádi csata",
+            "Cecorai csata",
             "Hyères-i csata",
             "Akroinoni csata",
             "Bilećai csata"
@@ -7883,7 +7897,7 @@
             "Vízvári csata",
             "Bruggei matutinum",
             "Baçentei csata",
-            "Čegari csata"
+            "Légrádi csata"
           ],
           "7": [
             "Hundsfeldi csata"
@@ -7941,7 +7955,7 @@
       "bonusWords": {
         "alt_hangszer": {
           "2": [
-            "Háromhúros brácsa"
+            "Viola da gamba"
           ],
           "3": [
             "Vihuela",
@@ -8417,25 +8431,25 @@
         },
         "jat_fociklub": {
           "2": [
-            "Newcastle United FC"
+            "Dunaújváros FC"
           ],
           "3": [
             "Szeged-Csanád Grosics Akadémia",
-            "Szegedi AK",
-            "Sevilla FC"
+            "Budapesti EAC",
+            "Bradford City AFC"
           ],
           "4": [
             "Mátészalkai MTK",
-            "Dagenham & Redbridge FC",
-            "Soproni VSE"
+            "PTE-PEAC",
+            "Celldömölki VSE"
           ],
           "5": [
-            "VII. Kerületi SC",
+            "Phöbus FC",
             "York City FC"
           ],
           "6": [
             "Accrington Stanley FC",
-            "UD Salamanca"
+            "Real Jaén CF"
           ],
           "7": [
             "SK Karancsberény",
@@ -8465,30 +8479,30 @@
       "bonusWords": {
         "hu_folyo_to": {
           "2": [
-            "Rába"
+            "Maros"
           ],
           "3": [
             "Berettyó",
-            "Sajó",
-            "Keleti-főcsatorna"
+            "Sárvíz"
           ],
           "4": [
-            "Kraszna"
+            "Pinka",
+            "Túr",
+            "Répce"
           ],
           "5": [
+            "Karcsa",
             "Szentendrei-Duna",
-            "Ér",
-            "Gyöngyös",
-            "Által-ér",
-            "Karcsa"
+            "Szilas-tó"
           ],
           "6": [
-            "Batár-patak",
-            "Rüdiger-tó"
+            "Kis-Koppány",
+            "Béka-tó"
           ],
           "7": [
+            "Körös-éri-főcsatorna",
             "Bittva",
-            "Körös-éri-főcsatorna"
+            "Nagy-Vasfazék-patak"
           ]
         },
         "alt_olasz_varos": {
@@ -8594,30 +8608,30 @@
       "bonusWords": {
         "hu_sportolo": {
           "1": [
-            "Hosnyánszky Norbert",
+            "Gyurta Dániel",
             "Risztov Éva"
           ],
           "3": [
-            "Szabó Bence",
-            "Faragó Tamás"
+            "Varga Zsolt",
+            "Varga Tamás"
           ],
           "4": [
-            "Kozma István",
-            "Csipes Ferenc"
+            "Tass Olga",
+            "Menczel Iván"
           ],
           "5": [
-            "Németh Angéla",
-            "Török Gyula"
+            "Kocsis Ferenc",
+            "Boros Ottó"
           ],
           "6": [
-            "Köteles Erzsébet",
-            "Gombos Sándor",
-            "Gyulay Zsolt",
-            "Szittya Károly"
+            "Gyarmati Olga",
+            "Rády József",
+            "Nagy Ernő",
+            "Felkai László"
           ],
           "7": [
-            "Mészáros Erika",
-            "Molnár István"
+            "Sárkány Miklós",
+            "Dunai Lajos"
           ]
         },
         "alt_eu_hegy_sziget": {
@@ -8765,14 +8779,14 @@
             "Újpest FC"
           ],
           "2": [
-            "AFC Bournemouth"
+            "BFC Siófok"
           ],
           "3": [
-            "Eger SE",
+            "FC Nagykanizsa",
             "RC Celta de Vigo"
           ],
           "4": [
-            "Tokodi Üveggyári SC",
+            "Terézvárosi TC",
             "Goldball ’94"
           ],
           "5": [
@@ -8780,9 +8794,9 @@
             "Balatonfüredi FC"
           ],
           "6": [
-            "CD Constancia",
-            "Erzsébeti TC",
-            "Létavértes SC ’97"
+            "Real Sociedad B",
+            "Tisztviselők LE",
+            "FC Hatvan"
           ],
           "7": [
             "Felsőtárkány SC",
@@ -8822,30 +8836,30 @@
         },
         "hu_sportolo": {
           "2": [
-            "Borkai Zsolt",
-            "Kásás Tamás"
+            "Kárpáti György",
+            "Varga Dénes"
           ],
           "3": [
-            "Liu Shaoang",
-            "Igaly Diána",
-            "Kozák Danuta",
-            "Lemhényi Dezső",
-            "Berki Krisztián"
+            "Dunai Antal",
+            "Siklósi Gergely",
+            "Wladár Sándor",
+            "Móna István",
+            "Buzánszky Jenő"
           ],
           "4": [
-            "Kovács Imre",
-            "Kőbán Rita"
+            "Tótka Sándor",
+            "Kabos Endre"
           ],
           "5": [
-            "Sike András",
-            "Homonnai Márton",
-            "Gergely István"
+            "Nébald György",
+            "Szalay Miklós",
+            "Sudár Attila"
           ],
           "6": [
-            "Gyarmati Olga"
+            "Pataki Ferenc"
           ],
           "7": [
-            "Hadvina Dóra"
+            "Mészáros Ervin"
           ]
         }
       }
@@ -8935,12 +8949,12 @@
           ],
           "4": [
             "Bay Gyula",
-            "Egyed Brigitta"
+            "Apáthi Imre"
           ],
           "5": [
-            "Deák Ferenc",
+            "Csathó Norbert",
             "Dobák Lajos",
-            "Dóczi János",
+            "Dobsa Lajos",
             "Baksay Árpád"
           ],
           "6": [
@@ -8970,8 +8984,8 @@
             "Pápai vár"
           ],
           "5": [
-            "Bolondvár",
-            "Körmendi várkastély"
+            "Körmendi várkastély",
+            "Soproni vár"
           ],
           "6": [
             "Sárvár",
@@ -9242,7 +9256,7 @@
           "6": [
             "Kaba",
             "Lengyeltóti",
-            "Vámospércs",
+            "Nyékládháza",
             "Füzesgyarmat"
           ],
           "7": [
@@ -9292,7 +9306,7 @@
           ],
           "6": [
             "Weissensteini csata",
-            "Tanai csata"
+            "Głogów védelme"
           ],
           "7": [
             "Nagy-Záb menti csata"
@@ -9335,7 +9349,7 @@
           "2": [
             "Sárvár",
             "Gyula",
-            "Mezőkövesd"
+            "Hódmezővásárhely"
           ],
           "3": [
             "Tokaj",
@@ -9361,8 +9375,8 @@
             "Manchester City FC"
           ],
           "3": [
-            "Sheffield Wednesday FC",
-            "Burnley FC"
+            "VM Egyetértés SK",
+            "Elche CF"
           ],
           "4": [
             "Újvidéki AC",
@@ -9372,14 +9386,14 @@
             "Testvériség SE"
           ],
           "5": [
-            "Anger réti SFAC 1900 SE",
-            "Burgos CF",
-            "Hartlepool United FC",
+            "Recreativo de Huelva",
+            "CD Baskonia",
+            "Ceglédi VSE",
             "Real Burgos CF"
           ],
           "6": [
             "Welling United FC",
-            "Real Jaén CF"
+            "Magyar FC"
           ]
         }
       }
@@ -9458,31 +9472,31 @@
         "hu_sportolo": {
           "1": [
             "Csapó Gábor",
-            "Kovács István"
+            "Benedek Tibor"
           ],
           "2": [
-            "Növényi Norbert"
+            "Hesz Mihály"
           ],
           "3": [
-            "Lőrincz Tamás",
-            "Elek Ilona"
+            "Czene Attila",
+            "Farkas Péter"
           ],
           "4": [
-            "Palotai Károly",
-            "Mizsér Attila"
+            "Csipes Tamara",
+            "Kőbán Rita"
           ],
           "5": [
             "Jeney László",
-            "Sike András",
-            "Csák Ibolya"
+            "Nébald György",
+            "Horkai György"
           ],
           "6": [
-            "Szittya Károly"
+            "Felkai László"
           ],
           "7": [
-            "Németh János",
-            "Vértesy József",
-            "Hajós Alfréd"
+            "Piller György",
+            "Németh Ferenc",
+            "Gombos Sándor"
           ]
         },
         "kviz_egitest": {
@@ -9497,7 +9511,7 @@
           "3": [
             "Canopus",
             "TRAPPIST-1",
-            "Capella"
+            "Vörös óriás"
           ],
           "4": [
             "R136a1",

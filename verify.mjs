@@ -96,9 +96,9 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (168 categories: 42 per group)
+// 1. Category & Data Integrity Tests (204 active categories)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 168 categories, trademark-free TIERS, & data integrity...');
+console.log('1. Checking 204 active categories, trademark-free TIERS, & data integrity...');
 
 assert.equal(engine.TIERS[0].name, 'Dugó az M0-son');
 assert.equal(engine.TIERS[1].name, 'Gyalog');
@@ -111,14 +111,15 @@ assert.equal(engine.TIERS[7].name, 'VIP magánjet', 'TIERS[7].name must be VIP m
 assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
-assert.ok(categories.length >= 160, `Expected >= 160 categories, got ${categories.length}`);
-assert.equal(categories.length, 168, `Expected 168 categories, got ${categories.length}`);
+assert.ok(categories.length >= 200, `Expected >= 200 categories, got ${categories.length}`);
+assert.equal(categories.length, 204, `Expected 204 categories, got ${categories.length}`);
+assert.equal(categories.filter(c => c.retired).length, 0, 'All 204 static categories must be active (0 retired)');
 
 const expectedGroups = {
-  magyarorszag: 42,
-  altalanos: 42,
-  jatekos: 42,
-  kviz: 42
+  magyarorszag: 50,
+  altalanos: 50,
+  jatekos: 50,
+  kviz: 54
 };
 
 const groupCounts = {
@@ -148,6 +149,7 @@ for (const cat of categories) {
   assert.ok(cat.tiers && typeof cat.tiers === 'object', `Missing tiers on ${cat.id}`);
 
   const normToTier = new Map();
+  const validAnswerStrings = new Set();
   for (let tier = 1; tier <= 7; tier++) {
     const raw = cat.tiers[tier];
     assert.equal(typeof raw, 'string', `Tier ${tier} must be a string in ${cat.id}`);
@@ -155,6 +157,7 @@ for (const cat of categories) {
     assert.ok(items.length > 0, `Tier ${tier} in ${cat.id} must have non-empty items`);
 
     for (const item of items) {
+      validAnswerStrings.add(item);
       const norm = engine.normalizeText(item, true);
       assert.ok(norm.length > 0, `Normalized item empty for "${item}" in ${cat.id} tier ${tier}`);
       if (normToTier.has(norm)) {
@@ -167,12 +170,21 @@ for (const cat of categories) {
       }
     }
   }
+
+  if (cat.aliases && typeof cat.aliases === 'object') {
+    for (const [aliasKey, target] of Object.entries(cat.aliases)) {
+      assert.ok(
+        validAnswerStrings.has(target),
+        `Broken alias target in ${cat.id}: "${aliasKey}" -> "${target}" not found in tiers[1..7]`
+      );
+    }
+  }
 }
 
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 168 categories (42 per group), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
+console.log('   OK: 204 categories (50/50/50/54, all 204 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -429,7 +441,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(engine.checkConstraint('Székesfehérvár (település)', { type: 'minLength', min: 9 }).ok, true);
 }
 
-// 2h. Daily puzzle 20-day anti-repeat, topicTag uniqueness, basic cap (<=1/day), & hard rounds
+// 2h. Daily puzzle 20-day anti-repeat, topicTag uniqueness, basic cap (<=2/day), no retired, & 0 constraints
 {
   const lastSeenDay = new Map();
   for (let day = 1; day <= 60; day++) {
@@ -446,6 +458,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
 
     for (let i = 0; i < puzzle.categories.length; i++) {
       const c = puzzle.categories[i];
+      assert.ok(!c.retired, `Retired category ${c.id} must never be picked on day ${day}`);
       dayGroupCounts[c.group] += 1;
       if (c.basic) basicCount += 1;
       assert.ok(!dayIds.has(c.id), `Duplicate category ${c.id} within day ${day}`);
@@ -463,33 +476,31 @@ const byId = new Map(categories.map(c => [c.id, c]));
 
       if (c.hard || c.constraint) {
         hardCount += 1;
-        assert.ok(c.constraint && c.constraint.type && c.constraint.label, `Invalid constraint on ${c.id} day ${day}`);
-        assert.equal(
-          engine.checkConstraint(puzzle.gems[i].answer, c.constraint).ok,
-          true,
-          `Gem "${puzzle.gems[i].answer}" violates constraint on ${c.id} day ${day}`
-        );
-        const idx = engine.buildCategoryIndex(c);
-        const validCount = idx.allItems.filter(it => engine.checkConstraint(it.canonical, c.constraint).ok).length;
-        assert.ok(validCount >= 5, `Constrained ${c.id} on day ${day} only has ${validCount} valid items`);
       }
     }
 
-    assert.ok(basicCount <= 1, `Day ${day} expected at most 1 basic category, got ${basicCount}`);
-    assert.equal(hardCount, 3, `Day ${day} expected 3 constrained rounds, got ${hardCount}`);
+    assert.ok(basicCount <= 2, `Day ${day} expected at most 2 basic categories, got ${basicCount}`);
+    assert.equal(hardCount, 0, `Day ${day} expected 0 constrained rounds, got ${hardCount}`);
     for (const grp of Object.keys(dayGroupCounts)) {
       assert.equal(dayGroupCounts[grp], 2, `Day ${day} group ${grp} expected 2 categories`);
     }
   }
 }
 
-// 2i. Practice puzzle normal vs hard + anti-repeat ring buffer
+// 2i. Practice puzzle (constraint-free, no retired) + anti-repeat ring buffer + Hungarian lakes dictionary
 {
+  const catFolyo = byId.get('hu_folyo_to');
+  for (const lakeInput of ['feneketlen to', 'Feneketlen-tó', 'naplas to', 'lupa to', 'bokodi to']) {
+    const lakeRes = engine.evaluateAnswer(catFolyo, lakeInput, []);
+    assert.equal(lakeRes.ok, true, `hu_folyo_to must accept "${lakeInput}" from local dictionary`);
+  }
+
   engine.SafeStorage.removeItem(engine.KEYS.RECENT_PRACTICE);
   const normalPractice = engine.getPracticePuzzle('normal');
   assert.equal(normalPractice.difficulty, 'normal');
   assert.equal(normalPractice.categories.length, 8);
-  assert.equal(normalPractice.categories.filter(c => c.hard && c.constraint).length, 2);
+  assert.equal(normalPractice.categories.filter(c => c.hard || c.constraint).length, 0);
+  assert.equal(normalPractice.categories.filter(c => c.retired).length, 0);
   const recentAfter1 = engine.SafeStorage.getJSON(engine.KEYS.RECENT_PRACTICE, []);
   assert.equal(recentAfter1.length, 8, 'Practice ring buffer should record 8 category IDs');
 
@@ -499,21 +510,13 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(overlap.length, 0, 'Consecutive practice puzzles must not repeat categories while fresh pool exists');
 
   const hardPractice = engine.getPracticePuzzle('hard');
-  assert.equal(hardPractice.difficulty, 'hard');
   assert.equal(hardPractice.categories.length, 8);
-  const hardConstrained = hardPractice.categories.filter(c => c.hard && c.constraint);
-  assert.equal(hardConstrained.length, 5);
+  assert.equal(hardPractice.categories.filter(c => c.hard || c.constraint).length, 0, 'Practice must never apply constraints even if invoked with hard');
+  assert.equal(hardPractice.categories.filter(c => c.retired).length, 0, 'Practice must never pick retired categories');
   for (let i = 0; i < hardPractice.categories.length; i++) {
     const c = hardPractice.categories[i];
     const gem = hardPractice.gems[i];
-    assert.ok(gem && gem.answer, `Missing gem in hard practice for ${c.id}`);
-    if (c.constraint) {
-      assert.equal(
-        engine.checkConstraint(gem.answer, c.constraint).ok,
-        true,
-        `Practice hard gem "${gem.answer}" violates constraint on ${c.id}`
-      );
-    }
+    assert.ok(gem && gem.answer, `Missing gem in practice for ${c.id}`);
   }
 }
 
@@ -534,7 +537,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
     assert.ok(extPuzzle.featuredNote && extPuzzle.featuredNote.length > 0, 'External daily puzzle should surface featuredNote');
     const topicCount = extPuzzle.categories.filter(c => c.isWikiTopic).length;
     assert.ok(topicCount >= 2 && topicCount <= 3, `Daily puzzle expected 2-3 dynamic Wikipedia topics, got ${topicCount}`);
-    assert.ok(extPuzzle.categories.filter(c => c.basic).length <= 1, 'Daily puzzle must cap basic categories at <= 1');
+    assert.ok(extPuzzle.categories.filter(c => c.basic).length <= 2, 'Daily puzzle must cap basic categories at <= 2');
 
     // Verify 20-day anti-repeat WITH external dynamic topics enabled across 45 days
     const extLastSeen = new Map();
@@ -677,13 +680,13 @@ assert.ok(map3d && typeof map3d === 'object', 'MeddigMap3D must be defined');
 console.log('   OK: All MeddigMap3D assertions passed.');
 
 // ---------------------------------------------------------------------------
-// 4. MeddigWiki Tests (168-category hints, Wikidata hybrid, clshow=!hidden, stripParens)
+// 4. MeddigWiki Tests (204-category hints, Wikidata hybrid, clshow=!hidden, stripParens)
 // ---------------------------------------------------------------------------
 console.log('4. Running MeddigWiki tests...');
 
 assert.ok(wiki.WIKI_CATEGORY_HINTS && typeof wiki.WIKI_CATEGORY_HINTS === 'object');
 const hintKeys = Object.keys(wiki.WIKI_CATEGORY_HINTS);
-assert.equal(hintKeys.length, 168, `Expected 168 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
+assert.equal(hintKeys.length, 204, `Expected 204 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
 
 for (const cat of categories) {
   const hints = wiki.WIKI_CATEGORY_HINTS[cat.id];
@@ -982,6 +985,70 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
   const fradiCached = await hybridSandbox.MeddigWiki.lookupAnswer(byId.get('jat_fociklub'), 'Fradi');
   assert.equal(fradiCached.canonical, 'Ferencvárosi TC');
   assert.equal(fetchCalls, callsBeforeCache, 'Cached lookup must not make network calls');
+
+  // Regression test: Feneketlen-tó must be accepted via Kategória:Budapest tavai + multi-sentence intro + Wikidata Q3253281
+  const fenekSandbox = createSandbox({
+    fetch: async (url) => {
+      if (url.includes('hu.wikipedia.org/w/api.php')) {
+        return {
+          ok: true,
+          async json() {
+            return {
+              batchcomplete: true,
+              query: {
+                pages: {
+                  '485631': {
+                    pageid: 485631,
+                    ns: 0,
+                    index: 1,
+                    title: 'Feneketlen-tó',
+                    length: 5400,
+                    categories: [
+                      { ns: 14, title: 'Kategória:Budapest XI. kerülete' },
+                      { ns: 14, title: 'Kategória:Budapest tavai' }
+                    ],
+                    extract: 'A Feneketlen-tó Budapest XI. kerületében található, Újbuda belvárosában, Szentimrevárosban. A Villányi út és a Kosztolányi Dezső tér között elhelyezkedő mesterséges állóvíz felülnézetből elnyújtott formájú.',
+                    pageprops: { wikibase_item: 'Q736408' }
+                  }
+                }
+              }
+            };
+          }
+        };
+      }
+      if (url.includes('www.wikidata.org/w/api.php') && url.includes('wbgetentities')) {
+        return {
+          ok: true,
+          async json() {
+            return {
+              entities: {
+                Q736408: {
+                  id: 'Q736408',
+                  claims: {
+                    P31: [{ mainsnak: { datavalue: { value: { id: 'Q3253281' } } } }],
+                    P17: [{ mainsnak: { datavalue: { value: { id: 'Q28' } } } }]
+                  }
+                }
+              }
+            };
+          }
+        };
+      }
+      if (url.includes('wikimedia.org/api/rest_v1/metrics/pageviews')) {
+        return {
+          ok: true,
+          async json() {
+            return { items: [{ views: 1400 }] };
+          }
+        };
+      }
+      return { ok: false, async json() { return {}; } };
+    }
+  });
+  const fenekRes = await fenekSandbox.MeddigWiki.lookupAnswer(byId.get('hu_folyo_to'), 'feneketlen to');
+  assert.equal(fenekRes.ok, true, 'Feneketlen-tó must be accepted by live Wikipedia + Wikidata validation');
+  assert.equal(fenekRes.canonical, 'Feneketlen-tó');
+  assert.equal(fenekRes.canonicalKey, 'wd:Q736408');
 
   const offlineSandbox = createSandbox({
     fetch: async () => {
@@ -2538,7 +2605,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   practiceBox.globalThis = practiceBox;
   vm.createContext(practiceBox);
   vm.runInContext(minPracticeCode, practiceBox, { filename: distInfo.assetMap['practice-data.js'] });
-  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 168, 'Minified practice-data bundle must populate all 168 categories');
+  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 204, 'Minified practice-data bundle must populate all 204 categories');
   assert.ok(distInfo.bundleStats.css.minBytes < distInfo.bundleStats.css.rawBytes, 'CSS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.coreJs.minBytes < distInfo.bundleStats.coreJs.rawBytes, 'Core JS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.practiceDataJs.minBytes < distInfo.bundleStats.practiceDataJs.rawBytes, 'Practice data JS bundle must be smaller after minification');
@@ -2645,7 +2712,11 @@ console.log('7. Checking immutable days/*.json, schema, 20-day anti-repeat, Day 
       assert.deepEqual(c.canonicalKeys, expectedKeys, `canonicalKeys mismatch on ${c.id} day #${idxEntry.dayNum}`);
     }
 
-    assert.equal(hardCount, 3, `days/${idxEntry.dayNum}.json must have 3 constrained rounds`);
+    if (idxEntry.dayNum <= 52) {
+      assert.equal(hardCount, 3, `Legacy frozen days/${idxEntry.dayNum}.json must keep 3 constrained rounds`);
+    } else {
+      assert.equal(hardCount, 0, `Future days/${idxEntry.dayNum}.json must have 0 constrained rounds`);
+    }
     for (const grp of Object.keys(grpCounts)) {
       assert.equal(grpCounts[grp], 2, `days/${idxEntry.dayNum}.json group ${grp} must have 2 categories`);
     }
@@ -3290,6 +3361,8 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   }
 
   const appJsP5 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.equal(appJsP5.includes('practice-diff-row'), false, 'app.js must no longer render practice-diff-row');
+  assert.equal(appJsP5.includes('data-diff="hard"'), false, 'app.js must no longer render data-diff="hard"');
   assert.ok(appJsP5.includes('id="setting-open-custom-dict"'), 'Settings modal must include Saját szótáram entry');
   assert.ok(appJsP5.includes('function ensurePracticeDataLoaded('), 'app.js must implement ensurePracticeDataLoaded');
   assert.ok(appJsP5.includes('async function loadDailyPuzzleSafe('), 'app.js must implement loadDailyPuzzleSafe');

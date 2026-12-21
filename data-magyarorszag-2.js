@@ -557,6 +557,238 @@
         'kurtag': 'Kurtág György',
         'solti': 'Solti György'
       }
+    },
+    {
+      id: 'hu_bolt_lanc',
+      group: 'magyarorszag',
+      topicTag: 'shop',
+      basic: true,
+      prompt: 'Magyarországi bolt, szupermarket vagy drogéria',
+      hint: 'Pl. élelmiszerbolt, diszkontlánc, drogéria vagy műszaki áruház',
+      person: false,
+      tiers: {
+        1: 'Lidl|Aldi|Tesco|Spar|Penny|CBA',
+        2: 'Auchan|Coop|Reál|Rossmann|DM|IKEA|Obi|MediaMarkt',
+        3: 'Interspar|Príma|Müller|Decathlon|Praktiker|Bauhaus|JYSK|Pepco|Kik|H&M',
+        4: 'Mömax|XXXLutz|Euronics|Alza|Libri|Líra|Hálózati Diszkont|EcoFamily|Hervis|Intersport|Deichmann|CCC',
+        5: 'G-Roby|Kifli|Wolt Market|Roni ABC|Manna ABC|Plus Market|Sinsay|Reserved|Cropp|House|New Yorker|C&A|Zara|Pull&Bear',
+        6: 'Bershka|Stradivarius|Orsay|Takko|Ernsting\'s Family|Tedi|Action|Fressnapf|Diego|RS Bútor|Kika|Ofotért|Vision Express|Bookline|Alexandra',
+        7: 'Benu|Alma Gyógyszertár|Pingvin Patika|Lipóti Pékség|Albán pékség|Zebra ABC|Duna Market|Míves Bolt|Pátria Papír|Régió Játék|Galaxy Játék|Müller Drogéria|Marionnaud|Douglas|Notino|About You|Zalando|eMAG|Aqua|PCX|iStyle|iCentre|Playersroom|Foot Locker|Sizeer|Heavy Tools|Budmil|Devergo'
+      },
+      aliases: {
+        'penny market': 'Penny',
+        'dm drogerie': 'DM',
+        'media markt': 'MediaMarkt',
+        'ecofamily': 'EcoFamily',
+        'xxxlutz': 'XXXLutz',
+        'kifli hu': 'Kifli',
+        'lipoti': 'Lipóti Pékség',
+        'emag': 'eMAG'
+      }
+    },
+    {
+      id: 'hu_gyorsetterem_cukraszda',
+      group: 'magyarorszag',
+      topicTag: 'fastfood_hu',
+      basic: true,
+      prompt: 'Magyarországon ismert gyorsétterem, kávézó vagy pékséglánc',
+      hint: 'Pl. burgeres, pizzéria, pékség vagy kávézólánc',
+      person: false,
+      tiers: {
+        1: 'McDonald\'s|Burger King|KFC|Subway|Starbucks|Pizza Hut',
+        2: 'Fornetti|Lipóti Pékség|Costa Coffee|Café Frei|Don Pepe|Bellozzo|Vapiano',
+        3: 'Pek-Snack|Zing Burger|Simon\'s Burger|Bamba Marha|Pizza Me|Trófea|Döner|Gyros',
+        4: 'Nordsee|TGI Fridays|Wok To Box|Padthai Wokbar|Noodle Box|California Coffee Company|Cinnabon|Dunkin\' Donuts|Pizza King|Forte Pizza',
+        5: 'Il Treno|Pizzeria Da Vinci|Kaja.hu|Black Cab Burger|Tuning Burger|Paneer|Ramenka|Bors GasztroBár|Tökmag|VegaCity|Cserpes Tejivó',
+        6: 'Pekárna|Feledi|Szamos|Gerbeaud|Ruszwurm|Auguszt|Daubner|Józsi Bácsi|Sarki Fűszeres|Pékpont|Princesa Pékség|Párisi Udvar|New York Kávéház|Centrál Kávéház',
+        7: 'Bíró Lajos|Séf Asztala|Boci Kávézó|MyLittleMelbourne|Espresso Embassy|Madal|Kontakt|Fekete|Kaffeine|Cubes|Montázs Art Café|Kelet Kávézó|Hauer|Művész Kávéház|Zsolnay Kávéház|Hadik|Hadik Kávéház|Alabárdos|Kádár étkezde|Frici Papa|Kisharang|Ildikó Konyhája'
+      },
+      aliases: {
+        'meki': 'McDonald\'s',
+        'mcdonalds': 'McDonald\'s',
+        'bk': 'Burger King',
+        'freicafe': 'Café Frei',
+        'cafe frei': 'Café Frei',
+        'costa': 'Costa Coffee',
+        'lipoti': 'Lipóti Pékség',
+        'bamba': 'Bamba Marha',
+        'zing': 'Zing Burger',
+        'simons': 'Simon\'s Burger',
+        'padthai': 'Padthai Wokbar'
+      }
+    },
+    {
+      id: 'hu_tv_musor',
+      group: 'magyarorszag',
+      topicTag: 'tv_hu',
+      prompt: 'Magyar tévéműsor, vetélkedő vagy sorozat',
+      hint: 'Pl. népszerű vetélkedő, tehetségkutató, szappanopera vagy tévésorozat',
+      person: false,
+      tiers: {
+        1: 'X-Faktor|Sztárbox|A Mi Kis Falunk|Barátok közt|Szomszédok|Nyerő Páros|Legyen Ön is milliomos',
+        2: 'ValóVilág|Sztárban Sztár|Megasztár|Csillag születik|Konyhafőnök|Séfek Séfe|Ázsia Expressz|Dancing with the Stars',
+        3: 'Maradj talpon|Szerencsekerék|Heti Hetes|Mónika show|Balázs show|Drága örökösök|Keresztanyu|Gólkirályság|Mellékhatás|Aranyélet',
+        4: 'Jóban Rosszban|Oltári csajok|Válótársak|Társas játék|Terápia|Egynyári kaland|Besúgó|Tündérkert|Hunyadi|Párharc',
+        5: 'Showder Klub|Rádiókabaré|Esti Showder|Fábry|Activity|Széf|Áll az alku|Pókerarc|Kvízió|Vágó István|Kész átverés|Gáspárékkal',
+        6: 'Linda|Angyalbőrben|Família Kft.|Pasik!|Beugró|Kalandra fal|Celeb vagyok ments ki innen|Survivor|Exatlon|Farm VIP|Házasság első látásra|A Nagy Ő',
+        7: 'Tenkes kapitánya|Abigél|Egy óra múlva itt vagyok|Kántor|Keménykalap és krumpliorr|Kisváros|Patika|Privát kopó|Szeszélyes évszakok|Uborka|Friderikusz Show|Kapcsoltam|Zsákbamacska|Bumeráng|Tűzvonalban|Szabadság tér|Munkaügyek|Fapad|Válaszcsapás|Alvilág|A Tanár|Szentjánosbogár'
+      },
+      aliases: {
+        'vv': 'ValóVilág',
+        'valovilag': 'ValóVilág',
+        'bk': 'Barátok közt',
+        'mi kis falunk': 'A Mi Kis Falunk',
+        'milliomos': 'Legyen Ön is milliomos',
+        'dwts': 'Dancing with the Stars',
+        'xfaktor': 'X-Faktor',
+        'azsia expressz': 'Ázsia Expressz',
+        'familia kft': 'Família Kft.'
+      }
+    },
+    {
+      id: 'hu_youtube_streamer',
+      group: 'magyarorszag',
+      topicTag: 'creator_hu',
+      prompt: 'Ismert magyar youtuber, streamer vagy csatorna',
+      hint: 'Pl. videós, gamer streamer, podcast vagy népszerű magyar csatorna',
+      person: true,
+      tiers: {
+        1: 'TheVR|Pamkutya|Dancsó Péter|Nessaj|Zsozéatya|JustVidman|Szirmai Gergely',
+        2: 'Fókuszcsoport|Jólvanezígy|Partizán|Telex|24.hu|Videómánia|LuckeY|Sirius|Barni|Abosi Barni',
+        3: 'Csobot Adél|CsChannel|Radics Peti|Bíró Dávid|Magyarósi Csaba|Pisti|Jani|Weisz Fanni|Henry Kettner|Csecse Attila',
+        4: 'WhisperTon|Forstner Csenge|Tóth Bettina|Szabó Kristóf|Polla|Beniipowa|Ruben|Krisi|ICEBLUEBIRD|James|Bandi|Sajó',
+        5: 'Handras|Tech2|Speedzone|Totalcar|Karotta|Winkler Róbert|Márkó és Barna|Kocsis Gergő|Pottyondy Edina|Ádám|Bálint|Megyeri Csilla',
+        6: 'Tanulom Magam|Attis|Zsákos|Cringelord|Tomi|Kodok|Unfield|GoodLike|Herby|Owen|Kőváry Anett|Pumped Gabo|Gáspár Laci|Mészáros Marci',
+        7: 'Retroshock|Filmbarátok|Könyves Magazin|Büfés|Street Kitchen|Fördős Zé|Szoky konyhája|Magyar Ízek|Mókus|Borsos|Kitti|Ábel|Nándi|Szabyest|Tóth Marci|Dávid|Gergely|Csetneki|Zoli|Varga Viktor|Rácz Jenő|Sárközi Ákos|Bácsi|Szakcsi'
+      },
+      aliases: {
+        'thevr': 'TheVR',
+        'dancso': 'Dancsó Péter',
+        'zsoze': 'Zsozéatya',
+        'vidman': 'JustVidman',
+        'szirmai': 'Szirmai Gergely',
+        'pottyondy': 'Pottyondy Edina',
+        'radics': 'Radics Peti',
+        'magyarosi': 'Magyarósi Csaba',
+        'streetkitchen': 'Street Kitchen',
+        'fordos ze': 'Fördős Zé',
+        'benii': 'Beniipowa'
+      }
+    },
+    {
+      id: 'hu_fesztival_rendezveny',
+      group: 'magyarorszag',
+      topicTag: 'festival_hu',
+      prompt: 'Magyar fesztivál, vásár vagy hagyományos rendezvény',
+      hint: 'Pl. nyári zenei fesztivál, gasztrofesztivál, népszokás vagy városi rendezvény',
+      person: false,
+      tiers: {
+        1: 'Sziget|Balaton Sound|VOLT|Strand Fesztivál|EFOTT|Busójárás|Debreceni Virágkarnevál',
+        2: 'Campus Fesztivál|FEZEN|Fishing on Orfű|Művészetek Völgye|SZIN|Bankito|Kolorádó|Ozora',
+        3: 'VeszprémFest|Paloznaki Jazzpiknik|Budapest Pride|Borbál|Egri Bikavér Ünnep|Szegedi Szabadtéri Játékok|Miskolci Kocsonyafesztivál',
+        4: 'Békéscsabai Kolbászfesztivál|Bajai Halfőző Fesztivál|Tokaji Szüreti Napok|Hollókői Húsvét|Matyóföldi Népművészeti Fesztivál|Tihanyi Levendula Fesztivál|Gyulai Várszínház',
+        5: 'Savaria Történelmi Karnevál|Pécsi Zsolnay Fényfesztivál|Szentendrei Nyár|Visegrádi Palotajátékok|Kőszegi Ostromnapok|Baji Szüreti Napok|Soproni Ünnepi Hetek|Kaposvári Mézesfesztivál',
+        6: 'Szent György-napi kihajtás|Hortobágyi Hídivásár|Csángó Fesztivál|Fekete Zaj|UbikEklektik|Gombaszög|Tusványos|Double Rise|Méra|Ördögkatlan',
+        7: 'Bátaszéki Bornapok|Kiskőrösi Szüreti Napok|Kunsági Borfesztivál|Hajós Pincefesztivál|Villányi Rozé Fesztivál|Szekszárdi Szüreti Napok|Badacsonyi Borhetek|Balatonfüredi Anna-bál|Anna-bál|Mohácsi Sokác|Budapesti Tavaszi Fesztivál|CAFe Budapest|Design Hét|Könyvhét|Könyvfesztivál|Múzeumok Éjszakája|Kutatók Éjszakája|Állatkertek Éjszakája|Csokoládé Fesztivál|Szilvanapok|Tökfesztivál|Gesztenyefesztivál|Mézeskalács Fesztivál'
+      },
+      aliases: {
+        'sziget fesztival': 'Sziget',
+        'volt fesztival': 'VOLT',
+        'strand': 'Strand Fesztivál',
+        'campus': 'Campus Fesztivál',
+        'szin': 'SZIN',
+        'fishing': 'Fishing on Orfű',
+        'kapolcs': 'Művészetek Völgye',
+        'kolbaszfesztival': 'Békéscsabai Kolbászfesztivál',
+        'kocsonyafesztival': 'Miskolci Kocsonyafesztivál',
+        'viragkarneval': 'Debreceni Virágkarnevál',
+        'bánkitó': 'Bankito',
+        'bankito fesztival': 'Bankito'
+      }
+    },
+    {
+      id: 'hu_magyar_csoki_nasi',
+      group: 'magyarorszag',
+      topicTag: 'sweet_hu',
+      basic: true,
+      prompt: 'Klasszikus magyar édesség, csoki vagy nasi',
+      hint: 'Pl. bolti csoki, keksz, cukorka, nápolyi vagy sós rágcsa',
+      person: false,
+      tiers: {
+        1: 'Túró Rudi|Balaton szelet|Sport szelet|Pilóta keksz|Negro|Boci csoki|Dunakavics',
+        2: 'Tibi csoki|Duna szelet|Szamba|Mogyi|Pöttyös|Kakas nyalóka|Zizis|Francia drazsé|Pöttyös Guru',
+        3: 'Melba|Párizsi kocka|Bohóc szelet|Kapucíner|Epres|Százszorszép|Mignon|Vadgesztenye|Nugát|Győri Édes|Albert keksz|Háztartási keksz',
+        4: 'Macskanyelv|Konyakmeggy|Krakeler|Dianás cukor|Selyemcukor|Vajkaramella|Törökméz|Medvecukor|Frutti|Zselés szaloncukor|Szaloncukor|Télifagyi',
+        5: 'Vaníliás karika|Tévedés|Néró|Isler|Zizi|Crunchy|Chio|Ropi|Nógrádi ropi|Sajtos tallér|Sós pálcika|Perec|Puffasztott rizs',
+        6: 'Mese sajt|Kojak nyalóka|Maci kávé|Bambusz|Stühmer|Szamos marcipán|Rózsa marcipán|Szerencsi csoki|Melódia|Vadász csoki|Pillecukor|Lúdláb',
+        7: 'Dénes|Eszkimó|Gesztenye Marci|Csokis banán|Limonádé cukor|Málnás cukor|Fodros|Rózsa keksz|Korona ostya|Nápolyi|Kókuszgolyó|Kókuszrúd|Raffaello|Pez|Sport|Balaton Bumm|Piros Mogyorós|Eti|Cica csoki|Katicabogár csoki|Sztár ostya|Zebra keksz'
+      },
+      aliases: {
+        'turo rudi': 'Túró Rudi',
+        'balaton': 'Balaton szelet',
+        'sport': 'Sport szelet',
+        'pilota': 'Pilóta keksz',
+        'boci': 'Boci csoki',
+        'tibi': 'Tibi csoki',
+        'gyori edes': 'Győri Édes',
+        'piros mogyoros': 'Piros Mogyorós',
+        'nogradi ropi': 'Nógrádi ropi',
+        'francia drazse': 'Francia drazsé',
+        'telifagyi': 'Télifagyi'
+      }
+    },
+    {
+      id: 'hu_nepszeru_kirandulohely',
+      group: 'magyarorszag',
+      topicTag: 'trip_hu',
+      prompt: 'Népszerű magyar kirándulóhely vagy látnivaló',
+      hint: 'Pl. kilátó, szurdok, állatkert, Arborétum, vár vagy kedvelt hétvégi célpont',
+      person: false,
+      tiers: {
+        1: 'Normafa|Margit-sziget|Lillafüred|Tihany|Aggtelek|Hortobágy|Visegrád|Szentendre',
+        2: 'Dobogókő|Rám-szakadék|Prédikálószék|Szilvásvárad|Kékes|Bánk|Gellért-hegy|Városliget|Zebra-park',
+        3: 'Fővárosi Állatkert|Nyíregyházi Állatpark|Veszprémi Állatkert|Szegedi Vadaspark|Szarvasi Arborétum|Vácrátóti Arborétum|Alcsúti Arborétum|Zirci Arborétum',
+        4: 'Bory-vár|Miskolctapolcai Barlangfürdő|Egerszalók|Demjén|Gödöllői Kastély|Fertődi Kastély|Keszthelyi Festetics-kastély|Pannonhalmi Főapátság|Ópusztaszer',
+        5: 'Füzéri vár|Boldogkő vára|Somló|Badacsony|Tapolcai-tavasbarlang|Szigliget|Káptalantóti piac|Hegyestű|Kő-hegy|Holdvilág-árok|Cuha-völgy|Zselic',
+        6: 'Nagyvillám|Zengő|Írott-kő|Abaligeti-barlang|Orfű|Mecsextrém|Szekszárdi kilátó|Paks|Bikszád|Tata Angolpark|Fényes tanösvény|Csóványos|Nagy-Hideg-hegy',
+        7: 'Dera-szurdok|Gaja-szurdok|Tés|Szápár|Bél-kő|Bélapátfalva|Siroki vár|Bükkzsérc|Noszvaj|Síkfőkút|Szajki-tavak|Őrségi Népi Műemlékegyüttes|Kőszegi Óház|Hétvezér-forrás|Kálvária-domb|Ördög-árok|Tátika|Rezi vár|Sárvári Arborétum|Jeli Arborétum|Kámoni Arborétum|Pécsi TV-torony'
+      },
+      aliases: {
+        'ram szakadek': 'Rám-szakadék',
+        'szilvasvarad': 'Szilvásvárad',
+        'festetics kastely': 'Keszthelyi Festetics-kastély',
+        'barlangfurdo': 'Miskolctapolcai Barlangfürdő',
+        'tavasbarlang': 'Tapolcai-tavasbarlang',
+        'margitsziget': 'Margit-sziget',
+        'varosliget': 'Városliget',
+        'sosto zoo': 'Nyíregyházi Állatpark',
+        'allatkert': 'Fővárosi Állatkert'
+      }
+    },
+    {
+      id: 'hu_falu_kistelepules',
+      group: 'magyarorszag',
+      topicTag: 'village_hu',
+      prompt: 'Magyar falu vagy kistelepülés',
+      hint: 'Pl. híres vagy szép magyar község, nagyközség, üdülőfalu',
+      person: false,
+      tiers: {
+        1: 'Hollókő|Szigliget|Tihany|Hortobágy|Noszvaj|Zebegény|Kismaros|Nagymaros',
+        2: 'Lillafüred|Szilvásvárad|Aggtelek|Orfű|Salföld|Kővágóörs|Palkonya|Egerszalók|Demjén',
+        3: 'Telki|Budajenő|Nagykovácsi|Solymár|Üröm|Pilisborosjenő|Leányfalu|Tahitótfalu|Valkó|Isaszeg',
+        4: 'Buják|Mátraszentimre|Mátraszentistván|Parád|Recsk|Bükkszék|Tardona|Jósvafő|Pácin|Tolcsva|Tállya|Mád',
+        5: 'Erdőbénye|Bodrogkeresztúr|Tarcal|Hercegkút|Makkoshotyka|Regéc|Füzér|Telkibánya|Vizsoly|Göncruszka|Kaposmérő|Szenna',
+        6: 'Magyarpolány|Csesznek|Bakonybél|Döbrönte|Farkasgyepű|Pákozd|Sukoró|Gánt|Vérteskozma|Majk|Környe|Szomód',
+        7: 'Őrimagyarósd|Magyarszombatfa|Szalafő|Velem|Bozsok|Káld|Rád|Penc|Csővár|Kóspallag|Kemence|Bernecebaráti|Perőcsény|Tésa|Szendehely|Bánk|Felsőtárkány|Mónosbél|Nagyvisnyó|Cserépfalu|Bogács|Kács|Köröm|Sajólád|Dévaványa|Békésszentandrás|Körösladány|Szabadkígyós|Kiszombor|Makófalva|Móra|Bordány|Ruzsa|Ásotthalom|Pusztamérges'
+      },
+      aliases: {
+        'holloko': 'Hollókő',
+        'szilvasvarad': 'Szilvásvárad',
+        'josvafo': 'Jósvafő',
+        'matraszentimre': 'Mátraszentimre',
+        'bakonybel': 'Bakonybél',
+        'szalafo': 'Szalafő'
+      }
     }
   );
 })(typeof globalThis !== 'undefined' ? globalThis : window);

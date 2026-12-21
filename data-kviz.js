@@ -423,7 +423,7 @@
       person: false,
       tiers: {
         1: 'Gyémánt|Arany|Rubin|Smaragd|Zafír|Kvarc|Gránit|Márvány',
-        2: 'Ametiszt|Borostyán|Opál|Türkiz|Jáde|Topáz|Ónix|Bazalt|Mészkő|Homokkő|Szén|Kősó|Gipsz',
+        2: 'Ametiszt|Borostyán|Gyöngy|Opál|Türkiz|Jáde|Topáz|Ónix|Bazalt|Mészkő|Homokkő|Szén|Kősó|Gipsz',
         3: 'Hegyikristály|Rózsakvarc|Füstkvarc|Citrin|Akvamarin|Gránát|Turmalin|Lapis lazuli|Lazúrkő|Malachit|Obszidián|Habkő|Andezit|Riolit|Dolomit|Palakő|Pala|Agát|Achát|Jáspis|Tigrisszem|Holdkő',
         4: 'Alexandrit|Tanzanit|Peridot|Olivin|Csillám|Csillámpala|Gneisz|Kvarcit|Konglomerátum|Breccsa|Lösz|Tufa|Rioliittufa|Gabbró|Diorit|Pirit|Galenit|Kalcit|Fluorit|Bauxit|Kaolin|Talk|Zsírkő|Grafit',
         5: 'Karneol|Kalcedon|Krizopráz|Krizokolla|Rodokrozit|Rodonit|Szodalit|Amazonit|Labradorit|Napstone|Napkő|Vérkő|Heliotróp|Zirkon|Cirkon|Spinell|Berill|Morganit|Kunzit|Szelenit|Barit|Anhidrit|Apatit|Földpát|Ortoklász|Plagioklász',

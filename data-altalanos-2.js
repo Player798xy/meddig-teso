@@ -560,6 +560,239 @@
         'mt kenya': 'Kenya-hegy',
         'ararat': 'Ararát'
       }
+    },
+    {
+      id: 'alt_app_weboldal',
+      group: 'altalanos',
+      topicTag: 'app',
+      basic: true,
+      prompt: 'Ismert mobilapp, közösségi oldal vagy weboldal',
+      hint: 'Pl. közösségi média, üzenetküldő, streaming, térkép vagy böngésző',
+      person: false,
+      tiers: {
+        1: 'YouTube|Instagram|TikTok|Facebook|Google|WhatsApp|Messenger|Spotify',
+        2: 'Netflix|Snapchat|X|Twitter|Reddit|Discord|Telegram|Gmail|Google Maps|Waze|Wikipedia',
+        3: 'Pinterest|LinkedIn|Twitch|BeReal|Viber|Skype|Zoom|Teams|Slack|Notion|Canva|Duolingo',
+        4: 'HBO Max|Max|Disney+|Amazon Prime|Apple Music|Deezer|Shazam|SoundCloud|Strava|Uber|Bolt|Booking|Airbnb|TripAdvisor',
+        5: 'Tinder|Bumble|Vinted|Ebay|Amazon|AliExpress|Temu|Shein|Steam|Epic Games|Trello|Figma|GitHub|Dropbox|OneDrive',
+        6: 'Bluesky|Mastodon|Threads|Signal|CapCut|Lightroom|Photoshop|VS Code|Stack Overflow|Quora|Medium|Substack|Patreon|Kickstarter|Letterboxd',
+        7: 'Goodreads|Last.fm|MyAnimeList|IMDb|Rotten Tomatoes|Metacritic|Wolfram Alpha|Archive.org|Bandcamp|Vimeo|Dailymotion|Flickr|DeviantArt|Behance|Dribbble|CodePen|Obsidian|Anki|Raindrop|Pocket|Feedly|ProtonMail|Bitwarden|1Password|Tailscale|Cloudflare'
+      },
+      aliases: {
+        'yt': 'YouTube',
+        'insta': 'Instagram',
+        'ig': 'Instagram',
+        'fb': 'Facebook',
+        'wp': 'WhatsApp',
+        'maps': 'Google Maps',
+        'wiki': 'Wikipedia',
+        'wikipedia': 'Wikipedia',
+        'prime video': 'Amazon Prime',
+        'disney plus': 'Disney+',
+        'ms teams': 'Teams',
+        'steam': 'Steam'
+      }
+    },
+    {
+      id: 'alt_gyorsetel_streetfood',
+      group: 'altalanos',
+      topicTag: 'streetfood',
+      basic: true,
+      prompt: 'Gyorsétel vagy street food a világból',
+      hint: 'Pl. hamburger, gyros, taco, lángos, sushi vagy más utcai kaja',
+      person: false,
+      tiers: {
+        1: 'Hamburger|Pizza|Hot dog|Gyros|Kebab|Sült krumpli|Lángos',
+        2: 'Taco|Burrito|Nachos|Sushi|Ramen|Wrap|Panini|Szendvics|Döner',
+        3: 'Quesadilla|Falafel|Shawarma|Waffle|Palacsinta|Fánk|Churros|Pretzel|Bagel|Corn dog',
+        4: 'Phở|Pad Thai|Bánh mì|Gyoza|Dim sum|Spring roll|Baozi|Takoyaki|Okonomiyaki|Onigiri',
+        5: 'Fish and chips|Cornish pasty|Currywurst|Bratwurst|Schnitzel|Kürtőskalács|Arancini|Calzone|Focaccia|Bruschetta|Piadina',
+        6: 'Empanada|Arepa|Pupusa|Ceviche|Choripán|Elote|Tamales|Tostada|Samosa|Pakora|Vada pav|Pani puri',
+        7: 'Burek|Ćevapi|Pljeskavica|Poutine|Lobster roll|Philly cheesesteak|Po\' boy|Reuben|Cubano|Croque monsieur|Crêpe|Galette|Souvlaki|Spanakopita|Simit|Lahmacun|Pide|Gözleme|Kumpir|Tteokbokki|Kimchi pancake|Miso soup|Jianbing|Roujiamo|Satay|Nasi goreng|Laksa'
+      },
+      aliases: {
+        'burger': 'Hamburger',
+        'hotdog': 'Hot dog',
+        'sultkrumpli': 'Sült krumpli',
+        'doner': 'Döner',
+        'gyros pita': 'Gyros',
+        'szusi': 'Sushi',
+        'gozleme': 'Gözleme',
+        'pho': 'Phở',
+        'banh mi': 'Bánh mì',
+        'cevapi': 'Ćevapi'
+      }
+    },
+    {
+      id: 'alt_telefon_tech',
+      group: 'altalanos',
+      topicTag: 'gadget',
+      basic: true,
+      prompt: 'Telefon-, elektronikai vagy tech márka',
+      hint: 'Pl. okostelefon, laptop, TV, fülhallgató vagy hardvergyártó',
+      person: false,
+      tiers: {
+        1: 'Apple|Samsung|Xiaomi|Huawei|Sony|LG|Nokia|Motorola',
+        2: 'Google|Microsoft|HP|Dell|Lenovo|Asus|Acer|Canon|Nikon|Philips',
+        3: 'OnePlus|Oppo|Vivo|Realme|Honor|Nothing|Intel|AMD|Nvidia|Bose|JBL',
+        4: 'Sennheiser|Audio-Technica|Beats|Logitech|Razer|SteelSeries|Corsair|HyperX|Panasonic|Sharp|Toshiba|Bosch',
+        5: 'Fujitsu|Siemens|BlackBerry|HTC|Sony Ericsson|ZTE|Meizu|Tecno|Infinix|Fairphone|Garmin|Polar|Fitbit|GoPro',
+        6: 'DJI|Epson|Brother|Xerox|Western Digital|Seagate|Kingston|Crucial|SanDisk|TP-Link|Netgear|Ubiquiti|Anker|Ugreen|Baseus',
+        7: 'Bang & Olufsen|Marshall|Bowers & Wilkins|Harman Kardon|Onkyo|Denon|Yamaha|Pioneer|Technics|Leica|Hasselblad|Pentax|Olympus|Ricoh|Sigma|Tamron|Rode|Shure|Neumann|Focusrite|Synology|QNAP|Raspberry Pi|Arduino|Valve|Framework|System76'
+      },
+      aliases: {
+        'iphone': 'Apple',
+        'pixel': 'Google',
+        'wd': 'Western Digital',
+        'b&o': 'Bang & Olufsen',
+        'playstation': 'Sony',
+        'xbox': 'Microsoft',
+        'jbl': 'JBL'
+      }
+    },
+    {
+      id: 'alt_udito_energiaital',
+      group: 'altalanos',
+      topicTag: 'softdrink',
+      basic: true,
+      prompt: 'Üdítőital, jegestea vagy energiaital márka',
+      hint: 'Pl. szénsavas üdítő, kóla, energiaital, gyümölcslé vagy jegestea',
+      person: false,
+      tiers: {
+        1: 'Coca-Cola|Pepsi|Fanta|Sprite|Red Bull|Monster|Hell',
+        2: '7Up|Schweppes|Mirinda|Mountain Dew|Fuse Tea|Lipton|Nestea|Cappy|Sió',
+        3: 'Kinley|Dr Pepper|Rauch|Toma|Szentkirályi|NaturAqua|Apenta|Márka|Traubisoda|Bambi',
+        4: 'Gyömbér|Tonik|Almdudler|Kofola|Cockta|Orangina|San Pellegrino|Perrier|Evian|Vittel|Hohes C',
+        5: 'Powerade|Gatorade|Prime|Burn|Rockstar|Bang|Celsius|Reign|Nocco|Vitamin Water|Arizona|Innocent',
+        6: 'Fritz-Kola|Club-Mate|Afri-Cola|Jarritos|Irn-Bru|Lucozade|Ribena|Vimto|Lilt|Tango|Cherry Coke|Vanilla Coke',
+        7: 'Mio Mate|Karma Cola|Fentimans|Fever-Tree|Bionade|Paulaner Spezi|Mezzo Mix|Limo|Cappy Ice Fruit|Bravo|Topjoy|Kubu|Sió Citrus|Csíki Tiltott|Csíki|Mattoni|Magnesia|Radenska|Jamnica|Jana|Balfi|Theodora|Kékkúti'
+      },
+      aliases: {
+        'cola': 'Coca-Cola',
+        'koka kola': 'Coca-Cola',
+        'coke': 'Coca-Cola',
+        'redbull': 'Red Bull',
+        'hell energy': 'Hell',
+        'dr. pepper': 'Dr Pepper',
+        'traubi': 'Traubisoda',
+        'fusetea': 'Fuse Tea',
+        'mountaindew': 'Mountain Dew'
+      }
+    },
+    {
+      id: 'alt_utazas_borond',
+      group: 'altalanos',
+      topicTag: 'travel_pack',
+      basic: true,
+      prompt: 'Dolog, amit bepakolsz egy nyaralásra / bőröndbe',
+      hint: 'Pl. ruhák, iratok, piperecikkek, töltő vagy kiegészítők utazáshoz',
+      person: false,
+      tiers: {
+        1: 'Fogkefe|Fogkrém|Póló|Nadrág|Fehérnemű|Zokni|Töltő|Útlevél|Pénztárca',
+        2: 'Napszemüveg|Naptej|Fürdőruha|Törölköző|Sampon|Tusfürdő|Dezodor|Pizsama|Pulóver|Cipő',
+        3: 'Papucs|Szandál|Kalap|Sapka|Esőkabát|Esernyő|Fésű|Borotva|Parfüm|Fülhallgató|Powerbank|Könyv',
+        4: 'Személyi igazolvány|Jogosítvány|Repülőjegy|Biztosítás|Készpénz|Bankkártya|Gyógyszer|Sebtapasz|Kulacs|Hátizsák|Övtáska',
+        5: 'Nyakpárna|Szemmaszk|Füldugó|Adapter|Térkép|Útikönyv|Fényképezőgép|Műanyag zacskó|Mosószer|Zsebkendő|Nedves törlőkendő',
+        6: 'Búvárszemüveg|Légzőcső|Strandlepedő|Napozás utáni|Szúnyogriasztó|Kullancsriasztó|Kézfertőtlenítő|Körömcsipesz|Varrókészlet|Biztosítótű|Zseblámpa',
+        7: 'Bőröndzár|Poggyászmérleg|Kompressziós zokni|Vákuumzsák|Utazó hajszárító|Útivasaló|Vízálló tok|Vízipisztoly|Vizes palack szűrővel|Szárítókötél|Csipesz|Kártyapakli|Fűszerkészlet|Thermos|Műszaki kábelrendező|E-könyv olvasó|Jegyzetfüzet|Golyóstoll|Lakatos kulcs|Tartalék szemüveg|Kontaktlencse folyadék'
+      },
+      aliases: {
+        'utlevel': 'Útlevél',
+        'szemelyi': 'Személyi igazolvány',
+        'jogsi': 'Jogosítvány',
+        'napozo krem': 'Naptej',
+        'krem': 'Naptej',
+        'telefon tolto': 'Töltő',
+        'kulsok': 'Powerbank',
+        'kulsotolto': 'Powerbank'
+      }
+    },
+    {
+      id: 'alt_haziallat_haszonallat',
+      group: 'altalanos',
+      topicTag: 'pet',
+      basic: true,
+      prompt: 'Háziállat, kisállat vagy tanyasi állat',
+      hint: 'Pl. kedvenc a lakásban, udvari állat vagy haszonállat',
+      person: false,
+      tiers: {
+        1: 'Kutya|Macska|Hörcsög|Tengerimalac|Nyúl|Ló|Tehén|Sertés|Tyúk',
+        2: 'Kacsa|Liba|Pulyka|Juh|Kecske|Szamár|Papagáj|Aranyhal|Teknős|Guppi',
+        3: 'Kanári|Hullámos papagáj|Degu|Csincsilla|Vadászgörény|Egér|Patkány|Kakadu|Páva|Gyöngytyúk',
+        4: 'Bika|Bivaly|Öszvér|Mangalica|Bárány|Malac|Kakas|Csibe|Galamb|Fürj|Fácán',
+        5: 'Axolotl|Kaméleon|Leopárdgekkó|Szakállas agáma|Királypiton|Gabonasikló|Botsáska|Imádkozósáska|Tarantula|Szíriai hörcsög',
+        6: 'Bettahal|Vitorláshal|Neonhal|Koi ponty|Diszkoszhal|Afrikai óriáscsiga|Törpe nyúl|Angóra nyúl|Shetlandi póni|Póni|Alpaka|Láma',
+        7: 'Törpesün|Cukormókus|Kinkaju|Minimalac|Csüngőhasú sertés|Házi strucc|Emu|Nandu|Fehér görény|Sáskarák|Törpe kecske|Kameruni juh|Racka|Magyar tarka|Szürkemarha|Selyemtyúk|Brahma tyúk|Olasz kakas|Német óriásnyúl|Oroszlánfejű nyúl|Kosorrú nyúl|Néma kacsa'
+      },
+      aliases: {
+        'cica': 'Macska',
+        'kutyus': 'Kutya',
+        'nyuszi': 'Nyúl',
+        'malac': 'Sertés',
+        'diszno': 'Sertés',
+        'birka': 'Juh',
+        'tyuk': 'Tyúk',
+        'csirke': 'Tyúk',
+        'poni': 'Póni'
+      }
+    },
+    {
+      id: 'alt_kertes_udvar',
+      group: 'altalanos',
+      topicTag: 'garden',
+      basic: true,
+      prompt: 'Dolog, ami egy kertben vagy udvarban van',
+      hint: 'Pl. kerti bútor, szerszám, növény, építmény vagy szabadtéri eszköz',
+      person: false,
+      tiers: {
+        1: 'Fűnyíró|Locsolókanna|Ásó|Kapa|Gereblye|Kerti szék|Kerti asztal|Virág|Fa|Kerítés',
+        2: 'Slag|Talicska|Metszőolló|Lombseprű|Kapu|Pad|Hinta|Trambulin|Medence|Grill|Bográcsozó',
+        3: 'Hintaágy|Napernyő|Lugastetős|Pergola|Kerti tó|Sziklakert|Magaságyás|Üvegház|Fóliasátor|Komposztáló|Kuka|Kerti lámpa',
+        4: 'Bozótvágó|Láncfűrész|Sövényvágó|Permetező|Öntözőrendszer|Szökőkút|Kút|Kerti csap|Tűzrakóhely|Filagória|Faház|Sufni|Garázs',
+        5: 'Madáretető|Madárodú|Darázscsapda|Szélkakas|Napóra|Kerti törpe|Kőburkolat|Járólap|Kavicságy|Mulcs|Fenyőkéreg|Térkő|Drótkerítés',
+        6: 'Bonsai|Sövény|Borostyán|Futórózsa|Rózsabokor|Kerti szegély|Vakondháló|Csöpögtető cső|Esővízgyűjtő|Kézikocsi|Balkonláda|Cserép|Kaspó',
+        7: 'Kerti grillező|Kemence|Füstölő|Napkollektor|Napelem|Kerti zuhany|Dézsafürdő|Szaunaház|Homokozó|Csúszda|Mászóka|Tollasütő|Kerti hinta|Függőágy|Napozóágy|Kültéri kanapé|Rovarszálló|Méhkas|Gyepszellőztető|Magvető|Ültetőfa|Kézi ásó|Kerti villa|Hótoló|Kaszakő|Kasza|Sarlo'
+      },
+      aliases: {
+        'locsolo': 'Locsolókanna',
+        'tömlő': 'Slag',
+        'kerti tomlo': 'Slag',
+        'sutogeto': 'Grill',
+        'bogracs': 'Bográcsozó',
+        'sator': 'Fóliasátor',
+        'szerszamos': 'Sufni',
+        'fukasza': 'Bozótvágó'
+      }
+    },
+    {
+      id: 'alt_epulet_hely_varosban',
+      group: 'altalanos',
+      topicTag: 'town_place',
+      basic: true,
+      prompt: 'Hely vagy épület, ami szinte minden városban van',
+      hint: 'Pl. középület, intézmény, bolt, park vagy közlekedési hely',
+      person: false,
+      tiers: {
+        1: 'Iskola|Óvoda|Kórház|Posta|Bank|Bolt|Park|Játszótér|Templom|Polgármesteri hivatal',
+        2: 'Könyvtár|Mozi|Színház|Múzeum|Piac|Vasútállomás|Buszmegálló|Gyógyszertár|Benzinkút|Rendőrség|Tűzoltóság',
+        3: 'Pláza|Uszoda|Strand|Stadion|Sportcsarnok|Edzőterem|Kávézó|Étterem|Pékség|Cukrászda|Fodrászat|Könyvesbolt',
+        4: 'Bíróság|Adóhivatal|Kormányablak|Okmányiroda|Művelődési ház|Orvosi rendelő|Állatorvos|Főiskola|Egyetem|Temető|Kocsma',
+        5: 'Szálloda|Panzió|Hostel|Kempingszállás|Autómosó|Autószerelő|Gumisműhely|Virágbolt|Barkácsbolt|Trafik|Dohánybolt|Zálogház',
+        6: 'Idősek otthona|Gyermekotthon|Mentőállomás|Víztorony|Erőmű|Szennyvíztisztító|Hulladékudvar|Kikötő|Parkolóház|Biciklitároló|Tér|Szökőkút',
+        7: 'Bölcsőde|Zeneiskola|Sportpálya|Korcsolyapálya|Teniszpálya|Skatepark|Kutyafuttató|Arborétum|Botanikus kert|Csillagvizsgáló|Krematórium|Szemétlerakó|Vízmű|Hőerőmű|Vásárcsarnok|Iparterület|Logisztikai központ|Városháza|Főpostahivatal|Kulturális központ|Ifjúsági ház|Tájház|Képtár|Hangversenyterem'
+      },
+      aliases: {
+        'allomas': 'Vasútállomás',
+        'gyogyszertar': 'Gyógyszertár',
+        'patika': 'Gyógyszertár',
+        'rendelo': 'Orvosi rendelő',
+        'kocsma': 'Kocsma',
+        'bevasarlokozpont': 'Pláza',
+        'varoshaza': 'Városháza',
+        'muvhaz': 'Művelődési ház',
+        'suli': 'Iskola',
+        'ovi': 'Óvoda'
+      }
     }
   );
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -595,6 +595,264 @@
         'szjg': 'Szent Johanna Gimi',
         'ropi': 'Egy ropi naplója'
       }
+    },
+    {
+      id: 'jat_gaming_vilag',
+      group: 'jatekos',
+      topicTag: 'gaming_term',
+      basic: true,
+      prompt: 'Ismert videójáték-karakter, tárgy vagy gaming kifejezés',
+      hint: 'Pl. karakter, tárgy, fegyver vagy népszerű gaming kifejezés',
+      person: false,
+      tiers: {
+        1: 'Mario|Pikachu|Creeper|Steve|Luigi|Sonic|Pac-Man|Master Chief|Kratos',
+        2: 'Link|Zelda|Kirby|Yoshi|Bowser|Geralt|Lara Croft|CJ|Niko Bellic|Trevor|Ezio|Scorpion',
+        3: 'Spawn|Respawn|Noob|Pro|Lag|Ping|FPS|NPC|Boss|Loot|Quest|XP|HP|Mana|Cooldown',
+        4: 'Campelés|Nerf|Buff|Meta|DLC|Mod|Skin|Twitch|E-sport|Speedrun|Easter egg|Checkpoint|Save|Cheat|AFK|GG',
+        5: 'Diamond|Redstone|Ender Dragon|Nether|Enderman|Pokéball|Charizard|Mewtwo|Triforce|Master Sword|Buster Sword|Portal Gun|Gravity Gun|Estus Flask',
+        6: 'Hitbox|Framerate|Shader|Texture pack|Ray tracing|Crossplay|Permadeath|New Game Plus|Side quest|Grind|Farmolás|DPS|Tank|Healer|Support|Jungler|Carry',
+        7: 'Bhop|Rocket jump|Air strafe|Strafe|Kite|Aggro|Wipe|Raid|Dungeon|Guild|Clan|Gank|Smurf|Tilt|Clutch|Ace|Eco round|Force buy|Save round|Wallbang|Quickscope|Noscope|Drop|Gacha|Lootbox|Microtransaction|Early access|Game over|Combo|Fatality|Headshot|One shot'
+      },
+      aliases: {
+        'ggwp': 'GG',
+        'pokeball': 'Pokéball',
+        'carl johnson': 'CJ',
+        'camper': 'Campelés',
+        'camping': 'Campelés',
+        'farming': 'Farmolás',
+        'esport': 'E-sport',
+        'easteregg': 'Easter egg',
+        'hp bar': 'HP',
+        'ng+': 'New Game Plus'
+      }
+    },
+    {
+      id: 'jat_anime_manga',
+      group: 'jatekos',
+      topicTag: 'anime',
+      prompt: 'Ismert anime, manga vagy anime karakter',
+      hint: 'Pl. népszerű japán animációs sorozat, manga vagy ismert szereplő',
+      person: false,
+      tiers: {
+        1: 'Pokémon|Naruto|Dragon Ball|One Piece|Death Note|Attack on Titan|Demon Slayer',
+        2: 'Goku|Vegeta|Luffy|Pikachu|Sasuke|Light Yagami|L|Eren Yeager|Levi|Totoro|Spirited Away',
+        3: 'Sailor Moon|Yu-Gi-Oh|Digimon|Bleach|Hunter x Hunter|My Hero Academia|Jujutsu Kaisen|Chainsaw Man|Spy x Family|Tokyo Ghoul|One Punch Man',
+        4: 'Fullmetal Alchemist|Cowboy Bebop|Neon Genesis Evangelion|Akira|Ghost in the Shell|Princess Mononoke|Howl\'s Moving Castle|Your Name|JoJo|Berserk',
+        5: 'Haikyuu|Blue Lock|Kuroko no Basket|Slam Dunk|Inuyasha|Fairy Tail|Black Clover|Dr. Stone|Vinland Saga|Mob Psycho 100|Steins;Gate|Code Geass',
+        6: 'Gojo Satoru|Tanjiro|Nezuko|Mikasa|Zoro|Sanji|Itachi|Kakashi|Saitama|Edward Elric|Shinji|Spike Spiegel|Kaneki|Anya Forger',
+        7: 'Frieren|Violet Evergarden|Made in Abyss|Monster|Parasyte|Erased|Clannad|Angel Beats|Toradora|Kaguya-sama|Bocchi the Rock|Oshi no Ko|Solo Leveling|Dandadan|Sakamoto Days|Kaiju No. 8|Gintama|Samurai Champloo|Trigun|Hellsing|Trigun Stampede|Fate|Sword Art Online|Re:Zero|Konosuba|Overlord'
+      },
+      aliases: {
+        'pokemon': 'Pokémon',
+        'dbz': 'Dragon Ball',
+        'aot': 'Attack on Titan',
+        'jjk': 'Jujutsu Kaisen',
+        'mha': 'My Hero Academia',
+        'opm': 'One Punch Man',
+        'fma': 'Fullmetal Alchemist',
+        'evangelion': 'Neon Genesis Evangelion',
+        'sao': 'Sword Art Online',
+        'hxh': 'Hunter x Hunter',
+        'chihiro': 'Spirited Away'
+      }
+    },
+    {
+      id: 'jat_meme_szleng',
+      group: 'jatekos',
+      topicTag: 'slang',
+      basic: true,
+      prompt: 'Ismert magyar vagy internetes szleng, mém-kifejezés',
+      hint: 'Pl. fiatalok szlengje, netes rövidítés vagy ismert mém',
+      person: false,
+      tiers: {
+        1: 'Cringe|Király|LOL|BRB|OMG|BTW|Chill|Vibe|Bro|Tesó',
+        2: 'Flex|Ghosting|Hype|Spoiler|Troll|Viral|Meme|Ratio|Based|Sus|NPC',
+        3: 'Rizz|Gyatt|Sigma|Alpha|Skibidi|Cap|No cap|Slay|Mid|Goated|GOAT|POV',
+        4: 'Bármit|Kamu|Béna|Zsír|Állat|Brutál|Durva|Sirály|Kafa|Császár|Fain|Frankó',
+        5: 'Lit|Dope|Fire|Bussin|Cook|Let him cook|Touch grass|Simp|Stan|Cope|Seethe|Ragebait|Clickbait',
+        6: 'Brainrot|Aura|Delulu|Ate|Periodt|Tea|Spill the tea|Lowkey|Highkey|Valid|Bet|Fr|Ong|Tbh|Imo|Idk|Smh|Irl',
+        7: 'Doge|Rickroll|Pepe|Gigachad|Stonks|This is fine|Hide the pain Harold|Arató András|Bojler eladó|Főnök|Bástya|Pacekos|Büfé|Sörhas|Tuti|Tutira|Zseniális|Gáz|Zsozsó|Lóvé|Zsé|Kajás|Kaja|Pia|Meló|Kégli|Verdás|Verda|Csaj|Pasi|Arc|Tag|Fazon|Patika|Zsíros'
+      },
+      aliases: {
+        'harold': 'Hide the pain Harold',
+        'arato': 'Arató András',
+        'bojler': 'Bojler eladó',
+        'goat': 'GOAT',
+        'nocap': 'No cap',
+        'bussin': 'Bussin',
+        'rick roll': 'Rickroll',
+        'teso': 'Tesó',
+        'lové': 'Lóvé'
+      }
+    },
+    {
+      id: 'jat_rajzfilm_gyerekkor',
+      group: 'jatekos',
+      topicTag: 'cartoon',
+      basic: true,
+      prompt: 'Ismert külföldi rajzfilm vagy rajzfilmfigura',
+      hint: 'Pl. klasszikus tévés rajzfilm, Disney-, Pixar- vagy Cartoon Network-karakter',
+      person: false,
+      tiers: {
+        1: 'Tom és Jerry|SpongyaBob|Mickey egér|Donald kacsa|Scooby-Doo|Hupikék törpikék|Gyalogkakukk',
+        2: 'Tapsi Hapsi|Garfield|Flinstones|Simpson család|South Park|Family Guy|Futurama|Rick és Morty|A kis vakond',
+        3: 'Ben 10|Pindúr pandúrok|Dexter laboratóriuma|Bátor, a gyáva kutya|Kalandra fel|Gumball|Phineas és Ferb|Gravity Falls|Peppa malac|Mancs őrjárat',
+        4: 'Bárány Shaun|Patrik|Tunyasáp|Rák úr|Plankton|Homér|Bart|Bütyök|Donald|Goofy|Plútó|Minnie|Chip és Dale',
+        5: 'Micimackó|Malacka|Tigris|Füles|Pinokkió|Dumbo|Bambi|Pán Péter|Pochahontas|Mulan|Simba|Timon|Pumba|Aladdin|Dzsini',
+        6: 'Kim Possible|Szamuráj Jack|Johnny Bravo|Cow és Chicken|Boci és Pipi|Ed Edd és Eddy|Fosterék háza|Csipet csapat|Gummimacik|Kacsamesék|Balu kapitány',
+        7: 'Avatar|Aang|Zuko|Korra|Steven Universe|Regular Show|Parkműsor|Teen Titans|Tini titánok|Winx Club|Totally Spies|Született kémek|Brazíliai|Oggy|Larva|Pingu|Bob, a mester|Thomas, a gőzmozdony|Postás Pat|Pókember|Batman|X-Men|Hanna-Barbera|Lajka|Lúdas|Sziporka|Puszedli|Csuporka|Csőrike|Szilveszter|Prérifarkas'
+      },
+      aliases: {
+        'spongyabob': 'SpongyaBob',
+        'tom es jerry': 'Tom és Jerry',
+        'simpson': 'Simpson család',
+        'flintstones': 'Flinstones',
+        'frédi és béni': 'Flinstones',
+        'fredi es beni': 'Flinstones',
+        'kisvakond': 'A kis vakond',
+        'mickey': 'Mickey egér',
+        'bugs bunny': 'Tapsi Hapsi',
+        'kacsamesek': 'Kacsamesék',
+        'parkmusor': 'Parkműsor',
+        'scooby': 'Scooby-Doo'
+      }
+    },
+    {
+      id: 'jat_foci_vilagsztar',
+      group: 'jatekos',
+      topicTag: 'football_star',
+      prompt: 'Világhírű focista vagy edző',
+      hint: 'Pl. mai szupersztár, legenda, aranylabdás vagy sztáredző',
+      person: true,
+      tiers: {
+        1: 'Lionel Messi|Cristiano Ronaldo|Neymar|Kylian Mbappé|Erling Haaland|Pelé|Diego Maradona|Ronaldinho',
+        2: 'Zinedine Zidane|David Beckham|Ronaldo Nazário|Robert Lewandowski|Mohamed Salah|Karim Benzema|Luka Modrić|Vinícius Jr|Jude Bellingham|Lamine Yamal',
+        3: 'Thierry Henry|Ibrahimović|Wayne Rooney|Steven Gerrard|Frank Lampard|Xavi|Andrés Iniesta|Sergio Ramos|Gerard Piqué|Manuel Neuer|Gianluigi Buffon|Iker Casillas',
+        4: 'Franz Beckenbauer|Johan Cruyff|Marco van Basten|Ruud Gullit|Paulo Maldini|Alessandro Del Piero|Francesco Totti|Andrea Pirlo|Roberto Carlos|Cafu|Kaká|Rivaldo',
+        5: 'Kevin De Bruyne|Harry Kane|Antoine Griezmann|Pedri|Gavi|Toni Kroos|N\'Golo Kanté|Sadio Mané|Son Heung-min|Virgil van Dijk|Alisson|Thibaut Courtois',
+        6: 'Pep Guardiola|Jürgen Klopp|Carlo Ancelotti|José Mourinho|Alex Ferguson|Arsène Wenger|Diego Simeone|Zlatan|Didier Drogba|Samuel Eto\'o|Gareth Bale|Eden Hazard|Wesley Sneijder',
+        7: 'George Best|Bobby Charlton|Eusébio|Gerd Müller|Michel Platini|Roberto Baggio|Gabriel Batistuta|Romário|Sócrates|Zico|Dino Zoff|Lev Jasin|Lothar Matthäus|Jürgen Klinsmann|Rudi Völler|Oliver Kahn|Philipp Lahm|Bastian Schweinsteiger|Cesc Fàbregas|David Villa|Fernando Torres|Raúl|Luis Suárez|Edinson Cavani|Diego Forlán|Ángel Di María|Sergio Agüero|Carlos Tévez|Robin van Persie|Arjen Robben|Franck Ribéry|Thomas Müller|Ilkay Gündogan|Bernardo Silva|Bruno Fernandes|Rúben Dias|Rodri|Bukayo Saka|Cole Palmer|Phil Foden'
+      },
+      aliases: {
+        'messi': 'Lionel Messi',
+        'ronaldo': 'Cristiano Ronaldo',
+        'cr7': 'Cristiano Ronaldo',
+        'mbappe': 'Kylian Mbappé',
+        'haaland': 'Erling Haaland',
+        'zidane': 'Zinedine Zidane',
+        'zlatan': 'Ibrahimović',
+        'ibra': 'Ibrahimović',
+        'maradona': 'Diego Maradona',
+        'guardiola': 'Pep Guardiola',
+        'klopp': 'Jürgen Klopp',
+        'mourinho': 'José Mourinho',
+        'vini': 'Vinícius Jr',
+        'modric': 'Luka Modrić',
+        'lewa': 'Robert Lewandowski'
+      }
+    },
+    {
+      id: 'jat_szupermarket_termek',
+      group: 'jatekos',
+      topicTag: 'grocery',
+      basic: true,
+      prompt: 'Dolog, amit bevásárláskor a kosárba teszel',
+      hint: 'Pl. tejtermék, pékáru, alapvető élelmiszer vagy háztartási cikk',
+      person: false,
+      tiers: {
+        1: 'Kenyér|Tej|Tojás|Vaj|Sajt|Liszt|Cukor|Só|Olaj|WC-papír',
+        2: 'Zsemle|Kifli|Joghurt|Tejföl|Túró|Kefír|Szalámi|Sonka|Csirkemell|Tészta|Rizs|Krumpli',
+        3: 'Virsli|Kolbász|Bacon|Konzerv|Ketchup|Mustár|Majonéz|Ecet|Kávé|Tea|Ásványvíz|Üdítő',
+        4: 'Bors|Fűszerpaprika|Margarin|Tejszín|Szalonna|Darálthús|Hal|Zöldség|Gyümölcs|Müzli|Zabpehely|Lekvár|Méz',
+        5: 'Mosószer|Öblítő|Mosogatószer|Szivacs|Szemeteszsák|Alufólia|Sütőpapír|Folpack|Papírtörlő|Szappan|Fogkrém|Sampon',
+        6: 'Sütőpor|Vaníliás cukor|Élesztő|Zsemlemorzsa|Kukoricapehely|Tortilla|Pesto|Paradicsomszósz|Szójaszósz|Olívaolaj|Kókusztej|Mandulatej|Zabtej',
+        7: 'Buzakeményítő|Zselatin|Kakaópor|Darált dió|Darált mák|Csicseriborsó|Vöröslencse|Quinoa|Bulgur|Kuszkusz|Chia mag|Lenmag|Tökmag|Napraforgómag|Mazsola|Aszalt szilva|Szárított paradicsom|Kapribogyó|Olívabogyó|Savanyú káposzta|Csemegeuborka|Torma|Babkonzerv|Kukoricakonzerv|Tonhalkonzerv|Májkrém|Hummusz|Tojásmentes tészta|Vízkőoldó|Ablaktisztító|Fehérítő|Súrolószer'
+      },
+      aliases: {
+        'wc papir': 'WC-papír',
+        'etolaj': 'Olaj',
+        'burgi': 'Krumpli',
+        'burgonya': 'Krumpli',
+        'kefir': 'Kefír',
+        'csirke': 'Csirkemell',
+        'parizer': 'Sonka',
+        'tejfol': 'Tejföl',
+        'turo': 'Túró',
+        'mosogato': 'Mosogatószer',
+        'kukazsak': 'Szemeteszsák'
+      }
+    },
+    {
+      id: 'jat_udvari_partijatek',
+      group: 'jatekos',
+      topicTag: 'party_game',
+      basic: true,
+      prompt: 'Klasszikus udvari, papíros vagy partijáték',
+      hint: 'Pl. gyerekkori udvari játék, iskolai papíros játék vagy bulijáték',
+      person: false,
+      tiers: {
+        1: 'Bújócska|Fogócska|Kidobós|Ország-város|Amőba|Kő-papír-olló|Felelsz vagy mersz',
+        2: 'Activity|Tabu|Twister|Székfoglaló|Akasztófa|Torpedó|Barkochba|Adj király katonát|Ipi-apacs',
+        3: 'Ugróiskola|Gumizás|Ugrálókötelezés|Pörgős|Súgójáték|Amerikából jöttem|Föld-víz-levegő|Szoborjáték|Körjáték|Gólya',
+        4: 'Békaugrás|Zsákban futás|Tojásfutás|Kötélhúzás|Kacsa-kacsa-liba|Vakond|Szamár|Fekete Péter|Maffia|Vérfarkas|Kacsintós gyilkos',
+        5: 'Kígyó|Stop|Tűz-víz-repülő|Városnév|Szólánc|Kérem a következőt|Soha nem még|Két igaz egy hamis|Ki vagyok én|Fejbeverős',
+        6: 'Cápafogó|Keresztfogó|Mérgezett labda|Házmester|Kincsvadászat|Pantomim|Távbeszélő|Rajzolós|Titkos írás|Papírrepülő verseny|Körbe-körbe',
+        7: 'Búgócsiga|Golyózás|Üveggolyó|Kacsa|Pálcikázás|Mikádó|Fekete-fehér igen-nem|Ne mondd ki|Ki nevet a végén|Színre színt|Guggolós fogó|Páros fogó|Láncfogó|Mentsd meg a királyt|Tízpróba|Pókfoci|Dekázás|Falazós|Kettősfogó|Kártyavár|Építőkocka|Sörpingpong|Flip cup|Kings cup|Charades|Heads Up'
+      },
+      aliases: {
+        'bujocska': 'Bújócska',
+        'fogocska': 'Fogócska',
+        'kidobos': 'Kidobós',
+        'orszag varos': 'Ország-város',
+        'ko papir ollo': 'Kő-papír-olló',
+        'amoeba': 'Amőba',
+        'felelsz vagy mersz': 'Felelsz vagy mersz',
+        'szekfoglalo': 'Székfoglaló',
+        'werewolf': 'Vérfarkas',
+        'beer pong': 'Sörpingpong',
+        'beerpong': 'Sörpingpong'
+      }
+    },
+    {
+      id: 'jat_auto_modell',
+      group: 'jatekos',
+      topicTag: 'car_model',
+      prompt: 'Ismert autómodell (konkrét típus)',
+      hint: 'Pl. népszerű családi autó, magyar klasszikus vagy híres sportkocsi típus',
+      person: false,
+      tiers: {
+        1: 'Volkswagen Golf|Suzuki Swift|Skoda Octavia|Ford Mustang|Toyota Corolla|BMW M3|Porsche 911',
+        2: 'Volkswagen Passat|Volkswagen Polo|Opel Astra|Opel Corsa|Ford Focus|Toyota Yaris|Audi A4|Audi A3|Honda Civic|Lada Niva',
+        3: 'Trabant 601|Wartburg 353|Lada 2105|Skoda Fabia|Skoda Superb|Suzuki Vitara|Dacia Duster|Renault Clio|Peugeot 206|Fiat 500|Mini Cooper',
+        4: 'Ferrari F40|Ferrari Enzo|Lamborghini Aventador|Lamborghini Countach|Bugatti Veyron|Bugatti Chiron|McLaren F1|Nissan GT-R|Toyota Supra|Mazda MX-5|Mazda RX-7',
+        5: 'Tesla Model 3|Tesla Model S|Tesla Model Y|Mercedes G-osztály|Mercedes S-osztály|Audi TT|Audi R8|BMW E30|BMW E46|BMW X5|Subaru Impreza|Mitsubishi Lancer Evolution',
+        6: 'Volkswagen Bogár|Citroën 2CV|Renault 4|Ford T-modell|DeLorean DMC-12|Chevrolet Camaro|Chevrolet Corvette|Dodge Charger|Dodge Challenger|Jeep Wrangler|Land Rover Defender',
+        7: 'Porsche Carrera GT|Porsche Taycan|Alfa Romeo Giulia|Alfa Romeo Giulietta|Lancia Delta|Lancia Stratos|Saab 900|Volvo 240|Volvo XC90|Lexus LFA|Honda NSX|Honda S2000|Nissan 350Z|Nissan Skyline|Mitsubishi Pajero|Toyota Land Cruiser|Toyota Prius|Hyundai i30|Kia Ceed|Seat Leon|Seat Ibiza|Dacia Logan|Dacia Sandero|Fiat Panda|Fiat Multipla|Peugeot 205|Renault Megane|Citroën DS|Jaguar E-Type|Aston Martin DB5|Maserati GranTurismo|Pagani Zonda|Koenigsegg Jesko'
+      },
+      aliases: {
+        'golf': 'Volkswagen Golf',
+        'vw golf': 'Volkswagen Golf',
+        'passat': 'Volkswagen Passat',
+        'swift': 'Suzuki Swift',
+        'vitara': 'Suzuki Vitara',
+        'octavia': 'Skoda Octavia',
+        'astra': 'Opel Astra',
+        'mustang': 'Ford Mustang',
+        'bogar': 'Volkswagen Bogár',
+        'beetle': 'Volkswagen Bogár',
+        'trabant': 'Trabant 601',
+        'wartburg': 'Wartburg 353',
+        'gtr': 'Nissan GT-R',
+        'supra': 'Toyota Supra',
+        'mx5': 'Mazda MX-5',
+        'miata': 'Mazda MX-5',
+        'evo': 'Mitsubishi Lancer Evolution',
+        'multipla': 'Fiat Multipla',
+        'delorean': 'DeLorean DMC-12',
+        'g wagon': 'Mercedes G-osztály',
+        'model 3': 'Tesla Model 3',
+        'model s': 'Tesla Model S'
+      }
     }
   );
 })(typeof globalThis !== 'undefined' ? globalThis : window);

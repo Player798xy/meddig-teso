@@ -16,7 +16,7 @@
         4: 'Powerbank|Külső akkumulátor|Napozás utáni krém|Ajakír|Hajgumi|Fésű|Váltóruha|Nedves törlőkendő|Papírzsebkendő|Vízipisztoly|Frizbi|Tollaslabda|Ütő|Hordozható hangszóró|Jégakku',
         5: 'Felfújható flamingó|Felfújható unikornis|Sup|SUP deszka|Vízálló tok|Füldugó|Orrdugó|Fejpánt|Úszósapka|Bikini|Úszónadrág|Párna|Felfújható párna|Sátor|Strandsátor|Ponyva|Kempingszék|Nyugágy',
         6: 'Hőmérő|Rovarriasztó|Szúnyogriasztó|Sebtapasz|Kéztörlő|Szövettáska|Kártyapakli|UNO|Búvármaszk|Vízisport cipő|Vízipipa|Gyümölcs|Szőlő|Barack|Kukorica|Főtt kukorica|Jégkrém|Hűsítő spray|Termálvizes spray',
-        7: 'Bóják|Mentőmellény|Vízhatlan táska|Dry bag|Lábszivattyú|Kézi pumpa|Homokozó szett|Vödör|Lapát|Vízi foci|Röplabda|Strandtenisz|Sakk|Mágneses sakk|E-könyv olvasó|Kindle|Polaroid kamera|Kulacs|Termosz|Jégkocka|Jeges tea|Hűtőspray|Szemcsepp|Napkalap|Kendő|Pareo|Strandkendő|Kaftán|Övtáska'
+        7: 'Bóják|Mentőmellény|Vízhatlan táska|Dry bag|Lábszivattyú|Kézi pumpa|Homokozó szett|Szappanbuborék|Vödör|Lapát|Vízi foci|Röplabda|Strandtenisz|Sakk|Mágneses sakk|E-könyv olvasó|Kindle|Polaroid kamera|Kulacs|Termosz|Jégkocka|Jeges tea|Hűtőspray|Szemcsepp|Napkalap|Kendő|Pareo|Strandkendő|Kaftán|Övtáska'
       },
       aliases: {
         'torolkozo': 'Törölköző',
@@ -306,8 +306,8 @@
         'coca cola': 'Kóla',
         'pepsi': 'Kóla',
         'whiskey': 'Whisky',
-        'szoda': 'Szódavíz',
-        'szodaviz': 'Szódavíz',
+        'szoda': 'Szóda',
+        'szodaviz': 'Szóda',
         'aperol': 'Aperol Spritz',
         'gt': 'Gin-tonik',
         'gintonic': 'Gin-tonik',

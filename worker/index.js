@@ -41,6 +41,7 @@ const MAX_BATCH_PAYLOAD_BYTES = 8192;
 const MAX_DAY_CACHE_ENTRIES = 32;
 const YESTERDAY_GRACE_MINUTES = 30;
 const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
+const HAS_CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/;
 
 let cachedHmacSecretStr = null;
 let cachedHmacKeyPromise = null;
@@ -48,7 +49,7 @@ let ephemeralFallbackSaltBytes = null;
 
 export const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -300,7 +301,7 @@ export function validateSubmitBatchPayload(body, now = new Date()) {
     seenCats.add(categoryId);
 
     const canonicalKey = typeof item.canonicalKey === 'string' ? item.canonicalKey.trim() : '';
-    if (!canonicalKey || canonicalKey.length > 120 || CONTROL_CHARS_RE.test(canonicalKey)) {
+    if (!canonicalKey || canonicalKey.length > 120 || HAS_CONTROL_CHARS_RE.test(canonicalKey)) {
       return { ok: false, status: 400, error: 'invalid_canonical_key' };
     }
 
@@ -414,16 +415,48 @@ async function verifyTurnstileToken(token, request, env, fetchImpl) {
       body: formParams
     });
     if (!resp || !resp.ok) {
+      logEvent('warn', {
+        event: 'turnstile_rejected',
+        reason: 'siteverify_http_error',
+        siteverifyStatus: resp ? resp.status : 0,
+        success: false,
+        hostOk: false,
+        actionOk: false,
+        errorCodes: []
+      });
       return { ok: false, status: 403, error: 'turnstile_failed' };
     }
     result = await resp.json();
   } catch (_) {
+    logEvent('warn', {
+      event: 'turnstile_rejected',
+      reason: 'siteverify_network_or_json_error',
+      siteverifyStatus: 0,
+      success: false,
+      hostOk: false,
+      actionOk: false,
+      errorCodes: []
+    });
     return { ok: false, status: 403, error: 'turnstile_failed' };
   }
 
-  const hostOk = typeof result.hostname === 'string' && allowedHostnames.has(result.hostname.toLowerCase());
-  const actionOk = result.action === TURNSTILE_EXPECTED_ACTION;
+  const hostOk = Boolean(result && typeof result.hostname === 'string' && allowedHostnames.has(result.hostname.toLowerCase()));
+  const actionOk = Boolean(result && result.action === TURNSTILE_EXPECTED_ACTION);
   if (!result || result.success !== true || !actionOk || !hostOk) {
+    const errorCodes = (result && Array.isArray(result['error-codes']))
+      ? result['error-codes'].filter(c => typeof c === 'string').slice(0, 5)
+      : [];
+    logEvent('warn', {
+      event: 'turnstile_rejected',
+      reason: !result || result.success !== true
+        ? 'siteverify_failed'
+        : (!actionOk ? 'action_mismatch' : 'hostname_mismatch'),
+      siteverifyStatus: 200,
+      success: Boolean(result && result.success === true),
+      hostOk,
+      actionOk,
+      errorCodes
+    });
     return { ok: false, status: 403, error: 'turnstile_failed' };
   }
 
@@ -1006,25 +1039,31 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
 
   const validation = validateSubmitBatchPayload(body, now);
   if (!validation.ok) {
-    return jsonResponse({ ok: false, error: validation.error }, validation.status || 400, { 'Cache-Control': 'no-store' });
+    const errStatus = validation.status || 400;
+    logEvent('info', { event: 'submit_batch_rejected', error: validation.error, status: errStatus });
+    return jsonResponse({ ok: false, error: validation.error }, errStatus, { 'Cache-Control': 'no-store' });
   }
 
   const { dayNum, turnstileToken, answers } = validation.value;
 
   const dayLookup = await loadDayLookup(dayNum, env, request.url);
   if (!dayLookup) {
+    logEvent('info', { event: 'submit_batch_rejected', error: 'day_not_found', status: 404 });
     return jsonResponse({ ok: false, error: 'day_not_found' }, 404, { 'Cache-Control': 'no-store' });
   }
 
   for (const ans of answers) {
     if (!dayLookup.byCategoryId.has(ans.categoryId)) {
+      logEvent('info', { event: 'submit_batch_rejected', error: 'unknown_category_id', status: 400 });
       return jsonResponse({ ok: false, error: 'unknown_category_id' }, 400, { 'Cache-Control': 'no-store' });
     }
   }
 
   const turnstileRes = await verifyTurnstileToken(turnstileToken, request, env, fetchImpl);
   if (!turnstileRes.ok) {
-    return jsonResponse({ ok: false, error: turnstileRes.error }, turnstileRes.status || 403, { 'Cache-Control': 'no-store' });
+    const tsStatus = turnstileRes.status || 403;
+    logEvent('info', { event: 'submit_batch_rejected', error: turnstileRes.error, status: tsStatus });
+    return jsonResponse({ ok: false, error: turnstileRes.error }, tsStatus, { 'Cache-Control': 'no-store' });
   }
 
   const stmts = [];

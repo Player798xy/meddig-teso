@@ -870,10 +870,22 @@
       kviz: []
     };
     for (const c of cats) {
+      if (c && c.retired) continue;
       if (byGroup[c.group]) byGroup[c.group].push(c);
     }
     return byGroup;
   }
+
+  const RETIRED_DYNAMIC_IDS = new Set([
+    'wiki_filozofus',
+    'wiki_felfedezo',
+    'wiki_hu_zeneszerzo',
+    'wiki_hu_festo',
+    'wiki_epiteszet_stilus',
+    'wiki_kemiai_elem',
+    'wiki_asvany_kozet',
+    'wiki_birodalom_allam'
+  ]);
 
   const HARD_CATEGORY_IDS = new Set([
     'hu_varmegye', 'hu_szinesz', 'hu_tortenelem', 'hu_iro', 'hu_talalmany', 'hu_bor', 'hu_var_hegy',
@@ -1472,7 +1484,7 @@
 
     const byGroup = getCategoriesByGroup();
     const dynamicTopics = (externalDailyData && Array.isArray(externalDailyData.dynamicTopics))
-      ? externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers)
+      ? externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers && !RETIRED_DYNAMIC_IDS.has(t.id))
       : [];
     const dynamicById = new Map(dynamicTopics.map(t => [t.id, t]));
     const lastUsedDay = dailyPlanCache.lastUsedDay;
@@ -1544,11 +1556,11 @@
         while (groupCount[gKey] < 2) {
           const baseEligible = list.filter(c => !usedIds.has(c.id) && isEligible(c.id));
           let pool = baseEligible.filter(c =>
-            (!c.basic || basicCount < 1) &&
+            (!c.basic || basicCount < 2) &&
             (!c.topicTag || !usedTags.has(c.topicTag))
           );
           if (pool.length === 0) {
-            pool = baseEligible.filter(c => !c.basic || basicCount < 1);
+            pool = baseEligible.filter(c => !c.basic || basicCount < 2);
           }
           if (pool.length === 0) {
             pool = baseEligible;
@@ -1592,15 +1604,8 @@
 
     const ordered = seededShuffle(picked, dayRng);
 
-    const hardRng = mulberry32(hashString(`hard:${d}:meddigteso`));
-    const hardIndices = selectConstraintIndices(ordered, 3, hardRng);
-
-    const constrainedCats = ordered.map((cat, idx) => {
-      if (hardIndices.has(idx)) {
-        return applyHardConstraint(cat, mulberry32(hashString(`hard:${d}:cat:${cat.id}`)));
-      }
-      return cat;
-    });
+    // Constraints (starting letter, min length, ban list) disabled — keep all rounds open & fun
+    const constrainedCats = ordered;
 
     const gems = constrainedCats.map(cat => pickGemForCategory(cat, d));
 
@@ -1649,7 +1654,7 @@
     // 1. Optional 1-2 dynamic Wikipedia topics (preferring not recently played)
     if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
       const desiredTopics = rng() < 0.5 ? 1 : 2;
-      const dynPool = externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers);
+      const dynPool = externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers && !RETIRED_DYNAMIC_IDS.has(t.id));
       const freshDyn = seededShuffle(dynPool.filter(t => !recentSet.has(t.id)), rng);
       const staleDyn = dynPool
         .filter(t => recentSet.has(t.id))
@@ -1680,18 +1685,8 @@
           .filter(c => recentSet.has(c.id))
           .sort((a, b) => (recentOrder.get(a.id) || 0) - (recentOrder.get(b.id) || 0));
 
-        function orderByDiff(arr) {
-          if (diff !== 'hard') return seededShuffle(arr, rng);
-          const harderList = arr.filter(c => !c.basic && (c.harder || HARD_CATEGORY_IDS.has(c.id)));
-          const otherNonBasic = arr.filter(c => !c.basic && !c.harder && !HARD_CATEGORY_IDS.has(c.id));
-          const basicList = arr.filter(c => c.basic);
-          return seededShuffle(harderList, rng)
-            .concat(seededShuffle(otherNonBasic, rng))
-            .concat(seededShuffle(basicList, rng));
-        }
-
-        const orderedCandidates = orderByDiff(fresh).concat(stale);
-        const maxBasic = diff === 'hard' ? 0 : 1;
+        const orderedCandidates = seededShuffle(fresh, rng).concat(stale);
+        const maxBasic = 2;
 
         let chosen = orderedCandidates.find(c =>
           (!c.basic || basicCount < maxBasic) &&
@@ -1714,15 +1709,8 @@
     }
 
     const ordered = seededShuffle(picked, rng);
-    const constraintCount = diff === 'hard' ? 5 : 2;
-    const hardIndices = selectConstraintIndices(ordered, constraintCount, rng);
-
-    const constrainedCats = ordered.map((cat, idx) => {
-      if (hardIndices.has(idx)) {
-        return applyHardConstraint(cat, rng);
-      }
-      return cat;
-    });
+    // Constraints disabled in practice mode as well
+    const constrainedCats = ordered;
 
     const seed = Math.floor(rng() * 100000);
     const gems = constrainedCats.map(cat => pickGemForCategory(cat, seed));
@@ -1739,8 +1727,8 @@
 
     return {
       dayNum: null,
-      difficulty: diff,
-      dateLabel: diff === 'hard' ? 'Nehéz gyakorló menet' : 'Gyakorló menet',
+      difficulty: 'normal',
+      dateLabel: 'Gyakorló menet',
       categories: finalCategories,
       gems
     };

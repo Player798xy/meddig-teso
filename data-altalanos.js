@@ -54,7 +54,7 @@
       tiers: {
         1: 'Kutya|Macska|Oroszlán|Tigris|Elefánt|Ló|Medve',
         2: 'Farkas|Róka|Zsiráf|Zebra|Majom|Kenguru|Panda|Delfin|Cápa|Bálna|Kígyó|Béka|Nyúl|Szarvas',
-        3: 'Leopárd|Gepárd|Párduc|Jaguár|Víziló|Orrszarvú|Krokodil|Teknős|Sün|Mókus|Borz|Őz|Vaddisznó|Bölény|Teve|Láma|Koala|Jegesmedve|Pingvin|Fóka',
+        3: 'Leopárd|Gepárd|Párduc|Jaguár|Víziló|Orrszarvú|Krokodil|Teknős|Pillangó|Csiga|Sün|Mókus|Borz|Őz|Vaddisznó|Bölény|Teve|Láma|Koala|Jegesmedve|Pingvin|Fóka',
         4: 'Gorilla|Csimpánz|Orángután|Pávián|Hiéna|Sakál|Hiúz|Vidra|Hód|Görény|Menyét|Nyest|Mosómedve|Vörös panda|Tapír|Hangyász|Lajhár|Tatu|Sül|Kacsacsőrű emlős|Polip|Tintahal|Rák|Medúza',
         5: 'Okapi|Szurikáta|Kapibara|Csincsilla|Tengerimalac|Hörcsög|Patkány|Egér|Vakond|Denevér|Kaméleon|Leguán|Gekkó|Varánusz|Komodói sárkány|Aligátor|Szalamandra|Gőte|Axolotl|Rája|Kardhal|Lazac|Harcsa|Ponty|Csuka',
         6: 'Rozsomák|Pézsmatulok|Szajga|Kőszáli kecske|Zerge|Muflon|Dámszarvas|Jávorszarvas|Rénszarvas|Karibu|Alpaka|Vikunya|Puma|Ocelot|Szervál|Karakál|Fossa|Lemur|Makimajom|Gibbon|Mandrill|Pók|Skorpió|Szarvasbogár|Imádkozó sáska|Szitakötő|Méh|Darázs|Hangya|Katica',
@@ -155,7 +155,7 @@
         2: 'Szakács|Séf|Pincér|Pék|Hentes|Asztalos|Villanyszerelő|Vízvezeték-szerelő|Ács|Kőműves|Sofőr|Pilóta|Ápoló|Nővér|Fogorvos|Gyógyszerész',
         3: 'Könyvelő|Újságíró|Fotós|Színész|Énekes|Zenész|Festő|Fodrász|Kozmetikus|Autószerelő|Építész|Bíró|Katona|Postás|Eladó|Pénztáros|Ügyfélszolgálatos|Titkárnő|Asszisztens',
         4: 'Állatorvos|Sebész|Pszichológus|Pszichiáter|Fizioterapeuta|Logopédus|Óvónő|Pedagógus|Egyetemi tanár|Kutató|Biológus|Kémikus|Fizikus|Matematikus|Csillagász|Geológus|Régész|Történész|Levélttáros|Könyvtáros',
-        5: 'Lakatos|Eszerályos|Esztergályos|Hegesztő|Bádogos|Tetőfedő|Burkoló|Szobafestő|Mázoló|Kertész|Erdész|Vadász|Halász|Mezőgazdász|Borász|Méhész|Cukrász|Pultos|Bártender|Barista|Sommelier',
+        5: 'Lakatos|Eszerályos|Esztergályos|Hegesztő|Bádogos|Tetőfedő|Burkoló|Szobafestő|Mázoló|Kertész|Erdész|Vadász|Halász|Mezőgazdász|Borász|Méhész|Cukrász|Pultos|Bártender|Barista|Sommelier|Polgármester',
         6: 'Stewardess|Légiutas-kísérő|Mozdonyvezető|Kalauz|Jegyző|Közjegyző|Végrehajtó|Adótanácsadó|Könyvvizsgáló|Bróker|Befektetési bankár|Projektmenedzser|Rendszergazda|Kiberbiztonsági szakértő|Grafikus|UX tervező|Operatőr|Vágó|Hangmérnök|Rendező|Dramaturg',
         7: 'Órás|Aranyműves|Ötvös|Kovács|Patkolókovács|Bognár|Kádár|Fazekas|Szűcs|Takács|Tímár|Üvegfúvó|Restaurátor|Hangszerkészítő|Lantkészítő|Kéményseprő|Bányász|Tűzszerész|Búvár|Légiforgalmi irányító|Hajóskapitány|Tengerész|Karmester|Koreográfus|Szinkronszínész|Kaszkadőr|Detektív|Magánnyomozó|Aktuárius|Statisztikus|Bioinformatikus|Epidemiológus|Radiológus|Aneszteziológus|Patológus|Szülész|Bába'
       },
@@ -340,7 +340,7 @@
         3: 'Boka|Csukló|Comb|Lábszár|Vádli|Talp|Sarok|Lábujj|Hüvelykujj|Tenyér|Kézfej|Köröm|Haj|Szemöldök|Szempilla|Orca|Áll|Homlok|Mellkas|Csípő|Derék|Bél|Vakbél|Lép|Hasnyálmirigy',
         4: 'Koponya|Gerinc|Csigolya|Borda|Szegycsont|Kulcscsont|Lapocka|Medence|Combcsont|Sípcsont|Szárkapocscsont|Orsócsont|Singcsont|Felkarcsont|Térdkalács|Achilles-ín|Rekeszizom|Nyelőcső|Légcső|Gége|Garat|Mandula|Pajzsmirigy|Epehólyag|Húgyhólyag|Méh',
         5: 'Kisagy|Agytörzs|Hipotalamusz|Hipofízis|Agyalapi mirigy|Tobozmirigy|Mellékvese|Csecsemőmirigy|Nyirokcsomó|Hörgő|Hörgőcske|Tüdőhólyagocska|Szívkamra|Szívpitvar|Aorta|Ütőér|Véna|Hajszálér|Vékonybél|Vastagbél|Patkóbél|Végbél|Mellhártya|Hashártya',
-        6: 'Szaruhártya|Szivárványhártya|Pupilla|Szemlencse|Recehártya|Retina|Látóideg|Dobhártya|Hallócsontocska|Kalapács|Üllő|Kengyel|Csiga|Félkörös ívjárat|Ízlelőbimbó|Hangszál|Porc|Ínszalag|Bicepsz|Tricepsz|Négyfejű combizom|Farizom|Hasizom|Szívizom|Írisz',
+        6: 'Szaruhártya|Szivárványhártya|Pupilla|Szemlencse|Recehártya|Retina|Látóideg|Dobhártya|Hallójárat|Hallócsontocska|Kalapács|Üllő|Kengyel|Csiga|Félkörös ívjárat|Ízlelőbimbó|Hangszál|Porc|Ínszalag|Bicepsz|Tricepsz|Négyfejű combizom|Farizom|Hasizom|Szívizom|Írisz',
         7: 'Fülcimpa|Orrsövény|Orrmelléküreg|Homloküreg|Arcüreg|Járomcsont|Állkapocs|Állcsont|Felső állcsont|Keresztcsont|Farokcsont|Kéztőcsont|Kézközépcsont|Ujjperc|Lábtőcsont|Sarokcsont|Ugrócsont|Meniszkusz|Porckorong|Gerincvelő|Csontvelő|Vörös csontvelő|Májkapuér|Koszorúér|Nyaki verőér|Vagus ideg|Bolygóideg|Ülőideg|Szaglóhám|Nyálmirigy|Fültőmirigy|Húgyvezeték|Húgycső|Petefészek|Prosztata|Felhám|Irha|Bőralja|Csuklyásizom|Szabóizom|Kengyelcsont|Üllőcsont'
       },
       aliases: {
@@ -411,7 +411,7 @@
         'airfryer': 'Air fryer',
         'forrolevegos suto': 'Air fryer',
         'kotyogos': 'Kotyogós kávéfőző',
-        'kiskanal': 'Teáskanál',
+        'kiskanal': 'Kanál',
         'teaskanal': 'Kanál',
         'leveseskanal': 'Kanál',
         'galuskaszaggato': 'Nokedliszaggató',

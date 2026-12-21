@@ -588,6 +588,369 @@
         'ada': 'Ada Lovelace',
         'dijkstra': 'Edsger Dijkstra'
       }
+    },
+    {
+      id: 'kviz_vilag_latnivalo',
+      group: 'kviz',
+      topicTag: 'landmark',
+      prompt: 'Világhírű látnivaló vagy nevezetesség',
+      hint: 'Pl. híres torony, szobor, híd, templom, romváros vagy természeti csoda',
+      person: false,
+      tiers: {
+        1: 'Eiffel-torony|Szabadság-szobor|Colosseum|Gízai piramisok|Kínai nagy fal|Big Ben|Pisai ferde torony',
+        2: 'Tádzs Mahal|Machu Picchu|Megváltó Krisztus szobor|Sydney-i Operaház|Golden Gate híd|Sagrada Família|Akropolisz|Niagara-vízesés',
+        3: 'Brandenburgi kapu|Louvre|Buckingham-palota|Kreml|Stonehenge|Grand Canyon|Mount Rushmore|Tower Bridge|Notre-Dame|Trevi-kút',
+        4: 'Petra|Angkorvat|Chichén Itzá|Vatikán|Sixtus-kápolna|Hagia Sophia|Kék Mecset|Alhambra|Neuschwanstein|Versailles|Hollywood felirat',
+        5: 'Burj Khalifa|Times Square|Empire State Building|Central Park|Victoria-vízesés|Iguazú-vízesés|Uluru|Ayers Rock|Santorini|Pompeii|Moai szobrok',
+        6: 'Vörös tér|Tiltott Város|Agyaghadsereg|Fudzsi|Matterhorn|Mont Saint-Michel|Cinque Terre|Plitvicei-tavak|Kappadókia|Pamukkale|Szent Márk tér|Burano',
+        7: 'Borobudur|Bagan|Sigiriya|Potala palota|Kiyomizu-dera|Fushimi Inari|Szent Bazil székesegyház|Vaszilij Blazsennij|Dózsé-palota|Ponte Vecchio|Rialto híd|Charles Bridge|Károly híd|Szent Péter tér|Szent István-bazilika|Országház|Buda vára|Halászbástya|Hősök tere|La Rambla|Park Güell|Alcázar|Schönbrunn|Práter|Kék barlang|Bled-tó|Hallstatt|Trolltunga|Preikestolen|Skogafoss|Blue Lagoon'
+      },
+      aliases: {
+        'eiffel': 'Eiffel-torony',
+        'szabadsagszobor': 'Szabadság-szobor',
+        'piramisok': 'Gízai piramisok',
+        'taj mahal': 'Tádzs Mahal',
+        'golden gate': 'Golden Gate híd',
+        'pisa': 'Pisai ferde torony',
+        'sagrada': 'Sagrada Família',
+        'operahaz': 'Sydney-i Operaház',
+        'angkor': 'Angkorvat',
+        'chichen itza': 'Chichén Itzá',
+        'burdzs kalifa': 'Burj Khalifa',
+        'niagara': 'Niagara-vízesés',
+        'karoly hid': 'Károly híd'
+      }
+    },
+    {
+      id: 'kviz_foldresz_terulet',
+      group: 'kviz',
+      topicTag: 'region',
+      prompt: 'Földrész, félsziget vagy híres régió',
+      hint: 'Pl. kontinens, nagy félsziget, történelmi vagy földrajzi régió a világból',
+      person: false,
+      tiers: {
+        1: 'Európa|Ázsia|Afrika|Észak-Amerika|Dél-Amerika|Ausztrália|Antarktisz|Skandinávia',
+        2: 'Balkán|Appennini-félsziget|Ibériai-félsziget|Szibéria|Közel-Kelet|Karib-térség|Közép-Amerika|Óceánia|Grönland|Kárpát-medence',
+        3: 'Erdély|Toszkána|Bajorország|Provence|Katalónia|Andalúzia|Skócia|Wales|Szicília|Szardínia|Korzika|Krím-félsziget',
+        4: 'Alaszka|Patagónia|Lappföld|Flandria|Bretagne|Normandia|Lotaringia|Szilézia|Morvaország|Dalmácia|Isztria|Peloponnészosz|Kréta',
+        5: 'Jutland|Kola-félsziget|Kamcsatka|Jukatan|Florida|Kalifornia|Texas|Kasmír|Tibet|Mandzsúria|Bengál|Anatólia|Kaukázus|Mezopotámia',
+        6: 'Levante|Magreb|Száhel|Polinézia|Melanézia|Mikronézia|Indokína|Maláj-félsziget|Koreai-félsziget|Dekán|Szumátra|Jáva|Borneó|Kálidónia',
+        7: 'Baszkföld|Asztúria|Galícia|Lombardia|Piemont|Veneto|Campania|Szászország|Baden-Württemberg|Hessen|Tirol|Stájerország|Burgenland|Karintia|Bukovina|Besszarábia|Vajdaság|Felvidék|Kárpátalja|Partium|Székelyföld|Muravidék|Dobrudzsa|Trákia|Epirusz|Thesszália|Szahalin|Tasmánia|Tűzföld|Labrador|Yukon|Núbia|Fönícia|Katalánföld'
+      },
+      aliases: {
+        'europa': 'Európa',
+        'azsia': 'Ázsia',
+        'eszak amerika': 'Észak-Amerika',
+        'del amerika': 'Dél-Amerika',
+        'iberia': 'Ibériai-félsziget',
+        'appennin': 'Appennini-félsziget',
+        'krim': 'Krím-félsziget',
+        'karpat medence': 'Kárpát-medence',
+        'yucatan': 'Jukatan',
+        'kozel kelet': 'Közel-Kelet'
+      }
+    },
+    {
+      id: 'kviz_allat_rekorder',
+      group: 'kviz',
+      topicTag: 'wild_animal',
+      prompt: 'Veszélyes, mérgező vagy egzotikus állat',
+      hint: 'Pl. nagyragadozó, mérges kígyó, pók, egzotikus emlős vagy különleges faj',
+      person: false,
+      tiers: {
+        1: 'Oroszlán|Tigris|Fehér cápa|Kobra|Fekete özvegy|Krokodil|Medve|Farkas',
+        2: 'Jaguár|Leopárd|Gepárd|Puma|Anakonda|Csörgőkígyó|Vipera|Skorpió|Piraya|Aligátor|Komodói varánusz',
+        3: 'Királykobra|Fekete mamba|Zöld mamba|Párduc|Hiéna|Víziló|Orrszarvú|Jegesmedve|Grizzly|Kodiak-medve|Tigriscápa|Bikacápa',
+        4: 'Kékgyűrűs polip|Kockamedúza|Kőhal|Gömbhal|Nyílméregbéka|Gila monster|Taipán|Közönséges keresztesvipera|Rozsomák|Méhészborz',
+        5: 'Tasmán ördög|Kacsacsőrű emlős|Hangyász|Lajhár|Okapi|Tapír|Kapibara|Kenguru|Koala|Vombat|Lemúr|Saki|Pávián',
+        6: 'Mandrill|Tobzoska|Tatú|Fossa|Szervál|Karakál|Ocelot|Hópárduc|Ködfoltos párduc|Delfin|Kardszárnyú delfin|Elektromos angolna|Rája|Kakasfű',
+        7: 'Búvárpók|Ausztrál tölcsérhálós pók|Hegedűpók|Góliátmadárpók|Kék bálna|Bálnacápa|Manta|Tüskés rája|Kúposcsiga|Tűzhal|Piranha|Barakuda|Csikóhal|Axolotl|Vámpírdenevér|Repülőkutya|Hárpia|Kazuár|Székely|Kígyászölyv|Titkár madár|Hosszúszárnyú denevér|Mocsári teknős|Alligátorteknős|Kajmán|Gaviál|Sós vízi krokodil|Kígyóhal|Darázspók|Lódarázs|Sáska|Gőte|Szalamandra|Ördöghal'
+      },
+      aliases: {
+        'fehir capa': 'Fehér cápa',
+        'fekete ozvegy': 'Fekete özvegy',
+        'piranha': 'Piranha',
+        'orca': 'Kardszárnyú delfin',
+        'orka': 'Kardszárnyú delfin',
+        'komodoi varanusz': 'Komodói varánusz',
+        'kacsa csoru emlos': 'Kacsacsőrű emlős',
+        'hippo': 'Víziló',
+        'rhino': 'Orrszarvú',
+        'gila': 'Gila monster'
+      }
+    },
+    {
+      id: 'kviz_tortenelmi_szemely_vilag',
+      group: 'kviz',
+      topicTag: 'world_history',
+      prompt: 'Világhírű történelmi személy',
+      hint: 'Pl. uralkodó, hadvezér, államférfi, forradalmár vagy emberi jogi ikon',
+      person: true,
+      tiers: {
+        1: 'Julius Caesar|Napóleon Bonaparte|Kleopátra|Nagy Sándor|Abraham Lincoln|George Washington|Winston Churchill',
+        2: 'Albert Einstein|Leonardo da Vinci|Kolumbusz Kristóf|Dzsingisz kán|I. Erzsébet|Viktória királynő|Martin Luther King|Nelson Mandela|Mahátma Gandhi',
+        3: 'XIV. Lajos|VIII. Henrik|Nagy Péter|Nagy Katalin|Hannibál|Spartacus|Jeanne d\'Arc|Marie Antoinette|Franklin D. Roosevelt|John F. Kennedy',
+        4: 'Augustus|Néró|Konstantin|Justinianus|Nagy Károly|Oroszlánszívű Richárd|Saladin|Szulejmán|IV. Iván|Otto von Bismarck|Garibaldi',
+        5: 'Robespierre|Oliver Cromwell|Machiavelli|Lorenzo de\' Medici|Vasco da Gama|Magellán|Marco Polo|Cook kapitány|Florence Nightingale|Rosa Parks',
+        6: 'Cyrus|Dareiosz|Ramszesz|Tutanhamon|Hammurapi|Konfuciusz|Szun-ce|Asóka|Tokugava Iejaszu|Oda Nobunaga|Simón Bolívar|Che Guevara',
+        7: 'Harun al-Rashid|Ibn Battúta|Mansa Musza|Shaka Zulu|Montezuma|Atahualpa|Hernán Cortés|Francisco Pizarro|William Wallace|Boudica|Vercingetorix|Scipio Africanus|Pompeius|Marcus Antonius|Traianus|Hadrianus|Marcus Aurelius|Theodóra|Eleanor d\'Aquitaine|Isabella|V. Károly|II. Fülöp|Gustav Adolf|Nagy Frigyes|Metternich|Talleyrand|Benjamin Franklin|Thomas Jefferson|Ulysses S. Grant|Theodore Roosevelt|Dwight D. Eisenhower|Charles de Gaulle|Konrad Adenauer|Mikhail Gorbacsov|Golda Meir|Indira Gandhi'
+      },
+      aliases: {
+        'caesar': 'Julius Caesar',
+        'napoleon': 'Napóleon Bonaparte',
+        'alexandrosz': 'Nagy Sándor',
+        'lincoln': 'Abraham Lincoln',
+        'washington': 'George Washington',
+        'churchill': 'Winston Churchill',
+        'gandhi': 'Mahátma Gandhi',
+        'mandela': 'Nelson Mandela',
+        'mlk': 'Martin Luther King',
+        'jfk': 'John F. Kennedy',
+        'kolumbusz': 'Kolumbusz Kristóf',
+        'joan of arc': 'Jeanne d\'Arc',
+        'bismarck': 'Otto von Bismarck'
+      }
+    },
+    {
+      id: 'kviz_talalmany_mindennapi',
+      group: 'kviz',
+      topicTag: 'everyday_tech',
+      prompt: 'Fontos mindennapi találmány vagy technológia',
+      hint: 'Pl. amit naponta használsz otthon, munkában vagy közlekedésben',
+      person: false,
+      tiers: {
+        1: 'Okostelefon|Internet|Villanykörte|Autó|Repülőgép|Televízió|Számítógép|Hűtőszekrény|Mosógép',
+        2: 'Rádió|Telefon|Fényképezőgép|Mikrohullámú sütő|Porszívó|Légkondi|Lift|Óra|Szemüveg|Bicikli',
+        3: 'Wi-Fi|Bluetooth|GPS|USB|Nyomtató|Távirányító|Hajszárító|Vasaló|Kenyérpirító|Vízforraló|Kávéfőző|Mosogatógép',
+        4: 'Iránytű|Gőzgép|Könyvnyomtatás|Puskapor|Papír|Kerék|Zsebóra|Karóra|Villámhárító|Szárítógép|Számológép|Cipzár',
+        5: 'Tépőzár|Biztosítótű|Golyóstoll|Gyufa|Öngyújtó|Elemlámpa|Elem|Akkumulátor|Napelem|Nyelvcsap|Thermos|Ragasztószalag',
+        6: 'QR-kód|Vonalkód|Bankkártya|ATM|Mikroszkóp|Távcső|Röntgen|CT|MRI|Lézernyomtató|3D nyomtató|Okosóra|Drón',
+        7: 'LED|LCD|OLED|Touchscreen|Érintőképernyő|SSD|Hangszóró|Mikrofon|Webkamera|Router|Modem|Tűzfal|Kriptográfia|Légzsák|ABS|Biztonsági öv|Ablaktörlő|Katalizátor|Turbófeltöltő|Golyóscsapágy|Fogaskerék|Hidraulika|Pneumatika|Indukciós főzőlap|Szagelszívó|Robotporszívó|Légkeveréses sütő|Vízszűrő|Párásító|Párátlanító|Vezeték nélküli töltő'
+      },
+      aliases: {
+        'wifi': 'Wi-Fi',
+        'mikro': 'Mikrohullámú sütő',
+        'huto': 'Hűtőszekrény',
+        'tv': 'Televízió',
+        'pc': 'Számítógép',
+        'kerék': 'Kerék',
+        'toll': 'Golyóstoll',
+        'klima': 'Légkondi',
+        'qrcode': 'QR-kód',
+        'szamitogep': 'Számítógép'
+      }
+    },
+    {
+      id: 'kviz_termeszeti_jelenseg',
+      group: 'kviz',
+      topicTag: 'nature_phenom',
+      prompt: 'Természeti jelenség vagy katasztrófa',
+      hint: 'Pl. sarki fény, vulkánkitörés, földrengés, cunami vagy szivárvány',
+      person: false,
+      tiers: {
+        1: 'Földrengés|Vulkánkitörés|Cunami|Tornádó|Hurrikán|Villám|Szivárvány|Sarki fény',
+        2: 'Lavinák|Földcsuszamlás|Árvíz|Aszály|Erdőtűz|Jégeső|Homokvihar|Hóvihar|Köd|Harmat|Dér',
+        3: 'Napfogyatkozás|Holdfogyatkozás|Meteorraj|Hullócsillag|Sárkány|Víztölcsér|Gejzír|Hőhullám|Hideghullám|Monsoon',
+        4: 'Aurora borealis|Aurora australis|Délibáb|Fata morgana|Kettős szivárvány|Holdudvar|Gömbvillám|Tűzvihar|Lahar|Piroklasztár',
+        5: 'Tájfun|Ciklon|Anticiklon|El Niño|La Niña|Paszát|Főn|Bóra|Misztrál|Sirokkó|Szimúm|Harmattán',
+        6: 'Vízkitörés|Iszapár|Sziklaomlás|Talajsüllyedés|Vízkár|Hófúvás|Ónos eső|Zúzmara|Jégcsap|Fagyzug|Tengeribetegség',
+        7: 'Bólida|Supercella|Derecho|Haboob|Dust devil|Szárazvihar|Vörös lidérc|Kék sugár|Elmo tüze|Szent Elmo tüze|Biolumineszcencia|Vörös árapály|Apály|Dagály|Szökőár|Permafrost|Jégkorszak|Tengerjég|Jéghegy|Gleccser|Karszt|Víznyelő|Földhasadék|Fumarola|Szolfatára|Kénforrás'
+      },
+      aliases: {
+        'lavina': 'Lavinák',
+        'tsunami': 'Cunami',
+        'eszaki feny': 'Sarki fény',
+        'aurora': 'Sarki fény',
+        'monszun': 'Monsoon',
+        'el nino': 'El Niño',
+        'la nina': 'La Niña',
+        'szupercella': 'Supercella',
+        'arviz': 'Árvíz',
+        'foldrenges': 'Földrengés'
+      }
+    },
+    {
+      id: 'kviz_szin_arnyalat',
+      group: 'kviz',
+      topicTag: 'color',
+      basic: true,
+      prompt: 'Szín vagy színárnyalat',
+      hint: 'Pl. alapszín, pasztell, fémszín vagy különleges árnyalat',
+      person: false,
+      tiers: {
+        1: 'Piros|Kék|Zöld|Sárga|Fekete|Fehér|Narancssárga|Lila|Rózsaszín|Barna|Szürke',
+        2: 'Türkiz|Bordó|Bíbor|Bézs|Krémszínű|Arany|Ezüst|Bronz|Sötétkék|Világoskék|Citromsárga',
+        3: 'Olajzöld|Keki|Menta|Levendula|Orgona|Korall|Lazac|Barack|Smaragd|Zafír|Rubin|Indigó',
+        4: 'Okker|Terrakotta|Rozsdabarna|Csokoládé|Karamell|Kávébarna|Homokszín|Ekrü|Elefántcsont|Pezsgő|Réz|Ólom',
+        5: 'Magenta|Cián|Fuchsia|Pink|Padlizsán|Szilva|Vörösbor|Kármin|Skarlát|Cinnabarit|Vermilion|Sáfrány',
+        6: 'Kobaltkék|Ultramárin|Poroszkék|Égszínkék|Acélkék|Pávakék|Petrol|Tengerzöld|Pisztácia|Mohazöld|Fenyőzöld|Lime',
+        7: 'Buzérvörös|Burgundi|Mahagóni|Gesztenye|Mogyoró|Fahéj|Púder|Mályva|Ametiszt|Ibólya|Kankalin|Mustár|Borostyán|Gépzsír|Hamuszürke|Galambszürke|Palaszürke|Antracit|Grafit|Obszidián|Gyöngyház|Pehelyfehér|Hófehér|Csontszín|Vanília|Ébenfekete|Koromfekete|Chartreuse|Periwinkle|Taupe|Viráglila|Királykék|Haditengerész|Teal'
+      },
+      aliases: {
+        'voros': 'Piros',
+        'narancs': 'Narancssárga',
+        'rozsa': 'Rózsaszín',
+        'krem': 'Krémszínű',
+        'khaki': 'Keki',
+        'navy': 'Sötétkék',
+        'cyan': 'Cián',
+        'fukszia': 'Fuchsia',
+        'ultramarin': 'Ultramárin',
+        'ibolya': 'Ibólya'
+      }
+    },
+    {
+      id: 'kviz_testmozgas_edzes',
+      group: 'kviz',
+      topicTag: 'fitness',
+      basic: true,
+      prompt: 'Edzésforma, gyakorlat vagy mozgásforma',
+      hint: 'Pl. konditermi gyakorlat, kardió, nyújtás vagy csoportos edzés',
+      person: false,
+      tiers: {
+        1: 'Fekvőtámasz|Guggolás|Felülés|Húzódzkodás|Plank|Futás|Séta|Kerékpározás|Úszás',
+        2: 'Jóga|Pilates|Aerobik|Zumba|Spinning|CrossFit|Jumping jack|Kitörés|Burpee|Ugrókötelezés',
+        3: 'Fekvenyomás|Felhúzás|Guggolás rúddal|Bicepsz hajlítás|Tolódzkodás|Vállból nyomás|Evezés|Hasprés|Lábemelés',
+        4: 'HIIT|Tabata|Calisthenics|Stretching|Mobilitás|Súlyemelés|Kondi|Futópad|Elliptikus tréner|Szobabicikli|Kettlebell',
+        5: 'Deadlift|Bench press|Squat|Pull-up|Push-up|Chin-up|Dips|Russian twist|Mountain climber|Box jump|Hip thrust',
+        6: 'Vádliemelés|Csípőemelés|Kabeles lehúzás|Oldalemelés|Előreemelés|Szűk nyomás|Francia rúd|Húzódzkodás gépen|Plié guggolás|Bolgár guggolás',
+        7: 'Superman|Hollow hold|L-sit|Handstand|Muscle-up|Pistol squat|Dragon flag|Front lever|Back lever|Human flag|Turkish get-up|Farmer walk|Battle rope|Sled push|Wall sit|Glute bridge|Bird dog|Dead bug|Cat-cow|Downward dog|Napüdvözlet|Nordic curl|Face pull|Shrug|Preacher curl|Hammer curl|Skull crusher|Arnold press|Good morning|Sumo deadlift'
+      },
+      aliases: {
+        'fekvo': 'Fekvőtámasz',
+        'huzodzkodas': 'Húzódzkodás',
+        'felules': 'Felülés',
+        'guggolas': 'Guggolás',
+        'kettlebell': 'Kettlebell',
+        'biciklizés': 'Kerékpározás',
+        'yoga': 'Jóga',
+        'crossfit': 'CrossFit',
+        'kiteres': 'Kitörés',
+        'dead lift': 'Deadlift',
+        'hipthrust': 'Hip thrust'
+      }
+    },
+    {
+      id: 'kviz_vilag_orszag',
+      group: 'kviz',
+      topicTag: 'world_country',
+      basic: true,
+      prompt: 'Ország a világból (bármelyik kontinensről)',
+      hint: 'Pl. európai, ázsiai, amerikai, afrikai vagy óceániai állam',
+      person: false,
+      tiers: {
+        1: 'Magyarország|Németország|Franciaország|Olaszország|Spanyolország|Egyesült Államok|Egyesült Királyság|Japán|Kína|Oroszország',
+        2: 'Ausztria|Svájc|Lengyelország|Románia|Horvátország|Görögország|Portugália|Hollandia|Belgium|Svédország|Norvégia|Kanada|Brazília|Ausztrália|Egyiptom',
+        3: 'Dánia|Finnország|Izland|Írország|Csehország|Szlovákia|Szlovénia|Szerbia|Ukrajna|Bulgária|Törökország|India|Dél-Korea|Thaiföld|Mexikó|Argentína',
+        4: 'Marokkó|Tunézia|Dél-Afrika|Kenya|Nigéria|Izrael|Szaúd-Arábia|Irán|Irak|Vietnám|Indonézia|Fülöp-szigetek|Malajzia|Új-Zéland|Chile|Kolumbia|Peru',
+        5: 'Észtország|Lettország|Litvánia|Fehéroroszország|Moldova|Grúzia|Örményország|Azerbajdzsán|Kazahsztán|Pakisztán|Banglades|Nepál|Srí Lanka|Kuba|Jamaica|Costa Rica|Uruguay',
+        6: 'Andorra|Monaco|San Marino|Liechtenstein|Vatikán|Málta|Ciprus|Luxemburg|Albánia|Észak-Macedónia|Montenegró|Bosznia-Hercegovina|Mianmar|Kambodzsa|Laosz|Mongólia|Üzbegisztán|Ghána|Etiópia|Tanzánia',
+        7: 'Bhután|Brunei|Kelet-Timor|Maldív-szigetek|Seychelle-szigetek|Mauritius|Fidzsi|Szamoa|Tonga|Vanuatu|Palau|Nauru|Tuvalu|Kiribati|Suriname|Guyana|Belize|Paraguay|Bolívia|Ecuador|Panama|Guatemala|Honduras|Nicaragua|Barbados|Bahamák|Dominika|Haiti|Katar|Omán|Jordánia|Libanon|Kuvait|Bahrein|Botswana|Namíbia|Zambia|Zimbabwe|Madagaszkár|Szenegál|Elefántcsontpart|Algéria|Líbia|Kamerun|Szudán|Ruanda|Uganda|Egyesült Arab Emírségek'
+      },
+      aliases: {
+        'usa': 'Egyesült Államok',
+        'amerika': 'Egyesült Államok',
+        'uk': 'Egyesült Királyság',
+        'anglia': 'Egyesült Királyság',
+        'nagy britannia': 'Egyesült Királyság',
+        'costa rica': 'Costa Rica',
+        'korea': 'Dél-Korea',
+        'vietnam': 'Vietnám',
+        'uae': 'Egyesült Arab Emírségek',
+        'nemet': 'Németország',
+        'francia': 'Franciaország',
+        'olasz': 'Olaszország',
+        'spanyol': 'Spanyolország'
+      }
+    },
+    {
+      id: 'kviz_vilag_fovaros',
+      group: 'kviz',
+      topicTag: 'world_capital',
+      prompt: 'Európán kívüli főváros',
+      hint: 'Pl. ázsiai, amerikai, afrikai vagy óceániai főváros',
+      person: false,
+      tiers: {
+        1: 'Tokió|Peking|Washington|Kairó|Brazíliaváros|Újdelhi|Canberra|Szöul|Bangkok',
+        2: 'Ottawa|Mexikóváros|Buenos Aires|Moszkva|Ankara|Jeruzsálem|Rijád|Nairobi|Fokváros|Pretoria|Szingapúr',
+        3: 'Jakarta|Manila|Hanoi|Kuala Lumpur|Iszlámábád|Teherán|Bagdad|Damaszkusz|Bejrút|Ammán|Doha|Abu-Dzabi|Wellington',
+        4: 'Santiago|Lima|Bogotá|Caracas|Montevideo|Havanna|Kingston|Panama|San José|Rabat|Algír|Tunisz|Tripoli|Addisz-Abeba',
+        5: 'Dakka|Katmandu|Colombo|Ulaanbaatar|Asztana|Taskent|Biskek|Dusanbe|Asgabat|Tbiliszi|Jereván|Baku|Maszkat|Kuvaitváros|Manáma',
+        6: 'Accra|Lagos|Abuja|Dakar|Kampala|Kigali|Dar es Salaam|Dodoma|Lusaka|Harare|Maputo|Windhoek|Gaborone|Antananarivo',
+        7: 'Thimphu|Vientián|Phnompen|Najpjido|Bandar Seri Begawan|Dili|Malé|Suva|Apia|Nuku\'alofa|Port Vila|Honiara|Port Moresby|Ngerulmud|Majuro|Tarawa|Funafuti|Yaren|Asunción|La Paz|Sucre|Quito|Georgetown|Paramaribo|Belmopan|Managua|Tegucigalpa|San Salvador|Guatemala|Nassau|Bridgetown|Port-au-Prince|Santo Domingo|Brazzaville|Kinshasa|Luanda|Yaoundé|Libreville|Bamako|Ouagadougou|Niamey|Lomé|Cotonou|Kartúm|Juba|Mogadishu|Asmara|Dzsibuti'
+      },
+      aliases: {
+        'tokyo': 'Tokió',
+        'beijing': 'Peking',
+        'new delhi': 'Újdelhi',
+        'seoul': 'Szöul',
+        'cairo': 'Kairó',
+        'brasilia': 'Brazíliaváros',
+        'mexico city': 'Mexikóváros',
+        'abu dhabi': 'Abu-Dzabi',
+        'washington dc': 'Washington',
+        'singapore': 'Szingapúr'
+      }
+    },
+    {
+      id: 'kviz_unnep_vilag',
+      group: 'kviz',
+      topicTag: 'world_tradition',
+      basic: true,
+      prompt: 'Híres nemzetközi ünnep, szokás vagy világnap',
+      hint: 'Pl. karácsony, halloween, kínai újév, riói karnevál vagy más jeles ünnep',
+      person: false,
+      tiers: {
+        1: 'Karácsony|Húsvét|Szilveszter|Újév|Halloween|Valentin-nap|Farsang|Anyák napja',
+        2: 'Hálaadás|Szent Patrik napja|Kínai újév|Oktoberfest|Riói karnevál|Velencei karnevál|Diwali|Holi|Ramadán|Hanuka',
+        3: 'Föld napja|Nőnap|Gyereknap|Apák napja|Május elseje|Black Friday|Cyber Monday|Mikulás|Advent|Vízkereszt|Pünkösd',
+        4: 'Día de los Muertos|Halottak napja|Mindenszentek|Csinco de Mayo|Függetlenség napja|Bastille-nap|Guy Fawkes-éj|Boxing Day|Eid al-Fitr|Jom Kippur',
+        5: 'Ros Hasana|Pészah|Songkran|Loy Krathong|La Tomatina|San Fermín|Bikafuttatás|Mardi Gras|Szent Iván-éj|Midsommar|Burning Man',
+        6: 'Víz világnapja|Állatok világnapja|Könyv világnapja|Férfinap|Környezetvédelmi világnap|Béke világnapja|Zene világnapja|Egészségügyi világnap|Pi nap|Star Wars nap',
+        7: 'Kwanzaa|Novruz|Eid al-Adha|Purim|Szukkot|Vesak|Obon|Tanabata|Setsubun|Golden Week|Hanami|Cseresznyevirágzás|Chuseok|Seollal|Tet|Gion Matsuri|Inti Raymi|Junkanoo|Notting Hill Karnevál|Up Helly Aa|Hogmanay|Walpurgis-éj|Szent Lucia-nap|Háromkirályok|Befana|Szent Antal-nap|Fallas|Krampusznap'
+      },
+      aliases: {
+        'szent patrik': 'Szent Patrik napja',
+        'thanksgiving': 'Hálaadás',
+        'valentin': 'Valentin-nap',
+        'halottak': 'Halottak napja',
+        'cinco de mayo': 'Csinco de Mayo',
+        'may the 4th': 'Star Wars nap',
+        'tomatina': 'La Tomatina',
+        'dia de los muertos': 'Día de los Muertos',
+        'szent ivan ej': 'Szent Iván-éj'
+      }
+    },
+    {
+      id: 'kviz_erzes_tulajdonsag',
+      group: 'kviz',
+      topicTag: 'emotion',
+      basic: true,
+      prompt: 'Emberi érzelem, hangulat vagy belső tulajdonság',
+      hint: 'Pl. öröm, szomorúság, düh, bátorság, türelem vagy más jellemvonás',
+      person: false,
+      tiers: {
+        1: 'Boldogság|Szomorúság|Düh|Félelem|Szerelem|Szeretet|Öröm|Harag|Bánat|Irigység',
+        2: 'Büszkeség|Szégyen|Bűntudat|Meglepetés|Undor|Unalom|Feszültség|Stressz|Szorongás|Nyugalom|Hála',
+        3: 'Bátorság|Türelem|Őszinteség|Hűség|Kedvesség|Empátia|Szolidaritás|Alázat|Szerénység|Kíváncsiság|Lelkesedés|Remény',
+        4: 'Nosztalgia|Melankólia|Eufória|Exaltáció|Apátia|Közöny|Gyűlölet|Bosszúvágy|Káröröm|Féltékenység|Honvágy|Magány',
+        5: 'Megbánás|Csalódottság|Frusztráció|Kétségbeesés|Pánik|Rettenet|Csodálat|Tisztelet|Bizalom|Bizonytalanság|Zavar|Félénkség',
+        6: 'Önelégültség|Képzelődés|Hiúság|Elbizakodottság|Önzőség|Kapzsiság|Makacsság|Kishitűség|Szenvedély|Elhivatottság|Kitartás|Rugalmasság',
+        7: 'Saudade|Schadenfreude|Weltschmerz|Wanderlust|Hygge|Katarzis|Derű|Áhítat|Meghatottság|Búskomorság|Enyhülés|Megkönnyebbülés|Mártírság|Jószívűség|Nagylelkűség|Lojalitás|Tapintat|Önuralom|Mértékletesség|Igazságérzet|Önfeláldozás|Érzékenység|Szarkazmus|Cinikusság|Pesszimizmus|Optimizmus|Realizmus|Kreativitás|Humorérzék|Karizma|Spontaneitás|Megbízhatóság|Pontosság|Rendesség'
+      },
+      aliases: {
+        'orom': 'Öröm',
+        'szomorusag': 'Szomorúság',
+        'felelem': 'Félelem',
+        'buntudat': 'Bűntudat',
+        'szegyen': 'Szégyen',
+        'buszkeseg': 'Büszkeség',
+        'nyugi': 'Nyugalom',
+        'nosztalgia': 'Nosztalgia',
+        'karorom': 'Káröröm',
+        'honvagy': 'Honvágy',
+        'halas': 'Hála'
+      }
     }
   );
 })(typeof globalThis !== 'undefined' ? globalThis : window);

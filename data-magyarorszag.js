@@ -15,7 +15,7 @@
         4: 'Baja|Salgótarján|Szekszárd|Nagykanizsa|Mosonmagyaróvár|Vác|Gödöllő|Szentendre|Gyula|Pápa|Kazincbarcika|Ózd|Cegléd|Keszthely',
         5: 'Kőszeg|Tokaj|Visegrád|Tapolca|Balatonfüred|Hajdúszoboszló|Sárospatak|Makó|Kalocsa|Mohács|Kiskunfélegyháza|Orosháza|Jászberény|Ajka|Budaörs',
         6: 'Zalakaros|Tiszafüred|Sárvár|Hévíz|Tata|Komárom|Bicske|Dabas|Monor|Szigetszentmiklós|Dunakeszi|Szarvas|Mezőkövesd|Szerencs|Hatvan|Paks|Kiskőrös|Kiskunhalas|Barcs|Marcali',
-        7: 'Őriszentpéter|Pálháza|Gönc|Abaújszántó|Szendrő|Rudabánya|Villány|Siklós|Bátaszék|Kisbér|Zirc|Herend|Badacsonytomaj|Celldömölk|Körmend|Lenti|Letenye|Csenger|Mátészalka|Vásárosnamény|Fehérgyarmat|Tiszavasvári|Mezőtúr|Túrkeve|Karcag|Kisújszállás|Gyomaendrőd|Békés|Battonya|Kistelek|Mórahalom|Sásd|Mágocs|Pécsvárad|Tamási|Simontornya|Velence|Martonvásár|Zalaszentgrót|Hajdúnánás|Balmazújváros|Nádudvar|Kunszentmiklós|Tiszakécske|Ráckeve|Pomáz|Veresegyház|Aszód|Pásztó|Bátonyterenye|Rétság|Bélapátfalva|Pétervására|Putnok|Cigánd'
+        7: 'Őriszentpéter|Pálháza|Gönc|Abaújszántó|Szendrő|Rudabánya|Villány|Siklós|Bátaszék|Kisbér|Zirc|Herend|Badacsonytomaj|Celldömölk|Körmend|Lenti|Letenye|Csenger|Mátészalka|Vásárosnamény|Fehérgyarmat|Tiszavasvári|Mezőtúr|Túrkeve|Karcag|Kisújszállás|Gyomaendrőd|Békés|Battonya|Kistelek|Mórahalom|Sásd|Mágocs|Pécsvárad|Tamási|Simontornya|Velence|Martonvásár|Zalaszentgrót|Hajdúnánás|Balmazújváros|Nádudvar|Kunszentmiklós|Tiszakécske|Ráckeve|Pomáz|Veresegyház|Aszód|Pásztó|Bátonyterenye|Rétság|Bélapátfalva|Pétervására|Putnok|Cigánd|Balatonboglár|Balatonlelle|Fonyód|Kerepes|Vecsés|Gyömrő|Maglód|Szigethalom|Tököl|Piliscsaba|Budakalász|Sajószentpéter|Tiszaújváros|Hajdúböszörmény|Bonyhád|Tolna|Kapuvár|Csorna|Oroszlány|Dorog'
       },
       aliases: {
         'bp': 'Budapest',
@@ -49,7 +49,7 @@
         4: 'Brassói aprópecsenye|Csirkepaprikás|Vadas|Főzelék|Kovászos uborka|Gundel palacsinta|Eszterházy torta|Zserbó|Aranygaluska|Madártej|Túrógombóc|Slambuc|Harcsapaprikás|Újházy tyúkhúsleves|Jókai bableves',
         5: 'Tojásos nokedli|Sztrapacska|Töltött tojás|Kocsonya|Hurka|Kolbász|Fasírt|Rákóczi túrós|Rigó Jancsi|Képviselőfánk|Piskótatekercs|Laskaleves|Palócleves|Korhelyleves|Tárkonyos raguleves',
         6: 'Cigánypecsenye|Bakonyi sertésborda|Óvári szelet|Mátrai borzaska|Tűzdelt vaddisznó|Káposztás tészta|Grízes tészta|Dödölle|Prósza|Tócsni|Lángolt kolbász|Tepertő|Disznótoros|Pozsonyi kifli|Flódni|Mézes krémes|Hókifli|Barátfüle|Derelye',
-        7: 'Öhöm|Hajdinakása|Káposztás cvekedli|Gánica|Kukoricamálé|Görhe|Sterc|Puliszka|Vargabéles|Bőgős rétes|Máglyarakás|Csöröge fánk|Kossuth kifli|Sacher torta|Lúdláb torta|Isler|Linzer|Sajtos roló|Stefánia vagdalt|Svédgomba|Sárgatúró|Lakodalmas kalács|Bácskai rizseshús|Tarhonyás hús|Körömpörkölt|Pacalpörkölt|Velős pirítós|Zúzapörkölt|Köménymagos leves|Tojásleves'
+        7: 'Öhöm|Hajdinakása|Káposztás cvekedli|Gánica|Kukoricamálé|Görhe|Sterc|Puliszka|Vargabéles|Bőgős rétes|Máglyarakás|Csöröge fánk|Kossuth kifli|Sacher torta|Lúdláb torta|Isler|Linzer|Sajtos roló|Stefánia vagdalt|Svédgomba|Sárgatúró|Lakodalmas kalács|Bácskai rizseshús|Tarhonyás hús|Körömpörkölt|Pacalpörkölt|Velős pirítós|Zúzapörkölt|Köménymagos leves|Tojásleves|Rántott sajt|Szilvás gombóc|Túró Rudi|Pöttyös|Tejbegríz|Rakott kel|Paprikás krumpli|Túrós palacsinta|Lekváros bukta|Kakaós csiga'
       },
       aliases: {
         'gulyas': 'Gulyásleves',
@@ -79,12 +79,12 @@
       person: false,
       tiers: {
         1: 'Duna|Tisza|Balaton',
-        2: 'Velencei-tó|Fertő tó|Dráva|Rába|Bodrog|Körös',
-        3: 'Tiszafüredi-holtág|Tisza-tó|Zagyva|Sajó|Hernád|Maros|Ipoly|Zala|Sió',
-        4: 'Kettős-Körös|Hármas-Körös|Sebes-Körös|Berettyó|Szamos|Kraszna|Túr|Lajta|Rábca|Kapos|Sárvíz|Tata Öreg-tó|Öreg-tó|Hévízi-tó',
-        5: 'Deseda|Szelidi-tó|Orfűi-tó|Vadása-tó|Bánki-tó|Palatinus-tó|Ráckevei-Duna|Mosoni-Duna|Szentendrei-Duna|Kiskörei-víztározó|Fekete-Körös|Fehér-Körös|Tarpa-tó|Bódva|Takta',
-        6: 'Galga|Tápió|Rákos-patak|Bükkös-patak|Eger-patak|Tarna|Laskó|Zagyva-holtág|Hortobágy-Berettyó|Kállai-főfolyás|Keleti-főcsatorna|Nyugati-főcsatorna|Pinka|Gyöngyös-patak|Répce|Marcal|Kerka|Principális-csatorna|Mura|Koppány',
-        7: 'Bükkösdi-víz|Pécsi-víz|Fekete-víz|Karasica|Völgységi-patak|Gaja-patak|Cuha-patak|Gerence|Torna-patak|Tapolca-patak|Morgó-patak|Kemence-patak|Börzsöny-patak|Hangony|Szinva|Garadna|Bán-patak|Kék-Kálló|Cserő-tó|Fehér-tó|Kolon-tó|Kunfehértó|Csónakázó-tó|Megyer-hegyi tengerszem|Arlói-tó|Háromfa-tó|Kis-Balaton|Sóstói-tó|Szálkai-tó|Pécsi-tó'
+        2: 'Velencei-tó|Fertő tó|Dráva|Rába|Bodrog|Körös|Feneketlen-tó|Városligeti-tó',
+        3: 'Tiszafüredi-holtág|Tisza-tó|Zagyva|Sajó|Hernád|Maros|Ipoly|Zala|Sió|Hévízi-tó|Öreg-tó|Lupa-tó|Naplás-tó',
+        4: 'Kettős-Körös|Hármas-Körös|Sebes-Körös|Berettyó|Szamos|Kraszna|Túr|Lajta|Rábca|Kapos|Sárvíz|Bokodi-tó|Hámori-tó|Sástó|Omszki-tó|Délegyházi-tavak|Belső-tó|Külső-tó',
+        5: 'Deseda|Szelidi-tó|Orfűi-tó|Vadása-tó|Bánki-tó|Palatinus-tó|Ráckevei-Duna|Mosoni-Duna|Szentendrei-Duna|Kiskörei-víztározó|Fekete-Körös|Fehér-Körös|Tarpa-tó|Bódva|Takta|Rukkel-tó|Malom-tó|Cseke-tó|Abaligeti-tó|Gébárti-tó|Mályi-tó|Gyékényesi-tó|Kavicsos-tó|Királyréti-tó|Kis-Balaton',
+        6: 'Galga|Tápió|Rákos-patak|Bükkös-patak|Eger-patak|Tarna|Laskó|Zagyva-holtág|Hortobágy-Berettyó|Kállai-főfolyás|Keleti-főcsatorna|Nyugati-főcsatorna|Pinka|Gyöngyös-patak|Répce|Marcal|Kerka|Principális-csatorna|Mura|Koppány|Fehérvárcsurgói-víztározó|Lázbérci-víztározó|Rakaca-víztározó|Zámolyi-víztározó|Pátkai-víztározó|Tiszalöki-víztározó|Búvár-tó|Séd|Ikva|Lendva|Dera-patak|Lepence-patak|Duna–Tisza-csatorna',
+        7: 'Bükkösdi-víz|Pécsi-víz|Fekete-víz|Karasica|Völgységi-patak|Gaja-patak|Cuha-patak|Gerence|Torna-patak|Tapolca-patak|Morgó-patak|Kemence-patak|Börzsöny-patak|Hangony|Szinva|Garadna|Bán-patak|Kék-Kálló|Cserő-tó|Fehér-tó|Kolon-tó|Kunfehértó|Csónakázó-tó|Megyer-hegyi tengerszem|Arlói-tó|Háromfa-tó|Sóstói-tó|Szálkai-tó|Pécsi-tó|Kardoskúti Fehér-tó|Szegedi Fehér-tó|Kakas-tó|Bárányfoki-tó|Háros-öböl|Kopaszi-gát|Ráckeresztúri-tó|Vértesi-tó|Tómalom|Kéthalmi-tó|Tiszavirág-holtág|Borostyán-tó|Pölöskei-tó|Lankóci-tó|Hód-tó|Atkai-holtág|Mártélyi-holtág|Fadd-Dombori holtág|Szelestei-tó|Döröskei-tó|Gersekaráti-tó|Rábatótfalui-tó|Apátistvánfalvi-tó|Hársas-tó|Pisztrángos-tó|Ötvenhatos-tó|Maconkai-víztározó|Markazi-víztározó|Siroki-tó|Tiszadobi-holtág|Szajki-tavak'
       },
       aliases: {
         'balcsi': 'Balaton',
@@ -92,11 +92,41 @@
         'ferto': 'Fertő tó',
         'tiszato': 'Tisza-tó',
         'oreg-to': 'Öreg-tó',
+        'tata oreg-to': 'Öreg-tó',
         'heviz': 'Hévízi-tó',
         'tengerszem': 'Megyer-hegyi tengerszem',
         'kisbalaton': 'Kis-Balaton',
         'korosok': 'Körös',
-        'sajo': 'Sajó'
+        'sajo': 'Sajó',
+        'feneketlen to': 'Feneketlen-tó',
+        'feneketlen': 'Feneketlen-tó',
+        'varosligeti to': 'Városligeti-tó',
+        'naplas to': 'Naplás-tó',
+        'lupa to': 'Lupa-tó',
+        'bokodi to': 'Bokodi-tó',
+        'hamori to': 'Hámori-tó',
+        'sasto': 'Sástó',
+        'omszki to': 'Omszki-tó',
+        'omski to': 'Omszki-tó',
+        'delegyhazi to': 'Délegyházi-tavak',
+        'delegyhazi tavak': 'Délegyházi-tavak',
+        'rukkel to': 'Rukkel-tó',
+        'belso to': 'Belső-tó',
+        'kulso to': 'Külső-tó',
+        'deseda to': 'Deseda',
+        'szelidi to': 'Szelidi-tó',
+        'orfui to': 'Orfűi-tó',
+        'vadasa to': 'Vadása-tó',
+        'banki to': 'Bánki-tó',
+        'palatinus to': 'Palatinus-tó',
+        'cseke to': 'Cseke-tó',
+        'malom to': 'Malom-tó',
+        'malyi to': 'Mályi-tó',
+        'gebarti to': 'Gébárti-tó',
+        'gyekenyesi to': 'Gyékényesi-tó',
+        'maconkai to': 'Maconkai-víztározó',
+        'markazi to': 'Markazi-víztározó',
+        'kis duna': 'Ráckevei-Duna'
       }
     },
     {
@@ -249,7 +279,7 @@
       tiers: {
         1: 'Belváros|Óbuda|Újpest|Zugló|Rózsadomb|Vár|Budavár|Kőbánya',
         2: 'Újbuda|Terézváros|Erzsébetváros|Józsefváros|Ferencváros|Angyalföld|Csepel|Békásmegyer|Hűvösvölgy',
-        3: 'Lipótváros|Újlipótváros|Kelenföld|Gellérthegy|Tabán|Víziváros|Krisztinaváros|Zugliget|Pasarét|Svábhegy|Kispest|Pesterzsébet|Rákospalota|Soroksár',
+        3: 'Lipótváros|Újlipótváros|Kelenföld|Gellérthegy|Tabán|Víziváros|Krisztinaváros|Zugliget|Hegyvidék|Pasarét|Svábhegy|Kispest|Pesterzsébet|Rákospalota|Soroksár',
         4: 'Budafok|Tétény|Nagytétény|Gazdagrét|Lágymányos|Albertfalva|Kelenvölgy|Sasad|Sashegy|Farkasrét|Országút|Újlak|Aquincum|Csillaghegy|Római-part|Kaszásdűlő|Rákosmente|Rákoskeresztúr|Pestszentlőrinc|Pestszentimre',
         5: 'Vizafogó|Népfürdő|Káposztásmegyer|Pestújhely|Újpalota|Alsórákos|Herminamező|Istvánmező|Törökőr|Ligettelek|Tisztviselőtelep|Népliget|Wekerletelep|Havanna-lakótelep|Cinkota|Mátyásföld|Sashalom|Árpádföld|Rákosszentmihály|Pesthidegkút',
         6: 'Máriaremete|Hidegkút|Széphalom|Adyliget|Remetekertváros|Budakeszierdő|Normafa|Jánoshegy|Virányos|Kútvölgy|Istenhegy|Orbánhegy|Németvölgy|Mártonhegy|Kis-Svábhegy|Gellért-hegy|Őrmező|Kamaraerdő|Madárhegy|Rákoscsaba|Rákoshegy|Rákosliget|Akadémiaújtelep',

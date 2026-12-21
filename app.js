@@ -201,7 +201,8 @@
               }
             } catch (_) {}
           },
-          'error-callback': () => {
+          'error-callback': (errCode) => {
+            try { console.warn('[MeddigTeso] Turnstile error:', errCode); } catch (_) {}
             if (gameState !== gs) return;
             tsState.token = null;
             tsState.obtainedAt = 0;
@@ -992,7 +993,7 @@
     const homeVehicleTier = todayResult
       ? (todayKm >= 1200 ? 'trophy' : getLastPositiveVehicleTier(todayResult.rounds))
       : 'logo';
-    const catCount = (window.MEDDIG_CATEGORIES || []).length || 168;
+    const catCount = (window.MEDDIG_CATEGORIES || []).filter(c => c && !c.retired).length || 204;
 
     const dateHtml = escapeHtml(todayDateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
@@ -1045,11 +1046,6 @@
                 MeddigIcons.icon('map') + ' Archívum' +
               '</button>' +
             '</div>' +
-            '<div class="practice-diff-row" role="group" aria-label="Gyakorló menet nehézsége">' +
-              '<span class="practice-diff-label">Gyakorló mód:</span>' +
-              '<button type="button" class="diff-chip' + (practiceDiff === 'normal' ? ' is-active' : '') + '" data-diff="normal" aria-pressed="' + (practiceDiff === 'normal' ? 'true' : 'false') + '">Normál</button>' +
-              '<button type="button" class="diff-chip' + (practiceDiff === 'hard' ? ' is-active' : '') + '" data-diff="hard" aria-pressed="' + (practiceDiff === 'hard' ? 'true' : 'false') + '">' + MeddigIcons.icon('flame') + ' Nehéz</button>' +
-            '</div>' +
             '<div class="home-feature-pills" aria-label="Játékjellemzők">' +
               '<span class="feature-pill">' + MeddigIcons.icon('wiki') + ' ' + catCount + ' kategória</span>' +
               '<span class="feature-pill">' + MeddigIcons.icon('bolt') + ' 5+25 mp</span>' +
@@ -1088,19 +1084,6 @@
       interactive: true,
       persistMode: false,
       fixedLocSub: true
-    });
-
-    mainView.querySelectorAll('.diff-chip[data-diff]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        MeddigAudio.unlock();
-        MeddigAudio.playUiClick();
-        practiceDiff = chip.getAttribute('data-diff') === 'hard' ? 'hard' : 'normal';
-        mainView.querySelectorAll('.diff-chip[data-diff]').forEach((btn) => {
-          const active = btn.getAttribute('data-diff') === practiceDiff;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-      });
     });
 
     document.getElementById('btn-start-daily').addEventListener('click', async () => {
@@ -2493,6 +2476,15 @@
       const token = await acquireFreshTurnstileToken(targetGs, 15000);
       if (!token) {
         if (bs.attempts < bs.maxAttempts) {
+          if (targetGs && targetGs.turnstile) {
+            targetGs.turnstile.token = null;
+            targetGs.turnstile.obtainedAt = 0;
+            try {
+              if (window.turnstile && typeof window.turnstile.reset === 'function' && targetGs.turnstile.widgetId !== null) {
+                window.turnstile.reset(targetGs.turnstile.widgetId);
+              }
+            } catch (_) {}
+          }
           bs.retry = runAttempt;
           updateState('retry', 'A bot-ellenőrzés nem fejeződött be.');
         } else {
@@ -2511,28 +2503,39 @@
         if (res && res.ok) {
           removeTurnstileWidget();
           updateState('ok', 'Közösségi statisztika rögzítve.');
-        } else if (res && res.retryable && bs.attempts < bs.maxAttempts) {
-          if (targetGs && targetGs.turnstile) {
-            targetGs.turnstile.token = null;
-            targetGs.turnstile.obtainedAt = 0;
-          }
-          const isOverloaded = res.status === 429 || res.status === 503;
-          bs.retry = runAttempt;
-          updateState(
-            'retry',
-            isOverloaded
-              ? 'A közösségi szerver jelenleg túlterhelt — megpróbálhatod újra.'
-              : 'Átmeneti hiba a közösségi beküldéskor.'
-          );
         } else {
-          removeTurnstileWidget();
-          const isOverloaded = Boolean(res && (res.status === 429 || res.status === 503));
-          updateState(
-            'error',
-            isOverloaded
-              ? 'A közösségi szerver jelenleg túlterhelt — a helyi eredményed biztonságban el van mentve.'
-              : 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).'
-          );
+          try { console.warn('[MeddigTeso] submit-batch rejected:', res && res.status, res && res.error); } catch (_) {}
+          const isTurnstileRetryable = Boolean(res && res.status === 403 && res.error === 'turnstile_failed');
+          if (res && (res.retryable || isTurnstileRetryable) && bs.attempts < bs.maxAttempts) {
+            if (targetGs && targetGs.turnstile) {
+              targetGs.turnstile.token = null;
+              targetGs.turnstile.obtainedAt = 0;
+              try {
+                if (window.turnstile && typeof window.turnstile.reset === 'function' && targetGs.turnstile.widgetId !== null) {
+                  window.turnstile.reset(targetGs.turnstile.widgetId);
+                }
+              } catch (_) {}
+            }
+            const isOverloaded = res.status === 429 || res.status === 503;
+            bs.retry = runAttempt;
+            updateState(
+              'retry',
+              isTurnstileRetryable
+                ? 'A bot-ellenőrzés sikertelen volt — megpróbálhatod újra.'
+                : (isOverloaded
+                  ? 'A közösségi szerver jelenleg túlterhelt — megpróbálhatod újra.'
+                  : 'Átmeneti hiba a közösségi beküldéskor.')
+            );
+          } else {
+            removeTurnstileWidget();
+            const isOverloaded = Boolean(res && (res.status === 429 || res.status === 503));
+            updateState(
+              'error',
+              isOverloaded
+                ? 'A közösségi szerver jelenleg túlterhelt — a helyi eredményed biztonságban el van mentve.'
+                : 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).'
+            );
+          }
         }
       } catch (_) {
         if (bs.attempts < bs.maxAttempts) {
@@ -3644,7 +3647,7 @@
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li><strong>' + totalCatCount + ' kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, garantált 20 napos ismétlődésmentes rotációval, napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong> és <strong>' + MeddigIcons.icon('flame') + ' nehezített körökkel</strong> (kezdőbetű, minimum szóhossz vagy tiltólista).</li>' +
+          '<li><strong>' + totalCatCount + ' kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, garantált 20 napos ismétlődésmentes rotációval és napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong>.</li>' +
           '<li><strong>Időmérés:</strong> 5 mp olvasási előidő (már ekkor is küldhetsz választ!), majd 25 mp aktív idő.</li>' +
           '<li><strong>Elfogadás &amp; Élő Wikipédia + Wikidata:</strong> Ékezet-, elgépelés-, egybeírás- és toldaléktűrő; ha nincs a helyi szótárban, élőben ellenőrzi a magyar/angol Wikipédián és a Wikidatán — a ritkaság dönt a járműről!</li>' +
           '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +

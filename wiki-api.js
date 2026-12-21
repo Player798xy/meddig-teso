@@ -18,7 +18,8 @@
       'magyarorszag folyo', 'magyarorszag tavai', 'folyoviz', 'folyo magyarorszagon',
       'to magyarorszagon', 'patak', 'holtag', 'viztarozo', 'vizfolyas',
       'mellekfolyo', 'csatorna magyarorszagon', 'alloviz', 'a duna mellekfolyoja',
-      'a tisza mellekfolyoja'
+      'a tisza mellekfolyoja', 'tavai', 'folyoi', 'patakjai', 'viztarozoi',
+      'mesterseges to', 'banyato', 'halasto', 'csatorna', 'tengerszem'
     ],
     hu_zene: [
       'magyar zene', 'magyar egyuttes', 'magyar rock', 'magyar pop', 'magyar rapper',
@@ -441,7 +442,47 @@
     kviz_mitologiai_hos: ['mitologia', 'irodalmi alak', 'regenyhos', 'hos', 'eposz', 'kitalalt szereplo'],
     kviz_gazdasag_fogalom: ['kozgazdasagtan', 'penzugy', 'tozsde', 'gazdasag', 'bank', 'makrookonomia'],
     kviz_pszichologia: ['pszichologia', 'filozofia', 'iranyzat', 'szindroma', 'jelenseg', 'elmelet'],
-    kviz_feltalalo_mernok: ['matematikus', 'informatikus', 'mernok', 'feltalalo', 'tudos', 'fizikus']
+    kviz_feltalalo_mernok: ['matematikus', 'informatikus', 'mernok', 'feltalalo', 'tudos', 'fizikus'],
+    // New fun & approachable categories (Magyarorszag +8)
+    hu_bolt_lanc: ['szupermarket', 'hipermarket', 'diszkont', 'drogeria', 'uzletlanc', 'kiskereskedelmi', 'aruhazlanc', 'bolt'],
+    hu_gyorsetterem_cukraszda: ['gyorsetterem', 'etteremlanc', 'kavezolanc', 'pekseg', 'cukraszda', 'etel', 'kavezo'],
+    hu_tv_musor: ['televizios musor', 'televizios sorozat', 'vetelkedo', 'valosagshow', 'magyar televizio', 'tevesorozat', 'szorakoztato musor'],
+    hu_youtube_streamer: ['youtuber', 'videoblogger', 'tartalomgyarto', 'streamer', 'twitch', 'magyar youtuber', 'internetes szemelyiseg'],
+    hu_fesztival_rendezveny: ['fesztival', 'zenei fesztival', 'magyarorszag fesztivaljai', 'vasar', 'rendezveny', 'karneval', 'napok'],
+    hu_magyar_csoki_nasi: ['edesseg', 'csokolade', 'nasi', 'keksz', 'chips', 'cukorka', 'magyar marka', 'desszert', 'szelet'],
+    hu_nepszeru_kirandulohely: ['kirandulohely', 'latnivalo', 'turizmus', 'kilato', 'to', 'szurdok', 'var', 'park', 'termeszetvedelmi', 'magyarorszag turizmusa'],
+    hu_falu_kistelepules: ['kozseg', 'falu', 'kistelepules', 'varmegye telepulesei', 'megye telepulesei', 'magyarorszag telepulesei', 'nagykozseg'],
+    // New fun & approachable categories (Altalanos +8)
+    alt_app_weboldal: ['mobilalkalmazas', 'kozossegi halozat', 'weboldal', 'alkalmazas', 'szoftver', 'platform', 'uzenetkuldo', 'streaming'],
+    alt_gyorsetel_streetfood: ['gyorsetel', 'street food', 'etel', 'szendvics', 'hamburger', 'pizza', 'konyha', 'fogas'],
+    alt_telefon_tech: ['okostelefon', 'elektronikai', 'gyarto', 'technologiai', 'szamitastechnika', 'marka', 'mobiltelefon', 'hardver'],
+    alt_udito_energiaital: ['uditoital', 'udito', 'energiaital', 'jegestea', 'ital', 'marka', 'kola', 'limonade'],
+    alt_utazas_borond: ['utazas', 'poggyasz', 'borond', 'ruhadarab', 'utlevel', 'felszereles', 'turizmus', 'kozlekedes'],
+    alt_haziallat_haszonallat: ['haziallat', 'haszonallat', 'emlos', 'allatfaj', 'madarfaj', 'kutyafajta', 'macskafajta', 'baromfi'],
+    alt_kertes_udvar: ['kert', 'kerteszetes', 'kerti', 'noveny', 'szerszam', 'udvar', 'fa', 'bokor'],
+    alt_epulet_hely_varosban: ['epulet', 'kozepulet', 'intezmeny', 'uzlet', 'varos', 'park', 'konyvtar', 'korhaz', 'iskola'],
+    // New fun & approachable categories (Jatekos +8)
+    jat_gaming_vilag: ['videojatek', 'kitalalt szereplo', 'videojatek-sorozat', 'szamitogepes jatek', 'gaming', 'esport', 'szerepjatek'],
+    jat_anime_manga: ['anime', 'manga', 'japan animacio', 'mangasorozat', 'animesorozat', 'kitalalt szereplo'],
+    jat_meme_szleng: ['internetmem', 'szleng', 'kifejezes', 'kozossegi media', 'internetes kultura', 'humor'],
+    jat_rajzfilm_gyerekkor: ['rajzfilmsorozat', 'animacios sorozat', 'rajzfilm', 'mese', 'mesefigura', 'kitalalt szereplo', 'disney', 'cartoon network'],
+    jat_foci_vilagsztar: ['labdarugo', 'labdarugoedzo', 'szovetsegi kapitany', 'aranylabda', 'vilagbajnok', 'futballista'],
+    jat_szupermarket_termek: ['elelmiszer', 'tejtermek', 'pekaru', 'zoldseg', 'gyumolcs', 'ital', 'haztartasi', 'konzerv'],
+    jat_udvari_partijatek: ['gyermekjatek', 'partijatek', 'tarsasjatek', 'labdajatek', 'jatek', 'udvari jatek', 'kartyajatek'],
+    jat_auto_modell: ['szemelygepkocsi', 'automodell', 'sportauto', 'autogyarto', 'jarmu', 'gepkocsi', 'terepjaro'],
+    // New fun & approachable categories (Kviz +12)
+    kviz_vilag_latnivalo: ['latnivalo', 'turizmus', 'muemlek', 'epulet', 'vilagorokseg', 'torony', 'szobor', 'hid', 'palota', 'nemzeti park'],
+    kviz_foldresz_terulet: ['foldresz', 'kontinens', 'felsziget', 'regio', 'tajegyseg', 'foldrajz', 'szigetcsoport'],
+    kviz_allat_rekorder: ['allatfaj', 'mergezo', 'ragadozo', 'hullo', 'emlos', 'rovar', 'halak', 'pok', 'kigyo', 'vadallat'],
+    kviz_tortenelmi_szemely_vilag: ['allamferfi', 'uralkodo', 'hadvezer', 'feltalalo', 'tudos', 'aktivista', 'politikus', 'tortenelem', 'csaszar', 'kiraly'],
+    kviz_talalmany_mindennapi: ['talalmany', 'eszkoz', 'technologia', 'gep', 'muszaki', 'elektronika', 'haztartasi gep'],
+    kviz_termeszeti_jelenseg: ['termeszeti jelenseg', 'meteorologia', 'foldrenges', 'vulkan', 'vihar', 'termeszeti katasztrofa', 'foldrajz'],
+    kviz_szin_arnyalat: ['szin', 'szinek', 'arnyalat', 'pigment', 'szinoptika', 'lathato feny'],
+    kviz_testmozgas_edzes: ['edzes', 'sport', 'fitness', 'torna', 'testmozgas', 'gyakorlat', 'atletika', 'erosites'],
+    kviz_vilag_orszag: ['szuveren allam', 'orszag', 'koztarsasag', 'kiralysag', 'szigetallam', 'allam'],
+    kviz_vilag_fovaros: ['fovaros', 'orszag fovarosa', 'allam fovarosa', 'nagyvaros', 'metropolisz'],
+    kviz_unnep_vilag: ['unnep', 'unnepnap', 'vilagnap', 'nepszokas', 'karneval', 'fesztival', 'egyhazi unnep', 'hagyomany'],
+    kviz_erzes_tulajdonsag: ['erzelem', 'pszichologia', 'erzes', 'hangulat', 'tulajdonsag', 'szemelyiseg', 'magatartas']
   };
 
   // English Wikipedia fallback category/extract hints (never used for hu_* or specifically Hungarian categories)
@@ -570,7 +611,36 @@
     kviz_mitologiai_hos: ['mythological', 'literary character', 'hero', 'epic'],
     kviz_gazdasag_fogalom: ['economics', 'finance', 'stock market', 'macroeconomics'],
     kviz_pszichologia: ['psychology', 'philosophy', 'cognitive bias', 'syndrome'],
-    kviz_feltalalo_mernok: ['mathematician', 'computer scientist', 'engineer', 'inventor']
+    kviz_feltalalo_mernok: ['mathematician', 'computer scientist', 'engineer', 'inventor'],
+    // New fun & approachable categories (EN fallback hints for non-hu_ IDs)
+    alt_app_weboldal: ['mobile app', 'social networking', 'website', 'web application', 'software', 'messaging app', 'streaming service'],
+    alt_gyorsetel_streetfood: ['fast food', 'street food', 'sandwich', 'hamburger', 'dish', 'cuisine', 'snack'],
+    alt_telefon_tech: ['smartphone', 'consumer electronics', 'technology company', 'electronics company', 'hardware'],
+    alt_udito_energiaital: ['soft drink', 'energy drink', 'iced tea', 'cola', 'beverage', 'soda'],
+    alt_utazas_borond: ['travel', 'luggage', 'baggage', 'clothing', 'passport', 'accessory', 'toiletries'],
+    alt_haziallat_haszonallat: ['pet', 'domesticated animal', 'livestock', 'mammal', 'bird', 'breed', 'poultry'],
+    alt_kertes_udvar: ['garden', 'gardening', 'tool', 'plant', 'shrub', 'tree', 'lawn', 'backyard'],
+    alt_epulet_hely_varosban: ['building', 'public building', 'institution', 'facility', 'shop', 'library', 'hospital', 'school', 'park'],
+    jat_gaming_vilag: ['video game', 'fictional character', 'video game series', 'esports', 'role-playing game'],
+    jat_anime_manga: ['anime', 'manga', 'japanese animation', 'manga series', 'anime series'],
+    jat_meme_szleng: ['internet meme', 'slang', 'catchphrase', 'internet culture'],
+    jat_rajzfilm_gyerekkor: ['animated television series', 'cartoon', 'animated series', 'fictional character', 'disney'],
+    jat_foci_vilagsztar: ['footballer', 'soccer player', 'football manager', 'association football'],
+    jat_szupermarket_termek: ['food', 'grocery', 'dairy', 'vegetable', 'fruit', 'beverage', 'baked goods'],
+    jat_udvari_partijatek: ['party game', "children's game", 'card game', 'board game', 'tag game', 'playground game'],
+    jat_auto_modell: ['automobile', 'car model', 'sports car', 'suv', 'sedan', 'hatchback', 'passenger car'],
+    kviz_vilag_latnivalo: ['tourist attraction', 'landmark', 'monument', 'world heritage site', 'tower', 'statue', 'palace', 'bridge'],
+    kviz_foldresz_terulet: ['continent', 'peninsula', 'region', 'geographical region', 'subcontinent', 'archipelago'],
+    kviz_allat_rekorder: ['venomous', 'species', 'predator', 'mammal', 'reptile', 'insect', 'arachnid', 'fish', 'snake'],
+    kviz_tortenelmi_szemely_vilag: ['monarch', 'statesman', 'general', 'scientist', 'inventor', 'activist', 'politician', 'emperor', 'king'],
+    kviz_talalmany_mindennapi: ['invention', 'device', 'technology', 'appliance', 'machine', 'everyday object'],
+    kviz_termeszeti_jelenseg: ['natural phenomenon', 'weather', 'earthquake', 'volcano', 'storm', 'natural disaster', 'meteorology'],
+    kviz_szin_arnyalat: ['color', 'colour', 'shade', 'pigment', 'hue', 'tint'],
+    kviz_testmozgas_edzes: ['exercise', 'physical fitness', 'strength training', 'workout', 'aerobics', 'sport'],
+    kviz_vilag_orszag: ['sovereign state', 'country', 'republic', 'kingdom', 'island country'],
+    kviz_vilag_fovaros: ['capital city', 'capital of', 'metropolis'],
+    kviz_unnep_vilag: ['holiday', 'festival', 'observance', 'carnival', 'celebration', 'tradition'],
+    kviz_erzes_tulajdonsag: ['emotion', 'feeling', 'mood', 'personality trait', 'psychology', 'affect']
   };
 
   const EN_DISALLOWED_IDS = new Set(['jat_nemzeti_park', 'jat_keresztnev']);
@@ -584,14 +654,15 @@
   const PLACE_CATEGORIES = new Set([
     'hu_varos', 'hu_balaton', 'hu_bp_varosresz', 'hu_hataron_tul',
     'hu_dunantul_varos', 'hu_alfold_telepules', 'hu_furdovaros',
-    'hu_eszak_dunakanyar', 'hu_varmegye', 'hu_folyo_to',
+    'hu_eszak_dunakanyar', 'hu_varmegye', 'hu_folyo_to', 'hu_falu_kistelepules',
     'alt_eu_fovaros', 'alt_olasz_varos', 'alt_nemet_varos',
     'alt_francia_spanyol_varos', 'alt_skandinav_balti', 'alt_balkani_varos',
     'alt_del_amerika', 'alt_afrika_azsia', 'alt_vilag_varos',
     'alt_nem_eu_orszag', 'alt_szigetorszag', 'alt_usa_allam',
     'alt_eu_folyo', 'alt_tenger_szoros', 'alt_eu_hegy_sziget',
     'alt_sivatag_vulkan', 'alt_to_vizeses', 'alt_hegyseg_vilag',
-    'jat_nemzeti_park', 'kviz_okori_varos'
+    'jat_nemzeti_park', 'kviz_okori_varos',
+    'kviz_vilag_orszag', 'kviz_vilag_fovaros', 'kviz_foldresz_terulet'
   ]);
 
   const ACRONYM_ALLOWED_CATS = new Set([
@@ -684,6 +755,24 @@
     hu_varos: {
       domain: 'settlement',
       countries: ['Q28']
+    },
+    hu_falu_kistelepules: {
+      domain: 'settlement',
+      countries: ['Q28']
+    },
+    hu_folyo_to: {
+      domain: 'geo',
+      countries: ['Q28'],
+      countryText: [
+        'magyarorszag', 'magyar', 'budapest', 'varmegye', 'megye', 'dunantul',
+        'alfold', 'balaton', 'duna', 'tisza', 'matra', 'bukk', 'bakony',
+        'mecsek', 'zemplen', 'pilis', 'borzsony', 'velence', 'orseg', 'ujbuda',
+        'szentimrevaros'
+      ]
+    },
+    kviz_vilag_fovaros: {
+      domain: 'settlement',
+      excludeCountries: EUROPEAN_COUNTRY_QIDS
     },
     hu_dunantul_varos: {
       domain: 'settlement',
@@ -1241,14 +1330,17 @@
   }
 
   const WIKIDATA_TOPIC_CLAIMS = {
-    city: { p31: ['Q515', 'Q1549591', 'Q486972', 'Q3957', 'Q532', 'Q15284', 'Q5119'], p17Hu: true },
+    city: { p31: ['Q515', 'Q1549591', 'Q486972', 'Q3957', 'Q532', 'Q15284', 'Q5119', 'Q2590631', 'Q13218690', 'Q2039348'], p17Hu: true },
+    village_hu: { p31: ['Q532', 'Q486972', 'Q2590631', 'Q3957', 'Q15284'], p17Hu: true },
     capital: { p31: ['Q5119', 'Q515', 'Q1549591'] },
+    world_capital: { p31: ['Q5119', 'Q515', 'Q1549591'] },
     country: { p31: ['Q6256', 'Q3624078', 'Q7275'] },
+    world_country: { p31: ['Q6256', 'Q3624078', 'Q7275'] },
     island: { p31: ['Q23442', 'Q33837', 'Q112099'] },
-    water: { p31: ['Q4022', 'Q23397', 'Q355304', 'Q47521', 'Q34038'] },
+    water: { p31: ['Q4022', 'Q23397', 'Q355304', 'Q47521', 'Q34038', 'Q3253281', 'Q131681', 'Q12717679', 'Q15324', 'Q55659167', 'Q12284', 'Q204324', 'Q187223', 'Q17018380', 'Q10695331'], p17Hu: true },
     sea: { p31: ['Q165', 'Q9430', 'Q37901', 'Q1322134', 'Q39594'] },
-    mountain: { p31: ['Q8502', 'Q46831', 'Q8072'] },
-    landform: { p31: ['Q8072', 'Q8514', 'Q8502', 'Q46831'] },
+    mountain: { p31: ['Q8502', 'Q46831', 'Q8072', 'Q54050', 'Q207326', 'Q35509', 'Q150784'] },
+    landform: { p31: ['Q8072', 'Q8514', 'Q8502', 'Q46831', 'Q35509', 'Q39816'] },
     film: { p31: ['Q11424', 'Q24869', 'Q202866'] },
     animation: { p31: ['Q202866', 'Q11424', 'Q1107', 'Q21198342'] },
     series: { p31: ['Q5398426', 'Q15416', 'Q581714'] },
@@ -1594,11 +1686,12 @@
         .join(' ');
       const catText = normText(rawCatText, false);
       const firstSentenceNorm = normText(extractFirstSentence(page.extract || ''), false);
-      const combinedText = (catText + ' ' + firstSentenceNorm).trim();
+      const introNorm = normText(String(page.extract || '').slice(0, 600), false);
+      const combinedHintText = (catText + ' ' + introNorm).trim();
 
       const wrongType = isWrongEntityType(cat, page, catText, firstSentenceNorm, lang);
       const ruleFailed = failsCategoryRules(cat, page, catText, firstSentenceNorm, opts.wikidataEntity || null);
-      const hintMatch = hints.length === 0 || hints.some(h => matchesHint(combinedText, h));
+      const hintMatch = hints.length === 0 || hints.some(h => matchesHint(combinedHintText, h));
       const claimConfirmed = Boolean(opts.wikidataEntity && wikidataClaimsMatchCategory(cat, opts.wikidataEntity));
 
       if (wrongType || ruleFailed || (!hintMatch && !claimConfirmed)) {
@@ -2105,9 +2198,12 @@
             .join(' ');
           const catText = normText(rawCatText, false);
           const firstSentenceNorm = normText(extractFirstSentence(huRes.rejectedPage.extract || ''), false);
+          const introNorm = normText(String(huRes.rejectedPage.extract || '').slice(0, 600), false);
+          const combinedHintText = (catText + ' ' + introNorm).trim();
           const wrongType = isWrongEntityType(cat, huRes.rejectedPage, catText, firstSentenceNorm, 'hu');
           const ruleFailed = failsCategoryRules(cat, huRes.rejectedPage, catText, firstSentenceNorm, entity);
-          if (!wrongType && !ruleFailed && wikidataClaimsMatchCategory(cat, entity)) {
+          const hintMatch = huHints.length === 0 || huHints.some(h => matchesHint(combinedHintText, h));
+          if (!wrongType && !ruleFailed && (wikidataClaimsMatchCategory(cat, entity) || hintMatch)) {
             return cacheAndReturn(await resolveMatchedWikiPage(cat, {
               page: huRes.rejectedPage,
               lang: 'hu',

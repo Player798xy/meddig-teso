@@ -4978,15 +4978,11 @@ div.rules-list {
   right: 12px;
   z-index: 60;
   pointer-events: none;
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
+  min-height: 0;
 }
 
 .turnstile-prewarm-host.is-active {
   pointer-events: auto;
-  opacity: 1;
-  max-height: 120px;
   background: var(--bg-card);
   border: 1.5px solid var(--border-strong);
   border-radius: 12px;
