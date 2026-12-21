@@ -964,16 +964,62 @@
     return true;
   }
 
+  function expandCanonicalKeysForUnlockedCategory(cat) {
+    const merged = { ...(cat.canonicalKeys && typeof cat.canonicalKeys === 'object' ? cat.canonicalKeys : {}) };
+    const canonicalTierByNorm = new Map();
+    if (cat.tiers && typeof cat.tiers === 'object') {
+      for (let t = 1; t <= 7; t++) {
+        const raw = cat.tiers[String(t)] !== undefined ? cat.tiers[String(t)] : cat.tiers[t];
+        if (typeof raw !== 'string' || !raw) continue;
+        const parts = raw.split('|').map(s => s.trim()).filter(Boolean);
+        for (const item of parts) {
+          const n = normalizeText(item, true);
+          if (n && !canonicalTierByNorm.has(n)) {
+            canonicalTierByNorm.set(n, t);
+          }
+          const key = getCanonicalKey(cat.id, item, null);
+          if (key && !Object.prototype.hasOwnProperty.call(merged, key)) {
+            merged[key] = t;
+          }
+        }
+      }
+    }
+    if (cat.aliases && typeof cat.aliases === 'object') {
+      for (const aliasTarget of Object.values(cat.aliases)) {
+        if (typeof aliasTarget !== 'string' || !aliasTarget.trim()) continue;
+        const target = aliasTarget.trim();
+        const key = getCanonicalKey(cat.id, target, null);
+        if (key && !Object.prototype.hasOwnProperty.call(merged, key)) {
+          const nTarget = normalizeText(target, true);
+          merged[key] = canonicalTierByNorm.has(nTarget) ? canonicalTierByNorm.get(nTarget) : 4;
+        }
+      }
+    }
+    return merged;
+  }
+
   function registerOfficialDailyPuzzle(data) {
     if (!isValidOfficialDayData(data)) return null;
     const d = Math.floor(Number(data.dayNum));
+    const unlockedCategories = data.categories.map((c) => {
+      const hadConstraint = Boolean(c && (c.hard || c.constraint));
+      const base = {
+        ...c,
+        hard: false,
+        constraint: null
+      };
+      if (hadConstraint) {
+        base.canonicalKeys = expandCanonicalKeysForUnlockedCategory(c);
+      }
+      return base;
+    });
     const normalized = {
       schemaVersion: data.schemaVersion,
       dayNum: d,
       date: data.date || null,
       dateLabel: data.dateLabel || formatHuDate(getDateFromDayNumber(d)),
       featuredNote: data.featuredNote || null,
-      categories: data.categories,
+      categories: unlockedCategories,
       gems: data.gems,
       contentHash: data.contentHash || null,
       isOfficial: true,

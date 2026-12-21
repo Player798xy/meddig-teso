@@ -26,7 +26,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.1.0';
+  const APP_VERSION_FALLBACK = 'v2.1.1';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -843,11 +843,8 @@
     return sentence;
   }
 
-  function passesConstraint(word, constraint) {
-    if (!constraint) return true;
-    if (typeof MeddigEngine.checkConstraint !== 'function') return true;
-    const res = MeddigEngine.checkConstraint(word, constraint);
-    return Boolean(res && res.ok);
+  function passesConstraint() {
+    return true;
   }
 
   function buildHighwaySignRowsHtml(km) {
@@ -1259,8 +1256,7 @@
       gameState.puzzle.isOfficial === false;
     const suffix = isUnofficial ? ' · Nem hivatalos' : '';
     if (gameState.mode === 'practice') {
-      const diff = (gameState.puzzle && gameState.puzzle.difficulty) || practiceDiff;
-      setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
+      setModePill('Gyakorló menet');
     } else if (gameState.mode === 'archive') {
       setModePill('Archívum · #' + gameState.puzzle.dayNum + suffix);
     } else {
@@ -1282,7 +1278,6 @@
     const status = MeddigMap.getStopStatusForKm(gameState.totalKm);
     const pct = Math.min(100, (gameState.totalKm / TARGET_KM) * 100).toFixed(1);
     const pinTier = getLastPositiveVehicleTier(gameState.rounds);
-    const isHard = Boolean(cat.hard && cat.constraint);
 
     mainView.innerHTML =
       '<section class="view-play">' +
@@ -1315,7 +1310,6 @@
                 MeddigIcons.icon(cat.group) + ' ' + escapeHtml(groupInfo.label) +
               '</span>' +
               (cat.isWikiTopic ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>' : '') +
-              (isHard ? '<span class="hard-badge">' + MeddigIcons.icon('flame') + ' Nehezített</span>' : '') +
             '</div>' +
             '<div class="question-counters">' +
               '<span class="round-counter">' + (idx + 1) + '/8 kör</span>' +
@@ -1329,9 +1323,6 @@
             '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
             '<p class="question-hint">' + escapeHtml(cat.hint || '') + '</p>' +
           '</div>' +
-          (isHard
-            ? '<div class="constraint-banner">' + MeddigIcons.icon('warning') + ' <span>' + escapeHtml(cat.constraint.label) + '</span></div>'
-            : '') +
 
           '<div class="timer-wrap">' +
             '<div class="timer-header">' +
@@ -1558,7 +1549,6 @@
     function recordRejectedAttempt(rawWord) {
       const trimmed = String(rawWord || '').trim();
       if (!trimmed || trimmed.length < 2 || !/[a-zA-Z\u00C0-\u024F]/.test(trimmed)) return;
-      if (!passesConstraint(trimmed, cat.constraint)) return;
       const normRaw = MeddigEngine.normalizeText(trimmed, true);
       if (!normRaw) return;
       if (!roundState.rejectedAttempts.some((w) => MeddigEngine.normalizeText(w, true) === normRaw)) {
@@ -1566,31 +1556,13 @@
       }
     }
 
-    function showConstraintFeedback(msg) {
-      roundState.currentSuggestion = null;
-      feedbackBox.innerHTML =
-        '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' +
-        escapeHtml(msg || 'A válasz nem felel meg a kategória feltételének!') + '</p>';
-      feedbackBox.classList.add('is-visible');
-    }
-
     function renderInvalidFeedback(res, rawInput) {
       let html = '';
       if (res.reason === 'empty') {
         html = '<p class="feedback-msg">Írj be egy választ előbb!</p>';
         roundState.currentSuggestion = null;
-      } else if (res.reason === 'constraint_failed') {
-        showConstraintFeedback(res.constraintMsg);
-        return;
       } else {
-        const trimmed = String(rawInput || '').trim();
-        const constraintCheck = (cat.constraint && typeof MeddigEngine.checkConstraint === 'function')
-          ? MeddigEngine.checkConstraint(trimmed, cat.constraint)
-          : { ok: true };
-
-        if (!constraintCheck.ok) {
-          html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(constraintCheck.msg) + '</p>';
-        } else if (res.wikiRejectMsg) {
+        if (res.wikiRejectMsg) {
           html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(res.wikiRejectMsg) + '</p>';
         } else {
           const msgText = res.suggestion
@@ -1610,7 +1582,7 @@
           roundState.currentSuggestion = null;
         }
 
-        if (res.canAddCustom && constraintCheck.ok) {
+        if (res.canAddCustom) {
           html +=
             '<button type="button" class="custom-add-btn" id="btn-add-custom-inline">' +
               '+ Felveszem a saját szótáramba' +
@@ -1642,16 +1614,6 @@
         btnAddInline.addEventListener('click', () => {
           if (!roundState || roundState.phase === 'finished' || roundState.lookingUp) return;
           const wordToAdd = String(rawInput || '').trim();
-          if (cat.constraint && typeof MeddigEngine.checkConstraint === 'function') {
-            const cCheck = MeddigEngine.checkConstraint(wordToAdd, cat.constraint);
-            if (!cCheck.ok) {
-              triggerShake();
-              MeddigAudio.playInvalid();
-              showConstraintFeedback(cCheck.msg);
-              answerInput.focus();
-              return;
-            }
-          }
           MeddigEngine.addCustomWord(cat.id, wordToAdd);
           updateCustomDictBadge();
           showToast('„' + wordToAdd + '” hozzáadva a saját szótáradhoz!');
@@ -1700,14 +1662,6 @@
         return;
       }
 
-      if (res.reason === 'constraint_failed') {
-        triggerShake();
-        MeddigAudio.playInvalid();
-        showConstraintFeedback(res.constraintMsg);
-        answerInput.focus();
-        return;
-      }
-
       if (
         res.reason === 'not_found' &&
         res.canAddCustom &&
@@ -1746,14 +1700,6 @@
 
         if (wikiRes && wikiRes.ok) {
           acceptAnswerResult(wikiRes, raw);
-          return;
-        }
-
-        if (wikiRes && wikiRes.reason === 'constraint_failed') {
-          triggerShake();
-          MeddigAudio.playInvalid();
-          showConstraintFeedback(wikiRes.constraintMsg);
-          answerInput.focus();
           return;
         }
 
@@ -1859,9 +1805,9 @@
         return {
           catId: cat.id,
           prompt: cat.prompt,
-          hard: Boolean(cat.hard),
-          constraint: cat.constraint || null,
-          constraintLabel: (cat.constraint && cat.constraint.label) || null,
+          hard: false,
+          constraint: null,
+          constraintLabel: null,
           answer: evalResult.canonical,
           canonicalKey: canonicalKey,
           userInput: rawUserInput || evalResult.canonical,
@@ -1959,9 +1905,9 @@
       const roundRecord = {
         catId: cat.id,
         prompt: cat.prompt,
-        hard: Boolean(cat.hard),
-        constraint: cat.constraint || null,
-        constraintLabel: (cat.constraint && cat.constraint.label) || null,
+        hard: false,
+        constraint: null,
+        constraintLabel: null,
         answer: null,
         userInput: lastRejected,
         tier: 0,
@@ -2274,8 +2220,7 @@
     const nextBtnLabel = isLastRound ? 'Eredmény megtekintése →' : 'Következő kategória →';
     const showMissedCustomBtn =
       round.tier === 0 &&
-      Boolean(round.lastRejected) &&
-      passesConstraint(round.lastRejected, round.constraint);
+      Boolean(round.lastRejected);
 
     const existingCustomForCat = showMissedCustomBtn
       ? MeddigEngine.getCustomWordsForCategory(round.catId)
@@ -2386,7 +2331,7 @@
     const btnMissedCustom = document.getElementById('btn-add-missed-custom');
     if (btnMissedCustom) {
       btnMissedCustom.addEventListener('click', () => {
-        if (!round.lastRejected || !passesConstraint(round.lastRejected, round.constraint)) return;
+        if (!round.lastRejected) return;
         MeddigAudio.unlock();
         MeddigAudio.playUiClick();
         MeddigEngine.addCustomWord(round.catId, round.lastRejected);
@@ -2637,7 +2582,7 @@
       wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
       wikiExtract: r.wikiExtract || '',
       wikiUrl: r.wikiUrl || '',
-      constraint: r.constraint || (cats[idx] && cats[idx].constraint) || null,
+      constraint: null,
       lastRejected: r.tier === 0 ? (r.userInput || '') : ''
     }));
     renderSummaryView(mode, puzzle, savedResult.totalKm, rounds, { savedMeta: savedResult });
@@ -2659,7 +2604,7 @@
             wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
             wikiExtract: r.wikiExtract || '',
             wikiUrl: r.wikiUrl || '',
-            constraint: r.constraint || (cats[idx] && cats[idx].constraint) || null,
+            constraint: null,
             lastRejected: r.tier === 0 ? (r.userInput || '') : ''
           }));
           renderSummaryView(mode, puzzle, refreshed.totalKm, rRounds, {
@@ -2694,8 +2639,7 @@
     const isUnofficialSummary = Boolean(puzzle && puzzle.dayNum && puzzle.isOfficial === false);
     const unofficialPillSuffix = isUnofficialSummary ? ' · Nem hivatalos' : '';
     if (mode === 'practice' || !puzzle.dayNum) {
-      const diff = (puzzle && puzzle.difficulty) || practiceDiff;
-      setModePill(diff === 'hard' ? 'Gyakorló · Nehéz' : 'Gyakorló menet');
+      setModePill('Gyakorló menet');
     } else if (isLiveToday) {
       setModePill('Napi járat · #' + puzzle.dayNum + unofficialPillSuffix);
     } else {
@@ -2717,10 +2661,9 @@
     const puzzleCats = (puzzle && Array.isArray(puzzle.categories)) ? puzzle.categories : [];
 
     const roundsHtml = rounds.map((r, idx) => {
-      const roundConstraint = r.constraint || (puzzleCats[idx] && puzzleCats[idx].constraint) || null;
       const rejectedWord = r.tier === 0 ? (r.lastRejected || r.userInput || '') : '';
       let actionHtml = '';
-      if (rejectedWord && passesConstraint(rejectedWord, roundConstraint)) {
+      if (rejectedWord) {
         const catWords = Array.isArray(customDict[r.catId]) ? customDict[r.catId] : [];
         const normRej = MeddigEngine.normalizeText(rejectedWord, true);
         const already = catWords.some((w) => MeddigEngine.normalizeText(w, true) === normRej);
@@ -2965,8 +2908,6 @@
         if (!r) return;
         const word = r.lastRejected || r.userInput;
         if (!word) return;
-        const roundConstraint = r.constraint || (puzzleCats[idx] && puzzleCats[idx].constraint) || null;
-        if (!passesConstraint(word, roundConstraint)) return;
         MeddigEngine.addCustomWord(r.catId, word);
         updateCustomDictBadge();
         const tag = document.createElement('span');

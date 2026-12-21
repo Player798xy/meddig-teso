@@ -167,9 +167,9 @@ export function buildDayLookup(dayJson) {
           const item = rawItem.trim();
           if (!item) continue;
           const key = getCanonicalKey(cat.id, item, null);
-          if (!Object.prototype.hasOwnProperty.call(allowedKeysObj, key)) continue;
           if (!keyToInfo.has(key)) {
-            const tierNum = Number(allowedKeysObj[key]);
+            const hasAllowed = Object.prototype.hasOwnProperty.call(allowedKeysObj, key);
+            const tierNum = hasAllowed ? Number(allowedKeysObj[key]) : t;
             const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : t;
             const displayLabel = stripParens(item) || item;
             keyToInfo.set(key, {

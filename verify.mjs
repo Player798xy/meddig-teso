@@ -3442,6 +3442,38 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   const verObj = JSON.parse(fs.readFileSync(verJsonPath, 'utf8'));
   assert.equal(verObj.version, pkgJson.version, 'dist/version.json version must match package.json');
   assert.ok(verObj.label.startsWith(`v${pkgJson.version}`), 'dist/version.json label must start with v<version>');
+
+  // 15e. Frozen legacy day #51 must have ALL constraints disabled in engine, worker & UI
+  const day51Obj = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '51.json'), 'utf8'));
+  const unlockSandbox = createSandbox();
+  const registered51 = unlockSandbox.MeddigEngine.registerOfficialDailyPuzzle(day51Obj);
+  assert.ok(registered51 && registered51.isOfficial === true, 'registerOfficialDailyPuzzle(51) must succeed');
+  for (const c of registered51.categories) {
+    assert.equal(c.hard, false, `Unlocked day #51 category ${c.id} must have hard=false`);
+    assert.equal(c.constraint, null, `Unlocked day #51 category ${c.id} must have constraint=null`);
+  }
+  const cat51Folyo = registered51.categories.find(c => c.id === 'hu_folyo_to');
+  const cat51Auto = registered51.categories.find(c => c.id === 'alt_automarka');
+  const cat51Iro = registered51.categories.find(c => c.id === 'hu_irodalmi_mu');
+  assert.ok(cat51Folyo && cat51Auto && cat51Iro, 'Day #51 must include hu_folyo_to, alt_automarka, hu_irodalmi_mu');
+  assert.equal(unlockSandbox.MeddigEngine.evaluateAnswer(cat51Folyo, 'Duna', []).ok, true, 'Day #51 hu_folyo_to must accept "Duna"');
+  assert.equal(unlockSandbox.MeddigEngine.evaluateAnswer(cat51Auto, 'BMW', []).ok, true, 'Day #51 alt_automarka must accept "BMW"');
+  assert.equal(unlockSandbox.MeddigEngine.evaluateAnswer(cat51Iro, 'Toldi', []).ok, true, 'Day #51 hu_irodalmi_mu must accept "Toldi"');
+  assert.ok(Object.prototype.hasOwnProperty.call(cat51Folyo.canonicalKeys, 'norm:duna'), 'Unlocked day #51 hu_folyo_to canonicalKeys must include norm:duna');
+  assert.ok(Object.prototype.hasOwnProperty.call(cat51Auto.canonicalKeys, 'norm:bmw'), 'Unlocked day #51 alt_automarka canonicalKeys must include norm:bmw');
+  assert.ok(Object.prototype.hasOwnProperty.call(cat51Iro.canonicalKeys, 'norm:toldi'), 'Unlocked day #51 hu_irodalmi_mu canonicalKeys must include norm:toldi');
+
+  const workerMod15 = await import('./worker/index.js');
+  const day51Lookup = workerMod15.buildDayLookup(day51Obj);
+  assert.ok(day51Lookup, 'worker.buildDayLookup(day51Obj) must return lookup');
+  assert.equal(day51Lookup.byCategoryId.get('hu_folyo_to').keyToInfo.get('norm:duna')?.displayLabel, 'Duna', 'Worker lookup must allow norm:duna on frozen day #51');
+  assert.equal(day51Lookup.byCategoryId.get('alt_automarka').keyToInfo.get('norm:bmw')?.displayLabel, 'BMW', 'Worker lookup must allow norm:bmw on frozen day #51');
+  assert.equal(day51Lookup.byCategoryId.get('hu_irodalmi_mu').keyToInfo.get('norm:toldi')?.displayLabel, 'Toldi', 'Worker lookup must allow norm:toldi on frozen day #51');
+  assert.equal(day51Lookup.byCategoryId.get('hu_folyo_to').keyToInfo.has('norm:injected_bad_key'), false, 'Worker lookup must still reject injected keys');
+
+  for (const forbiddenUi of ['hard-badge', 'constraint-banner', 'Gyakorló · Nehéz']) {
+    assert.equal(appJsP5.includes(forbiddenUi), false, `app.js must not include "${forbiddenUi}"`);
+  }
 }
 console.log('   OK: Phase 5 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
