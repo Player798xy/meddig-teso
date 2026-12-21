@@ -3412,6 +3412,36 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   const q2 = await quotaSandbox.MeddigWiki.fetchDailyRaritySnapshot(50, 1000);
   assert.ok(q2 && q2.ok === true, '429 must not permanently disable rarityApiAvailable');
   assert.equal(quotaSandbox.MeddigWiki.getLastRarityError(), null, 'Successful snapshot must clear lastRarityError');
+
+  // 15d. Version & build-stamp visibility across index.html, app.js, headers, and dist/
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
+  assert.ok(pkgJson && typeof pkgJson.version === 'string' && pkgJson.version.length > 0, 'package.json must define version');
+  assert.ok(indexHtml.includes('<meta name="meddig-version"'), 'index.html must include meddig-version meta tag');
+  assert.ok(indexHtml.includes('id="brand-version"'), 'index.html must include #brand-version badge');
+  for (const marker of ['getAppVersionInfo', 'home-version-badge', 'settings-version-foot', 'summary-version-note']) {
+    assert.ok(appJsP5.includes(marker), `app.js must include ${marker}`);
+  }
+  const headersForVer = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');
+  assert.ok(
+    /\/version\.json[\s\S]*?Cache-Control:\s*no-cache/.test(headersForVer),
+    'public/_headers must mark /version.json no-cache'
+  );
+  const { buildCloudflareDist: buildCfForVer } = await import('./scripts/build-cf.mjs');
+  const distForVer = buildCfForVer();
+  const distIndexForVer = fs.readFileSync(path.join(distForVer.distDir, 'index.html'), 'utf8');
+  assert.ok(
+    distIndexForVer.includes(`<meta name="meddig-version" content="v${pkgJson.version}`),
+    'dist/index.html must stamp meddig-version matching package.json'
+  );
+  assert.ok(
+    distIndexForVer.includes('<meta name="meddig-build-time"'),
+    'dist/index.html must stamp meddig-build-time'
+  );
+  const verJsonPath = path.join(distForVer.distDir, 'version.json');
+  assert.ok(fs.existsSync(verJsonPath), 'dist/version.json must exist');
+  const verObj = JSON.parse(fs.readFileSync(verJsonPath, 'utf8'));
+  assert.equal(verObj.version, pkgJson.version, 'dist/version.json version must match package.json');
+  assert.ok(verObj.label.startsWith(`v${pkgJson.version}`), 'dist/version.json label must start with v<version>');
 }
 console.log('   OK: Phase 5 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

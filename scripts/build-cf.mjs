@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,6 +61,51 @@ function escapeRegExp(str) {
 
 function computeShortHash(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 8);
+}
+
+function resolveBuildMeta() {
+  let version = '2.1.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
+    if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
+      version = pkg.version.trim();
+    }
+  } catch (_) {}
+
+  let commit = 'dev';
+  try {
+    const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: ROOT_DIR,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim();
+    if (sha) commit = sha;
+  } catch (_) {}
+
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Budapest',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(now);
+  const pMap = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const hour = pMap.hour === '24' ? '00' : pMap.hour;
+  const builtAt = `${pMap.year}.${pMap.month}.${pMap.day} ${hour}:${pMap.minute}`;
+  const shortLabel = `v${version}`;
+  const label = commit ? `${shortLabel} (${commit})` : shortLabel;
+
+  return {
+    version,
+    commit,
+    shortLabel,
+    label,
+    builtAt,
+    builtAtIso: now.toISOString()
+  };
 }
 
 function readConcatenatedSources(files) {
@@ -162,6 +208,16 @@ export function buildCloudflareDist() {
   }
   html = html.replace(cssLinkRe, `$1${assetMap['styles.css']}$2`);
 
+  const buildMeta = resolveBuildMeta();
+  const versionMetaRe = /<meta\b[^>]*\bname=["']meddig-version["'][^>]*\/?>/i;
+  if (!versionMetaRe.test(html)) {
+    throw new Error('Missing <meta name="meddig-version"> placeholder in index.html');
+  }
+  html = html.replace(
+    versionMetaRe,
+    `<meta name="meddig-version" content="${buildMeta.label}">\n  <meta name="meddig-build-time" content="${buildMeta.builtAt}">`
+  );
+
   const headCloseRe = /<\/head\s*>/i;
   if (!headCloseRe.test(html)) {
     throw new Error('Missing </head> tag in index.html');
@@ -207,6 +263,11 @@ export function buildCloudflareDist() {
   fs.copyFileSync(headersSrc, headersDest);
   totalBytes += fs.statSync(headersDest).size;
 
+  const versionJsonStr = JSON.stringify(buildMeta, null, 2) + '\n';
+  const versionDest = path.join(DIST_DIR, 'version.json');
+  fs.writeFileSync(versionDest, versionJsonStr, 'utf8');
+  totalBytes += Buffer.byteLength(versionJsonStr, 'utf8');
+
   // Copy immutable daily puzzle files (days/index.json + days/<n>.json)
   const daysSrcDir = path.join(ROOT_DIR, 'days');
   const daysIndexSrc = path.join(daysSrcDir, 'index.json');
@@ -237,11 +298,12 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 1 + dayFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + dayFileCount,
     dayFileCount,
     totalBytes,
     assetMap,
-    bundleStats
+    bundleStats,
+    buildMeta
   };
 }
 
@@ -251,6 +313,7 @@ if (isMain) {
   const s = res.bundleStats;
   console.log(
     `Cloudflare Static Assets dist built successfully:\n` +
+    `  Version: ${res.buildMeta.label} (${res.buildMeta.builtAt})\n` +
     `  Output: ${res.distDir}\n` +
     `  Files: ${res.fileCount} (${Object.keys(res.assetMap).length} minified hashed bundles in /assets/)\n` +
     `  styles: ${s.css.rawBytes} -> ${s.css.minBytes} bytes\n` +

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -267,12 +268,66 @@ function validateInlineScriptsCompile(html) {
   return count;
 }
 
+function resolveBuildMeta() {
+  let version = '2.1.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
+    if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
+      version = pkg.version.trim();
+    }
+  } catch (_) {}
+
+  let commit = 'dev';
+  try {
+    const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: __dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim();
+    if (sha) commit = sha;
+  } catch (_) {}
+
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Budapest',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(now);
+  const pMap = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const hour = pMap.hour === '24' ? '00' : pMap.hour;
+  const builtAt = `${pMap.year}.${pMap.month}.${pMap.day} ${hour}:${pMap.minute}`;
+  const shortLabel = `v${version}`;
+  const label = commit ? `${shortLabel} (${commit})` : shortLabel;
+
+  return {
+    version,
+    commit,
+    shortLabel,
+    label,
+    builtAt,
+    builtAtIso: now.toISOString()
+  };
+}
+
 export function buildBundle(outPath) {
   const indexPath = path.join(__dirname, 'index.html');
   if (!fs.existsSync(indexPath)) {
     throw new Error(`Missing ${indexPath}`);
   }
   let html = fs.readFileSync(indexPath, 'utf8');
+
+  const buildMeta = resolveBuildMeta();
+  const versionMetaRe = /<meta\b[^>]*\bname=["']meddig-version["'][^>]*\/?>/i;
+  if (versionMetaRe.test(html)) {
+    html = html.replace(
+      versionMetaRe,
+      `<meta name="meddig-version" content="${buildMeta.label}">\n  <meta name="meddig-build-time" content="${buildMeta.builtAt}">`
+    );
+  }
 
   // Strip relative <link rel="manifest" ...> for standalone single-file bundle
   html = html.replace(/[ \t]*<link\b[^>]*\brel=["']?manifest["']?[^>]*\/?>[ \t]*\r?\n?/gi, '');

@@ -26,6 +26,39 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
+  const APP_VERSION_FALLBACK = 'v2.1.0';
+  function getAppVersionInfo() {
+    const metaVer = document.querySelector('meta[name="meddig-version"]');
+    const metaTime = document.querySelector('meta[name="meddig-build-time"]');
+    const rawLabel = (metaVer && metaVer.getAttribute('content') ? metaVer.getAttribute('content').trim() : '') || APP_VERSION_FALLBACK;
+    const buildTime = metaTime && metaTime.getAttribute('content') ? metaTime.getAttribute('content').trim() : '';
+    const m = rawLabel.match(/^(v[0-9]+\.[0-9]+\.[0-9]+)(?:\s*\(([^)]+)\))?$/);
+    const shortLabel = m ? m[1] : rawLabel;
+    const commit = m && m[2] ? m[2] : '';
+    return { label: rawLabel, shortLabel, commit, buildTime };
+  }
+  const APP_VERSION_INFO = getAppVersionInfo();
+  try { window.MEDDIG_VERSION = APP_VERSION_INFO; } catch (_) {}
+
+  function formatVersionTitle() {
+    return 'Verzió: ' + APP_VERSION_INFO.label + (APP_VERSION_INFO.buildTime ? ' · Frissítve: ' + APP_VERSION_INFO.buildTime : '');
+  }
+
+  function syncVersionBadge() {
+    const el = document.getElementById('brand-version');
+    const title = formatVersionTitle();
+    if (el) {
+      el.innerHTML =
+        '<span class="brand-version-num">' + escapeHtml(APP_VERSION_INFO.shortLabel) + '</span>' +
+        (APP_VERSION_INFO.commit
+          ? '<span class="brand-version-commit">· ' + escapeHtml(APP_VERSION_INFO.commit) + '</span>'
+          : '');
+      el.setAttribute('title', title);
+    }
+    if (btnHome) {
+      btnHome.setAttribute('title', title);
+    }
+  }
 
   const TIER_TAGLINES = {
     0: 'Áll a sor a belső sávban, most sajnos egy centit sem mozdult a mutató.',
@@ -1061,6 +1094,7 @@
             '</button>' +
             '<span class="legal-micro-sep" aria-hidden="true">·</span>' +
             '<span class="legal-micro-note">0 süti · Wikipédia (CC BY-SA 4.0) · Wikidata (CC0)</span>' +
+            '<span class="app-version-pill" id="home-version-badge" title="' + escapeHtml(formatVersionTitle()) + '">' + escapeHtml(APP_VERSION_INFO.label) + '</span>' +
             renderDonationLinkHtml('legal-micro-link') +
           '</div>' +
         '</div>' +
@@ -2799,6 +2833,7 @@
           (isUnofficialSummary
             ? '<p class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Nem hivatalos, helyben számolt napi rejtvény — közösségi ritkasági adat nem került beküldésre.</span></p>'
             : '') +
+          '<p class="summary-version-note">Verzió: ' + escapeHtml(APP_VERSION_INFO.label) + (APP_VERSION_INFO.buildTime ? ' · ' + escapeHtml(APP_VERSION_INFO.buildTime) : '') + '</p>' +
         '</div>' +
 
         '<div class="summary-mobile-tabs" role="tablist" aria-label="Összefoglaló nézetek">' +
@@ -3159,7 +3194,8 @@
       '</div>' +
       '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-custom-dict">' + MeddigIcons.icon('wiki') + ' ' + escapeHtml(dictBtnLabel) + '</button>' +
       '<button type="button" class="btn btn-secondary btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>' +
-      '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-legal">' + MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum</button>';
+      '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-legal">' + MeddigIcons.icon('shield') + ' Adatvédelem, Licenc &amp; Impresszum</button>' +
+      '<div class="settings-version-foot" id="settings-version-foot">Verzió: <code>' + escapeHtml(APP_VERSION_INFO.label) + '</code>' + (APP_VERSION_INFO.buildTime ? ' · Frissítve: ' + escapeHtml(APP_VERSION_INFO.buildTime) : '') + '</div>';
 
     openModal('Beállítások', html);
 
@@ -3248,6 +3284,7 @@
             '<li><strong>Üzemeltető / Fejlesztő:</strong> ' + escapeHtml(OPERATOR_INFO.maintainer) + '</li>' +
             '<li><strong>Forráskód &amp; kapcsolat:</strong> <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a></li>' +
             '<li><strong>Tárhelyszolgáltató:</strong> ' + escapeHtml(OPERATOR_INFO.hostProvider) + '</li>' +
+            '<li><strong>Verzió:</strong> <code>' + escapeHtml(APP_VERSION_INFO.label) + '</code>' + (APP_VERSION_INFO.buildTime ? ' (build: ' + escapeHtml(APP_VERSION_INFO.buildTime) + ')' : '') + '</li>' +
             '<li><strong>Önkéntes támogatás:</strong> Az esetleges támogatói link kizárólag önkéntes hozzájárulás, nem minősül ellenérték fejében nyújtott szolgáltatásnak, és külső követőkódot nem tartalmaz.</li>' +
           '</ul>' +
         '</div>' +
@@ -3800,6 +3837,7 @@
   // ==================== INIT & GLOBAL EVENTS ====================
   function init() {
     initTheme();
+    syncVersionBadge();
     MeddigAudio.init();
     syncMuteButton();
     syncWikiButton();

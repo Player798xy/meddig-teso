@@ -30,7 +30,7 @@ export {
 
 const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Day #1)
 const BUDAPEST_TZ = 'Europe/Budapest';
-const WIKIMEDIA_UA = 'MeddigTeso/2.0 (https://github.com/Player798xy/meddig-teso)';
+const WIKIMEDIA_UA = 'MeddigTeso/2.1 (https://github.com/Player798xy/meddig-teso)';
 const TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_EXPECTED_ACTION = 'daily_submit';
 const SNAPSHOT_CACHE_TTL_SEC = 60;
