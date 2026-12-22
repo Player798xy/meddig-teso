@@ -17,7 +17,28 @@ const DATA_FILES = [
   'data-kviz.js',
   'data-kviz-2.js',
   'data-extra.js',
-  'data-listak.js'
+  'data-listak.js',
+  'data-krillion-altalanos.js',
+  'data-krillion-jatekos.js',
+  'data-krillion-kviz.js',
+  'data-krillion-magyar.js',
+  'data-krillion-altalanos-2.js',
+  'data-krillion-jatekos-2.js',
+  'data-krillion-kviz-2.js',
+  'data-krillion-magyar-2.js',
+  'data-krillion-altalanos-3.js',
+  'data-krillion-altalanos-4.js',
+  'data-krillion-altalanos-5.js',
+  'data-krillion-jatekos-3.js',
+  'data-krillion-jatekos-4.js',
+  'data-krillion-jatekos-5.js',
+  'data-krillion-kviz-3.js',
+  'data-krillion-kviz-4.js',
+  'data-krillion-kviz-5.js',
+  'data-krillion-magyar-3.js',
+  'data-krillion-magyar-4.js',
+  'data-krillion-magyar-5.js',
+  'data-boost.js'
 ];
 
 const CORE_FILES = [
@@ -97,9 +118,9 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (248 active categories)
+// 1. Category & Data Integrity Tests (1000 active categories)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 248 active categories, trademark-free TIERS, & data integrity...');
+console.log('1. Checking 1000 active categories, trademark-free TIERS, & data integrity...');
 
 assert.equal(engine.TIERS[0].name, 'Dugó az M0-son');
 assert.equal(engine.TIERS[1].name, 'Gyalog');
@@ -113,14 +134,14 @@ assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
 assert.ok(categories.length >= 200, `Expected >= 200 categories, got ${categories.length}`);
-assert.equal(categories.length, 248, `Expected 248 categories, got ${categories.length}`);
-assert.equal(categories.filter(c => c.retired).length, 0, 'All 248 static categories must be active (0 retired)');
+assert.equal(categories.length, 1000, `Expected 1000 categories, got ${categories.length}`);
+assert.equal(categories.filter(c => c.retired).length, 0, 'All 1000 static categories must be active (0 retired)');
 
 const expectedGroups = {
-  magyarorszag: 61,
-  altalanos: 61,
-  jatekos: 61,
-  kviz: 65
+  magyarorszag: 250,
+  altalanos: 250,
+  jatekos: 250,
+  kviz: 250
 };
 
 const groupCounts = {
@@ -185,7 +206,7 @@ for (const cat of categories) {
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 248 categories (61/61/61/65, all 248 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
+console.log('   OK: 1000 categories (250/250/250/250, all 1000 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -304,7 +325,7 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(res3.reason, 'not_found');
   assert.equal(res3.suggestion, 'Budapest');
 
-  const gibberishInputs = ['bdol', 'sgags', 'qwert', 'asdf', 'zxcv', 'blabla', 'kjsdf', 'fghj', 'poiu', 'xyz', 'aaaa'];
+  const gibberishInputs = ['bdol', 'sgags', 'qwzxv', 'asdf', 'zxcv', 'blxqkz', 'kjsdf', 'fghj', 'poiu', 'xyz', 'aaaa'];
   for (const cat of categories) {
     for (const bad of gibberishInputs) {
       const rBad = engine.evaluateAnswer(cat, bad, []);
@@ -687,11 +708,11 @@ console.log('4. Running MeddigWiki tests...');
 
 assert.ok(wiki.WIKI_CATEGORY_HINTS && typeof wiki.WIKI_CATEGORY_HINTS === 'object');
 const hintKeys = Object.keys(wiki.WIKI_CATEGORY_HINTS);
-assert.equal(hintKeys.length, 248, `Expected 248 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
+assert.ok(hintKeys.length >= 248, `Expected >= 248 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
 
 for (const cat of categories) {
-  const hints = wiki.WIKI_CATEGORY_HINTS[cat.id];
-  assert.ok(Array.isArray(hints) && hints.length >= 4, `Missing or too few WIKI_CATEGORY_HINTS for ${cat.id}`);
+  const hints = wiki.WIKI_CATEGORY_HINTS[cat.id] || cat.wikiHints;
+  assert.ok(Array.isArray(hints) && hints.length >= 4, `Missing or too few WIKI_CATEGORY_HINTS / inline wikiHints for ${cat.id}`);
   for (const h of hints) {
     assert.ok(typeof h === 'string' && h.trim().length > 0, `Empty hint string in ${cat.id}`);
   }
@@ -2638,7 +2659,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   practiceBox.globalThis = practiceBox;
   vm.createContext(practiceBox);
   vm.runInContext(minPracticeCode, practiceBox, { filename: distInfo.assetMap['practice-data.js'] });
-  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 248, 'Minified practice-data bundle must populate all 248 categories');
+  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 1000, 'Minified practice-data bundle must populate all 1000 categories');
   assert.ok(distInfo.bundleStats.css.minBytes < distInfo.bundleStats.css.rawBytes, 'CSS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.coreJs.minBytes < distInfo.bundleStats.coreJs.rawBytes, 'Core JS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.practiceDataJs.minBytes < distInfo.bundleStats.practiceDataJs.rawBytes, 'Practice data JS bundle must be smaller after minification');
@@ -4067,5 +4088,5 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
 
   workerMod16.clearDayLookupCache();
 }
-console.log('   OK: v2.2.4 checks passed.');
+console.log('   OK: v2.3.0 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

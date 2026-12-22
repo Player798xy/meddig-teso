@@ -17,6 +17,27 @@ const SCRIPT_FILES = [
   'data-kviz-2.js',
   'data-extra.js',
   'data-listak.js',
+  'data-krillion-altalanos.js',
+  'data-krillion-jatekos.js',
+  'data-krillion-kviz.js',
+  'data-krillion-magyar.js',
+  'data-krillion-altalanos-2.js',
+  'data-krillion-jatekos-2.js',
+  'data-krillion-kviz-2.js',
+  'data-krillion-magyar-2.js',
+  'data-krillion-altalanos-3.js',
+  'data-krillion-altalanos-4.js',
+  'data-krillion-altalanos-5.js',
+  'data-krillion-jatekos-3.js',
+  'data-krillion-jatekos-4.js',
+  'data-krillion-jatekos-5.js',
+  'data-krillion-kviz-3.js',
+  'data-krillion-kviz-4.js',
+  'data-krillion-kviz-5.js',
+  'data-krillion-magyar-3.js',
+  'data-krillion-magyar-4.js',
+  'data-krillion-magyar-5.js',
+  'data-boost.js',
   'icons.js',
   'map-svg.js',
   'map-3d.js',
@@ -270,7 +291,7 @@ function validateInlineScriptsCompile(html) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.2.4';
+  let version = '2.3.0';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {

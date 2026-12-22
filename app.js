@@ -26,7 +26,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.2.4';
+  const APP_VERSION_FALLBACK = 'v2.3.0';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
