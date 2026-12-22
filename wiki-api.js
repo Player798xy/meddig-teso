@@ -2295,7 +2295,7 @@
       return null;
     }
     try {
-      const resp = await fetchWithTimeout('/api/validate', 5500, {
+      const resp = await fetchWithTimeout('/api/validate', 9500, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

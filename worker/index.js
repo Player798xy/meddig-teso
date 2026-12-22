@@ -1163,9 +1163,8 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
 }
 
 const GEMINI_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite-preview',
-  'gemini-2.5-flash-lite'
+  { id: 'gemini-3.5-flash-lite', timeoutMs: 4500 },
+  { id: 'gemini-3.1-flash-lite-preview', timeoutMs: 2500 }
 ];
 
 export function validateAiPayload(body) {
@@ -1212,7 +1211,8 @@ function parseAiVerdict(rawText, fallbackAnswer) {
 }
 
 async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, fetchImpl) {
-  for (const model of GEMINI_MODELS) {
+  for (const entry of GEMINI_MODELS) {
+    const model = entry.id;
     const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
     const generationConfig = model.startsWith('gemini-3')
       ? {
@@ -1233,7 +1233,7 @@ async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, 
           'x-goog-api-key': apiKey
         },
         signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-          ? AbortSignal.timeout(4000)
+          ? AbortSignal.timeout(entry.timeoutMs)
           : undefined,
         body: JSON.stringify({
           system_instruction: { parts: [{ text: systemPrompt }] },

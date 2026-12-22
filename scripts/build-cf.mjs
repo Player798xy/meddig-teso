@@ -65,7 +65,7 @@ function computeShortHash(buffer) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.2.1';
+  let version = '2.2.2';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
