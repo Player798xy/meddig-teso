@@ -156,6 +156,7 @@ export function buildDayLookup(dayJson) {
     if (!cat || typeof cat !== 'object' || typeof cat.id !== 'string' || !cat.id) continue;
     const allowedKeysObj = (cat.canonicalKeys && typeof cat.canonicalKeys === 'object') ? cat.canonicalKeys : {};
     const keyToInfo = new Map();
+    const tierExamples = {};
 
     // Derive verified display labels and priors strictly from tiers["1".."7"]
     if (cat.tiers && typeof cat.tiers === 'object') {
@@ -166,12 +167,16 @@ export function buildDayLookup(dayJson) {
         for (const rawItem of items) {
           const item = rawItem.trim();
           if (!item) continue;
+          const displayLabel = stripParens(item) || item;
+          if (!tierExamples[t]) tierExamples[t] = [];
+          if (tierExamples[t].length < 3 && !tierExamples[t].includes(displayLabel)) {
+            tierExamples[t].push(displayLabel);
+          }
           const key = getCanonicalKey(cat.id, item, null);
           if (!keyToInfo.has(key)) {
             const hasAllowed = Object.prototype.hasOwnProperty.call(allowedKeysObj, key);
             const tierNum = hasAllowed ? Number(allowedKeysObj[key]) : t;
             const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : t;
-            const displayLabel = stripParens(item) || item;
             keyToInfo.set(key, {
               displayLabel,
               tier: resolvedTier,
@@ -221,6 +226,7 @@ export function buildDayLookup(dayJson) {
       prompt: cat.prompt || '',
       hint: cat.hint || '',
       closedSet: Boolean(cat.closedSet),
+      tierExamples,
       keyToInfo
     };
     categories.push(entry);
@@ -1382,7 +1388,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   // 2. Secondary Edge Cache lookup
   const edgeCacheKey = (categoryId + '::' + normAnswer).slice(0, 240);
   const edgeCache = getEdgeCache(deps);
-  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v2/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
   if (edgeCache) {
     try {
       const cached = await edgeCache.match(cacheReq);
@@ -1428,6 +1434,29 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     ? [...catLookup.keyToInfo.values()].map(v => v.displayLabel).slice(0, 120)
     : null;
 
+  const TIER_PCT_LABELS = {
+    1: '~40%',
+    2: '~21%',
+    3: '~11%',
+    4: '~5,5%',
+    5: '~2,7%',
+    6: '~1,1%',
+    7: '~0,35%'
+  };
+  let rarityRefBlock = '';
+  if (!catLookup.closedSet && catLookup.tierExamples && typeof catLookup.tierExamples === 'object') {
+    const lines = [];
+    for (let t = 1; t <= 7; t++) {
+      const ex = catLookup.tierExamples[t];
+      if (Array.isArray(ex) && ex.length > 0) {
+        lines.push(`${t} (${TIER_PCT_LABELS[t]}): ${ex.join(', ')}`);
+      }
+    }
+    if (lines.length > 0) {
+      rarityRefBlock = '\nRitkasági referencia ebben a kategóriában (hány % játékos írná be 30 mp alatt):\n' + lines.join('\n');
+    }
+  }
+
   const systemPrompt = catLookup.closedSet
     ? (
       'Te egy szigorú magyar kvízbíró vagy. Egy zárt, véges listás kategóriában kell eldöntened, hogy a játékos válasza egyértelműen megfelel-e valamelyik hivatalos listaelemnek (elírás, ékezethiány, magyar/angol elnevezés, rövidítés vagy szóközhiba megengedett). ' +
@@ -1441,13 +1470,14 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       'Fogadd el a kisebb elírásokat, ékezethiányt, hétköznapi szinonimákat, külön-/egybeírási eltéréseket (pl. "busz vezető" -> "Buszvezető") és az ismert nemzetközi márkákat/fogalmakat (pl. "Next" ruhamárka -> "Next"). ' +
       'Szigorúan utasítsd el a rossz típust, a túl tág/üres válaszokat, a halandzsát és a nem létező dolgokat. ' +
       'A "canonical" mezőbe írd a szép, helyes magyar (vagy nemzetközi) egyes számú nevet. ' +
-      'A "tier" mező 1 (nagyon közismert) és 7 (nagyon ritka) közötti egész szám. ' +
+      'A "tier" mező NEM azt jelenti, hogy létező vagy ismert szó-e, hanem hogy 100 magyar játékosból hányan írnák be pontosan ezt a választ 30 másodperc alatt egy asszociációs kvízben (1=~40% top klisé, 2=~21% nagyon gyakori, 3=~11% gyakori, 4=~5,5% közepes, 5=~2,7% ritkább/kreatív, 6=~1,1% ritka, 7=~0,35% különleges gyöngyszem). Szigorúan a megadott kategória-referenciákhoz viszonyíts! Mivel ez a válasz nincs a szótár legkézenfekvőbb alaplistájában, szinte mindig 4 és 7 közé esik (1-et vagy 2-t ne adj szótáron kívüli válasznak). ' +
       'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"kanonikus név","tier":1-7,"reason":"rövid magyar indoklás"}.'
     );
 
   const userPrompt =
     'Kategória: ' + catLookup.prompt +
     (catLookup.hint ? '\nTipp: ' + catLookup.hint : '') +
+    rarityRefBlock +
     (closedList && closedList.length > 0 ? '\nHivatalos lista: ' + closedList.join(', ') : '') +
     '\nJátékos válasza: ' + answer;
 
@@ -1479,6 +1509,9 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     finalValid = false;
     finalCanonical = answer;
     canonicalKey = getCanonicalKey(categoryId, answer, null);
+  } else if (finalValid) {
+    // Off-dictionary valid answers are outside the curated top-frequency lists -> never Tier 1-3 (~11-40%)
+    finalTier = Math.max(4, finalTier);
   }
 
   const finalReason = finalValid ? '' : (verdict.reason || '');

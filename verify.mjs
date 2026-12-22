@@ -3738,6 +3738,11 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
     assert.equal(init.headers['x-goog-api-key'], 'test-gem-key', 'Gemini key must be passed in x-goog-api-key header');
     const bodyText = String(init.body || '');
     const isClosed = bodyText.includes('Hivatalos lista:');
+    if (!isClosed) {
+      assert.ok(bodyText.includes('Ritkasági referencia'), 'Open category AI prompt must include rarity calibration reference');
+      assert.ok(bodyText.includes('1 (~40%): Nike'), 'AI prompt must include tier 1 example');
+      assert.ok(bodyText.includes('7 (~0,35%): Dior'), 'AI prompt must include tier 7 example');
+    }
     const respJson = isClosed
       ? '{"valid":true,"canonical":"Norvégia","tier":3,"reason":"hallucinated"}'
       : '{"valid":true,"canonical":"Weekday","tier":5,"reason":"svéd divatmárka"}';
@@ -3878,6 +3883,43 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   assert.equal(graniteJson.canonical, 'Stussy');
   assert.equal(graniteJson.provider, 'cf_granite');
   assert.equal(graniteCalls, 2);
+
+  // Off-dictionary tier floor guard: AI tier 2 must be clamped to >= 4 (4)
+  const overCommonGeminiFetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: '{"valid":true,"canonical":"Traktorvezető","tier":2,"reason":"ok"}' }] } }]
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const floorResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Traktorvezető' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: overCommonGeminiFetch, cache: null }
+  );
+  const floorJson = await floorResp.json();
+  assert.equal(floorJson.valid, true);
+  assert.equal(floorJson.tier, 4, 'Off-dictionary AI answer must never stay at Tier 1-3');
+
+  // Known dictionary typo snapped onto "Nike" keeps official Tier 1
+  const nikeTypoFetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: '{"valid":true,"canonical":"Nike","tier":5,"reason":"ok"}' }] } }]
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const nikeTypoResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Naik' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: nikeTypoFetch, cache: null }
+  );
+  const nikeTypoJson = await nikeTypoResp.json();
+  assert.equal(nikeTypoJson.valid, true);
+  assert.equal(nikeTypoJson.canonical, 'Nike');
+  assert.equal(nikeTypoJson.tier, 1, 'Matched dictionary item must snap to its official tier');
 
   // /api/rarity/submit-batch & /api/rarity/snapshot recognize D1-verified AI answer ("Weekday") as known!
   const mockTsFetch = async () => new Response(JSON.stringify({
