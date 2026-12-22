@@ -3734,14 +3734,23 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   const now55 = new Date('2026-12-25T12:00:00Z');
   const mockGeminiFetch = async (url, init) => {
     geminiCalls += 1;
-    assert.ok(String(url).includes('gemini-2.5-flash-lite'), 'Primary judge must call gemini-2.5-flash-lite');
+    assert.ok(String(url).includes('gemini-3.5-flash-lite'), 'Primary judge must call gemini-3.5-flash-lite');
     assert.equal(init.headers['x-goog-api-key'], 'test-gem-key', 'Gemini key must be passed in x-goog-api-key header');
     const bodyText = String(init.body || '');
     const isClosed = bodyText.includes('Hivatalos lista:');
     const respJson = isClosed
       ? '{"valid":true,"canonical":"Norvégia","tier":3,"reason":"hallucinated"}'
       : '{"valid":true,"canonical":"Weekday","tier":5,"reason":"svéd divatmárka"}';
-    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: respJson }] } }] }), {
+    return new Response(JSON.stringify({
+      candidates: [{
+        content: {
+          parts: [
+            { thought: true, text: 'reasoning...' },
+            { text: respJson }
+          ]
+        }
+      }]
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
@@ -3836,8 +3845,39 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   const fbJson = await fbResp.json();
   assert.equal(fbJson.valid, true);
   assert.equal(fbJson.canonical, 'Carhartt WIP');
-  assert.equal(fbJson.provider, 'cf_gemma');
+  assert.equal(fbJson.provider, 'cf_mistral');
   assert.equal(cfCalls, 1);
+
+  // Workers AI fallback: OpenAI choices[0].message.content extraction (Granite)
+  let graniteCalls = 0;
+  const env16Granite = {
+    ...env16,
+    AI: {
+      async run(model) {
+        graniteCalls += 1;
+        if (model === '@cf/mistralai/mistral-small-3.1-24b-instruct') {
+          throw new Error('transient');
+        }
+        assert.equal(model, '@cf/ibm-granite/granite-4.0-h-micro');
+        return { choices: [{ message: { content: '{"valid":true,"canonical":"Stussy","tier":6,"reason":"ok"}' } }] };
+      }
+    }
+  };
+  const graniteResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Stussy' })
+    }),
+    env16Granite,
+    { waitUntil() {} },
+    { now: now55, fetch: failGeminiFetch, cache: null }
+  );
+  const graniteJson = await graniteResp.json();
+  assert.equal(graniteJson.valid, true);
+  assert.equal(graniteJson.canonical, 'Stussy');
+  assert.equal(graniteJson.provider, 'cf_granite');
+  assert.equal(graniteCalls, 2);
 
   // /api/rarity/submit-batch & /api/rarity/snapshot recognize D1-verified AI answer ("Weekday") as known!
   const mockTsFetch = async () => new Response(JSON.stringify({

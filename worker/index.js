@@ -1162,8 +1162,11 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
   }
 }
 
-const GEMINI_MODEL_ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent';
+const GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-2.5-flash-lite'
+];
 
 export function validateAiPayload(body) {
   if (!body || typeof body !== 'object') {
@@ -1209,64 +1212,96 @@ function parseAiVerdict(rawText, fallbackAnswer) {
 }
 
 async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, fetchImpl) {
-  try {
-    const resp = await fetchImpl(GEMINI_MODEL_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-        ? AbortSignal.timeout(4500)
-        : undefined,
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0,
-          maxOutputTokens: 160,
-          responseMimeType: 'application/json'
+  for (const model of GEMINI_MODELS) {
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+    const generationConfig = model.startsWith('gemini-3')
+      ? {
+          maxOutputTokens: 256,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingLevel: 'minimal' }
         }
-      })
-    });
-    if (!resp || !resp.ok) return null;
-    const data = await resp.json();
-    const text =
-      data &&
-      Array.isArray(data.candidates) &&
-      data.candidates[0] &&
-      data.candidates[0].content &&
-      Array.isArray(data.candidates[0].content.parts) &&
-      data.candidates[0].content.parts[0] &&
-      data.candidates[0].content.parts[0].text;
-    const verdict = parseAiVerdict(text, fallbackAnswer);
-    return verdict ? { ...verdict, provider: 'gemini' } : null;
-  } catch (_) {
-    return null;
+      : {
+          temperature: 0,
+          maxOutputTokens: 256,
+          responseMimeType: 'application/json'
+        };
+    try {
+      const resp = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(4000)
+          : undefined,
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig
+        })
+      });
+      if (!resp || !resp.ok) {
+        logEvent('warn', { event: 'ai_gemini_failed', model, status: resp ? resp.status : 0 });
+        continue;
+      }
+      const data = await resp.json();
+      const parts = (data && Array.isArray(data.candidates) && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
+        ? data.candidates[0].content.parts
+        : [];
+      const text =
+        parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('\n') ||
+        parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
+      const verdict = parseAiVerdict(text, fallbackAnswer);
+      if (verdict) {
+        return { ...verdict, provider: 'gemini' };
+      }
+      logEvent('warn', { event: 'ai_gemini_invalid_json', model });
+    } catch (_) {
+      logEvent('warn', { event: 'ai_gemini_error', model });
+    }
   }
+  return null;
+}
+
+function extractWorkersAiText(aiOut) {
+  if (typeof aiOut === 'string') return aiOut;
+  if (!aiOut || typeof aiOut !== 'object') return '';
+  if (typeof aiOut.response === 'string') return aiOut.response;
+  if (aiOut.result && typeof aiOut.result.response === 'string') return aiOut.result.response;
+  if (Array.isArray(aiOut.choices) && aiOut.choices[0] && aiOut.choices[0].message && typeof aiOut.choices[0].message.content === 'string') {
+    return aiOut.choices[0].message.content;
+  }
+  if (aiOut.result && Array.isArray(aiOut.result.choices) && aiOut.result.choices[0] && aiOut.result.choices[0].message && typeof aiOut.result.choices[0].message.content === 'string') {
+    return aiOut.result.choices[0].message.content;
+  }
+  if (typeof aiOut.result === 'string') return aiOut.result;
+  return '';
 }
 
 async function runWorkersAiJudge(aiBinding, systemPrompt, userPrompt, fallbackAnswer) {
-  const models = ['@cf/google/gemma-3-12b-it', '@cf/meta/llama-3.1-8b-instruct'];
-  for (const model of models) {
+  const models = [
+    { id: '@cf/mistralai/mistral-small-3.1-24b-instruct', provider: 'cf_mistral' },
+    { id: '@cf/ibm-granite/granite-4.0-h-micro', provider: 'cf_granite' },
+    { id: '@cf/utter-project/eurollm-9b-it', provider: 'cf_eurollm' }
+  ];
+  for (const entry of models) {
     try {
-      const aiOut = await aiBinding.run(model, {
+      const aiOut = await aiBinding.run(entry.id, {
         temperature: 0,
-        max_tokens: 160,
+        max_tokens: 256,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ]
       });
-      const rawText = typeof aiOut === 'string'
-        ? aiOut
-        : (aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || aiOut.result || ''));
+      const rawText = extractWorkersAiText(aiOut);
       const verdict = parseAiVerdict(rawText, fallbackAnswer);
       if (verdict) {
-        return { ...verdict, provider: model === '@cf/google/gemma-3-12b-it' ? 'cf_gemma' : 'cf_llama' };
+        return { ...verdict, provider: entry.provider };
       }
     } catch (_) {
-      // Try next fallback model
+      logEvent('warn', { event: 'ai_workers_failed', model: entry.id });
     }
   }
   return null;
