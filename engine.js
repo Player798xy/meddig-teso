@@ -610,7 +610,7 @@
       }
     }
 
-    // 3. Fuzzy Damerau-Levenshtein match against built-in items and aliases
+    // 3. Fuzzy Damerau-Levenshtein match against built-in items and aliases (including Hungarian compound space-insensitive match)
     const maxDist = fuzzyThreshold(norm.length);
     const allowStrict4To5 = norm.length === 4 && /[aeiouy]/.test(norm) && !/^(.)\1+$/.test(norm);
     if (maxDist > 0 || allowStrict4To5) {
@@ -618,23 +618,45 @@
       const pool = idx.allItems.concat(idx.aliasEntries);
       const effMaxDist = maxDist > 0 ? maxDist : 1;
       for (const item of pool) {
+        const itemCompact = item.norm.replace(/\s+/g, '');
+        let d = Infinity;
+        let maxLen = Math.max(norm.length, item.norm.length);
+
         if (maxDist === 0) {
           // Strict 4-char typo rule: only 4->5 char match with exact first letter (sim === 0.80)
-          if (item.norm.length !== 5 || item.norm[0] !== norm[0]) continue;
+          if (item.norm.length === 5 && item.norm[0] === norm[0]) {
+            d = damerauLevenshtein(norm, item.norm);
+          }
         } else {
-          if (Math.abs(item.norm.length - norm.length) > maxDist) continue;
-          // Require first-character / transposition anchor for short/medium words
-          if (
-            norm.length <= 8 &&
-            item.norm[0] !== norm[0] &&
-            item.norm[1] !== norm[0] &&
-            item.norm[0] !== norm[1]
-          ) {
-            continue;
+          const directLenOk = Math.abs(item.norm.length - norm.length) <= maxDist;
+          const directAnchorOk =
+            norm.length > 8 ||
+            item.norm[0] === norm[0] ||
+            item.norm[1] === norm[0] ||
+            item.norm[0] === norm[1];
+          if (directLenOk && directAnchorOk) {
+            d = damerauLevenshtein(norm, item.norm);
+          }
+
+          if (compactNorm.length >= 5 && itemCompact.length >= 5 && (item.norm !== itemCompact || norm !== compactNorm)) {
+            const cMaxDist = fuzzyThreshold(compactNorm.length);
+            if (cMaxDist > 0 && Math.abs(itemCompact.length - compactNorm.length) <= cMaxDist) {
+              const cAnchorOk =
+                compactNorm.length > 8 ||
+                itemCompact[0] === compactNorm[0] ||
+                itemCompact[1] === compactNorm[0] ||
+                itemCompact[0] === compactNorm[1];
+              if (cAnchorOk) {
+                const cd = damerauLevenshtein(compactNorm, itemCompact);
+                const cLen = Math.max(compactNorm.length, itemCompact.length);
+                if (cd <= cMaxDist && (1 - cd / cLen) >= 0.75 && cd < d) {
+                  d = cd;
+                  maxLen = cLen;
+                }
+              }
+            }
           }
         }
-        const d = damerauLevenshtein(norm, item.norm);
-        const maxLen = Math.max(norm.length, item.norm.length);
         if (d <= effMaxDist && (1 - d / maxLen) >= 0.75) {
           const passesConstraint = checkConstraint(item.canonical, cat.constraint).ok;
           if (

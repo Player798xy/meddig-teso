@@ -49,7 +49,8 @@ const DATA_FILES = [
   'data-jatekos-2.js',
   'data-kviz.js',
   'data-kviz-2.js',
-  'data-extra.js'
+  'data-extra.js',
+  'data-listak.js'
 ];
 
 export function loadEngineInSandbox(extraCategories = null) {
@@ -188,6 +189,9 @@ export function serializeCategoryForDayFile(engine, cat) {
     constraint: cat.constraint ? { ...cat.constraint } : null
   };
 
+  if (cat.closedSet) {
+    serialized.closedSet = true;
+  }
   if (cat.externalNote) {
     serialized.externalNote = String(cat.externalNote);
   }

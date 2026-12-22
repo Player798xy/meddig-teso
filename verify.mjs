@@ -16,7 +16,8 @@ const DATA_FILES = [
   'data-jatekos-2.js',
   'data-kviz.js',
   'data-kviz-2.js',
-  'data-extra.js'
+  'data-extra.js',
+  'data-listak.js'
 ];
 
 const CORE_FILES = [
@@ -96,9 +97,9 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (204 active categories)
+// 1. Category & Data Integrity Tests (248 active categories)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 204 active categories, trademark-free TIERS, & data integrity...');
+console.log('1. Checking 248 active categories, trademark-free TIERS, & data integrity...');
 
 assert.equal(engine.TIERS[0].name, 'Dugó az M0-son');
 assert.equal(engine.TIERS[1].name, 'Gyalog');
@@ -112,14 +113,14 @@ assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
 assert.ok(categories.length >= 200, `Expected >= 200 categories, got ${categories.length}`);
-assert.equal(categories.length, 204, `Expected 204 categories, got ${categories.length}`);
-assert.equal(categories.filter(c => c.retired).length, 0, 'All 204 static categories must be active (0 retired)');
+assert.equal(categories.length, 248, `Expected 248 categories, got ${categories.length}`);
+assert.equal(categories.filter(c => c.retired).length, 0, 'All 248 static categories must be active (0 retired)');
 
 const expectedGroups = {
-  magyarorszag: 50,
-  altalanos: 50,
-  jatekos: 50,
-  kviz: 54
+  magyarorszag: 61,
+  altalanos: 61,
+  jatekos: 61,
+  kviz: 65
 };
 
 const groupCounts = {
@@ -184,7 +185,7 @@ for (const cat of categories) {
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 204 categories (50/50/50/54, all 204 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
+console.log('   OK: 248 categories (61/61/61/65, all 248 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -680,13 +681,13 @@ assert.ok(map3d && typeof map3d === 'object', 'MeddigMap3D must be defined');
 console.log('   OK: All MeddigMap3D assertions passed.');
 
 // ---------------------------------------------------------------------------
-// 4. MeddigWiki Tests (204-category hints, Wikidata hybrid, clshow=!hidden, stripParens)
+// 4. MeddigWiki Tests (248-category hints, Wikidata hybrid, clshow=!hidden, stripParens)
 // ---------------------------------------------------------------------------
 console.log('4. Running MeddigWiki tests...');
 
 assert.ok(wiki.WIKI_CATEGORY_HINTS && typeof wiki.WIKI_CATEGORY_HINTS === 'object');
 const hintKeys = Object.keys(wiki.WIKI_CATEGORY_HINTS);
-assert.equal(hintKeys.length, 204, `Expected 204 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
+assert.equal(hintKeys.length, 248, `Expected 248 WIKI_CATEGORY_HINTS entries, got ${hintKeys.length}`);
 
 for (const cat of categories) {
   const hints = wiki.WIKI_CATEGORY_HINTS[cat.id];
@@ -2458,15 +2459,44 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.ok(appJsPhase3.includes('r.isCustom || !r.catId || !r.canonicalKey'), 'app.js must exclude custom dictionary answers from batch submit');
   assert.ok(day50Json.categories.length === 8);
 
-  // Worker /api/validate (optional Workers AI semantic judge) tests
+  // Worker /api/validate (server-trusted Daily-only Gemini + Workers AI semantic judge) tests
+  const mockValidateDayObj = {
+    schemaVersion: 1,
+    dayNum: 50,
+    date: '2026-12-20',
+    categories: [
+      {
+        id: 'jat_edesseg',
+        group: 'jatekos',
+        prompt: 'Édesség',
+        hint: 'Magyar vagy nemzetközi édesség',
+        tiers: { 1: 'Csokoládé', 2: 'Keksz', 3: 'Cukorka', 4: 'Nyalóka', 5: 'Marcipán', 6: 'Bonbon', 7: 'Törökméz' },
+        aliases: {},
+        canonicalKeys: { 'norm:csokolade': 1, 'norm:keksz': 2 }
+      }
+    ]
+  };
+  const mockValidateAssets = {
+    async fetch(req) {
+      const u = new URL(req.url);
+      if (u.pathname === '/days/50.json') {
+        return new Response(JSON.stringify(mockValidateDayObj), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('not found', { status: 404 });
+    }
+  };
+  const activeValidateNow = new Date('2026-12-20T12:00:00Z');
+  workerMod.clearDayLookupCache();
+
   const aiUnavailableResp = await workerMod.handleRequest(
     new Request('https://meddig-teso.workers.dev/api/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoryId: 'jat_edesseg', prompt: 'Édesség', answer: 'keks' })
+      body: JSON.stringify({ dayNum: 50, categoryId: 'jat_edesseg', answer: 'keks' })
     }),
-    {},
-    { waitUntil() {} }
+    { ASSETS: mockValidateAssets },
+    { waitUntil() {} },
+    { now: activeValidateNow }
   );
   assert.equal(aiUnavailableResp.status, 503);
 
@@ -2479,10 +2509,11 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
     new Request('https://meddig-teso.workers.dev/api/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoryId: 'bad id!!', prompt: 'Édesség', answer: 'keks' })
+      body: JSON.stringify({ dayNum: 50, categoryId: 'bad id!!', answer: 'keks' })
     }),
-    { AI: mockAi },
-    { waitUntil() {} }
+    { AI: mockAi, ASSETS: mockValidateAssets },
+    { waitUntil() {} },
+    { now: activeValidateNow }
   );
   assert.equal(aiBadPayloadResp.status, 400);
 
@@ -2490,10 +2521,11 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
     new Request('https://meddig-teso.workers.dev/api/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoryId: 'jat_edesseg', prompt: 'Édesség', answer: 'keks' })
+      body: JSON.stringify({ dayNum: 50, categoryId: 'jat_edesseg', answer: 'keks' })
     }),
-    { AI: mockAi },
-    { waitUntil() {} }
+    { AI: mockAi, ASSETS: mockValidateAssets },
+    { waitUntil() {} },
+    { now: activeValidateNow }
   );
   assert.equal(aiOkResp.status, 200);
   const aiOkJson = await aiOkResp.json();
@@ -2501,6 +2533,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.equal(aiOkJson.valid, true);
   assert.equal(aiOkJson.canonical, 'Keksz');
   assert.equal(aiOkJson.tier, 2);
+  workerMod.clearDayLookupCache();
 
   // Budapest timezone parity across CET/CEST midnight & non-Budapest host TZ
   const tzCases = [
@@ -2605,7 +2638,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   practiceBox.globalThis = practiceBox;
   vm.createContext(practiceBox);
   vm.runInContext(minPracticeCode, practiceBox, { filename: distInfo.assetMap['practice-data.js'] });
-  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 204, 'Minified practice-data bundle must populate all 204 categories');
+  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 248, 'Minified practice-data bundle must populate all 248 categories');
   assert.ok(distInfo.bundleStats.css.minBytes < distInfo.bundleStats.css.rawBytes, 'CSS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.coreJs.minBytes < distInfo.bundleStats.coreJs.rawBytes, 'Core JS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.practiceDataJs.minBytes < distInfo.bundleStats.practiceDataJs.rawBytes, 'Practice data JS bundle must be smaller after minification');
@@ -3476,4 +3509,375 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   }
 }
 console.log('   OK: Phase 5 checks passed.');
+
+// ---------------------------------------------------------------------------
+// 16. v2.2.0 Hybrid Expansion, Compound Matching, Wiki Disambiguation & Daily AI
+// ---------------------------------------------------------------------------
+console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wiki context, Gemini+CF AI, D1 cache)...');
+{
+  // 16a. Local dictionary + Hungarian compound fuzzy matching
+  const catRuha = byId.get('jat_ruhamarka');
+  assert.equal(engine.evaluateAnswer(catRuha, 'Next', []).ok, true, 'jat_ruhamarka must accept "Next" locally');
+  assert.equal(engine.evaluateAnswer(catRuha, 'C&A', []).ok, true, 'jat_ruhamarka must accept "C&A" locally');
+  assert.equal(engine.evaluateAnswer(catRuha, 'Pepco', []).ok, true, 'jat_ruhamarka must accept "Pepco" locally');
+  assert.equal(engine.evaluateAnswer(catRuha, 'Tisza', []).canonical, 'Tisza Cipő');
+
+  const catSzakma = byId.get('alt_szakma');
+  assert.equal(engine.evaluateAnswer(catSzakma, 'busz vezető', []).canonical, 'Buszvezető');
+  assert.equal(engine.evaluateAnswer(catSzakma, 'buszvezető', []).canonical, 'Buszvezető');
+  assert.equal(engine.evaluateAnswer(catSzakma, 'busz vezetto', []).canonical, 'Buszvezető', 'Fuzzy compound match must accept "busz vezetto" -> "Buszvezető"');
+  assert.equal(engine.evaluateAnswer(catSzakma, 'taxis', []).canonical, 'Taxisofőr');
+
+  // 16b. 44 curated factual / Wikipedia-list categories
+  const countItems = (cat) => {
+    let n = 0;
+    for (let t = 1; t <= 7; t++) n += (cat.tiers[t] || '').split('|').filter(Boolean).length;
+    return n;
+  };
+  assert.equal(byId.get('jat_vb_2026_orszag').closedSet, true);
+  assert.equal(countItems(byId.get('jat_vb_2026_orszag')), 48, 'jat_vb_2026_orszag must have exact 48 qualified countries');
+  assert.equal(engine.evaluateAnswer(byId.get('jat_vb_2026_orszag'), 'cabo verde', []).canonical, 'Zöld-foki Köztársaság');
+  assert.equal(countItems(byId.get('alt_eu_tagallam')), 27);
+  assert.equal(countItems(byId.get('alt_eurozona')), 21, 'alt_eurozona must have 21 countries (incl. Bulgaria 2026)');
+  assert.equal(countItems(byId.get('alt_nato_tag')), 32);
+  assert.equal(countItems(byId.get('alt_schengen')), 29);
+  assert.equal(countItems(byId.get('jat_nba_csapat')), 30);
+  assert.equal(engine.evaluateAnswer(byId.get('jat_nba_csapat'), 'Lakers', []).canonical, 'Los Angeles Lakers');
+  assert.equal(engine.evaluateAnswer(byId.get('jat_bl_gyoztes'), 'PSG', []).canonical, 'Paris Saint-Germain');
+
+  // 16c. Migration 0004 & wrangler.jsonc AI + VALIDATE_RATE_LIMITER
+  const sql0004 = fs.readFileSync(path.join(__dirname, 'migrations', '0004_ai_verdict_cache.sql'), 'utf8');
+  assert.ok(sql0004.includes('ai_verdict_cache') && sql0004.includes('idx_ai_verdict_canonical'));
+  const wrangler16 = fs.readFileSync(path.join(__dirname, 'wrangler.jsonc'), 'utf8');
+  assert.ok(wrangler16.includes('"binding": "AI"'), 'wrangler.jsonc must bind Workers AI');
+  assert.ok(wrangler16.includes('"name": "VALIDATE_RATE_LIMITER"'), 'wrangler.jsonc must define VALIDATE_RATE_LIMITER');
+
+  // 16d. wiki-api.js contextual disambiguation ("Next" -> "Next plc") & closedSet skipping open Wiki
+  let wikiFetchCalls = 0;
+  const ctxWikiSandbox = createSandbox({
+    fetch: async (rawUrl) => {
+      wikiFetchCalls += 1;
+      const u = String(rawUrl);
+      if (u.includes('en.wikipedia.org/w/api.php') && u.includes('gsrsearch=Next%20clothing%20brand')) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => 'application/json' },
+          json: async () => ({
+            query: {
+              pages: {
+                1001: {
+                  pageid: 1001,
+                  ns: 0,
+                  index: 1,
+                  title: 'Next plc',
+                  length: 25000,
+                  extract: 'Next plc is a British multinational clothing, footwear and home products retailer.',
+                  categories: [{ title: 'Category:Clothing brands of the United Kingdom' }],
+                  pageprops: { wikibase_item: 'Q246655' }
+                }
+              }
+            }
+          })
+        };
+      }
+      if (u.includes('en.wikipedia.org/w/api.php') && u.includes('titles=Next')) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => 'application/json' },
+          json: async () => ({
+            query: {
+              pages: {
+                999: {
+                  pageid: 999,
+                  ns: 0,
+                  index: 1,
+                  title: 'Next (2007 film)',
+                  length: 12000,
+                  extract: 'Next is a 2007 American science fiction action thriller film.',
+                  categories: [{ title: 'Category:2007 films' }],
+                  pageprops: { wikibase_item: 'Q834955' }
+                }
+              }
+            }
+          })
+        };
+      }
+      if (u.includes('wikidata.org')) {
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ search: [], entities: {} }) };
+      }
+      if (u.includes('wikimedia.org/api/rest_v1/metrics/pageviews')) {
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ items: [{ views: 50000 }] }) };
+      }
+      return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ query: { pages: {} } }) };
+    }
+  });
+  const ctxRes = await ctxWikiSandbox.MeddigWiki.lookupAnswer(
+    { id: 'jat_ruhamarka', prompt: 'Ismert ruhamárka', person: false, allowEnWiki: true },
+    'Next',
+    { mode: 'practice' }
+  );
+  assert.equal(ctxRes.ok, true, 'Contextual EN Wiki search + corporate suffix stripping must accept "Next" -> "Next plc"');
+  assert.equal(ctxRes.canonical, 'Next plc');
+
+  const closedCallsBefore = wikiFetchCalls;
+  const closedPracticeRes = await ctxWikiSandbox.MeddigWiki.lookupAnswer(
+    { id: 'alt_eu_tagallam', prompt: 'EU tagállam', closedSet: true, person: false },
+    'Norvégia',
+    { mode: 'practice' }
+  );
+  assert.equal(closedPracticeRes.ok, false);
+  assert.equal(wikiFetchCalls, closedCallsBefore, 'closedSet category must not query open Wikipedia in practice mode');
+
+  // 16e. Worker /api/validate: Gemini primary, CF fallback, D1 cache, closedSet anti-hallucination, rarity integration
+  const workerMod16 = await import('./worker/index.js');
+  workerMod16.clearDayLookupCache();
+
+  const day55Mock = {
+    schemaVersion: 1,
+    dayNum: 55,
+    date: '2026-12-25',
+    categories: [
+      {
+        id: 'jat_ruhamarka',
+        group: 'jatekos',
+        prompt: 'Ruhamárka',
+        hint: 'Ismert ruhamárka vagy cipőmárka',
+        tiers: { 1: 'Nike', 2: 'Adidas', 3: 'Puma', 4: 'Zara', 5: 'H&M', 6: 'Vans', 7: 'Dior' },
+        aliases: {},
+        canonicalKeys: { 'norm:nike': 1, 'norm:adidas': 2 }
+      },
+      {
+        id: 'alt_eu_tagallam',
+        group: 'altalanos',
+        prompt: 'EU-tagállam',
+        hint: 'A 27 tagország',
+        closedSet: true,
+        tiers: { 1: 'Magyarország', 2: 'Németország', 3: 'Ausztria', 4: 'Dánia', 5: 'Szlovénia', 6: 'Ciprus', 7: 'Málta' },
+        aliases: {},
+        canonicalKeys: { 'norm:magyarorszag': 1, 'norm:nemetorszag': 2 }
+      }
+    ]
+  };
+  const assets55 = {
+    async fetch(req) {
+      if (new URL(req.url).pathname === '/days/55.json') {
+        return new Response(JSON.stringify(day55Mock), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('missing', { status: 404 });
+    }
+  };
+  const aiCacheStore = new Map();
+  const dailyAnswersStore = new Map();
+  const db16 = {
+    prepare(sql) {
+      return {
+        _sql: sql,
+        _args: [],
+        bind(...args) { this._args = args; return this; },
+        async all() {
+          if (sql.includes('FROM ai_verdict_cache WHERE category_id = ? AND norm_answer = ?')) {
+            const row = aiCacheStore.get(this._args[0] + '::' + this._args[1]);
+            return { results: row ? [row] : [] };
+          }
+          if (sql.includes('FROM ai_verdict_cache WHERE category_id = ? AND canonical_key = ?')) {
+            for (const row of aiCacheStore.values()) {
+              if (row.valid === 1 && row.category_id === this._args[0] && row.canonical_key === this._args[1]) {
+                return { results: [row] };
+              }
+            }
+            return { results: [] };
+          }
+          if (sql.includes('FROM ai_verdict_cache WHERE valid = 1 AND category_id IN')) {
+            const ids = new Set(this._args);
+            return { results: [...aiCacheStore.values()].filter(r => r.valid === 1 && ids.has(r.category_id)) };
+          }
+          if (sql.includes('FROM daily_answers WHERE day_num = ?')) {
+            const out = [];
+            for (const [k, hits] of dailyAnswersStore.entries()) {
+              const [dn, cid, ck] = k.split('|');
+              if (Number(dn) === this._args[0]) out.push({ category_id: cid, canonical_key: ck, hits });
+            }
+            return { results: out };
+          }
+          return { results: [] };
+        },
+        async run() {
+          if (sql.includes('INSERT OR REPLACE INTO ai_verdict_cache')) {
+            const [category_id, norm_answer, valid, canonical_key, canonical_label, tier, reason, provider] = this._args;
+            aiCacheStore.set(category_id + '::' + norm_answer, {
+              category_id, norm_answer, valid, canonical_key, canonical_label, tier, reason, provider
+            });
+          }
+          if (sql.includes('INSERT INTO daily_answers')) {
+            const [dn, cid, ck] = this._args;
+            const k = `${dn}|${cid}|${ck}`;
+            dailyAnswersStore.set(k, (dailyAnswersStore.get(k) || 0) + 1);
+          }
+          return { success: true };
+        }
+      };
+    },
+    async batch(stmts) {
+      const results = [];
+      for (const s of stmts) {
+        if (s._sql.trim().startsWith('SELECT')) results.push(await s.all());
+        else { await s.run(); results.push({ success: true }); }
+      }
+      return results;
+    }
+  };
+
+  let geminiCalls = 0;
+  let cfCalls = 0;
+  const now55 = new Date('2026-12-25T12:00:00Z');
+  const mockGeminiFetch = async (url, init) => {
+    geminiCalls += 1;
+    assert.ok(String(url).includes('gemini-2.5-flash-lite'), 'Primary judge must call gemini-2.5-flash-lite');
+    assert.equal(init.headers['x-goog-api-key'], 'test-gem-key', 'Gemini key must be passed in x-goog-api-key header');
+    const bodyText = String(init.body || '');
+    const isClosed = bodyText.includes('Hivatalos lista:');
+    const respJson = isClosed
+      ? '{"valid":true,"canonical":"Norvégia","tier":3,"reason":"hallucinated"}'
+      : '{"valid":true,"canonical":"Weekday","tier":5,"reason":"svéd divatmárka"}';
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: respJson }] } }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+  const mockCfAi = {
+    async run() {
+      cfCalls += 1;
+      return { response: '{"valid":true,"canonical":"Carhartt WIP","tier":6,"reason":"ok"}' };
+    }
+  };
+  const env16 = {
+    DB: db16,
+    ASSETS: assets55,
+    GEMINI_API_KEY: 'test-gem-key',
+    AI: mockCfAi,
+    TURNSTILE_SECRET_KEY: 'ts-secret'
+  };
+
+  // Archive day rejects fresh AI call with 403
+  const archiveResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Weekday' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: new Date('2026-12-27T12:00:00Z'), fetch: mockGeminiFetch, cache: null }
+  );
+  assert.equal(archiveResp.status, 403);
+  assert.equal(geminiCalls, 0);
+
+  // Fresh active daily call hits Gemini & caches in D1
+  const gemResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Weekday' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: mockGeminiFetch, cache: null }
+  );
+  assert.equal(gemResp.status, 200);
+  const gemJson = await gemResp.json();
+  assert.equal(gemJson.valid, true);
+  assert.equal(gemJson.canonical, 'Weekday');
+  assert.equal(gemJson.provider, 'gemini');
+  assert.equal(geminiCalls, 1);
+
+  // Second call hits D1 cache directly without calling Gemini again
+  const cachedResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'weekday' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: mockGeminiFetch, cache: null }
+  );
+  assert.equal(cachedResp.status, 200);
+  assert.equal(cachedResp.headers.get('X-Validate-Cache'), 'D1-HIT');
+  assert.equal(geminiCalls, 1, 'D1 cache hit must skip Gemini');
+
+  // closedSet anti-hallucination guard forces valid=false for non-list item
+  const closedAiResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'alt_eu_tagallam', answer: 'Norvégia' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: mockGeminiFetch, cache: null }
+  );
+  const closedAiJson = await closedAiResp.json();
+  assert.equal(closedAiJson.valid, false, 'closedSet must reject hallucinated AI item outside official list');
+
+  // Gemini failure falls back to Cloudflare Workers AI
+  const failGeminiFetch = async () => new Response('quota exceeded', { status: 429 });
+  const fbResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 55, categoryId: 'jat_ruhamarka', answer: 'Carhartt WIP' })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: failGeminiFetch, cache: null }
+  );
+  const fbJson = await fbResp.json();
+  assert.equal(fbJson.valid, true);
+  assert.equal(fbJson.canonical, 'Carhartt WIP');
+  assert.equal(fbJson.provider, 'cf_gemma');
+  assert.equal(cfCalls, 1);
+
+  // /api/rarity/submit-batch & /api/rarity/snapshot recognize D1-verified AI answer ("Weekday") as known!
+  const mockTsFetch = async () => new Response(JSON.stringify({
+    success: true,
+    hostname: 'meddig-teso.workers.dev',
+    action: 'daily_submit'
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+  const submitAiBatchResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 55,
+        turnstileToken: 'tok-valid-1234567890',
+        answers: [
+          { categoryId: 'jat_ruhamarka', canonicalKey: 'norm:weekday', pendingLabel: 'Weekday' }
+        ]
+      })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: mockTsFetch }
+  );
+  assert.equal(submitAiBatchResp.status, 200);
+  const submitAiBatchJson = await submitAiBatchResp.json();
+  assert.equal(submitAiBatchJson.acceptedKnown, 1, 'D1-verified AI answer must be counted in daily_answers');
+  assert.equal(submitAiBatchJson.acceptedPending, 0);
+
+  const snapAiResp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/snapshot?day=55'),
+    env16,
+    { waitUntil() {} },
+    { now: now55, cache: null }
+  );
+  assert.equal(snapAiResp.status, 200);
+  const snapAiJson = await snapAiResp.json();
+  assert.equal(snapAiJson.categories.jat_ruhamarka.counts['norm:weekday'], 1);
+  assert.equal(snapAiJson.categories.jat_ruhamarka.labels['norm:weekday'], 'Weekday');
+  workerMod16.clearDayLookupCache();
+}
+console.log('   OK: v2.2.0 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

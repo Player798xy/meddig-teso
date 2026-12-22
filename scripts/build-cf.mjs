@@ -23,7 +23,8 @@ const PRACTICE_DATA_JS_FILES = [
   'data-jatekos-2.js',
   'data-kviz.js',
   'data-kviz-2.js',
-  'data-extra.js'
+  'data-extra.js',
+  'data-listak.js'
 ];
 
 const CORE_JS_FILES = [
@@ -64,7 +65,7 @@ function computeShortHash(buffer) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.1.1';
+  let version = '2.2.0';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {

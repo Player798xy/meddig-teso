@@ -30,7 +30,7 @@ export {
 
 const EPOCH_UTC = Date.UTC(2026, 10, 1); // 2026-11-01 (Day #1)
 const BUDAPEST_TZ = 'Europe/Budapest';
-const WIKIMEDIA_UA = 'MeddigTeso/2.1 (https://github.com/Player798xy/meddig-teso)';
+const WIKIMEDIA_UA = 'MeddigTeso/2.2 (https://github.com/Player798xy/meddig-teso)';
 const TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_EXPECTED_ACTION = 'daily_submit';
 const SNAPSHOT_CACHE_TTL_SEC = 60;
@@ -219,6 +219,8 @@ export function buildDayLookup(dayJson) {
     const entry = {
       id: cat.id,
       prompt: cat.prompt || '',
+      hint: cat.hint || '',
+      closedSet: Boolean(cat.closedSet),
       keyToInfo
     };
     categories.push(entry);
@@ -504,10 +506,10 @@ async function querySnapshotBundle(db, dayNum, categoryIds) {
   if (!Array.isArray(categoryIds) || categoryIds.length === 0) {
     if (typeof dailyStmt.all === 'function') {
       const res = await dailyStmt.all();
-      return { dailyRows: extractResultsFromBatchItem(res), histTotalsRows: [], histRows: [] };
+      return { dailyRows: extractResultsFromBatchItem(res), histTotalsRows: [], histRows: [], aiVerifiedLabels: new Map() };
     }
     const batchRes = await db.batch([dailyStmt]);
-    return { dailyRows: extractResultsFromBatchItem(batchRes && batchRes[0]), histTotalsRows: [], histRows: [] };
+    return { dailyRows: extractResultsFromBatchItem(batchRes && batchRes[0]), histTotalsRows: [], histRows: [], aiVerifiedLabels: new Map() };
   }
 
   const placeholders = categoryIds.map(() => '?').join(', ');
@@ -518,31 +520,56 @@ async function querySnapshotBundle(db, dayNum, categoryIds) {
     `SELECT category_id, canonical_key, hits FROM category_history WHERE category_id IN (${placeholders})`
   ).bind(...categoryIds);
 
+  let dailyRows = [];
+  let histTotalsRows = [];
+  let histRows = [];
+  let loadedMain = false;
+
   try {
     if (typeof db.batch === 'function') {
       const batchRes = await db.batch([dailyStmt, histTotalsStmt, histRowsStmt]);
-      return {
-        dailyRows: extractResultsFromBatchItem(batchRes && batchRes[0]),
-        histTotalsRows: extractResultsFromBatchItem(batchRes && batchRes[1]),
-        histRows: extractResultsFromBatchItem(batchRes && batchRes[2])
-      };
+      dailyRows = extractResultsFromBatchItem(batchRes && batchRes[0]);
+      histTotalsRows = extractResultsFromBatchItem(batchRes && batchRes[1]);
+      histRows = extractResultsFromBatchItem(batchRes && batchRes[2]);
+      loadedMain = true;
     }
   } catch (_) {
     // Graceful fallback if migration 0003 has not yet been applied
   }
 
-  let dailyRows = [];
-  if (typeof dailyStmt.all === 'function') {
-    dailyRows = extractResultsFromBatchItem(await dailyStmt.all());
-  } else {
-    const batchRes = await db.batch([dailyStmt]);
-    dailyRows = extractResultsFromBatchItem(batchRes && batchRes[0]);
+  if (!loadedMain) {
+    if (typeof dailyStmt.all === 'function') {
+      dailyRows = extractResultsFromBatchItem(await dailyStmt.all());
+    } else {
+      const batchRes = await db.batch([dailyStmt]);
+      dailyRows = extractResultsFromBatchItem(batchRes && batchRes[0]);
+    }
   }
-  return { dailyRows, histTotalsRows: [], histRows: [] };
+
+  // Optional: include D1-verified AI answers (migration 0004) in community distribution
+  const aiVerifiedLabels = new Map();
+  try {
+    const aiStmt = db.prepare(
+      `SELECT category_id, canonical_key, canonical_label FROM ai_verdict_cache WHERE valid = 1 AND category_id IN (${placeholders})`
+    ).bind(...categoryIds);
+    const aiRows = (typeof aiStmt.all === 'function')
+      ? extractResultsFromBatchItem(await aiStmt.all())
+      : extractResultsFromBatchItem((await db.batch([aiStmt]))[0]);
+    for (const row of (aiRows || [])) {
+      if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
+      if (typeof row.canonical_label !== 'string' || !row.canonical_label.trim()) continue;
+      aiVerifiedLabels.set(row.category_id + '::' + row.canonical_key, row.canonical_label.trim());
+    }
+  } catch (_) {
+    // Graceful fallback if migration 0004 has not yet been applied
+  }
+
+  return { dailyRows, histTotalsRows, histRows, aiVerifiedLabels };
 }
 
-function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows) {
+function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows, aiVerifiedLabels) {
   const categories = Object.create(null);
+  const aiLabels = aiVerifiedLabels instanceof Map ? aiVerifiedLabels : new Map();
   for (const cat of dayLookup.categories) {
     categories[cat.id] = {
       total: 0,
@@ -563,7 +590,9 @@ function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows
   for (const row of (histRows || [])) {
     if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
     const catLookup = dayLookup.byCategoryId.get(row.category_id);
-    if (!catLookup || !catLookup.keyToInfo.has(row.canonical_key)) continue;
+    if (!catLookup) continue;
+    const hasKnown = catLookup.keyToInfo.has(row.canonical_key) || aiLabels.has(row.category_id + '::' + row.canonical_key);
+    if (!hasKnown) continue;
     const hits = Math.max(0, Math.floor(Number(row.hits) || 0));
     if (hits <= 0) continue;
     categories[row.category_id].historyCounts[row.canonical_key] = hits;
@@ -574,15 +603,16 @@ function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows
     const catLookup = dayLookup.byCategoryId.get(row.category_id);
     if (!catLookup) continue;
     const keyInfo = catLookup.keyToInfo.get(row.canonical_key);
-    if (!keyInfo) continue;
+    const aiLabel = !keyInfo ? aiLabels.get(row.category_id + '::' + row.canonical_key) : null;
+    if (!keyInfo && !aiLabel) continue;
     const hits = Math.max(0, Math.floor(Number(row.hits) || 0));
     if (hits <= 0) continue;
 
     const bucket = categories[row.category_id];
     bucket.total += hits;
     bucket.counts[row.canonical_key] = (bucket.counts[row.canonical_key] || 0) + hits;
-    // Always serve verified display label from the immutable day file, never from DB/client
-    bucket.labels[row.canonical_key] = keyInfo.displayLabel;
+    // Always serve server-verified display label (from immutable day file or D1 AI cache), never from client
+    bucket.labels[row.canonical_key] = keyInfo ? keyInfo.displayLabel : aiLabel;
   }
 
   return categories;
@@ -608,8 +638,8 @@ async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps) {
   }
 
   const catIds = dayLookup.categories.map(c => c.id);
-  const { dailyRows, histTotalsRows, histRows } = await querySnapshotBundle(env.DB, dayNum, catIds);
-  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows);
+  const { dailyRows, histTotalsRows, histRows, aiVerifiedLabels } = await querySnapshotBundle(env.DB, dayNum, catIds);
+  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows, aiVerifiedLabels);
 
   const payload = { ok: true, dayNum, categories };
 
@@ -657,8 +687,8 @@ export async function finalizeDay(dayNum, env, deps = {}) {
 
   // Step C: Read day answers + historical priors BEFORE adding dayNum
   const catIds = dayLookup.categories.map(c => c.id);
-  const { dailyRows, histTotalsRows, histRows } = await querySnapshotBundle(env.DB, d, catIds);
-  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows);
+  const { dailyRows, histTotalsRows, histRows, aiVerifiedLabels } = await querySnapshotBundle(env.DB, d, catIds);
+  const categories = buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows, aiVerifiedLabels);
 
   const finalizedAt = (deps.now instanceof Date ? deps.now : new Date()).toISOString();
   const finalPayload = {
@@ -1081,12 +1111,35 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
         ).bind(dayNum, ans.categoryId, ans.canonicalKey, known.displayLabel)
       );
     } else {
-      acceptedPending += 1;
-      stmts.push(
-        env.DB.prepare(
-          'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-        ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
-      );
+      // Check persistent D1 AI verdict cache so server-verified AI answers count directly in daily_answers
+      let aiVerified = null;
+      try {
+        const aiStmt = env.DB.prepare(
+          'SELECT canonical_label, tier FROM ai_verdict_cache WHERE category_id = ? AND canonical_key = ? AND valid = 1 LIMIT 1'
+        ).bind(ans.categoryId, ans.canonicalKey);
+        const rows = (typeof aiStmt.all === 'function')
+          ? extractResultsFromBatchItem(await aiStmt.all())
+          : extractResultsFromBatchItem((await env.DB.batch([aiStmt]))[0]);
+        if (rows && rows.length > 0 && typeof rows[0].canonical_label === 'string' && rows[0].canonical_label.trim()) {
+          aiVerified = rows[0];
+        }
+      } catch (_) {}
+
+      if (aiVerified) {
+        acceptedKnown += 1;
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+          ).bind(dayNum, ans.categoryId, ans.canonicalKey, aiVerified.canonical_label.trim())
+        );
+      } else {
+        acceptedPending += 1;
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+          ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
+        );
+      }
     }
   }
 
@@ -1109,27 +1162,28 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
   }
 }
 
+const GEMINI_MODEL_ENDPOINT =
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent';
+
 export function validateAiPayload(body) {
   if (!body || typeof body !== 'object') {
     return { ok: false, error: 'invalid_json' };
+  }
+  const dayNum = Number(body.dayNum);
+  if (!Number.isInteger(dayNum) || dayNum < 1) {
+    return { ok: false, error: 'invalid_day_num' };
   }
   const categoryId = typeof body.categoryId === 'string' ? body.categoryId.trim() : '';
   if (!categoryId || categoryId.length > 80 || !/^[a-z0-9_]+$/i.test(categoryId)) {
     return { ok: false, error: 'invalid_category_id' };
   }
-  const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
-  if (!prompt || prompt.length > 200) {
-    return { ok: false, error: 'invalid_prompt' };
-  }
-  const hint = typeof body.hint === 'string' ? body.hint.trim().slice(0, 240) : '';
-  const constraintLabel = typeof body.constraintLabel === 'string' ? body.constraintLabel.trim().slice(0, 160) : '';
   const answer = typeof body.answer === 'string' ? body.answer.trim() : '';
-  if (!answer || answer.length > 120) {
+  if (!answer || answer.length > 120 || HAS_CONTROL_CHARS_RE.test(answer)) {
     return { ok: false, error: 'invalid_answer' };
   }
   return {
     ok: true,
-    value: { categoryId, prompt, hint, constraintLabel, answer }
+    value: { dayNum, categoryId, answer }
   };
 }
 
@@ -1143,47 +1197,157 @@ function parseAiVerdict(rawText, fallbackAnswer) {
     const parsed = JSON.parse(match[0]);
     if (typeof parsed.valid !== 'boolean') return null;
     const canonical = (typeof parsed.canonical === 'string' && parsed.canonical.trim())
-      ? parsed.canonical.trim().slice(0, 120)
-      : fallbackAnswer;
+      ? sanitizeLabel(parsed.canonical, 120)
+      : sanitizeLabel(fallbackAnswer, 120);
     const tierNum = Number(parsed.tier);
     const tier = Number.isFinite(tierNum) ? Math.max(1, Math.min(7, Math.round(tierNum))) : 4;
-    const reason = typeof parsed.reason === 'string' ? parsed.reason.trim().slice(0, 160) : '';
-    return { valid: parsed.valid, canonical, tier, reason };
+    const reason = typeof parsed.reason === 'string' ? sanitizeLabel(parsed.reason, 160) : '';
+    return { valid: parsed.valid, canonical: canonical || fallbackAnswer, tier, reason };
   } catch (_) {
     return null;
   }
 }
 
-async function handleAiValidate(request, env, ctx, deps) {
+async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, fetchImpl) {
+  try {
+    const resp = await fetchImpl(GEMINI_MODEL_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(4500)
+        : undefined,
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 160,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+    if (!resp || !resp.ok) return null;
+    const data = await resp.json();
+    const text =
+      data &&
+      Array.isArray(data.candidates) &&
+      data.candidates[0] &&
+      data.candidates[0].content &&
+      Array.isArray(data.candidates[0].content.parts) &&
+      data.candidates[0].content.parts[0] &&
+      data.candidates[0].content.parts[0].text;
+    const verdict = parseAiVerdict(text, fallbackAnswer);
+    return verdict ? { ...verdict, provider: 'gemini' } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function runWorkersAiJudge(aiBinding, systemPrompt, userPrompt, fallbackAnswer) {
+  const models = ['@cf/google/gemma-3-12b-it', '@cf/meta/llama-3.1-8b-instruct'];
+  for (const model of models) {
+    try {
+      const aiOut = await aiBinding.run(model, {
+        temperature: 0,
+        max_tokens: 160,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ]
+      });
+      const rawText = typeof aiOut === 'string'
+        ? aiOut
+        : (aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || aiOut.result || ''));
+      const verdict = parseAiVerdict(rawText, fallbackAnswer);
+      if (verdict) {
+        return { ...verdict, provider: model === '@cf/google/gemma-3-12b-it' ? 'cf_gemma' : 'cf_llama' };
+      }
+    } catch (_) {
+      // Try next fallback model
+    }
+  }
+  return null;
+}
+
+async function handleAiValidate(request, env, ctx, deps = {}) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
   }
-  if (!env || !env.AI || typeof env.AI.run !== 'function') {
-    return jsonResponse({ ok: false, error: 'ai_unavailable' }, 503);
-  }
+
+  const fetchImpl = deps.fetch || fetch;
+  const now = deps.now || new Date();
 
   const contentLength = Number(request.headers.get('content-length') || '0');
   if (contentLength > 4096) {
-    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413);
+    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, { 'Cache-Control': 'no-store' });
   }
 
   let body;
   try {
     body = await request.json();
   } catch (_) {
-    return jsonResponse({ ok: false, error: 'invalid_json' }, 400);
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, { 'Cache-Control': 'no-store' });
   }
 
   const validation = validateAiPayload(body);
   if (!validation.ok) {
-    return jsonResponse({ ok: false, error: validation.error }, 400);
+    return jsonResponse({ ok: false, error: validation.error }, 400, { 'Cache-Control': 'no-store' });
   }
 
-  const { categoryId, prompt, hint, constraintLabel, answer } = validation.value;
-  const normKey = (categoryId + '::' + normalizeText(answer, false) + '::' + constraintLabel.toLowerCase()).slice(0, 240);
-  const edgeCache = getEdgeCache(deps);
-  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/' + encodeURIComponent(normKey), { method: 'GET' });
+  const { dayNum, categoryId, answer } = validation.value;
+  const normAnswer = normalizeText(answer, true);
+  if (!normAnswer) {
+    return jsonResponse({ ok: false, error: 'invalid_answer' }, 400, { 'Cache-Control': 'no-store' });
+  }
 
+  const dayLookup = await loadDayLookup(dayNum, env, request.url);
+  if (!dayLookup) {
+    return jsonResponse({ ok: false, error: 'day_not_found' }, 404, { 'Cache-Control': 'no-store' });
+  }
+  const catLookup = dayLookup.byCategoryId.get(categoryId);
+  if (!catLookup) {
+    return jsonResponse({ ok: false, error: 'unknown_category_id' }, 400, { 'Cache-Control': 'no-store' });
+  }
+
+  // 1. Permanent D1 cache lookup (0 AI quota cost, works across all days for the same category + answer)
+  if (env && env.DB) {
+    try {
+      const cacheStmt = env.DB.prepare(
+        'SELECT valid, canonical_key, canonical_label, tier, reason, provider FROM ai_verdict_cache WHERE category_id = ? AND norm_answer = ? LIMIT 1'
+      ).bind(categoryId, normAnswer);
+      const cachedRows = (typeof cacheStmt.all === 'function')
+        ? extractResultsFromBatchItem(await cacheStmt.all())
+        : extractResultsFromBatchItem((await env.DB.batch([cacheStmt]))[0]);
+      if (cachedRows && cachedRows.length > 0) {
+        const row = cachedRows[0];
+        const isClosedMatch = Boolean(catLookup.closedSet && catLookup.keyToInfo.has(row.canonical_key));
+        return jsonResponse({
+          ok: true,
+          valid: Boolean(row.valid),
+          canonical: row.canonical_label,
+          canonicalKey: row.canonical_key,
+          tier: Math.max(1, Math.min(7, Number(row.tier) || 4)),
+          reason: row.reason || '',
+          provider: row.provider || 'cache',
+          closedMatch: isClosedMatch,
+          cached: true
+        }, 200, {
+          'Cache-Control': 'public, max-age=604800',
+          'X-Validate-Cache': 'D1-HIT'
+        });
+      }
+    } catch (_) {
+      // Graceful fallback if migration 0004 has not yet been applied
+    }
+  }
+
+  // 2. Secondary Edge Cache lookup
+  const edgeCacheKey = (categoryId + '::' + normAnswer).slice(0, 240);
+  const edgeCache = getEdgeCache(deps);
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
   if (edgeCache) {
     try {
       const cached = await edgeCache.match(cacheReq);
@@ -1196,53 +1360,136 @@ async function handleAiValidate(request, env, ctx, deps) {
     } catch (_) {}
   }
 
-  const systemPrompt =
-    'You are a strict Hungarian trivia quiz judge. ' +
-    'Decide if the player answer factually belongs to the given category and satisfies every constraint (entity type, century/decade, country/region, exclusion). ' +
-    'Accept minor typos, missing Hungarian accents, or everyday colloquial forms of genuinely valid answers. ' +
-    'STRICTLY REJECT wrong entity types (e.g., football clubs for cities, 17th-century people for 19th-century categories, EU members for non-EU countries, paprika dishes for paprika-free categories) and gibberish. ' +
-    'Respond ONLY with raw JSON: {"valid":boolean,"canonical":"proper Hungarian name","tier":1-7,"reason":"short reason"} where tier 1=very common, 7=very obscure.';
+  // 3. Guard fresh AI calls: active daily puzzle only + provider availability + rate limiter
+  if (!isSubmitDayAllowed(dayNum, now)) {
+    return jsonResponse({ ok: false, error: 'day_not_active' }, 403, { 'Cache-Control': 'no-store' });
+  }
 
-  const userPrompt =
-    'Category: ' + prompt +
-    (hint ? '\nHint: ' + hint : '') +
-    (constraintLabel ? '\nExtra constraint: ' + constraintLabel : '') +
-    '\nPlayer answer: ' + answer;
+  const geminiKey = (env && typeof env.GEMINI_API_KEY === 'string') ? env.GEMINI_API_KEY.trim() : '';
+  const hasGemini = Boolean(geminiKey);
+  const hasWorkersAi = Boolean(env && env.AI && typeof env.AI.run === 'function');
+  if (!hasGemini && !hasWorkersAi) {
+    return jsonResponse({ ok: false, error: 'ai_unavailable' }, 503, { 'Cache-Control': 'no-store' });
+  }
 
-  try {
-    const aiOut = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
-      temperature: 0,
-      max_tokens: 120,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ]
-    });
-
-    const rawText = typeof aiOut === 'string' ? aiOut : (aiOut && (aiOut.response || aiOut.result || ''));
-    const verdict = parseAiVerdict(rawText, answer);
-    if (!verdict) {
-      return jsonResponse({ ok: false, error: 'ai_parse_failed' }, 502);
+  if (env && env.VALIDATE_RATE_LIMITER && typeof env.VALIDATE_RATE_LIMITER.limit === 'function') {
+    try {
+      const rateKey = await computeEphemeralRateKey(request, env);
+      const limitRes = await env.VALIDATE_RATE_LIMITER.limit({ key: rateKey });
+      if (!limitRes || !limitRes.success) {
+        return jsonResponse(
+          { ok: false, error: 'rate_limited' },
+          429,
+          { 'Retry-After': '60', 'Cache-Control': 'no-store' }
+        );
+      }
+    } catch (_) {
+      // Fail open on internal limiter glitch
     }
+  }
 
-    const resp = jsonResponse(
-      { ok: true, ...verdict },
-      200,
-      { 'Cache-Control': 'public, max-age=604800', 'X-Validate-Cache': 'MISS' }
+  // 4. Build server-trusted Hungarian judge prompt strictly from days/<dayNum>.json
+  const closedList = catLookup.closedSet
+    ? [...catLookup.keyToInfo.values()].map(v => v.displayLabel).slice(0, 120)
+    : null;
+
+  const systemPrompt = catLookup.closedSet
+    ? (
+      'Te egy szigorú magyar kvízbíró vagy. Egy zárt, véges listás kategóriában kell eldöntened, hogy a játékos válasza egyértelműen megfelel-e valamelyik hivatalos listaelemnek (elírás, ékezethiány, magyar/angol elnevezés, rövidítés vagy szóközhiba megengedett). ' +
+      'SOHA ne fogadj el olyan elemet, amely nincs a megadott hivatalos listán. ' +
+      'Ha megfelel, a "canonical" mezőbe PONTOSAN a listában szereplő nevet írd! ' +
+      'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"pontos név a listából","tier":1-7,"reason":"rövid magyar indoklás"}.'
+    )
+    : (
+      'Te egy okos, de pontos magyar kvízbíró vagy egy utazós/ritkasági szójátékban („Meddig, tesó?”). ' +
+      'Döntsd el, hogy a játékos válasza tényszerűen beletartozik-e a megadott kategóriába. ' +
+      'Fogadd el a kisebb elírásokat, ékezethiányt, hétköznapi szinonimákat, külön-/egybeírási eltéréseket (pl. "busz vezető" -> "Buszvezető") és az ismert nemzetközi márkákat/fogalmakat (pl. "Next" ruhamárka -> "Next"). ' +
+      'Szigorúan utasítsd el a rossz típust, a túl tág/üres válaszokat, a halandzsát és a nem létező dolgokat. ' +
+      'A "canonical" mezőbe írd a szép, helyes magyar (vagy nemzetközi) egyes számú nevet. ' +
+      'A "tier" mező 1 (nagyon közismert) és 7 (nagyon ritka) közötti egész szám. ' +
+      'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"kanonikus név","tier":1-7,"reason":"rövid magyar indoklás"}.'
     );
 
-    if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(edgeCache.put(cacheReq, resp.clone()));
-    }
+  const userPrompt =
+    'Kategória: ' + catLookup.prompt +
+    (catLookup.hint ? '\nTipp: ' + catLookup.hint : '') +
+    (closedList && closedList.length > 0 ? '\nHivatalos lista: ' + closedList.join(', ') : '') +
+    '\nJátékos válasza: ' + answer;
 
-    return resp;
-  } catch (err) {
-    logEvent('error', {
-      event: 'ai_validate_error',
-      error: err instanceof Error ? err.message : String(err)
-    });
-    return jsonResponse({ ok: false, error: 'ai_error' }, 502);
+  let verdict = null;
+  if (hasGemini) {
+    verdict = await runGeminiJudge(geminiKey, systemPrompt, userPrompt, answer, fetchImpl);
   }
+  if (!verdict && hasWorkersAi) {
+    verdict = await runWorkersAiJudge(env.AI, systemPrompt, userPrompt, answer);
+  }
+  if (!verdict) {
+    return jsonResponse({ ok: false, error: 'ai_error' }, 502, { 'Cache-Control': 'no-store' });
+  }
+
+  // 5. Server-side verification & snapping against official day lookup
+  let finalValid = Boolean(verdict.valid);
+  let finalCanonical = verdict.canonical;
+  let finalTier = verdict.tier;
+  let canonicalKey = getCanonicalKey(categoryId, finalCanonical, null);
+  let closedMatch = false;
+
+  const matchedKnown = catLookup.keyToInfo.get(canonicalKey);
+  if (matchedKnown) {
+    finalCanonical = matchedKnown.displayLabel;
+    finalTier = matchedKnown.tier;
+    closedMatch = Boolean(catLookup.closedSet);
+  } else if (catLookup.closedSet) {
+    // Strictly block any hallucinated answer outside closed-set lists
+    finalValid = false;
+    finalCanonical = answer;
+    canonicalKey = getCanonicalKey(categoryId, answer, null);
+  }
+
+  const finalReason = finalValid ? '' : (verdict.reason || '');
+  const provider = verdict.provider || 'ai';
+
+  // 6. Persist permanently to D1 ai_verdict_cache (best-effort)
+  if (env && env.DB) {
+    try {
+      await env.DB.prepare(
+        'INSERT OR REPLACE INTO ai_verdict_cache (category_id, norm_answer, valid, canonical_key, canonical_label, tier, reason, provider, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(
+        categoryId,
+        normAnswer,
+        finalValid ? 1 : 0,
+        canonicalKey,
+        finalCanonical,
+        finalTier,
+        finalReason,
+        provider,
+        now.toISOString()
+      ).run();
+    } catch (_) {
+      // Graceful fallback if migration 0004 has not yet been applied
+    }
+  }
+
+  const resp = jsonResponse(
+    {
+      ok: true,
+      valid: finalValid,
+      canonical: finalCanonical,
+      canonicalKey,
+      tier: finalTier,
+      reason: finalReason,
+      provider,
+      closedMatch
+    },
+    200,
+    { 'Cache-Control': 'public, max-age=604800', 'X-Validate-Cache': 'MISS' }
+  );
+
+  if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(edgeCache.put(cacheReq, resp.clone()));
+  }
+
+  return resp;
 }
 
 export async function handleRequest(request, env, ctx, deps = {}) {

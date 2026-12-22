@@ -372,12 +372,12 @@
       person: false,
       tiers: {
         1: 'Nike|Adidas|Puma|Zara|H&M',
-        2: 'Gucci|Louis Vuitton|Chanel|Converse|Vans|New Balance|Levi’s',
-        3: 'Prada|Dior|Versace|Armani|Balenciaga|Reebok|Asics|Tommy Hilfiger|Calvin Klein|Ralph Lauren',
-        4: 'Mango|Bershka|Pull&Bear|Stradivarius|Reserved|Uniqlo|Primark|Decathlon|The North Face|Columbia|Timberland|Dr. Martens',
-        5: 'Under Armour|Fila|Kappa|Umbro|Lotto|Salomon|Skechers|Crocs|Birkenstock|Lacoste|Hugo Boss|Diesel|Guess|Gap',
-        6: 'Burberry|Hermès|Yves Saint Laurent|Givenchy|Valentino|Fendi|Dolce & Gabbana|Bottega Veneta|Off-White|Supreme|Stüssy|Carhartt|Patagonia|Arc’teryx|Fjällräven|Champion',
-        7: 'Moncler|Canada Goose|Stone Island|C.P. Company|Acne Studios|Comme des Garçons|Yohji Yamamoto|Issey Miyake|Alexander McQueen|Vivienne Westwood|Stella McCartney|Kenzo|Marni|Loewe|Celine|Miu Miu|Rick Owens|Maison Margiela|Dries Van Noten|Barbour|Fred Perry|Ben Sherman|Ellesse|Diadora|Mizuno|Brooks|Hoka|On Running|Saucony|Merrell|Lowa|Mammut|Deuter'
+        2: 'Gucci|Louis Vuitton|Chanel|Converse|Vans|New Balance|Levi’s|C&A|Pepco|Shein',
+        3: 'Prada|Dior|Versace|Armani|Balenciaga|Reebok|Asics|Tommy Hilfiger|Calvin Klein|Ralph Lauren|Next|Sinsay|Deichmann|KiK|CCC|Retro Jeans|ASOS',
+        4: 'Mango|Bershka|Pull&Bear|Stradivarius|Reserved|Uniqlo|Primark|Decathlon|The North Face|Columbia|Timberland|Dr. Martens|Cropp|House|Mohito|Humanic|Tisza Cipő|Devergo|Heavy Tools|Budmil|Mayo Chix|Lee|Wrangler|Benetton|Geox|Ecco',
+        5: 'Under Armour|Fila|Kappa|Umbro|Lotto|Salomon|Skechers|Crocs|Birkenstock|Lacoste|Hugo Boss|Diesel|Guess|Gap|Massimo Dutti|COS|Oysho|Gant|S.Oliver|Esprit|Tom Tailor|Springfield|Superdry|O’Neill|Quiksilver|Billabong|Roxy|Jack & Jones|Vero Moda|Only|Desigual|Clarks|Rieker|Tamaris|Aldo|Ugg',
+        6: 'Burberry|Hermès|Yves Saint Laurent|Givenchy|Valentino|Fendi|Dolce & Gabbana|Bottega Veneta|Off-White|Supreme|Stüssy|Carhartt|Patagonia|Arc’teryx|Fjällräven|Champion|Volcom|DC Shoes|Abercrombie & Fitch|Hollister|American Eagle|Banana Republic|Marks & Spencer|Steve Madden|Hunter|Le Coq Sportif|Hummel|Joma|Macron|New Era|Dickies|G-Star RAW|Pepe Jeans|Replay',
+        7: 'Moncler|Canada Goose|Stone Island|C.P. Company|Acne Studios|Comme des Garçons|Yohji Yamamoto|Issey Miyake|Alexander McQueen|Vivienne Westwood|Stella McCartney|Kenzo|Marni|Loewe|Celine|Miu Miu|Rick Owens|Maison Margiela|Dries Van Noten|Barbour|Fred Perry|Ben Sherman|Ellesse|Diadora|Mizuno|Brooks|Hoka|On Running|Saucony|Merrell|Lowa|Mammut|Deuter|Ted Baker|Paul Smith|Sandro|Maje|K-Swiss|Erreà'
       },
       aliases: {
         'hm': 'H&M',
@@ -387,7 +387,15 @@
         'north face': 'The North Face',
         'doc martens': 'Dr. Martens',
         'boss': 'Hugo Boss',
-        'dg': 'Dolce & Gabbana'
+        'dg': 'Dolce & Gabbana',
+        'm&s': 'Marks & Spencer',
+        'abercrombie': 'Abercrombie & Fitch',
+        'tisza': 'Tisza Cipő',
+        'c and a': 'C&A',
+        'ca': 'C&A',
+        'soliver': 'S.Oliver',
+        'retro': 'Retro Jeans',
+        'oneill': 'O’Neill'
       }
     },
     {

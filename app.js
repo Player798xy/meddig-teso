@@ -26,7 +26,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.1.1';
+  const APP_VERSION_FALLBACK = 'v2.2.0';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -1670,18 +1670,27 @@
         MeddigWiki.isEnabled() &&
         typeof MeddigWiki.lookupAnswer === 'function'
       ) {
+        const isLiveDaily = isLiveOfficialDailyGame(gameState);
+        const lookupOpts = {
+          mode: isLiveDaily ? 'daily' : 'practice',
+          dayNum: isLiveDaily ? gameState.puzzle.dayNum : null
+        };
+        const loadingText = (cat.closedSet && isLiveDaily)
+          ? 'Ellenőrzés...'
+          : (isLiveDaily ? 'Ellenőrzés (Wikipédia + AI)...' : 'Ellenőrzés (Wikipédia + Wikidata)...');
+
         activeRound.pausedAt = performance.now();
         activeRound.lookingUp = true;
         activeRound.currentSuggestion = null;
         if (btnSubmit) btnSubmit.disabled = true;
         feedbackBox.innerHTML =
           '<div class="wiki-status">' + MeddigIcons.icon('spinner', 'is-spin') +
-          ' Ellenőrzés (Wikipédia + Wikidata)...</div>';
+          ' ' + loadingText + '</div>';
         feedbackBox.classList.add('is-visible', 'is-loading');
 
         let wikiRes = null;
         try {
-          wikiRes = await MeddigWiki.lookupAnswer(cat, raw);
+          wikiRes = await MeddigWiki.lookupAnswer(cat, raw, lookupOpts);
         } catch (_) {
           wikiRes = { ok: false, reason: 'offline' };
         } finally {
@@ -1703,7 +1712,7 @@
           return;
         }
 
-        if (wikiRes && wikiRes.reason === 'wrong_category' && wikiRes.rejectMsg) {
+        if (wikiRes && (wikiRes.reason === 'wrong_category' || wikiRes.reason === 'ai_rejected') && wikiRes.rejectMsg) {
           if (!res.suggestion) {
             res.wikiRejectMsg = wikiRes.rejectMsg;
             res.foundTitle = wikiRes.foundTitle || null;

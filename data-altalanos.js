@@ -152,12 +152,12 @@
       person: false,
       tiers: {
         1: 'Orvos|Tanár|Rendőr|Tűzoltó|Ügyvéd|Mérnök|Programozó',
-        2: 'Szakács|Séf|Pincér|Pék|Hentes|Asztalos|Villanyszerelő|Vízvezeték-szerelő|Ács|Kőműves|Sofőr|Pilóta|Ápoló|Nővér|Fogorvos|Gyógyszerész',
-        3: 'Könyvelő|Újságíró|Fotós|Színész|Énekes|Zenész|Festő|Fodrász|Kozmetikus|Autószerelő|Építész|Bíró|Katona|Postás|Eladó|Pénztáros|Ügyfélszolgálatos|Titkárnő|Asszisztens',
-        4: 'Állatorvos|Sebész|Pszichológus|Pszichiáter|Fizioterapeuta|Logopédus|Óvónő|Pedagógus|Egyetemi tanár|Kutató|Biológus|Kémikus|Fizikus|Matematikus|Csillagász|Geológus|Régész|Történész|Levélttáros|Könyvtáros',
-        5: 'Lakatos|Eszerályos|Esztergályos|Hegesztő|Bádogos|Tetőfedő|Burkoló|Szobafestő|Mázoló|Kertész|Erdész|Vadász|Halász|Mezőgazdász|Borász|Méhész|Cukrász|Pultos|Bártender|Barista|Sommelier|Polgármester',
-        6: 'Stewardess|Légiutas-kísérő|Mozdonyvezető|Kalauz|Jegyző|Közjegyző|Végrehajtó|Adótanácsadó|Könyvvizsgáló|Bróker|Befektetési bankár|Projektmenedzser|Rendszergazda|Kiberbiztonsági szakértő|Grafikus|UX tervező|Operatőr|Vágó|Hangmérnök|Rendező|Dramaturg',
-        7: 'Órás|Aranyműves|Ötvös|Kovács|Patkolókovács|Bognár|Kádár|Fazekas|Szűcs|Takács|Tímár|Üvegfúvó|Restaurátor|Hangszerkészítő|Lantkészítő|Kéményseprő|Bányász|Tűzszerész|Búvár|Légiforgalmi irányító|Hajóskapitány|Tengerész|Karmester|Koreográfus|Szinkronszínész|Kaszkadőr|Detektív|Magánnyomozó|Aktuárius|Statisztikus|Bioinformatikus|Epidemiológus|Radiológus|Aneszteziológus|Patológus|Szülész|Bába'
+        2: 'Szakács|Séf|Pincér|Pék|Hentes|Asztalos|Villanyszerelő|Vízvezeték-szerelő|Ács|Kőműves|Sofőr|Buszvezető|Taxisofőr|Futár|Takarító|Pilóta|Ápoló|Nővér|Fogorvos|Gyógyszerész',
+        3: 'Könyvelő|Újságíró|Fotós|Színész|Énekes|Zenész|Festő|Fodrász|Kozmetikus|Autószerelő|Építész|Bíró|Katona|Postás|Eladó|Pénztáros|Ügyfélszolgálatos|Titkárnő|Asszisztens|Kamionsofőr|Mentős|Recepciós|Raktáros|Varrónő|Szabó',
+        4: 'Állatorvos|Sebész|Pszichológus|Pszichiáter|Fizioterapeuta|Gyógytornász|Dietetikus|Személyi edző|Logopédus|Óvónő|Pedagógus|Egyetemi tanár|Kutató|Biológus|Kémikus|Fizikus|Matematikus|Csillagász|Geológus|Régész|Történész|Levélttáros|Könyvtáros|Közgazdász|Marketinges|HR-es|Ingatlanközvetítő',
+        5: 'Lakatos|Eszerályos|Esztergályos|Hegesztő|Bádogos|Tetőfedő|Burkoló|Szobafestő|Mázoló|Kertész|Erdész|Vadász|Halász|Mezőgazdász|Borász|Méhész|Cukrász|Pultos|Bártender|Barista|Sommelier|Polgármester|Villamosvezető|Gázszerelő|Klímaszerelő|Hűtőszerelő|Karosszérialakatos|Autófényező|Gumis|Kárpitos|Cipész|Üveges',
+        6: 'Stewardess|Légiutas-kísérő|Mozdonyvezető|Kalauz|Jegyző|Közjegyző|Végrehajtó|Adótanácsadó|Könyvvizsgáló|Bróker|Befektetési bankár|Projektmenedzser|Rendszergazda|Kiberbiztonsági szakértő|Grafikus|UX tervező|Operatőr|Vágó|Hangmérnök|Rendező|Dramaturg|Optikus|Fogtechnikus|Szociális munkás|Tolmács|Fordító|Idegenvezető|Pénzügyi tanácsadó|Biztosítási ügynök|Mentőtiszt|Gépkezelő|Daruvezető',
+        7: 'Órás|Aranyműves|Ötvös|Kovács|Patkolókovács|Bognár|Kádár|Fazekas|Szűcs|Takács|Tímár|Üvegfúvó|Restaurátor|Hangszerkészítő|Lantkészítő|Kéményseprő|Bányász|Tűzszerész|Búvár|Légiforgalmi irányító|Hajóskapitány|Tengerész|Karmester|Koreográfus|Szinkronszínész|Kaszkadőr|Detektív|Magánnyomozó|Aktuárius|Statisztikus|Bioinformatikus|Epidemiológus|Radiológus|Aneszteziológus|Patológus|Szülész|Bába|Politológus|Szociológus|Kőfaragó'
       },
       aliases: {
         'doktor': 'Orvos',
@@ -170,7 +170,17 @@
         'sef': 'Szakács',
         'fodrasz': 'Fodrász',
         'stewardess': 'Légiutas-kísérő',
-        'legiforgalmi iranyito': 'Légiforgalmi irányító'
+        'legiforgalmi iranyito': 'Légiforgalmi irányító',
+        'buszsofor': 'Buszvezető',
+        'busz vezeto': 'Buszvezető',
+        'autobusz vezeto': 'Buszvezető',
+        'autobuszesofor': 'Buszvezető',
+        'autobusz sofor': 'Buszvezető',
+        'taxis': 'Taxisofőr',
+        'kamionos': 'Kamionsofőr',
+        'mento': 'Mentős',
+        'mentoapoló': 'Mentős',
+        'mentoapolo': 'Mentős'
       }
     },
     {
