@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-22T15:59:21.401Z",
+  "generatedAt": "2026-12-22T17:01:32.330Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 52,
@@ -4946,7 +4946,7 @@
         "Dukay Barnabás",
         "Bali János",
         "Dragon György",
-        "Hortobágyi László",
+        "Kovács Adrián",
         "Sebastian Schilde",
         "Johann Christian Bach",
         "Darvas Kristóf",
@@ -5846,13 +5846,13 @@
         "classical composition"
       ],
       "tiers": {
-        "1": "A varázsfuvola|A diótörő|Hattyúk tava|Carmen|Aida|Négy évszak|9. szimfónia|Acis és Galatea",
-        "2": "Bánk bán|Hunyadi László|A kékszakállú herceg vára|Háry János|Traviata|Bohémélet|Tosca|Rigoletto|Figaro házassága",
-        "3": "Don Giovanni|A sevillai borbély|Nabucco|Pillangókisasszony|Turandot|Bolero|Carmina Burana|5. szimfónia|Újvilág-szimfónia|Peer Gynt|Alkésztisz",
-        "4": "A bolygó hollandi|Lohengrin|Tannhäuser|Trisztán és Izolda|A walkür|A nibelung gyűrűje|Csipkerózsika|Giselle|Tűzmadár|Tavaszi áldozat|La vida breve",
-        "5": "Máté-passió|János-passió|Messiás|Teremtés|Jupiter-szimfónia|Eroica|Pasztorál-szimfónia|Befejezetlen szimfónia|Fantasztikus szimfónia|Moldva|Mrika",
-        "6": "A csodálatos mandarin|A fából faragott királyfi|Concerto|Psalmus Hungaricus|Kállai kettős|Orfeusz és Euridiké|Fidelio|Rózsalovag|Salome|Elektra|Wozzeck|Hamupipőke",
-        "7": "Così fan tutte|Idomeneo|Pelleas és Melisande|Borisz Godunov|Anyegin|Jevgenyij Anyegin|Pikk dáma|Karmelita nővérek|Porgy és Bess|Peter Grimes|Lulu|L’Orfeo|A bajadér|Coppélia|Spartacus|Daphnisz és Chloé|Egy faun délutánja"
+        "1": "A varázsfuvola|A diótörő|Hattyúk tava|Carmen|Aida|Négy évszak|9. szimfónia|Szimfónia",
+        "2": "Bánk bán|Hunyadi László|A kékszakállú herceg vára|Háry János|Traviata|Bohémélet|Tosca|Rigoletto|Figaro házassága|8. szimfónia|Búcsúszimfónia",
+        "3": "Don Giovanni|A sevillai borbély|Nabucco|Pillangókisasszony|Turandot|Bolero|Carmina Burana|5. szimfónia|Újvilág-szimfónia|Peer Gynt|Faust-szimfónia|Wellington győzelme|Sosztakovics: 7. szimfónia",
+        "4": "A bolygó hollandi|Lohengrin|Tannhäuser|Trisztán és Izolda|A walkür|A nibelung gyűrűje|Csipkerózsika|Giselle|Tűzmadár|Tavaszi áldozat|Acis és Galatea|Alkésztisz|Falusi lakodalom",
+        "5": "Máté-passió|János-passió|Messiás|Teremtés|Jupiter-szimfónia|Eroica|Pasztorál-szimfónia|Befejezetlen szimfónia|Fantasztikus szimfónia|Moldva|26. szimfónia|1. szimfónia|Kaddish-szimfónia|La vida breve",
+        "6": "A csodálatos mandarin|A fából faragott királyfi|Concerto|Psalmus Hungaricus|Kállai kettős|Orfeusz és Euridiké|Fidelio|Rózsalovag|Salome|Elektra|Wozzeck|Mrika|Gyerekszimfónia zenekarra és játékokra|Hamupipőke",
+        "7": "Così fan tutte|Idomeneo|Pelleas és Melisande|Borisz Godunov|Anyegin|Jevgenyij Anyegin|Pikk dáma|Karmelita nővérek|Porgy és Bess|Peter Grimes|Lulu|L’Orfeo|A bajadér|Coppélia|Spartacus|Daphnisz és Chloé|Egy faun délutánja|Természetszimfónia|Vadászszimfónia"
       },
       "aliases": {
         "varazsfuvola": "A varázsfuvola",
