@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-22T17:01:32.330Z",
+  "generatedAt": "2026-12-22T17:11:12.242Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 52,
@@ -442,11 +442,11 @@
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
-        "pageviews": 170,
+        "pageviews": 145,
         "sitelinks": 0,
-        "bytes_fallback": 0
+        "bytes_fallback": 25
       },
-      "usedBytesFallback": false
+      "usedBytesFallback": true
     },
     "kviz_birodalom": {
       "label": "Történelmi birodalmak",
@@ -4141,52 +4141,43 @@
     },
     "kviz_csata": {
       "1": [
-        "Nándorfehérvári diadal",
         "Várnai csata",
         "Königgrätzi csata",
         "Solferinói csata",
-        "Kenyérmezei csata",
         "Rigómezei csata",
         "Lepantói csata",
         "Zentai csata",
-        "Grünwaldi csata"
+        "Grünwaldi csata",
+        "Điện Biên Phủ-i csata",
+        "Hamái csata",
+        "Hastingsi csata"
       ],
       "2": [
-        "Điện Biên Phủ-i csata",
         "Nagyharsányi csata",
         "Szentgotthárdi csata",
-        "Kalka menti csata",
         "Mologyi csata",
         "Kahlenbergi csata",
-        "Hastingsi csata",
         "Halhín-goli csata",
         "Bannockburni csata",
         "Paviai csata",
-        "Poitiers-i csata",
         "Vaskapui csata",
-        "Moldvabányai csata",
         "Vászlói csata",
-        "Legnicai csata",
         "Vezekényi csata",
-        "Jalomica menti csata"
-      ],
-      "3": [
-        "Kulikovói csata",
         "Varo-tavi csata",
         "Poltavai csata",
         "Trencséni csata",
         "Stamford Bridge-i csata",
+        "Hundsfeldi csata",
+        "Jalomica menti csata"
+      ],
+      "3": [
         "Klusinói csata",
-        "Korbávmezei csata",
         "Didgori csata",
-        "Morgarteni csata",
-        "Munkács ostroma",
         "Ankarai csata",
         "Grozniji csata",
         "Ajn Dzsálút-i csata",
         "Haszan-tavi csata",
         "Zernyesti csata",
-        "Nándorfehérvár ostroma",
         "Csontmezei csata",
         "Yorktowni csata",
         "Nedao melletti csata",
@@ -4195,17 +4186,20 @@
         "Plevna ostroma",
         "Nasebyi csata",
         "Courtrai-i csata",
-        "Érsekújvár ostroma"
-      ],
-      "4": [
+        "Érsekújvár ostroma",
         "Beresztecskói csata",
         "Chocimi csata",
         "Bouvines-i csata",
         "Saratogai csaták",
         "Custozzai csata",
         "Worringeni csata",
-        "Sempachi csata",
         "Jarmúki csata",
+        "Kalka menti csata",
+        "Karusei csata",
+        "Kenyérmezei csata"
+      ],
+      "4": [
+        "Sempachi csata",
         "Szentbenedeki csata",
         "Rodosz ostroma",
         "Csáldiráni csata",
@@ -4214,7 +4208,6 @@
         "Bagdad ostroma",
         "Zsovtyi Vodi csata",
         "Talaszi csata",
-        "Második Marica menti csata",
         "Fönlaki csata",
         "Ouessant-i csata",
         "Eszék ostroma",
@@ -4228,20 +4221,22 @@
         "Homonnai csata",
         "Lugosi csata",
         "Mainz ostroma",
-        "Koźmini csata",
         "Első Marica menti csata",
         "Fallúdzsa eleste",
-        "Nihávandi csata"
-      ],
-      "5": [
         "Bolia menti csata",
         "Angamosi csata",
         "Tripoli csata",
         "Második zrínyiújvári csata",
         "Pastrengói csata",
+        "Korbávmezei csata",
+        "Korenicai csata",
+        "Koźmini csata",
+        "Kulikovói csata",
+        "Legnicai csata"
+      ],
+      "5": [
         "Váci csata",
         "Pécs ostroma",
-        "Ongali csata",
         "Szőlősi csata",
         "Eperjesi csata",
         "Wesenbergi csata",
@@ -4261,26 +4256,27 @@
         "Vozućai csata",
         "Beneventói csata",
         "Laing’s Nek-i csata",
-        "Korenicai csata",
         "Saragarhi csata",
         "Čegari csata",
         "Podhajcei csata",
         "Civitatei csata",
         "Orašjei csata",
-        "Pitscheni csata"
-      ],
-      "6": [
+        "Pitscheni csata",
         "Fulfordi csata",
         "Kringeni csata",
+        "Lipniți csata",
+        "Második Marica menti csata",
+        "Moldvabányai csata",
+        "Morgarteni csata",
+        "Munkács ostroma"
+      ],
+      "6": [
         "Mullaitivui csata",
         "Dornachi csata",
         "Toulouse-i csata",
-        "Névai csata",
         "Majuba-hegyi csata",
         "Schuinshoogtei csata",
-        "Lipniți csata",
         "Kokkenhauseni csata",
-        "Karusei csata",
         "Rigai csata",
         "Vízvári csata",
         "Tanai csata",
@@ -4300,20 +4296,21 @@
         "Baçentei csata",
         "Első zrínyiújvári csata",
         "Püspöki csata",
-        "Thames folyó menti csata"
+        "Thames folyó menti csata",
+        "Nagy-Záb menti csata",
+        "Nándorfehérvár ostroma",
+        "Nándorfehérvári diadal",
+        "Névai csata"
       ],
       "7": [
         "Bruggei matutinum",
         "Sandwichi csata",
         "Verszinikiai csata",
         "Dardanelláki csata",
-        "Nagy-Záb menti csata",
         "Wendeni csata",
         "Casseli csata",
         "Vilkomiri csata",
-        "Hamái csata",
         "Első olmedói csata",
-        "Hundsfeldi csata",
         "Erie-tavi csata",
         "Genovai tengeri csata",
         "Groix-i csata",
@@ -4322,7 +4319,10 @@
         "Fitjari csata",
         "Dubravnicai csata",
         "Saharti csata",
-        "Jartei csata"
+        "Jartei csata",
+        "Nihávandi csata",
+        "Ongali csata",
+        "Poitiers-i csata"
       ]
     },
     "kviz_birodalom": {
@@ -7750,28 +7750,28 @@
         },
         "kviz_csata": {
           "3": [
-            "Korbávmezei csata",
-            "Zernyesti csata"
+            "Zernyesti csata",
+            "Courtrai-i csata"
           ],
           "4": [
-            "Homonnai csata",
-            "Szovjet–japán határkonfliktusok",
-            "Bouvines-i csata"
+            "Tripoli csata",
+            "Ouessant-i csata",
+            "Szentbenedeki csata"
           ],
           "5": [
-            "Pitscheni csata",
-            "Pécs ostroma",
-            "Hyères-i csata",
-            "Váci csata"
+            "Morgarteni csata",
+            "Bilećai csata",
+            "Čegari csata",
+            "Wesenbergi csata",
+            "Munkács ostroma"
           ],
           "6": [
-            "Sződfalvi csata",
-            "Baçentei csata",
-            "Głogów védelme",
-            "Fulfordi csata"
+            "Stegeborgi csata",
+            "Nagy-Záb menti csata",
+            "Első zrínyiújvári csata"
           ],
           "7": [
-            "Groix-i csata"
+            "Fitjari csata"
           ]
         },
         "alt_eu_fovaros": {
@@ -9157,30 +9157,30 @@
       "bonusWords": {
         "kviz_csata": {
           "1": [
-            "Königgrätzi csata"
+            "Solferinói csata"
           ],
           "2": [
             "Szentgotthárdi csata",
-            "Moldvabányai csata"
+            "Poltavai csata"
           ],
           "4": [
-            "Nihávandi csata",
-            "Custozzai csata",
-            "Bagdad ostroma",
-            "Szentbenedeki csata"
+            "Kulikovói csata",
+            "Csáldiráni csata",
+            "Váradi csata",
+            "Zsovtyi Vodi csata"
           ],
           "5": [
-            "Akroinoni csata",
-            "Čegari csata",
-            "Légrádi csata",
-            "Stångebrói csata"
+            "Kantoni csata",
+            "Kringeni csata",
+            "Beneventói csata",
+            "Hyères-i csata"
           ],
           "6": [
-            "Badri csata",
-            "Szabadkai támadás"
+            "Bronkhorstspruiti csata",
+            "Baçentei csata"
           ],
           "7": [
-            "Nagy-Záb menti csata"
+            "Wendeni csata"
           ]
         },
         "hu_irodalmi_mu": {
