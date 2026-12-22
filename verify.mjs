@@ -3804,6 +3804,7 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   assert.equal(gemJson.valid, true);
   assert.equal(gemJson.canonical, 'Weekday');
   assert.equal(gemJson.provider, 'gemini');
+  assert.equal(gemJson.model, 'gemini-3.5-flash-lite');
   assert.equal(geminiCalls, 1);
 
   // Second call hits D1 cache directly without calling Gemini again
@@ -3851,6 +3852,7 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   assert.equal(fbJson.valid, true);
   assert.equal(fbJson.canonical, 'Carhartt WIP');
   assert.equal(fbJson.provider, 'cf_mistral');
+  assert.equal(fbJson.model, '@cf/mistralai/mistral-small-3.1-24b-instruct');
   assert.equal(cfCalls, 1);
 
   // Workers AI fallback: OpenAI choices[0].message.content extraction (Granite)
@@ -3882,6 +3884,7 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   assert.equal(graniteJson.valid, true);
   assert.equal(graniteJson.canonical, 'Stussy');
   assert.equal(graniteJson.provider, 'cf_granite');
+  assert.equal(graniteJson.model, '@cf/ibm-granite/granite-4.0-h-micro');
   assert.equal(graniteCalls, 2);
 
   // Off-dictionary tier floor guard: AI tier 2 must be clamped to >= 4 (4)
@@ -3959,7 +3962,110 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   const snapAiJson = await snapAiResp.json();
   assert.equal(snapAiJson.categories.jat_ruhamarka.counts['norm:weekday'], 1);
   assert.equal(snapAiJson.categories.jat_ruhamarka.labels['norm:weekday'], 'Weekday');
+
+  // Turnstile siteverify HTTP 400 with error-codes JSON body must reject cleanly with 403 turnstile_failed
+  const ts400Fetch = async () => new Response(JSON.stringify({
+    success: false,
+    'error-codes': ['invalid-input-secret']
+  }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  const ts400Resp = await workerMod16.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 55,
+        turnstileToken: 'tok-valid-1234567890',
+        answers: [{ categoryId: 'jat_ruhamarka', canonicalKey: 'norm:weekday', pendingLabel: 'Weekday' }]
+      })
+    }),
+    env16,
+    { waitUntil() {} },
+    { now: now55, fetch: ts400Fetch }
+  );
+  assert.equal(ts400Resp.status, 403);
+  const ts400Json = await ts400Resp.json();
+  assert.equal(ts400Json.error, 'turnstile_failed');
+
+  // wiki-api.js preserves aiProvider, aiModel, and aiCached (including X-Validate-Cache: HIT)
+  const aiMetaSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async (rawUrl) => {
+      const u = String(rawUrl);
+      if (u.includes('/api/validate')) {
+        if (u.endsWith('/api/validate')) {
+          return new Response(JSON.stringify({
+            ok: true,
+            valid: true,
+            canonical: 'Traktorvezető',
+            canonicalKey: 'norm:traktorvezeto',
+            tier: 5,
+            reason: '',
+            provider: 'cf_mistral',
+            model: '@cf/mistralai/mistral-small-3.1-24b-instruct'
+          }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json', 'X-Validate-Cache': 'HIT' }
+          });
+        }
+      }
+      if (u.includes('wikidata.org')) {
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ search: [], entities: {} }) };
+      }
+      return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ query: { pages: {} } }) };
+    }
+  });
+  const aiAccRes = await aiMetaSandbox.MeddigWiki.lookupAnswer(
+    { id: 'alt_szakma', prompt: 'Szakma', closedSet: false, person: false },
+    'traktor vezeto',
+    { mode: 'daily', dayNum: 55 }
+  );
+  assert.equal(aiAccRes.ok, true);
+  assert.equal(aiAccRes.isAi, true);
+  assert.equal(aiAccRes.aiProvider, 'cf_mistral');
+  assert.equal(aiAccRes.aiModel, '@cf/mistralai/mistral-small-3.1-24b-instruct');
+  assert.equal(aiAccRes.aiCached, true, 'X-Validate-Cache: HIT must set aiCached=true');
+
+  const aiRejSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async (rawUrl) => {
+      const u = String(rawUrl);
+      if (u.endsWith('/api/validate')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          valid: false,
+          canonical: 'Asztal',
+          canonicalKey: 'norm:asztal',
+          tier: 4,
+          reason: 'Nem szakma.',
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          cached: false
+        }), { status: 200, headers: { 'Content-Type': 'application/json', 'X-Validate-Cache': 'MISS' } });
+      }
+      if (u.includes('wikidata.org')) {
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ search: [], entities: {} }) };
+      }
+      return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ query: { pages: {} } }) };
+    }
+  });
+  const aiRejRes = await aiRejSandbox.MeddigWiki.lookupAnswer(
+    { id: 'alt_szakma', prompt: 'Szakma', closedSet: false, person: false },
+    'Asztal',
+    { mode: 'daily', dayNum: 55 }
+  );
+  assert.equal(aiRejRes.ok, false);
+  assert.equal(aiRejRes.reason, 'ai_rejected');
+  assert.equal(aiRejRes.aiProvider, 'gemini');
+  assert.equal(aiRejRes.aiModel, 'gemini-3.5-flash-lite');
+  assert.equal(aiRejRes.aiCached, false);
+
+  // app.js includes AI provider badge formatting and Turnstile error recovery
+  const appJsSrc16 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(appJsSrc16.includes('function formatAiProviderLabel('), 'app.js must define formatAiProviderLabel');
+  assert.ok(appJsSrc16.includes('ai-badge'), 'app.js must render ai-badge');
+  assert.ok(appJsSrc16.includes('activeTs.errored'), 'app.js must recover Turnstile widget after error-callback');
+
   workerMod16.clearDayLookupCache();
 }
-console.log('   OK: v2.2.0 checks passed.');
+console.log('   OK: v2.2.4 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

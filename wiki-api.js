@@ -2310,6 +2310,12 @@
       if (resp && resp.ok && ct.toLowerCase().includes('json')) {
         aiValidateAvailable = true;
         const data = await resp.json();
+        const cacheHdr = (resp.headers && typeof resp.headers.get === 'function')
+          ? String(resp.headers.get('X-Validate-Cache') || '').toLowerCase()
+          : '';
+        if (data && data.ok && (cacheHdr === 'hit' || cacheHdr === 'd1-hit')) {
+          data.cached = true;
+        }
         return data && data.ok ? data : null;
       }
       if (resp && resp.status === 429) {
@@ -2344,6 +2350,9 @@
       tier,
       matchType: 'ai',
       isAi: true,
+      aiProvider: (typeof aiRes.provider === 'string' && aiRes.provider.trim()) ? aiRes.provider.trim() : 'ai',
+      aiModel: (typeof aiRes.model === 'string' && aiRes.model.trim()) ? aiRes.model.trim() : '',
+      aiCached: Boolean(aiRes.cached),
       note: aiRes.closedMatch ? 'Elfogadva (kiegészítő egyeztetés)' : 'Szemantikus ellenőrzés alapján elfogadva'
     };
   }
@@ -2491,7 +2500,10 @@
               ok: false,
               reason: 'ai_rejected',
               foundTitle: null,
-              rejectMsg: aiRes.reason
+              rejectMsg: aiRes.reason,
+              aiProvider: (typeof aiRes.provider === 'string' && aiRes.provider.trim()) ? aiRes.provider.trim() : 'ai',
+              aiModel: (typeof aiRes.model === 'string' && aiRes.model.trim()) ? aiRes.model.trim() : '',
+              aiCached: Boolean(aiRes.cached)
             });
           }
         }

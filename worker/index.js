@@ -423,6 +423,13 @@ async function verifyTurnstileToken(token, request, env, fetchImpl) {
       body: formParams
     });
     if (!resp || !resp.ok) {
+      let errorCodes = [];
+      try {
+        const errBody = resp ? await resp.json().catch(() => null) : null;
+        if (errBody && Array.isArray(errBody['error-codes'])) {
+          errorCodes = errBody['error-codes'].filter(c => typeof c === 'string').slice(0, 5);
+        }
+      } catch (_) {}
       logEvent('warn', {
         event: 'turnstile_rejected',
         reason: 'siteverify_http_error',
@@ -430,7 +437,7 @@ async function verifyTurnstileToken(token, request, env, fetchImpl) {
         success: false,
         hostOk: false,
         actionOk: false,
-        errorCodes: []
+        errorCodes
       });
       return { ok: false, status: 403, error: 'turnstile_failed' };
     }
@@ -1260,7 +1267,7 @@ async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, 
         parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
       const verdict = parseAiVerdict(text, fallbackAnswer);
       if (verdict) {
-        return { ...verdict, provider: 'gemini' };
+        return { ...verdict, provider: 'gemini', model };
       }
       logEvent('warn', { event: 'ai_gemini_invalid_json', model });
     } catch (_) {
@@ -1304,7 +1311,7 @@ async function runWorkersAiJudge(aiBinding, systemPrompt, userPrompt, fallbackAn
       const rawText = extractWorkersAiText(aiOut);
       const verdict = parseAiVerdict(rawText, fallbackAnswer);
       if (verdict) {
-        return { ...verdict, provider: entry.provider };
+        return { ...verdict, provider: entry.provider, model: entry.id };
       }
     } catch (_) {
       logEvent('warn', { event: 'ai_workers_failed', model: entry.id });
@@ -1547,6 +1554,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       tier: finalTier,
       reason: finalReason,
       provider,
+      model: verdict.model || '',
       closedMatch
     },
     200,

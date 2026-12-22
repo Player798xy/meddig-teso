@@ -26,7 +26,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.2.3';
+  const APP_VERSION_FALLBACK = 'v2.2.4';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -192,6 +192,7 @@
       token: null,
       obtainedAt: 0,
       widgetId: null,
+      errored: false,
       waiters: []
     };
     gs.turnstile = tsState;
@@ -221,6 +222,7 @@
             if (gameState !== gs) return;
             tsState.token = token;
             tsState.obtainedAt = Date.now();
+            tsState.errored = false;
             host.classList.remove('is-active');
             notifyWaiters(token);
           },
@@ -239,6 +241,7 @@
             if (gameState !== gs) return;
             tsState.token = null;
             tsState.obtainedAt = 0;
+            tsState.errored = true;
             notifyWaiters(null);
           },
           'before-interactive-callback': () => {
@@ -275,8 +278,16 @@
     if (activeTs.token && (Date.now() - activeTs.obtainedAt) >= TURNSTILE_TOKEN_TTL_MS) {
       activeTs.token = null;
       activeTs.obtainedAt = 0;
+      activeTs.errored = false;
       try {
         if (window.turnstile && typeof window.turnstile.reset === 'function' && activeTs.widgetId !== null) {
+          window.turnstile.reset(activeTs.widgetId);
+        }
+      } catch (_) {}
+    } else if (activeTs.widgetId !== null && !activeTs.token && activeTs.errored) {
+      activeTs.errored = false;
+      try {
+        if (window.turnstile && typeof window.turnstile.reset === 'function') {
           window.turnstile.reset(activeTs.widgetId);
         }
       } catch (_) {}
@@ -379,6 +390,20 @@
       document.head.appendChild(script);
     });
     return turnstileScriptPromise;
+  }
+
+  function formatAiProviderLabel(provider, cached) {
+    const p = typeof provider === 'string' ? provider.trim() : '';
+    let label = 'AI';
+    if (p === 'gemini') label = 'AI: Gemini';
+    else if (p === 'cf_mistral') label = 'AI: Workers AI · Mistral';
+    else if (p === 'cf_granite') label = 'AI: Workers AI · Granite';
+    else if (p === 'cf_eurollm') label = 'AI: Workers AI · EuroLLM';
+    else if (p === 'cache') return 'AI · cache';
+    if (cached && p && p !== 'cache') {
+      label += ' · cache';
+    }
+    return label;
   }
 
   function escapeHtml(str) {
@@ -1563,7 +1588,13 @@
         roundState.currentSuggestion = null;
       } else {
         if (res.wikiRejectMsg) {
-          html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(res.wikiRejectMsg) + '</p>';
+          const rejectAiTag = res.aiProvider
+            ? ' <span class="ai-badge ai-badge--inline"' +
+              (res.aiModel ? ' title="' + escapeHtml(res.aiModel) + '"' : '') + '>' +
+              MeddigIcons.icon('sparkle') + ' ' + escapeHtml(formatAiProviderLabel(res.aiProvider, res.aiCached)) +
+              '</span>'
+            : '';
+          html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(res.wikiRejectMsg) + rejectAiTag + '</p>';
         } else {
           const msgText = res.suggestion
             ? 'Nem szerepel pontosan a szótárban — közel jársz!'
@@ -1716,6 +1747,11 @@
           if (!res.suggestion) {
             res.wikiRejectMsg = wikiRes.rejectMsg;
             res.foundTitle = wikiRes.foundTitle || null;
+            if (wikiRes.reason === 'ai_rejected') {
+              res.aiProvider = wikiRes.aiProvider || null;
+              res.aiModel = wikiRes.aiModel || '';
+              res.aiCached = Boolean(wikiRes.aiCached);
+            }
           }
         }
       }
@@ -1838,6 +1874,10 @@
           isCustom: Boolean(evalResult.isCustom),
           isWiki: Boolean(evalResult.isWiki),
           isWikiTopic: Boolean(cat.isWikiTopic),
+          isAi: Boolean(evalResult.isAi),
+          aiProvider: evalResult.aiProvider || null,
+          aiModel: evalResult.aiModel || null,
+          aiCached: Boolean(evalResult.aiCached),
           wikiLang: evalResult.wikiLang || 'hu',
           wikiExtract: evalResult.wikiExtract || '',
           wikiViews: typeof evalResult.wikiViews === 'number' ? evalResult.wikiViews : null,
@@ -1930,6 +1970,10 @@
         isCustom: false,
         isWiki: false,
         isWikiTopic: Boolean(cat.isWikiTopic),
+        isAi: false,
+        aiProvider: null,
+        aiModel: null,
+        aiCached: false,
         wikiLang: 'hu',
         wikiExtract: '',
         wikiViews: null,
@@ -2165,6 +2209,9 @@
       } else if (round.isWiki) {
         const langBadge = round.wikiLang === 'en' ? 'Wikipédia (EN)' : 'Wikipédia';
         overlaySubHtml += ' <span class="wiki-badge">' + MeddigIcons.icon('wiki') + ' ' + langBadge + '</span>';
+      } else if (round.isAi) {
+        const aiTitleAttr = round.aiModel ? ' title="' + escapeHtml(round.aiModel) + '"' : '';
+        overlaySubHtml += ' <span class="ai-badge"' + aiTitleAttr + '>' + MeddigIcons.icon('sparkle') + ' ' + escapeHtml(formatAiProviderLabel(round.aiProvider, round.aiCached)) + '</span>';
       }
     } else {
       overlaySubHtml = '<span>' + escapeHtml(round.reason === 'pass' ? 'Inkább a pihenőt választottad' : 'A piros lámpánál ragadtál') + '</span>';
@@ -2588,6 +2635,10 @@
     const rounds = (savedResult.rounds || []).map((r, idx) => ({
       ...r,
       isWiki: Boolean(r.isWiki),
+      isAi: Boolean(r.isAi),
+      aiProvider: r.aiProvider || null,
+      aiModel: r.aiModel || null,
+      aiCached: Boolean(r.aiCached),
       wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
       wikiExtract: r.wikiExtract || '',
       wikiUrl: r.wikiUrl || '',
@@ -2610,6 +2661,10 @@
           const rRounds = (refreshed.rounds || []).map((r, idx) => ({
             ...r,
             isWiki: Boolean(r.isWiki),
+            isAi: Boolean(r.isAi),
+            aiProvider: r.aiProvider || null,
+            aiModel: r.aiModel || null,
+            aiCached: Boolean(r.aiCached),
             wikiViews: typeof r.wikiViews === 'number' ? r.wikiViews : null,
             wikiExtract: r.wikiExtract || '',
             wikiUrl: r.wikiUrl || '',
@@ -2692,6 +2747,11 @@
           escapeHtml(r.wikiViews ? ' · ~' + Number(r.wikiViews).toLocaleString('hu-HU') + ' havi néző' : '') +
           '</span>'
         : '';
+      const aiSummaryTag = (!r.isWiki && r.isAi)
+        ? '<span class="ai-badge"' + (r.aiModel ? ' title="' + escapeHtml(r.aiModel) + '"' : '') + '>' +
+          MeddigIcons.icon('sparkle') + ' ' + escapeHtml(formatAiProviderLabel(r.aiProvider, r.aiCached)) +
+          '</span>'
+        : '';
       const wikiTopicSummaryTag = r.isWikiTopic
         ? '<span class="wiki-topic-badge">' + MeddigIcons.icon('wiki') + ' Wikipédia-téma</span>'
         : '';
@@ -2713,7 +2773,8 @@
                 (r.tier > 0
                   ? '<span>' + escapeHtml(r.answer || '') + '</span>' +
                     (r.isCustom ? '<span class="custom-tag">Saját szótár</span>' : '') +
-                    wikiSummaryTag
+                    wikiSummaryTag +
+                    aiSummaryTag
                   : (rejectedWord
                     ? '<span>Tipp: ' + escapeHtml(rejectedWord) + '</span>' + actionHtml
                     : '<span class="round-row-empty">Nem született érvényes válasz</span>')) +
