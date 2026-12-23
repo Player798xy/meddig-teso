@@ -2636,6 +2636,8 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.ok(/\/assets\/\*[\s\S]*?Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/.test(headersRaw), 'public/_headers must mark /assets/* immutable');
   assert.ok(/\/index\.html[\s\S]*?Cache-Control:\s*no-cache/.test(headersRaw), 'public/_headers must mark /index.html no-cache');
   assert.ok(/https:\/\/challenges\.cloudflare\.com/.test(workerMod.SECURITY_HEADERS['Content-Security-Policy']), 'CSP must allow Turnstile origin');
+  assert.ok(/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/.test(workerMod.SECURITY_HEADERS['Content-Security-Policy']), 'CSP script-src must allow Cloudflare Web Analytics beacon');
+  assert.ok(/connect-src[^;]*https:\/\/cloudflareinsights\.com/.test(workerMod.SECURITY_HEADERS['Content-Security-Policy']), 'CSP connect-src must allow Cloudflare Web Analytics ingest');
   assert.ok(distInfo.assetMap && Object.keys(distInfo.assetMap).length === 3, 'buildCloudflareDist must emit 3 minified hashed bundles (styles, app, practice-data)');
   const distIndexHtml = fs.readFileSync(path.join(distInfo.distDir, 'index.html'), 'utf8');
   for (const [origFile, hashedPath] of Object.entries(distInfo.assetMap)) {
@@ -2644,8 +2646,15 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   }
   assert.ok(distIndexHtml.includes(distInfo.assetMap['styles.css']), 'dist/index.html must reference minified styles bundle');
   const distScriptTags = distIndexHtml.match(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script\s*>/gi) || [];
-  assert.equal(distScriptTags.length, 1, `dist/index.html must have exactly 1 initial <script src>, got ${distScriptTags.length}`);
-  assert.ok(distScriptTags[0].includes(distInfo.assetMap['app.js']), 'dist/index.html single script must reference hashed app bundle');
+  assert.equal(distScriptTags.length, 2, `dist/index.html must have exactly 2 <script src> tags (app bundle + CF Web Analytics), got ${distScriptTags.length}`);
+  assert.ok(distScriptTags[0].includes(distInfo.assetMap['app.js']), 'dist/index.html first script must reference hashed app bundle');
+  assert.ok(
+    distScriptTags[1].includes("src='https://static.cloudflareinsights.com/beacon.min.js'") &&
+    distScriptTags[1].includes("type='module'") &&
+    distScriptTags[1].includes('b92eda59dbc14294b920e1b5ffff1a9a'),
+    'dist/index.html second script must be the Cloudflare Web Analytics beacon'
+  );
+  assert.equal(indexHtml.includes('cloudflareinsights.com'), false, 'Source index.html must remain offline without Cloudflare Web Analytics');
   assert.equal(/data-[a-z0-9-]+\.js/i.test(distIndexHtml), false, 'dist/index.html must not eagerly load data-*.js');
   assert.ok(
     distIndexHtml.includes(`<meta name="meddig-practice-bundle" content="${distInfo.assetMap['practice-data.js']}">`),
@@ -4088,5 +4097,5 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
 
   workerMod16.clearDayLookupCache();
 }
-console.log('   OK: v2.3.1 checks passed.');
+console.log('   OK: v2.3.2 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

@@ -49,7 +49,7 @@ let ephemeralFallbackSaltBytes = null;
 
 export const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com https://hu.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://wikimedia.org; frame-ancestors 'none'; base-uri 'self';",
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',

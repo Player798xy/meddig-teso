@@ -61,6 +61,9 @@ const CORE_JS_FILES = [
 
 const ALL_SOURCE_SCRIPT_FILES = [...PRACTICE_DATA_JS_FILES, ...CORE_JS_FILES];
 
+const CF_WEB_ANALYTICS_SNIPPET =
+  `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b92eda59dbc14294b920e1b5ffff1a9a"}'></script><!-- End Cloudflare Web Analytics -->`;
+
 const FORBIDDEN_DIST_ENTRIES = [
   'worker',
   'scripts',
@@ -86,7 +89,7 @@ function computeShortHash(buffer) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.3.1';
+  let version = '2.3.2';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
@@ -275,6 +278,12 @@ export function buildCloudflareDist() {
       html = html.replace(stripRe, '');
     }
   }
+
+  const bodyCloseRe = /<\/body\s*>/i;
+  if (!bodyCloseRe.test(html)) {
+    throw new Error('Missing </body> tag in index.html');
+  }
+  html = html.replace(bodyCloseRe, `  ${CF_WEB_ANALYTICS_SNIPPET}\n</body>`);
 
   const indexDest = path.join(DIST_DIR, 'index.html');
   fs.writeFileSync(indexDest, html, 'utf8');

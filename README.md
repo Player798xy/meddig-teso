@@ -21,7 +21,7 @@ A válasz ritkasága szabja meg, milyen járművel haladsz:
 | 6 | Fapados repülő | 150 km |
 | 7 | VIP magánjet | 220 km |
 
-A térkép egy offline HTML5 Canvas 3D domborzati nézet 15 magyar állomással, világos és sötét témával, valamint kikapcsolható hangeffektekkel. Az oldal nem használ sütiket és analitikát; a részletek a [PRIVACY.md](PRIVACY.md) és a [LICENSE](LICENSE) fájlokban találhatók.
+A térkép egy offline HTML5 Canvas 3D domborzati nézet 15 magyar állomással, világos és sötét témával, valamint kikapcsolható hangeffektekkel. Az oldal nem használ sütiket; a Cloudflare-verzió csak sütimentes, aggregált Cloudflare Web Analytics mérést használ. A részletek a [PRIVACY.md](PRIVACY.md) és a [LICENSE](LICENSE) fájlokban találhatók.
 
 ## Helyi futtatás és ellenőrzés
 

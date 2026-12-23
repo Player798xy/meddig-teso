@@ -10,7 +10,7 @@ Ha a felületen megjelenik támogatói hivatkozás, az kizárólag önkéntes, e
 
 ## 2. Sütik és helyi tárolás
 
-Az oldal nem használ sütiket (0 cookie) és nem tartalmaz analitikai, reklám- vagy közösségi követőkódot. Nem tölt be külső betűtípusokat (például Google Fonts), külső CDN-szkripteket vagy harmadik féltől származó iframe-eket.
+Az oldal nem használ sütiket (0 cookie), nem tartalmaz reklám- vagy közösségi követőkódot, és nem tölt be külső betűtípusokat (például Google Fonts) vagy harmadik féltől származó iframe-eket. A Cloudflare-en hosztolt webes verzió kizárólag a sütimentes, aggregált **Cloudflare Web Analytics** mérést használja az oldalmegtekintések és a betöltési teljesítmény követésére, sütik, személyes azonosítók és oldalak közötti követés nélkül (az offline egyfájlos verzió ezt nem tartalmazza).
 
 Az ePrivacy irányelv 5. cikk (3) bekezdése alapján kizárólag a játék működéséhez szükséges helyi tárolót (`localStorage`) használja a böngészőben:
 
@@ -47,7 +47,7 @@ A játék ingyenes, nem kereskedelmi hobbi projekt, és „jelenlegi állapotáb
 
 A kérdések, kategóriák, szótárak, ritkasági becslések, valamint a Wikipédiáról, Wikidatáról és AI-ból érkező találatok szórakoztatási célt szolgálnak; pontosságukért, teljességükért és az esetleges téves elfogadásokért vagy elutasításokért a fejlesztő nem vállal felelősséget.
 
-A kiszolgálásban részt vevő harmadik felek (Cloudflare, Turnstile, Wikimedia, illetve a felhasználó böngészője vagy internetszolgáltatója) által létrehozott technikai hálózati naplókért és azok adatkezelési gyakorlatáért a fejlesztő nem felel.
+A kiszolgálásban részt vevő harmadik felek (Cloudflare (Cloudflare Web Analytics, Turnstile), Wikimedia, illetve a felhasználó böngészője vagy internetszolgáltatója) által létrehozott technikai hálózati naplókért és azok adatkezelési gyakorlatáért a fejlesztő nem felel.
 
 Tartalmi, jogi vagy adatvédelmi észrevételt a `playerxy798@gmail.com` címen lehet jelezni.
 

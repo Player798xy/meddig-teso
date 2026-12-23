@@ -26,7 +26,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.3.1';
+  const APP_VERSION_FALLBACK = 'v2.3.2';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -3300,14 +3300,14 @@
           '<ul class="rules-list">' +
             '<li>A játék ingyenes, nem kereskedelmi hobbi projekt, amely „jelenlegi állapotában” (AS IS), mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a jogszabályok által megengedett legteljesebb mértékig kizár minden felelősséget a használatból, elérhetetlenségből, hibás működésből vagy helyi adatvesztésből (pl. <code>localStorage</code> törlődése) eredő károkért.</li>' +
             '<li>A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról, Wikidatáról és AI-ból érkező találatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért és az esetleges téves elfogadásokért vagy elutasításokért a fejlesztő nem vállal felelősséget.</li>' +
-            '<li>A fejlesztő nem futtat sütiket és nem gyűjt személyes analitikai adatokat; a kiszolgálásban vagy lekérdezésekben részt vevő harmadik felek (Cloudflare, Turnstile, Wikimedia, illetve a böngésző vagy internetszolgáltató) technikai hálózati naplóiért és adatkezeléséért nem vállal felelősséget.</li>' +
+            '<li>A fejlesztő nem használ sütiket és nem gyűjt személyes analitikai adatokat; a kiszolgálásban vagy lekérdezésekben részt vevő harmadik felek (Cloudflare, Cloudflare Web Analytics, Turnstile, Wikimedia, illetve a böngésző vagy internetszolgáltató) technikai hálózati naplóiért és adatkezeléséért nem vállal felelősséget.</li>' +
             '<li>Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a> címre.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-section">' +
           '<h3>Adatkezelés és ePrivacy</h3>' +
           '<ul class="rules-list">' +
-            '<li>Az oldal nem használ analitikai, reklám- vagy marketing sütit, így az ePrivacy 5. cikk (3) bekezdése alapján nincs szükség cookie-bannerre.</li>' +
+            '<li>Az oldal nem használ sütiket (0 cookie), reklám- vagy marketing követőkódot, így az ePrivacy 5. cikk (3) bekezdése alapján nincs szükség cookie-bannerre. A Cloudflare webes verzió kizárólag a sütimentes, aggregált Cloudflare Web Analytics mérést használja személyes azonosítók nélkül (az offline egyfájlos build ezt nem tartalmazza).</li>' +
             '<li>A játékállás, archívum, statisztika, saját szótár és beállítások kizárólag a saját eszközödön (<code>localStorage</code>) tárolódnak.</li>' +
             '<li>A napi menet érvényes, ellenőrzött válaszai egyetlen kötegelt kérésben kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül. Az éjfél utáni véglegesített pillanatkép (<code>daily_final</code>) és az összesített kategória-előzmények (<code>category_history</code>) csak anonim darabszámokat tartalmaznak; az ismeretlen (pl. Wikipédia-alapú) kulcsok egy nem nyilvános ellenőrzési táblába kerülnek.</li>' +
             '<li>Visszaélés elleni védelemhez az IP-címet átmenetileg, titkos sóval képzett HMAC-SHA-256 hash-ként kezeljük a memóriában, nem tároljuk és nem naplózzuk. A napi beküldést az utolsó forduló elején lustán betöltött Cloudflare Turnstile védi, amelyet a Cloudflare, Inc. adatfeldolgozóként üzemeltet.</li>' +
