@@ -175,7 +175,8 @@ export function buildCloudflareDist() {
   const cssRawBytes = Buffer.byteLength(cssRawText, 'utf8');
   const cssMinCode = esbuild.transformSync(cssRawText, {
     loader: 'css',
-    minify: true
+    minify: true,
+    charset: 'utf8'
   }).code;
   const cssBuf = Buffer.from(cssMinCode, 'utf8');
   const cssHashedName = `styles.${computeShortHash(cssBuf)}.css`;
@@ -187,6 +188,7 @@ export function buildCloudflareDist() {
   const coreMinCode = esbuild.transformSync(coreJoined.code, {
     loader: 'js',
     minify: true,
+    charset: 'utf8',
     target: ['es2020']
   }).code;
   const coreBuf = Buffer.from(coreMinCode, 'utf8');
@@ -199,6 +201,7 @@ export function buildCloudflareDist() {
   const practiceMinCode = esbuild.transformSync(practiceJoined.code, {
     loader: 'js',
     minify: true,
+    charset: 'utf8',
     target: ['es2020']
   }).code;
   const practiceBuf = Buffer.from(practiceMinCode, 'utf8');
