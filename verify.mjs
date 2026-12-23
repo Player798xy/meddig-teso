@@ -4088,5 +4088,5 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
 
   workerMod16.clearDayLookupCache();
 }
-console.log('   OK: v2.3.0 checks passed.');
+console.log('   OK: v2.3.1 checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

@@ -1,48 +1,56 @@
-# Adatvédelmi tájékoztató, Licenc és Impresszum — Meddig, tesó?
+# Adatvédelmi tájékoztató, licenc és impresszum
 
-## 1. Impresszum (nem kereskedelmi hobbi projekt)
+Ez a tájékoztató a **Meddig, tesó?** webes játék adatkezelését, működését és felhasználási feltételeit írja le.
 
-- **Projekt neve:** Meddig, tesó?
-- **Jellege:** Reklámmentes, nem kereskedelmi célú szabadidős és nyílt forráskódú webes játék.
-- **Üzemeltető / Fejlesztő:** Player798xy
-- **Kapcsolat (e-mail):** playerxy798@gmail.com
-- **Forráskód:** https://github.com/Player798xy/meddig-teso
-- **Tárhelyszolgáltató:** Cloudflare, Inc. (EU Edge & EU D1 adatbázis).
-- **Önkéntes támogatás:** Amennyiben a felületen megjelenik támogatói hivatkozás, az kizárólag önkéntes, ellenszolgáltatás nélküli hozzájárulás a hobbi projekt fenntartásához; nem minősül kereskedelmi szolgáltatásnak, és semmilyen külső követőkódot vagy beágyazott widgetet nem használ.
+## 1. Impresszum
 
-## 2. Sütimentes működés (GDPR és ePrivacy megfelelés)
+A *Meddig, tesó?* egy reklámmentes, nem kereskedelmi hobbi projekt és nyílt forráskódú játék. A fejlesztője és üzemeltetője `Player798xy` (`playerxy798@gmail.com`). A forráskód a https://github.com/Player798xy/meddig-teso címen érhető el, a tárhelyet és az adatbázist a Cloudflare, Inc. biztosítja EU Edge és EU D1 környezetben.
 
-- Az oldal **0 darab sütit (cookie)** és **0 darab analitikai, reklám- vagy közösségi követőkódot** használ.
-- Nem tölt be külső betűtípusokat (Google Fonts), külső CDN szkripteket vagy harmadik féltől származó iframe-eket.
-- Az ePrivacy irányelv 5. cikk (3) bekezdése alapján az alkalmazás kizárólag a játék működéséhez elengedhetetlen helyi tárolót (`localStorage`) használja a felhasználó saját eszközén:
-  - napi játékállás és archívum (`meddig_daily_history_v1`),
-  - helyi statisztikák (`meddig_stats_v1`),
-  - saját szótár (`meddig_custom_dict_v1`),
-  - gyakorló mód ismétlődés-elkerülő lista (`meddig_recent_practice_cats_v1`),
-  - napi kérdéscsomag gyorsítótár (`meddig_daily_cache_v1`),
-  - megjelenítési és hangbeállítások (`meddig_theme_v1`, `meddig_muted_v1`, `meddig_wiki_enabled_v1`).
-- Ezek az adatok **soha nem hagyják el a felhasználó böngészőjét**, és a játékban található *„Minden helyi adatom törlése”* gombbal egy kattintással véglegesen törölhetők.
+Ha a felületen megjelenik támogatói hivatkozás, az kizárólag önkéntes, ellenszolgáltatás nélküli hozzájárulás a projekt fenntartásához, külső követőkód és beágyazott widget nélkül.
 
-## 3. Közösségi ritkaságszámítás (EU D1 adatbázis), rate limiting és bot-ellenőrzés (Turnstile)
+## 2. Sütik és helyi tárolás
 
-- Cloudflare Workers környezetben a napi hivatalos menet indulásakor a kliens egy gyorsítótárazott pillanatképet (`/api/rarity/snapshot`) kér le (amely a kategória történeti priorját is tartalmazza), és az utolsó forduló végén **egyetlen kötegelt kéréssel** (`/api/rarity/submit-batch`) küldi be az érvényes, nem saját szótáras válaszokat.
-- Az adatbázis (`--jurisdiction=eu`) kizárólag anonim aggregált számlálókat tárol (nap sorszáma, kategória azonosítója, kanonikus kulcs, darabszám, véglegesített napi pillanatkép a `daily_final` táblában és összesített kategória-előzmények a `category_history` táblákban). Az előre nem szereplő (pl. Wikipédia-alapú) kulcsok külön, **nem nyilvános** ellenőrzési táblába (`pending_answers`) kerülnek, és nem jelennek meg a nyilvános statisztikában.
-- **Visszaélés elleni védelem (rate limiting):** az IP-címet kizárólag a kérésszám ideiglenes korlátozásához, titkos sóval képzett HMAC-SHA-256 hash-ként, átmenetileg kezeljük a memóriában. **Az IP-címet, a hash-t, a User-Agentet, a felhasználói azonosítót és a Turnstile tokent sem az adatbázisba nem mentjük, sem a naplókban nem rögzítjük.**
-- A kötegelt beküldést a napi hivatalos játék utolsó (8.) fordulójának elején lustán betöltött **Cloudflare Turnstile** védi, amelyet a **Cloudflare, Inc.** adatfeldolgozóként üzemeltet a visszaélések megelőzésére. Saját sütit nem használunk.
+Az oldal nem használ sütiket (0 cookie) és nem tartalmaz analitikai, reklám- vagy közösségi követőkódot. Nem tölt be külső betűtípusokat (például Google Fonts), külső CDN-szkripteket vagy harmadik féltől származó iframe-eket.
 
-## 4. Élő Wikipédia- és Wikidata-ellenőrzés
+Az ePrivacy irányelv 5. cikk (3) bekezdése alapján kizárólag a játék működéséhez szükséges helyi tárolót (`localStorage`) használja a böngészőben:
 
-- Cloudflare-en futtatva az élő Wikipédia- és Wikidata-lekérdezések szerveroldali, EU-s proxyn (`/api/wiki-proxy`) keresztül, kliens IP-cím továbbítása nélkül történnek, így a játékos IP-címe nem kerül át a Wikimedia szervereire.
-- Statikus/helyi módban a lekérdezések közvetlenül a Wikimedia API-k felé mennek. A Beállításokban bármikor átkapcsolható a **„Csak helyi szótár (100% offline)”** mód, amely teljes mértékben letiltja a külső hálózati kéréseket.
+- `meddig_daily_history_v1`: napi játékállás és archívum
+- `meddig_stats_v1`: helyi statisztikák
+- `meddig_custom_dict_v1`: saját szótár
+- `meddig_recent_practice_cats_v1`: gyakorló mód ismétlődés-elkerülő listája
+- `meddig_daily_cache_v1`: napi kérdéscsomag gyorsítótára
+- `meddig_theme_v1`, `meddig_muted_v1`, `meddig_wiki_enabled_v1`: téma-, hang- és online ellenőrzési beállítások
+
+Ezek az adatok a böngészőben maradnak, nem továbbítódnak automatikusan szerverre, és a játékban a „Minden helyi adatom törlése” gombbal bármikor törölhetők.
+
+## 3. Közösségi ritkaság, rate limiting és bot-ellenőrzés
+
+Cloudflare Workers környezetben a hivatalos napi játék indulásakor a kliens egy gyorsítótárazott pillanatképet kér le (`/api/rarity/snapshot`), az utolsó forduló végén pedig egyetlen kötegelt kérésben (`/api/rarity/submit-batch`) küldi be az érvényes, nem saját szótáras válaszokat.
+
+Az EU-s D1 adatbázis (`--jurisdiction=eu`) kizárólag anonim, aggregált számlálókat tárol: a nap sorszámát, a kategória azonosítóját, a kanonikus kulcsot, a darabszámot, az éjfél utáni véglegesített pillanatképet (`daily_final`) és az összesített kategória-előzményeket (`category_history`). Az előre nem szereplő (például Wikipédia-alapú) kulcsok egy külön, nem nyilvános ellenőrzési táblába (`pending_answers`) kerülnek, és nem jelennek meg a nyilvános statisztikában.
+
+A visszaélések korlátozásához (rate limiting) az IP-címet kizárólag titkos sóval képzett HMAC-SHA-256 hash formájában, ideiglenesen kezeljük a memóriában. Sem az IP-címet, sem a hash-t, sem a User-Agent fejlécet, sem a Turnstile tokent nem mentjük adatbázisba és nem naplózzuk.
+
+A kötegelt beküldést a hivatalos napi játék 8. fordulójának elején lustán betöltött Cloudflare Turnstile védi, amelyet a Cloudflare, Inc. adatfeldolgozóként üzemeltet. Saját sütit ez sem állít be.
+
+## 4. Élő Wikipédia-, Wikidata- és AI-ellenőrzés
+
+Cloudflare-en az élő Wikipédia- és Wikidata-lekérdezések szerveroldali EU-s proxyn (`/api/wiki-proxy`) mennek keresztül, a kliens IP-címének továbbítása nélkül. Statikus vagy helyi futtatásnál a kérések közvetlenül a Wikimedia API-k felé irányulnak.
+
+Ha a helyi szótár és a Wikipédia sem talál egyezést, az opcionális `/api/validate` végpont szemantikus AI-ellenőrzést futtat (Gemini vagy Cloudflare Workers AI). Ez kizárólag a beküldött válaszszöveget és a kategória nevét küldi tovább, személyes adat vagy felhasználói azonosító nélkül.
+
+A Beállításokban bármikor bekapcsolható a „Csak helyi szótár (100% offline)” mód, amely minden külső hálózati kérést letilt.
 
 ## 5. Felelősségkizárás
 
-- **Saját felelősségre történő használat („jelenlegi állapotában” / AS IS):** A játék ingyenes, nem kereskedelmi hobbi projekt, amely „jelenlegi állapotában” (AS IS), mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a vonatkozó jogszabályok által megengedett legteljesebb mértékben kizár minden felelősséget a játék használatából, elérhetetlenségéből, hibás működéséből vagy helyi adatvesztéséből (pl. böngésző `localStorage` törlődése) eredő bármilyen közvetlen vagy közvetett kárért.
-- **Tartalmi és adatbázis-hibák:** A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról és Wikidatáról automatikusan lekért adatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért, naprakészségükért, illetve az esetleges elírásokért, hibás/téves találatokért, elfogadott vagy elutasított válaszokért a fejlesztő semmilyen felelősséget nem vállal.
-- **Harmadik felek infrastruktúrája, technikai naplók és analitika:** A fejlesztő saját maga nem futtat sütiket és nem gyűjt személyes analitikai adatokat; az oldal kiszolgálásában vagy lekérdezéseiben részt vevő harmadik felek (pl. tárhelyszolgáltató és bot-ellenőrzés — Cloudflare / Turnstile —, tartalomszolgáltatók — Wikimedia / Wikipédia / Wikidata —, illetve a felhasználó böngészője vagy internetszolgáltatója) által automatikusan mentett technikai hálózati naplókért, statisztikákért, analitikai adatokért vagy azok adatkezelési gyakorlatáért a fejlesztő nem vállal felelősséget.
-- **Hibajelzés és eltávolítási kérés:** Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a `playerxy798@gmail.com` e-mail-címre.
+A játék ingyenes, nem kereskedelmi hobbi projekt, és „jelenlegi állapotában” (AS IS), mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a jogszabályok által megengedett mértékig kizár minden felelősséget a játék használatából, elérhetetlenségéből, hibás működéséből vagy a helyi adatok elvesztéséből (például a böngésző `localStorage` törlődéséből) eredő károkért.
+
+A kérdések, kategóriák, szótárak, ritkasági becslések, valamint a Wikipédiáról, Wikidatáról és AI-ból érkező találatok szórakoztatási célt szolgálnak; pontosságukért, teljességükért és az esetleges téves elfogadásokért vagy elutasításokért a fejlesztő nem vállal felelősséget.
+
+A kiszolgálásban részt vevő harmadik felek (Cloudflare, Turnstile, Wikimedia, illetve a felhasználó böngészője vagy internetszolgáltatója) által létrehozott technikai hálózati naplókért és azok adatkezelési gyakorlatáért a fejlesztő nem felel.
+
+Tartalmi, jogi vagy adatvédelmi észrevételt a `playerxy798@gmail.com` címen lehet jelezni.
 
 ## 6. Licenc és forrásmegjelölés
 
-- A játék forráskódja **MIT** licenc alatt áll (lásd `LICENSE`).
-- Forrás: **Wikipédia (CC BY-SA 4.0)** · **Wikidata (CC0)**.
+A játék forráskódja MIT licenc alatt áll (lásd `LICENSE`). Enciklopédiai források: Wikipédia (CC BY-SA 4.0) és Wikidata (CC0).

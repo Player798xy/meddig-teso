@@ -20,13 +20,13 @@
   const TURNSTILE_TOKEN_TTL_MS = 290000;
   const MIN_RAREST_SUBMISSIONS = 5;
   const OPERATOR_INFO = {
-    project: 'Meddig, tesó? — nyílt forráskódú, nem kereskedelmi hobbi projekt',
+    project: 'Meddig, tesó? nyílt forráskódú, nem kereskedelmi hobbi projekt',
     maintainer: 'Player798xy',
     repoUrl: 'https://github.com/Player798xy/meddig-teso',
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.3.0';
+  const APP_VERSION_FALLBACK = 'v2.3.1';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -62,8 +62,8 @@
 
   const TIER_TAGLINES = {
     0: 'Áll a sor a belső sávban, most sajnos egy centit sem mozdult a mutató.',
-    1: 'Lassan, de biztosan — minden lépés számít Záhony és Sopron között!',
-    2: 'Két keréken, csengővel az alagútban — megvan a lendület!',
+    1: 'Lassan, de biztosan: minden lépés számít Záhony és Sopron között!',
+    2: 'Két keréken, csengővel az alagútban. Megvan a lendület!',
     3: 'Kattognak a sínek, a kalauz már lyukasztja a jegyedet.',
     4: 'Klasszikus távolsági járat, megbízható vidéki tempó!',
     5: 'Mindenki húzódjon le a külsőbe, jön a csomagfutár!',
@@ -451,7 +451,7 @@
         () => showToast('Eredmény vágólapra másolva!'),
         () => {
           if (fallbackCopy()) showToast('Eredmény vágólapra másolva!');
-          else showToast('Nem sikerült a másolás — másold ki kézzel!');
+          else showToast('Nem sikerült a másolás, másold ki kézzel!');
         }
       );
     } else {
@@ -630,7 +630,7 @@
     const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', next === 'dark' ? '#11131a' : '#faf6eb');
+      themeColorMeta.setAttribute('content', next === 'dark' ? '#14161b' : '#f5f1e6');
     }
     if (activeMap3D && typeof activeMap3D.refreshTheme === 'function') {
       activeMap3D.refreshTheme();
@@ -1048,7 +1048,7 @@
     const homeVehicleTier = todayResult
       ? (todayKm >= 1200 ? 'trophy' : getLastPositiveVehicleTier(todayResult.rounds))
       : 'logo';
-    const catCount = (window.MEDDIG_CATEGORIES || []).filter(c => c && !c.retired).length || 204;
+    const catCount = (window.MEDDIG_CATEGORIES || []).filter(c => c && !c.retired).length || 1000;
 
     const dateHtml = escapeHtml(todayDateLabel).replace(/^(\d{4}\.\s*)/, '<span class="hide-sm-year">$1</span>');
     if (modePill) {
@@ -1082,7 +1082,7 @@
               MeddigIcons.logoImg('hero-logo-img') +
               '<h1 class="hero-title">Meddig, tesó?</h1>' +
             '</div>' +
-            '<p class="hero-sub">8 kategória, 30 mp/kör — minél ritkább a válaszod, annál gyorsabb járművel hasítasz át az országon!</p>' +
+            '<p class="hero-sub">8 kategória, körönként 30 mp. Minél ritkább a válaszod, annál gyorsabb járművel mész tovább.</p>' +
             (yesterdayFinalNotice
               ? '<button type="button" class="yesterday-final-banner" id="btn-open-yesterday-final">' +
                   MeddigIcons.icon('flag') +
@@ -1101,11 +1101,7 @@
                 MeddigIcons.icon('map') + ' Archívum' +
               '</button>' +
             '</div>' +
-            '<div class="home-feature-pills" aria-label="Játékjellemzők">' +
-              '<span class="feature-pill">' + MeddigIcons.icon('wiki') + ' ' + catCount + ' kategória</span>' +
-              '<span class="feature-pill">' + MeddigIcons.icon('bolt') + ' 5+25 mp</span>' +
-              '<span class="feature-pill">' + MeddigIcons.icon('compass') + ' Wikipédia + Wikidata</span>' +
-            '</div>' +
+            '<p class="home-meta-line">' + catCount + ' kategória · 5+25 mp · Wikipédia, Wikidata és AI</p>' +
           '</div>' +
           '<div class="tiers-strip" aria-label="Járműszintek">' +
             tierChipsHtml +
@@ -1342,7 +1338,7 @@
             '</div>' +
           '</div>' +
           ((gameState.mode === 'daily' || gameState.mode === 'archive') && gameState.puzzle && gameState.puzzle.isOfficial === false
-            ? '<div class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Helyi tartalék napi rejtvény (nem hivatalos) — a közösségi statisztika nem rögzül.</span></div>'
+            ? '<div class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Helyi tartalék napi rejtvény (nem hivatalos): a közösségi statisztika nem rögzül.</span></div>'
             : '') +
           '<div class="question-prompt-wrap">' +
             '<h2 class="question-prompt">' + escapeHtml(cat.prompt) + '</h2>' +
@@ -1597,7 +1593,7 @@
           html += '<p class="feedback-msg">' + MeddigIcons.icon('warning') + ' ' + escapeHtml(res.wikiRejectMsg) + rejectAiTag + '</p>';
         } else {
           const msgText = res.suggestion
-            ? 'Nem szerepel pontosan a szótárban — közel jársz!'
+            ? 'Nem szerepel pontosan a szótárban, de közel jársz!'
             : 'Ezt a választ nem ismerjük fel ebben a kategóriában.';
           html += '<p class="feedback-msg">' + escapeHtml(msgText) + '</p>';
         }
@@ -1674,7 +1670,7 @@
         try {
           answerInput.setSelectionRange(len, len);
         } catch (_) {}
-        feedbackBox.innerHTML = '<p class="feedback-msg">Javaslat beillesztve — nyomj Entert a beküldéshez!</p>';
+        feedbackBox.innerHTML = '<p class="feedback-msg">Javaslat beillesztve, nyomj Entert a beküldéshez!</p>';
       }
     });
 
@@ -2018,8 +2014,8 @@
     }
     const isQuota = gs.communityReason === 'quota';
     const text = isQuota
-      ? 'Nagy forgalom miatt a közösségi statisztika most szünetel — becsült ritkasággal játszol, az eredményed helyben elmentve.'
-      : 'A közösségi statisztika átmenetileg nem elérhető — becsült ritkasággal számolunk, a játék zavartalanul folytatható.';
+      ? 'Nagy forgalom miatt a közösségi statisztika most szünetel, ezért becsült ritkasággal játszol. Az eredményed helyben el van mentve.'
+      : 'A közösségi statisztika átmenetileg nem elérhető, ezért becsült ritkasággal számolunk. A játék zavartalanul folytatható.';
     return (
       '<p class="community-fallback-notice' + (isQuota ? ' is-quota' : '') + '" role="status">' +
         MeddigIcons.icon('warning') + ' <span>' + escapeHtml(text) + '</span>' +
@@ -2269,7 +2265,7 @@
       detailRightHtml =
         '<p class="reveal-quip-line"><strong>' +
           escapeHtml(reachedNewStop ? 'Új állomás: ' + newStatus.milestoneName + '!' : newStatus.milestoneName) +
-        '</strong> — ' + escapeHtml(newStatus.milestoneQuip) + '</p>';
+        '</strong>: ' + escapeHtml(newStatus.milestoneQuip) + '</p>';
     }
 
     const isLastRound = gameState.roundIndex >= 7;
@@ -2556,9 +2552,9 @@
             updateState(
               'retry',
               isTurnstileRetryable
-                ? 'A bot-ellenőrzés sikertelen volt — megpróbálhatod újra.'
+                ? 'A bot-ellenőrzés sikertelen volt, megpróbálhatod újra.'
                 : (isOverloaded
-                  ? 'A közösségi szerver jelenleg túlterhelt — megpróbálhatod újra.'
+                  ? 'A közösségi szerver jelenleg túlterhelt, megpróbálhatod újra.'
                   : 'Átmeneti hiba a közösségi beküldéskor.')
             );
           } else {
@@ -2567,7 +2563,7 @@
             updateState(
               'error',
               isOverloaded
-                ? 'A közösségi szerver jelenleg túlterhelt — a helyi eredményed biztonságban el van mentve.'
+                ? 'A közösségi szerver jelenleg túlterhelt, a helyi eredményed biztonságban el van mentve.'
                 : 'A közösségi statisztika most nem rögzült (helyi eredményed elmentve).'
             );
           }
@@ -2804,7 +2800,7 @@
       ? formatCountdownToMidnight()
       : (puzzle.dayNum
         ? 'Archív napi menet (#' + puzzle.dayNum + ' · ' + escapeHtml(puzzle.dateLabel) + ')'
-        : 'Gyakorló menet — nem módosítja a napi sorozatot');
+        : 'Gyakorló menet (nem módosítja a napi sorozatot)');
 
     const summaryVehicleTier = wonSopron
       ? 'trophy'
@@ -2836,7 +2832,7 @@
           (savedMeta && savedMeta.isFinalized && typeof savedMeta.provisionalKm === 'number'
             ? '<p class="summary-final-note">Végleges eredmény: <strong>' + (typeof savedMeta.finalKm === 'number' ? savedMeta.finalKm : totalKm) + ' km</strong> (ideiglenesen ' + savedMeta.provisionalKm + ' km volt)</p>'
             : (isLiveToday && puzzle.isOfficial === true
-              ? '<p class="summary-provisional-note">Ideiglenes pontszám — budapesti éjfél után véglegesedik.</p>'
+              ? '<p class="summary-provisional-note">Ideiglenes pontszám, budapesti éjfél után véglegesedik.</p>'
               : '')) +
           '<div id="turnstile-batch-mount" class="turnstile-batch-mount"></div>' +
           '<p id="batch-submit-status" class="batch-submit-status" role="status" aria-live="polite" hidden></p>' +
@@ -2844,7 +2840,7 @@
             ? buildCommunityFallbackBannerHtml(gameState)
             : '') +
           (isUnofficialSummary
-            ? '<p class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Nem hivatalos, helyben számolt napi rejtvény — közösségi ritkasági adat nem került beküldésre.</span></p>'
+            ? '<p class="unofficial-notice" role="status">' + MeddigIcons.icon('warning') + ' <span>Nem hivatalos, helyben számolt napi rejtvény: közösségi ritkasági adat nem került beküldésre.</span></p>'
             : '') +
           '<p class="summary-version-note">Verzió: ' + escapeHtml(APP_VERSION_INFO.label) + (APP_VERSION_INFO.buildTime ? ' · ' + escapeHtml(APP_VERSION_INFO.buildTime) : '') + '</p>' +
         '</div>' +
@@ -3253,7 +3249,7 @@
         if (res && res.ok) {
           showToast('Teszthang lejátszva! (' + (res.engine === 'wav' ? 'WAV' : 'Web Audio') + ')');
         } else {
-          showToast('A böngésző blokkolja a hangkimenetet — ellenőrizd a némítást!');
+          showToast('A böngésző blokkolja a hangkimenetet, ellenőrizd a némítást!');
         }
       });
     }
@@ -3289,40 +3285,40 @@
     const html =
       '<div class="legal-modal-content">' +
         '<div class="legal-section">' +
-          '<h3>Impresszum (hobbi / nem kereskedelmi projekt)</h3>' +
+          '<h3>Impresszum (hobbi, nem kereskedelmi projekt)</h3>' +
           '<ul class="rules-list">' +
-            '<li><strong>Projekt:</strong> ' + escapeHtml(OPERATOR_INFO.project) + ' — reklámmentes, szabadidős és nyílt forráskódú webes játék.</li>' +
-            '<li><strong>Üzemeltető / Fejlesztő:</strong> ' + escapeHtml(OPERATOR_INFO.maintainer) + '</li>' +
-            '<li><strong>Forráskód &amp; kapcsolat:</strong> <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a></li>' +
-            '<li><strong>Tárhelyszolgáltató:</strong> ' + escapeHtml(OPERATOR_INFO.hostProvider) + '</li>' +
-            '<li><strong>Verzió:</strong> <code>' + escapeHtml(APP_VERSION_INFO.label) + '</code>' + (APP_VERSION_INFO.buildTime ? ' (build: ' + escapeHtml(APP_VERSION_INFO.buildTime) + ')' : '') + '</li>' +
-            '<li><strong>Önkéntes támogatás:</strong> Az esetleges támogatói link kizárólag önkéntes hozzájárulás, nem minősül ellenérték fejében nyújtott szolgáltatásnak, és külső követőkódot nem tartalmaz.</li>' +
+            '<li>Projekt: ' + escapeHtml(OPERATOR_INFO.project) + ' (reklámmentes, szabadidős és nyílt forráskódú webes játék).</li>' +
+            '<li>Üzemeltető / Fejlesztő: ' + escapeHtml(OPERATOR_INFO.maintainer) + '</li>' +
+            '<li>Forráskód és kapcsolat: <a class="wiki-link" href="' + escapeHtml(OPERATOR_INFO.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repository →</a> · <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a></li>' +
+            '<li>Tárhelyszolgáltató: ' + escapeHtml(OPERATOR_INFO.hostProvider) + '</li>' +
+            '<li>Verzió: <code>' + escapeHtml(APP_VERSION_INFO.label) + '</code>' + (APP_VERSION_INFO.buildTime ? ' (build: ' + escapeHtml(APP_VERSION_INFO.buildTime) + ')' : '') + '</li>' +
+            '<li>Önkéntes támogatás: az esetleges támogatói link kizárólag önkéntes hozzájárulás, nem minősül ellenérték fejében nyújtott szolgáltatásnak, és külső követőkódot nem tartalmaz.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-section">' +
           '<h3>Felelősségkizárás</h3>' +
           '<ul class="rules-list">' +
-            '<li><strong>Saját felelősségre történő használat („jelenlegi állapotában” / AS IS):</strong> A játék ingyenes, nem kereskedelmi hobbi projekt, amely mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a vonatkozó jogszabályok által megengedett legteljesebb mértékben kizár minden felelősséget a használatból, elérhetetlenségből, hibás működésből vagy helyi adatvesztésből (pl. <code>localStorage</code> törlődése) eredő bármilyen közvetlen vagy közvetett kárért.</li>' +
-            '<li><strong>Tartalmi és adatbázis-hibák:</strong> A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról és Wikidatáról automatikusan lekért adatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért, naprakészségükért vagy az esetleges elírásokért, hibás/téves találatokért, elfogadott vagy elutasított válaszokért a fejlesztő semmilyen felelősséget nem vállal.</li>' +
-            '<li><strong>Harmadik felek, technikai naplók és analitika:</strong> A fejlesztő saját maga nem futtat sütiket és nem gyűjt személyes analitikai adatokat; az oldal kiszolgálásában vagy lekérdezéseiben részt vevő harmadik felek (pl. tárhelyszolgáltatók — Cloudflare / GitHub Pages —, tartalomszolgáltatók — Wikimedia / Wikipédia / Wikidata —, illetve a böngésző vagy internetszolgáltató) által automatikusan mentett technikai hálózati naplókért, statisztikákért, analitikai adatokért vagy azok adatkezelési gyakorlatáért a fejlesztő nem vállal felelősséget.</li>' +
-            '<li><strong>Hibajelzés és eltávolítási kérés:</strong> Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a> címre.</li>' +
+            '<li>A játék ingyenes, nem kereskedelmi hobbi projekt, amely „jelenlegi állapotában” (AS IS), mindenféle kifejezett vagy hallgatólagos garancia, szavatosság vagy rendelkezésre állási ígéret nélkül érhető el. A fejlesztő a jogszabályok által megengedett legteljesebb mértékig kizár minden felelősséget a használatból, elérhetetlenségből, hibás működésből vagy helyi adatvesztésből (pl. <code>localStorage</code> törlődése) eredő károkért.</li>' +
+            '<li>A kérdések, kategóriák, szótárak, válaszértékelések, ritkasági becslések, valamint a Wikipédiáról, Wikidatáról és AI-ból érkező találatok kizárólag szórakoztatási célt szolgálnak; pontosságukért, teljességükért és az esetleges téves elfogadásokért vagy elutasításokért a fejlesztő nem vállal felelősséget.</li>' +
+            '<li>A fejlesztő nem futtat sütiket és nem gyűjt személyes analitikai adatokat; a kiszolgálásban vagy lekérdezésekben részt vevő harmadik felek (Cloudflare, Turnstile, Wikimedia, illetve a böngésző vagy internetszolgáltató) technikai hálózati naplóiért és adatkezeléséért nem vállal felelősséget.</li>' +
+            '<li>Tartalmi, jogi vagy adatvédelmi észrevétel esetén írj a <a class="wiki-link" href="mailto:' + escapeHtml(OPERATOR_INFO.contactEmail) + '">' + escapeHtml(OPERATOR_INFO.contactEmail) + '</a> címre.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-section">' +
-          '<h3>Adatkezelés &amp; ePrivacy (0 süti / 0 tracker)</h3>' +
+          '<h3>Adatkezelés és ePrivacy</h3>' +
           '<ul class="rules-list">' +
-            '<li><strong>Nincs cookie és nincs követés:</strong> Az oldal semmilyen analitikai, reklám- vagy marketing sütit nem használ, így az ePrivacy 5. cikk (3) alapján nincs szükség cookie-bannerre.</li>' +
-            '<li><strong>Helyi adattárolás:</strong> A játékállás, archívum, statisztika, saját szótár és beállítások kizárólag a saját eszközödön (<code>localStorage</code>) tárolódnak.</li>' +
-            '<li><strong>Közösségi ritkaság (EU D1):</strong> A napi menet érvényes, ellenőrzött válaszai egyetlen kötegelt kérésben kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül. Az éjfél utáni véglegesített pillanatkép (<code>daily_final</code>) és az összesített kategória-előzmények (<code>category_history</code>) kizárólag anonim darabszámokat tartalmaznak; az ismeretlen (pl. Wikipédia-alapú) kulcsok csak egy nem nyilvános ellenőrzési táblába kerülnek.</li>' +
-            '<li><strong>Rate limiting &amp; bot-ellenőrzés (Cloudflare Turnstile):</strong> Visszaélés elleni védelemhez az IP-címet átmenetileg, titkos sóval képzett HMAC-SHA-256 hash-ként kezeljük a memóriában, nem tároljuk és nem naplózzuk. A napi beküldést az utolsó forduló elején lustán betöltött Cloudflare Turnstile védi, amelyet a Cloudflare, Inc. adatfeldolgozóként üzemeltet; saját sütit nem használunk.</li>' +
-            '<li><strong>Élő Wikipédia &amp; Wikidata:</strong> Cloudflare-en EU-s szerveroldali proxyn keresztül fut (a játékos IP-címe nem kerül át a Wikimediához). Közvetlen/statikus módban a Beállításokban bármikor bekapcsolható a <strong>„Csak helyi szótár (100% offline)”</strong> mód.</li>' +
+            '<li>Az oldal nem használ analitikai, reklám- vagy marketing sütit, így az ePrivacy 5. cikk (3) bekezdése alapján nincs szükség cookie-bannerre.</li>' +
+            '<li>A játékállás, archívum, statisztika, saját szótár és beállítások kizárólag a saját eszközödön (<code>localStorage</code>) tárolódnak.</li>' +
+            '<li>A napi menet érvényes, ellenőrzött válaszai egyetlen kötegelt kérésben kizárólag anonim aggregált darabszámokat növelnek az EU-ban (<code>jurisdiction: eu</code>), IP-cím és személyes azonosító nélkül. Az éjfél utáni véglegesített pillanatkép (<code>daily_final</code>) és az összesített kategória-előzmények (<code>category_history</code>) csak anonim darabszámokat tartalmaznak; az ismeretlen (pl. Wikipédia-alapú) kulcsok egy nem nyilvános ellenőrzési táblába kerülnek.</li>' +
+            '<li>Visszaélés elleni védelemhez az IP-címet átmenetileg, titkos sóval képzett HMAC-SHA-256 hash-ként kezeljük a memóriában, nem tároljuk és nem naplózzuk. A napi beküldést az utolsó forduló elején lustán betöltött Cloudflare Turnstile védi, amelyet a Cloudflare, Inc. adatfeldolgozóként üzemeltet.</li>' +
+            '<li>Cloudflare-en az élő Wikipédia- és Wikidata-lekérdezések EU-s szerveroldali proxyn futnak (a játékos IP-címe nem kerül át a Wikimediához). Az opcionális <code>/api/validate</code> AI-ellenőrzés csak a válaszszöveget és a kategória nevét továbbítja személyes adat nélkül. A Beállításokban bármikor bekapcsolható a „Csak helyi szótár (100% offline)” mód.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-section">' +
-          '<h3>Licenc &amp; Attribúció</h3>' +
+          '<h3>Licenc és források</h3>' +
           '<ul class="rules-list">' +
-            '<li><strong>Forráskód:</strong> MIT licenc.</li>' +
-            '<li><strong>Enciklopédiai tartalmak:</strong> Forrás: <a class="wiki-link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Wikipédia (CC BY-SA 4.0)</a> · <a class="wiki-link" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Wikidata (CC0)</a>.</li>' +
+            '<li>Forráskód: MIT licenc.</li>' +
+            '<li>Enciklopédiai tartalmak: <a class="wiki-link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Wikipédia (CC BY-SA 4.0)</a> · <a class="wiki-link" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Wikidata (CC0)</a>.</li>' +
           '</ul>' +
         '</div>' +
         '<div class="legal-actions-row">' +
@@ -3486,7 +3482,7 @@
     if (todayDay <= 1) {
       openModal(
         'Archívum',
-        '<p>Még nincs korábbi napi menet — holnap jelenik meg az első archív nap!</p>',
+        '<p>Még nincs korábbi napi menet. Holnap jelenik meg az első archív nap!</p>',
         'archive'
       );
       return;
@@ -3681,7 +3677,7 @@
       return (
         '<li class="rules-vehicle-item">' +
           MeddigIcons.vehicleImg(t, 'mini-vehicle-art') +
-          '<span><strong>' + escapeHtml(info.name) + '</strong> — +' + info.km + ' km (' + escapeHtml(rangeStr) + ')</span>' +
+          '<span><strong>' + escapeHtml(info.name) + '</strong>: +' + info.km + ' km (' + escapeHtml(rangeStr) + ')</span>' +
         '</li>'
       );
     }).join('');
@@ -3690,24 +3686,24 @@
       '<li><strong>' + escapeHtml(s.name) + '</strong> · ' + s.km + ' km</li>'
     )).join('');
 
-    const totalCatCount = (window.MEDDIG_CATEGORIES || []).length || 168;
+    const totalCatCount = (window.MEDDIG_CATEGORIES || []).length || 1000;
     const html =
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li><strong>' + totalCatCount + ' kategória, 8 forduló:</strong> 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, garantált 20 napos ismétlődésmentes rotációval és napi <strong>' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal</strong>.</li>' +
-          '<li><strong>Időmérés:</strong> 5 mp olvasási előidő (már ekkor is küldhetsz választ!), majd 25 mp aktív idő.</li>' +
-          '<li><strong>Elfogadás &amp; Élő Wikipédia + Wikidata:</strong> Ékezet-, elgépelés-, egybeírás- és toldaléktűrő; ha nincs a helyi szótárban, élőben ellenőrzi a magyar/angol Wikipédián és a Wikidatán — a ritkaság dönt a járműről!</li>' +
-          '<li><strong>Saját szótár:</strong> A fel nem ismert, feltételeknek megfelelő választ egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +
+          '<li>' + totalCatCount + ' kategória, 8 forduló: 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, 20 napos ismétlődésmentes rotációval és napi ' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal.</li>' +
+          '<li>Időmérés: 5 mp olvasási előidő (már ekkor is küldhetsz választ), majd 25 mp aktív idő.</li>' +
+          '<li>Válaszelfogadás: ékezet-, elgépelés-, egybeírás- és toldaléktűrő. Ha nincs a helyi szótárban, a játék a magyar és angol Wikipédián, a Wikidatán, valamint opcionálisan AI-val ellenőrzi. A ritkaság dönt a járműről.</li>' +
+          '<li>Saját szótár: a fel nem ismert válaszodat egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +
         '</ul>' +
       '</div>' +
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Gyorsasági szorzók</h3>' +
         '<ul class="rules-list">' +
-          '<li>' + MeddigIcons.icon('bolt') + ' Villámgyors (előidő vagy 0–5 mp) — <strong>×1,3</strong></li>' +
-          '<li>' + MeddigIcons.icon('wind') + ' Gyors (5–12 mp) — <strong>×1,15</strong></li>' +
-          '<li>' + MeddigIcons.icon('clock') + ' Normál (12–20 mp) — <strong>×1,0</strong></li>' +
-          '<li>' + MeddigIcons.icon('snail') + ' Lassú (20–25 mp) — <strong>×0,9</strong></li>' +
+          '<li>' + MeddigIcons.icon('bolt') + ' Villámgyors (előidő vagy 0–5 mp): <strong>×1,3</strong></li>' +
+          '<li>' + MeddigIcons.icon('wind') + ' Gyors (5–12 mp): <strong>×1,15</strong></li>' +
+          '<li>' + MeddigIcons.icon('clock') + ' Normál (12–20 mp): <strong>×1,0</strong></li>' +
+          '<li>' + MeddigIcons.icon('snail') + ' Lassú (20–25 mp): <strong>×0,9</strong></li>' +
         '</ul>' +
       '</div>' +
       '<div>' +

@@ -92,7 +92,7 @@
       labelDx: -10,
       labelDy: -12,
       anchor: 'middle',
-      quip: 'Dobó István bólintana erre a rohamra — egy korty Egri Csillag után irány tovább!'
+      quip: 'Dobó István bólintana erre a rohamra. Egy korty Egri Csillag után irány tovább!'
     },
     {
       name: 'Szolnok',
@@ -122,7 +122,7 @@
       labelDx: -10,
       labelDy: 16,
       anchor: 'middle',
-      quip: 'Mecseki kanyarok után megérkeztél a Széchenyi térre — mediterrán hangulat!'
+      quip: 'Mecseki kanyarok után megérkeztél a Széchenyi térre, mediterrán hangulat!'
     },
     {
       name: 'Siófok',
@@ -172,7 +172,7 @@
       labelDx: 0,
       labelDy: -13,
       anchor: 'middle',
-      quip: 'A folyók városában négy vízen is átkeltél — célegyenesben vagy, tesó!'
+      quip: 'A folyók városában négy vízen is átkeltél, célegyenesben vagy, tesó!'
     },
     {
       name: 'Szombathely',
@@ -287,7 +287,7 @@
     let milestoneQuip = reached.quip;
     if (km >= 1450) {
       milestoneName = 'Alpok (határon túl!)';
-      milestoneQuip = 'Te már VIP magánjettel sem álltál meg Sopronban — irány az Alpok csúcsa!';
+      milestoneQuip = 'Te már VIP magánjettel sem álltál meg Sopronban, irány az Alpok csúcsa!';
     } else if (km >= 1300) {
       milestoneName = 'Bécs (határon túl!)';
       milestoneQuip = 'Hoppá, tesó, átszaladtál a határon! Egy gyors bécsi szelet a Práter mellett?';

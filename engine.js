@@ -510,7 +510,7 @@
       if (isBanned) {
         return {
           ok: false,
-          msg: 'A(z) „' + clean + '” most tiltólistán van — gondolj ritkábbra!'
+          msg: 'A(z) „' + clean + '” most tiltólistán van, gondolj ritkábbra!'
         };
       }
       return { ok: true };

@@ -4,3 +4,6 @@ node_modules/
 meddig-teso-bundle.html
 dist/
 .wrangler/
+CONTEXT.md
+ui-demos/
+rgb-picker.html
