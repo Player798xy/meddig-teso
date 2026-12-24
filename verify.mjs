@@ -3480,8 +3480,9 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   const pkgJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
   assert.ok(pkgJson && typeof pkgJson.version === 'string' && pkgJson.version.length > 0, 'package.json must define version');
   assert.ok(indexHtml.includes('<meta name="meddig-version"'), 'index.html must include meddig-version meta tag');
-  assert.ok(indexHtml.includes('id="brand-version"'), 'index.html must include #brand-version badge');
-  for (const marker of ['getAppVersionInfo', 'home-version-badge', 'settings-version-foot', 'summary-version-note']) {
+  assert.equal(indexHtml.includes('id="brand-version"'), false, 'index.html must not display #brand-version in topbar');
+  assert.equal(appJsP5.includes('home-version-badge'), false, 'app.js must not display version badge on home screen');
+  for (const marker of ['getAppVersionInfo', 'settings-version-foot']) {
     assert.ok(appJsP5.includes(marker), `app.js must include ${marker}`);
   }
   const headersForVer = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');

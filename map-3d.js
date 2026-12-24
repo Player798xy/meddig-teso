@@ -862,24 +862,24 @@
 
         let r, g, b;
         if (isDark) {
-          // Rich twilight-slate plains + emerald-teal parks/forests + moonlit mountains
-          r = 22 + fieldVar * 5 + hillFactor * 20;
-          g = 29 + fieldVar * 6 + hillFactor * 26;
-          b = 45 + fieldVar * 7 + hillFactor * 36;
+          // Deep navy-slate plains matching rgb(5, 10, 22) + subtle emerald-teal parks/forests + moonlit mountains
+          r = 11 + fieldVar * 4 + hillFactor * 16;
+          g = 18 + fieldVar * 5 + hillFactor * 22;
+          b = 34 + fieldVar * 6 + hillFactor * 32;
 
           // Subtle park / wetland tint
           if (pAmt > 0.06) {
             const w = pAmt * 0.42;
-            r = r * (1 - w) + 26 * w;
-            g = g * (1 - w) + 46 * w;
-            b = b * (1 - w) + 48 * w;
+            r = r * (1 - w) + 16 * w;
+            g = g * (1 - w) + 34 * w;
+            b = b * (1 - w) + 42 * w;
           }
           // Subtle forest tint
           if (fAmt > 0.06) {
             const w = fAmt * 0.45;
-            r = r * (1 - w) + 23 * w;
-            g = g * (1 - w) + 45 * w;
-            b = b * (1 - w) + 44 * w;
+            r = r * (1 - w) + 13 * w;
+            g = g * (1 - w) + 33 * w;
+            b = b * (1 - w) + 39 * w;
           }
 
           const sAmt = shade * (20 + hillFactor * 28);
@@ -1083,11 +1083,11 @@
     if (isDark) {
       return {
         isDark: true,
-        bgBase: '#0d121d',
-        horizonTop: 'rgba(11, 15, 25, 0.86)',
-        horizonMid: 'rgba(11, 15, 25, 0.0)',
+        bgBase: 'rgb(5, 10, 22)',
+        horizonTop: 'rgba(5, 10, 22, 0.94)',
+        horizonMid: 'rgba(5, 10, 22, 0.0)',
         graticule: 'rgba(148, 163, 196, 0.065)',
-        outerMask: 'rgba(7, 10, 17, 0.50)',
+        outerMask: 'rgba(5, 10, 22, 0.56)',
         urbanFill: 'rgba(74, 92, 130, 0.32)',
         urbanStroke: 'rgba(130, 154, 198, 0.18)',
         borderGlow: 'rgba(125, 178, 255, 0.22)',
@@ -1127,7 +1127,7 @@
         labelText: '#f7f4ec',
         labelMuted: '#a9b4cc',
         labelNeighborCity: 'rgba(154, 166, 194, 0.65)',
-        labelHalo: 'rgba(13, 18, 29, 0.92)',
+        labelHalo: 'rgba(5, 10, 22, 0.94)',
         townDotFill: '#f7c948',
         townDotRim: '#111827',
         neighborDotFill: '#64748b',
@@ -1137,7 +1137,7 @@
         pinShadow: 'rgba(0, 0, 0, 0.52)',
         pinPulse: 'rgba(255, 100, 104, 0.52)',
         pinHeading: '#ff5d64',
-        hudMiniBg: 'rgba(20, 25, 38, 0.78)',
+        hudMiniBg: 'rgba(5, 10, 22, 0.78)',
         hudMiniBorder: 'rgba(244, 241, 232, 0.16)',
         hudMiniText: '#e6e9f2'
       };
@@ -1320,6 +1320,7 @@
     let vehicleTier = opts.vehicleTier != null ? opts.vehicleTier : 'logo';
     let camMode = opts.mode === 'overview' ? 'overview' : 'follow';
     const interactive = opts.interactive !== false;
+    const ambient = Boolean(opts.ambient);
     const onStopSelect = typeof opts.onStopSelect === 'function' ? opts.onStopSelect : null;
     const onModeChange = typeof opts.onModeChange === 'function' ? opts.onModeChange : null;
 
@@ -1423,6 +1424,7 @@
     }
 
     function collectHudSafeBoxes() {
+      if (ambient) return [];
       const boxes = [];
       const pad = 6;
 
@@ -2246,7 +2248,9 @@
       ctx.stroke();
 
       // 19. Bottom-Left Mini North Compass & Dynamic KM Scale Bar
-      drawMiniCompassAndScale();
+      if (!ambient) {
+        drawMiniCompassAndScale();
+      }
 
       ctx.restore();
     }
@@ -2459,6 +2463,8 @@
       canvas.addEventListener('dblclick', onDblClick);
     } else {
       canvas.style.cursor = 'default';
+      canvas.style.touchAction = 'pan-y';
+      canvas.style.pointerEvents = 'none';
     }
 
     if (typeof ResizeObserver === 'function') {

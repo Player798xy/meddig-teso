@@ -136,32 +136,34 @@ html[data-theme="light"] {
     rgba(255, 255, 255, 0.0) 100%
   );
   --grid-dot: rgba(28, 25, 21, 0.04);
+  --home-scrim: radial-gradient(ellipse at 50% 42%, rgba(245, 241, 230, 0.56) 0%, rgba(245, 241, 230, 0.78) 65%, rgba(245, 241, 230, 0.93) 100%);
+  --title-glow: 0 2px 18px rgba(245, 241, 230, 0.65);
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 
-  /* Core Road-Atlas Night Dark Palette */
-  --bg-page: #14161b;
+  /* Core Deep Navy Dark Palette */
+  --bg-page: rgb(5, 10, 22);
   --bg-page-glow: none;
-  --bg-card: #1c1f27;
-  --bg-subtle: #252935;
-  --bg-hover: #2e3342;
-  --bg-input: #171a21;
+  --bg-card: rgba(11, 18, 36, 0.84);
+  --bg-subtle: rgba(18, 29, 54, 0.80);
+  --bg-hover: rgba(27, 42, 76, 0.90);
+  --bg-input: rgba(7, 13, 27, 0.94);
 
-  --ink-border: rgba(242, 238, 228, 0.14);
-  --ink-shadow: rgba(0, 0, 0, 0.42);
-  --ink-shadow-hero: rgba(0, 0, 0, 0.48);
-  --ink-shadow-cta: rgba(0, 0, 0, 0.45);
-  --border: rgba(242, 238, 228, 0.14);
-  --border-strong: rgba(242, 238, 228, 0.24);
+  --ink-border: rgba(180, 205, 255, 0.14);
+  --ink-shadow: rgba(0, 0, 0, 0.50);
+  --ink-shadow-hero: rgba(0, 0, 0, 0.56);
+  --ink-shadow-cta: rgba(214, 58, 63, 0.32);
+  --border: rgba(180, 205, 255, 0.14);
+  --border-strong: rgba(180, 205, 255, 0.28);
 
-  --text: #f2eee4;
-  --text-muted: #a8a397;
+  --text: #f3f6fc;
+  --text-muted: #9eb0cf;
 
   /* Harmonious Dark Accents */
-  --pop-ink: #14161b;
+  --pop-ink: #050a16;
   --pop-coral: #e55c60;
   --pop-coral-hover: #d84b4f;
   --pop-coral-ink: #ffffff;
@@ -170,16 +172,16 @@ html[data-theme="dark"] {
   --pop-lime: #77c234;
   --pop-lime-hover: #67ad28;
   --pop-sky: #46aee0;
-  --pop-sky-soft: #1f3346;
+  --pop-sky-soft: #1a3048;
 
   /* Surface Tints */
-  --bento-coral-bg: #291e23;
+  --bento-coral-bg: rgba(41, 24, 34, 0.86);
   --bento-coral-bar: #e55c60;
-  --bento-yellow-bg: #29241b;
+  --bento-yellow-bg: rgba(38, 32, 22, 0.86);
   --bento-yellow-bar: #ecc03f;
-  --bento-lime-bg: #202a1d;
+  --bento-lime-bg: rgba(24, 38, 28, 0.86);
   --bento-lime-bar: #77c234;
-  --bento-sky-bg: #1b2836;
+  --bento-sky-bg: rgba(18, 32, 54, 0.86);
   --bento-sky-bar: #46aee0;
 
   /* Semantic Aliases */
@@ -247,30 +249,32 @@ html[data-theme="dark"] {
   --map-pin-shadow: rgba(0, 0, 0, 0.55);
 
   /* 3D Map & Highway Sign HUD Tokens (Dark) */
-  --map-3d-bg: #0f1218;
+  --map-3d-bg: rgb(5, 10, 22);
   --sign-bg: #14532d;
   --sign-border: rgba(242, 238, 228, 0.36);
   --sign-inner: rgba(242, 238, 228, 0.65);
   --sign-text: #f2eee4;
-  --hud-pill-bg: rgba(22, 25, 34, 0.94);
-  --hud-pill-text: #f2eee4;
-  --hud-pill-muted: #b7b1a1;
+  --hud-pill-bg: rgba(8, 14, 29, 0.94);
+  --hud-pill-text: #f3f6fc;
+  --hud-pill-muted: #a9b8d4;
   --hud-pill-accent: #ecc03f;
-  --hud-pill-border: rgba(242, 238, 228, 0.16);
+  --hud-pill-border: rgba(180, 205, 255, 0.18);
 
-  --confetti-shadow: rgba(0, 0, 0, 0.35);
-  --vip-glow: rgba(236, 192, 63, 0.38);
+  --confetti-shadow: rgba(0, 0, 0, 0.45);
+  --vip-glow: rgba(236, 192, 63, 0.42);
   --sheen: rgba(255, 255, 255, 0.20);
-  --bg-glass: #14161b;
-  --bg-card-glass: rgba(28, 31, 39, 0.95);
-  --sheet-handle: rgba(242, 238, 228, 0.25);
+  --bg-glass: rgba(5, 10, 22, 0.72);
+  --bg-card-glass: rgba(8, 14, 29, 0.82);
+  --sheet-handle: rgba(180, 205, 255, 0.28);
   --stripe-overlay: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.0) 0%,
     rgba(255, 255, 255, 0.14) 50%,
     rgba(255, 255, 255, 0.0) 100%
   );
-  --grid-dot: rgba(242, 238, 228, 0.04);
+  --grid-dot: rgba(180, 205, 255, 0.04);
+  --home-scrim: radial-gradient(ellipse at 50% 42%, rgba(5, 10, 22, 0.48) 0%, rgba(5, 10, 22, 0.74) 62%, rgba(5, 10, 22, 0.92) 100%);
+  --title-glow: 0 6px 32px rgba(5, 10, 22, 0.78);
 }
 
 /* ==========================================================================
@@ -3832,6 +3836,10 @@ div.rules-list {
 .btn-settings-rules {
   width: 100%;
   min-height: 46px;
+  white-space: normal;
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 10px 14px;
 }
 
 /* ==========================================================================
@@ -4112,8 +4120,7 @@ div.rules-list {
     min-height: 200px;
   }
 
-  .view-home .hero-brand-lockup,
-  .view-home #btn-open-archive {
+  .view-home .hero-brand-lockup {
     display: none;
   }
 
@@ -4147,23 +4154,6 @@ div.rules-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: 0;
-  }
-
-  #btn-start-daily {
-    grid-column: 1 / -1;
-    width: 100%;
-    min-height: 48px;
-    font-size: 0.98rem;
-    padding: 10px 14px;
-    border-radius: 14px;
-  }
-
-  #btn-start-practice {
-    width: 100%;
-    min-height: 42px;
-    padding: 8px 12px;
-    font-size: 0.9rem;
-    border-radius: 13px;
   }
 
   .practice-diff-row {
@@ -5191,11 +5181,580 @@ div.rules-list {
 
 .settings-version-foot {
   margin-top: 10px;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
+  line-height: 1.5;
   color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ==========================================================================
+   Minimalist Dark-Navy Redesign Layer (Home Ambient Map, Mobile Reveal Slide,
+   Scrollable Summary, All-7-Tiers Legible Chips)
+   ========================================================================== */
+
+.topbar {
+  position: relative;
+  z-index: 20;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 6px 2px;
+  margin-bottom: 8px;
+}
+
+body[data-view="home"] .topbar .brand-title,
+body[data-view="home"] .topbar #mode-pill {
+  display: none;
+}
+
+.icon-btn {
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#main-view {
+  position: relative;
+  z-index: 2;
+}
+
+/* Non-interactive / static maps must never hijack touch scrolling */
+.map-3d-shell.is-static .map-3d-canvas {
+  cursor: default;
+  touch-action: pan-y;
+  pointer-events: none;
+}
+
+.map-3d-shell.is-ambient {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Home View: Full-bleed atmospheric map + centered minimal UI --- */
+body[data-view="home"] #main-view {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 100%;
+  width: 100%;
+  overflow: visible;
+  gap: 0;
+}
+
+.home-map-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.home-map-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--home-scrim);
+  pointer-events: none;
+}
+
+.home-foreground {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.6vh, 34px);
+  padding: 12px 6px 26px;
+  text-align: center;
+}
+
+.home-hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-day-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: clamp(1.08rem, 2.5vw, 1.45rem);
+  font-weight: 850;
+  letter-spacing: 0.015em;
+  color: var(--pop-yellow);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--title-glow);
+}
+
+.home-day-date {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.home-day-sep {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+.view-home h1.hero-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 7.6vw, 4.65rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  text-shadow: var(--title-glow);
+}
+
+.hero-route-sub {
+  margin: 2px 0 0;
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 650;
+  color: var(--text-muted);
+  letter-spacing: 0.015em;
+}
+
+.home-cta-group {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.btn-home-lg {
+  min-height: 60px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.home-cta-group #btn-start-daily,
+.home-cta-group #btn-start-practice,
+.home-cta-group #btn-open-archive {
+  width: 100%;
+  flex: none;
+  grid-column: auto;
+}
+
+.home-cta-group #btn-open-archive {
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* All 7 vehicle tiers: always visible, full unbroken names, crisp contrast */
+.view-home .tiers-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  width: 100%;
+  max-width: 940px;
+  margin-top: 2px;
+}
+
+.view-home .tier-chip[data-tier] {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ink-border);
+  border-bottom: 1px solid var(--ink-border);
+  border-left: 3.5px solid var(--tier-color, var(--ink-border));
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.view-home .tier-chip[data-tier="7"] {
+  background: var(--bento-yellow-bg);
+  border-color: rgba(236, 192, 63, 0.55);
+  border-left-color: var(--pop-yellow);
+  color: var(--text);
+}
+
+.view-home .tier-chip-art {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+.view-home .tier-chip-body {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+  width: auto;
+  min-width: 0;
+}
+
+.view-home .tier-chip-name {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.view-home .tier-chip-km {
+  font-size: 12px;
+  font-weight: 850;
+  color: var(--tier-color, var(--pop-yellow));
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .view-home .tier-chip[data-tier="1"] .tier-chip-km {
+  color: #d6d3d1;
+}
+
+html[data-theme="light"] .view-home .tier-chip[data-tier] {
+  color: var(--text);
+}
+
+html[data-theme="light"] .view-home .tier-chip[data-tier="1"] .tier-chip-km,
+html[data-theme="light"] .view-home .tier-chip[data-tier="4"] .tier-chip-km,
+html[data-theme="light"] .view-home .tier-chip[data-tier="7"] .tier-chip-km {
+  color: var(--text);
+}
+
+/* --- Play & Reveal Views --- */
+.play-mobile-strip {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ink-border);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.question-card,
+.reveal-dock,
+.summary-hero,
+.summary-side-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.summary-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--ink-border);
+  flex-shrink: 0;
+}
+
+.view-summary[data-side-tab="rounds"] .summary-side-panel .gems-card {
+  display: none;
+}
+
+.view-summary[data-side-tab="gems"] .summary-side-panel .rounds-list {
+  display: none;
+}
+
+/* Fix scrolling on Summary everywhere */
+body[data-view="summary"] #main-view {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+.view-summary {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.summary-map-wrap {
+  display: flex !important;
+  min-height: 220px;
+}
+
+.summary-side-panel {
+  display: flex !important;
+  overflow: visible;
+}
+
+.summary-tab-body {
+  overflow: visible;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 0;
+}
+
+/* Mobile Reveal Map Slide Down / Up Animations */
+@keyframes mobile-map-slide-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobile-dock-slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile-specific layout & animation rules */
+@media (max-width: 767px) {
+  .app-shell {
+    padding: 4px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    overflow-x: clip;
+  }
+
+  .topbar {
+    margin: 0 0 8px;
+    padding: 6px 0;
+    background: transparent;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .play-map-stage {
+    display: none !important;
+  }
+
+  .play-mobile-strip {
+    display: flex;
+  }
+
+  body[data-view="play"] .question-counters {
+    display: none;
+  }
+
+  html.is-keyboard-open body[data-view="play"] .play-mobile-strip {
+    display: none;
+  }
+
+  html.is-keyboard-open body[data-view="play"] .view-play {
+    padding-top: 0;
+  }
+
+  body[data-view="play"] .view-play {
+    justify-content: flex-start;
+    padding-top: clamp(10px, 4vh, 36px);
+    overflow-x: clip;
+  }
+
+  body[data-view="reveal"] #main-view {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body[data-view="reveal"] .view-reveal {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+
+  body[data-view="reveal"] .reveal-map-stage {
+    flex: 0 0 auto;
+    height: 44dvh;
+    min-height: 230px;
+    max-height: 360px;
+    will-change: transform, opacity;
+    animation: mobile-map-slide-down 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  body[data-view="reveal"] .reveal-dock {
+    will-change: transform, opacity;
+    animation: mobile-dock-slide-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  body[data-view="reveal"] .view-reveal.is-leaving .reveal-map-stage {
+    animation: none;
+    transform: translateY(-105%) scale(0.96);
+    opacity: 0;
+    transition: transform 250ms cubic-bezier(0.4, 0, 1, 1), opacity 210ms ease;
+  }
+
+  body[data-view="reveal"] .view-reveal.is-leaving .reveal-dock {
+    animation: none;
+    transform: translateY(44px);
+    opacity: 0;
+    transition: transform 230ms cubic-bezier(0.4, 0, 1, 1), opacity 190ms ease;
+  }
+
+  body[data-view="reveal"] .reveal-map-stage .map-hud-cam-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 679px) {
+  html[data-theme="dark"] .home-map-scrim {
+    background: radial-gradient(ellipse at 50% 45%, rgba(5, 10, 22, 0.38) 0%, rgba(5, 10, 22, 0.68) 64%, rgba(5, 10, 22, 0.90) 100%);
+  }
+
+  .home-foreground {
+    gap: 20px;
+    padding: 8px 2px 24px;
+  }
+
+  .view-home h1.hero-title {
+    font-size: clamp(2.35rem, 11vw, 3.1rem);
+  }
+
+  .home-cta-group {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    gap: 11px;
+  }
+
+  .view-home .home-cta-group .btn-home-lg {
+    display: inline-flex;
+    min-height: 52px;
+    font-size: 1rem;
+    padding: 11px 16px;
+    border-radius: 15px;
+  }
+
+  .view-home .tiers-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 420px;
+  }
+
+  .view-home .tier-chip[data-tier] {
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .view-home .tier-chip[data-tier="7"] {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .view-home .tier-chip-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .view-home .tier-chip-name {
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .view-home .tier-chip-km {
+    font-size: 11.5px;
+  }
+
+  .view-home .tier-chip-art {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 859px) {
+  .view-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-map-wrap {
+    flex: 0 0 auto;
+    height: 235px;
+    min-height: 210px;
+  }
+
+  .summary-side-panel {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 860px) {
+  .view-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(350px, 0.88fr);
+    grid-template-rows: auto minmax(320px, 1fr);
+    gap: 12px 16px;
+    align-items: stretch;
+  }
+
+  .summary-map-wrap {
+    min-height: 320px;
+  }
+
+  .summary-side-panel {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    max-height: calc(100dvh - 82px);
+    overflow: hidden;
+  }
+
+  .summary-side-panel .summary-tab-body {
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+}
+
+/* Remove dead bottom-bar padding on mobile */
+@media (max-width: 600px) {
+  .toast#toast {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .summary-version-note {
