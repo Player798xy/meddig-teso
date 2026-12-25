@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-25T03:06:04.605Z",
+  "generatedAt": "2026-12-25T17:15:13.166Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 55,
@@ -286,11 +286,11 @@
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
-        "pageviews": 80,
+        "pageviews": 105,
         "sitelinks": 0,
-        "bytes_fallback": 25
+        "bytes_fallback": 0
       },
-      "usedBytesFallback": true
+      "usedBytesFallback": false
     },
     "alt_del_amerika": {
       "label": "Dél- és közép-amerikai országok",
@@ -1757,63 +1757,63 @@
         "Együd István",
         "Bihari László",
         "Bodor Imre",
+        "Czeglédy Sándor",
         "Csabay Pál",
         "Baghy Gyula",
-        "Dezső József",
+        "Ágh Aladár",
         "Ághy Sándor",
-        "Diószegi Sámuel",
+        "Benza Károly",
         "Boráros Imre",
-        "Bicskei István",
+        "Andorffy Péter",
         "Boross Endre",
-        "Bokody Antal",
+        "Csihák László",
         "Deréki Antal",
-        "Balázs Áron",
+        "Bors Béla",
         "Apró Ernő",
-        "Báthory Romancsik Mihály",
+        "Berzeviczy Vince",
         "Déry Hugó",
-        "Báródi Károly",
+        "Bársony Aladár",
         "Bazsay Lajos",
-        "Bodrogi Dénes",
-        "Diószeghy Iván",
-        "Bondy István"
+        "Dombay Mihály",
+        "Diószeghy Iván"
       ],
       "7": [
+        "Bodnár András",
         "Breznay Géza",
         "Dán Norbert",
-        "Abday Sándor",
+        "Császár Miklós",
         "Csóka Sándor",
-        "Bánfalvy Béla",
+        "Bikich Gábor",
         "Almási István",
-        "Borovszky Oszkár",
+        "Bakonyi István",
         "Andrád Elek",
-        "Bán Elemér",
+        "Balogh György",
         "Bokor József",
-        "Egressy Árpád",
+        "Balogh Károly",
         "Bátosy Endre",
         "Boér János",
-        "Arnau Károly",
+        "Baróti Antal",
         "Bródy Imre",
-        "Bánáti Ede",
+        "Baranyi Péter",
         "Divéky Imre",
-        "Dancz Ferenc",
+        "Dedinszky János",
         "Csokonai Vitéz József",
-        "D’Arrigo Kornél",
+        "Árdeleán László",
         "Almássy Endre",
-        "Dékány János",
+        "Balogh Alajos",
         "Balla Miklós",
-        "Alszeghy Kálmán",
+        "Dévai Péter",
         "Déri Béla",
         "Bónis Lajos",
-        "Arday Attila",
+        "Deézsi Zsigmond",
         "Arányi Dezső",
-        "Deák Lőrinc",
+        "Arday János",
         "Benedek József",
-        "Dobozy Bertalan",
+        "Bodonyi Béla",
         "Deák Péter",
-        "Benedek Lajos",
+        "Bérczy Ernő",
         "Dálnoky Gaál Gyula",
-        "Balogh Árpád",
-        "Egri Kálmán",
+        "Dancz Lajos",
         "Arday Árpád",
         "Borsody Vilmos",
         "Barna Bálint",
@@ -1837,8 +1837,8 @@
         "Etyek–Budai borvidék"
       ],
       "3": [
-        "Bükki borvidék",
         "Móri borvidék",
+        "Bükki borvidék",
         "Pannonhalmi borvidék"
       ],
       "4": [
@@ -2559,8 +2559,8 @@
         "Voga–Turnovszky-duó",
         "Panta Rhei",
         "Echo",
-        "Roy & Ádám Trió",
         "KGB",
+        "Roy & Ádám Trió",
         "Isten Háta Mögött",
         "Ős-Bikini"
       ],
@@ -2574,11 +2574,11 @@
         "Step",
         "Rolls Frakció",
         "Rózsaszín Bombázók",
+        "Non-Stop",
         "Fürgerókalábak",
+        "Kretens",
         "Dance",
         "Fuck Off System",
-        "Kretens",
-        "Non-Stop",
         "The Qualitons",
         "V’73",
         "Old Boys",
@@ -2593,13 +2593,13 @@
         "Titán",
         "Stúdió 11",
         "Snakeheart",
+        "Eleven Hold",
         "Hollywood Rose",
         "Gesarol",
         "Belmondo",
         "Másfél",
         "Wellington",
         "Liversing",
-        "Eleven Hold",
         "Volán",
         "Viki és a Flört",
         "Warpigs",
@@ -2664,12 +2664,12 @@
         "Trident",
         "Idiot Side",
         "Hisztéria",
+        "Gustave Tiger",
         "Pozvakowski",
-        "Extazis",
-        "Dungaree"
+        "Extazis"
       ],
       "6": [
-        "Gustave Tiger",
+        "Dungaree",
         "Dördülő Cövek",
         "Szintézis",
         "Vadász",
@@ -2775,9 +2775,9 @@
         "Athén",
         "Lisszabon",
         "Szarajevó",
+        "Oslo",
         "Chișinău",
         "Kijev",
-        "Oslo",
         "Brüsszel",
         "Vilnius"
       ],
@@ -2871,8 +2871,8 @@
         "Weser",
         "Schelde",
         "Ems",
-        "Saône",
         "Ruhr",
+        "Saône",
         "Somme",
         "Verdon-kanyon",
         "Naab",
@@ -2917,11 +2917,12 @@
         "Truyère",
         "Nive",
         "Sèvre Nantaise",
+        "Aisne",
         "Aveyron",
-        "Save",
-        "Jonte"
+        "Save"
       ],
       "4": [
+        "Jonte",
         "Serein",
         "Cèze",
         "Pique",
@@ -2933,7 +2934,6 @@
         "Isère",
         "Creuse",
         "Aube",
-        "Aisne",
         "Mayenne",
         "Arve",
         "Indre",
@@ -2987,6 +2987,7 @@
         "Muze",
         "Jalle de Blanquefort",
         "Cérou",
+        "Ambronne",
         "Ourcq",
         "Arbas",
         "Louge",
@@ -3011,10 +3012,10 @@
         "Grosne",
         "Neste",
         "Loing",
-        "Aubois",
-        "Vingeanne"
+        "Aubois"
       ],
       "6": [
+        "Vingeanne",
         "Cleurie",
         "Loir",
         "Hers-Vif",
@@ -3053,10 +3054,10 @@
         "Arrats",
         "Gaves réunis",
         "Doustre",
-        "Risle",
-        "Bouchot"
+        "Risle"
       ],
       "7": [
+        "Bouchot",
         "Bradascou",
         "Touyre",
         "Volp",
@@ -3069,7 +3070,6 @@
         "Vicdessos",
         "Vère",
         "Aston",
-        "Ambronne",
         "Santoire",
         "Ourse",
         "Jordanne",
@@ -3213,27 +3213,25 @@
         "Izrael",
         "Kína",
         "Japán",
-        "Afrika országai",
-        "Afrika országainak címerei"
+        "India",
+        "Szingapúr"
       ],
       "2": [
-        "India",
-        "Szingapúr",
+        "Egyiptom",
         "Maldív-szigetek",
         "Thaiföld",
         "Kazahsztán",
         "Mauritius",
         "Vietnám",
         "Grúzia",
-        "Afrikai országok zászlóinak képtára",
-        "Algéria"
-      ],
-      "3": [
         "Marokkó",
         "Törökország",
-        "Irán",
+        "Irán"
+      ],
+      "3": [
         "Észak-Korea",
         "Indonézia",
+        "Dél-afrikai Köztársaság",
         "Banglades",
         "Dél-Korea",
         "Örményország",
@@ -3241,21 +3239,19 @@
         "Mongólia",
         "Ciprusi Köztársaság",
         "Kambodzsa",
-        "Arab államok",
-        "Benin",
-        "Bissau-Guinea",
-        "Botswana"
-      ],
-      "4": [
         "Srí Lanka",
         "Üzbegisztán",
         "Pakisztán",
         "Madagaszkár",
         "Mianmar",
-        "Szíria",
+        "Szíria"
+      ],
+      "4": [
         "Azerbajdzsán",
         "Palesztina",
         "Afganisztán",
+        "Afrika országai",
+        "Kongói Demokratikus Köztársaság",
         "Seychelle-szigetek",
         "Nigéria",
         "Malajzia",
@@ -3263,69 +3259,73 @@
         "Tanzánia",
         "Omán",
         "Nepál",
-        "Burkina Faso",
-        "Burundi",
-        "Dél-afrikai Köztársaság",
-        "Dél-Szudán",
-        "Dzsibuti"
-      ],
-      "5": [
+        "Etiópia",
+        "Eritrea",
         "Türkmenisztán",
         "Tádzsikisztán",
         "Libanon",
         "Bhután",
         "Líbia",
-        "Szomália",
+        "Burkina Faso",
+        "Szomália"
+      ],
+      "5": [
+        "Algéria",
         "Egyesült Arab Emírségek",
         "Laosz",
         "Jemen",
         "Namíbia",
         "Ruanda",
         "Uganda",
+        "Ghána",
         "Brunei",
         "Tunézia",
+        "Egyenlítői-Guinea",
         "Kuvait",
         "Lesotho",
-        "Egyenlítői-Guinea",
-        "Egyiptom",
-        "Elefántcsontpart",
-        "Eritrea",
-        "Etiópia"
-      ],
-      "6": [
         "Kelet-Timor",
         "Ázsia országai",
         "Irak",
         "Szudán",
+        "Gambia",
         "Zimbabwe",
         "Niger",
+        "Burundi"
+      ],
+      "6": [
         "Nyugat-Szahara",
+        "Elefántcsontpart",
         "Sierra Leone",
         "Szváziföld",
         "Szenegál",
+        "Dzsibuti",
+        "Botswana",
         "Mauritánia",
         "Mozambik",
         "Bahrein",
         "Libéria",
+        "Dél-Szudán",
         "Katar",
-        "Gabon",
-        "Gambia",
-        "Ghána",
-        "Guinea"
-      ],
-      "7": [
         "São Tomé és Príncipe",
         "Mali",
         "Togo",
-        "Zambia",
-        "Malawi",
-        "Európai Oroszország",
-        "Ázsiai országok zászlóinak képtára",
-        "Plaza de soberanía",
-        "Afrikai országok légierői",
         "Kamerun",
-        "Kongói Demokratikus Köztársaság",
+        "Benin",
         "Közép-afrikai Köztársaság"
+      ],
+      "7": [
+        "Bissau-Guinea",
+        "Zambia",
+        "Gabon",
+        "Malawi",
+        "Guinea",
+        "Arab államok",
+        "Európai Oroszország",
+        "Afrikai országok zászlóinak képtára",
+        "Ázsiai országok zászlóinak képtára",
+        "Afrika országainak címerei",
+        "Plaza de soberanía",
+        "Afrikai országok légierői"
       ]
     },
     "alt_del_amerika": {
@@ -4243,6 +4243,7 @@
         "Fallúdzsa eleste",
         "Eperjesi csata",
         "Második zrínyiújvári csata",
+        "Légrádi csata",
         "Mainz ostroma",
         "Pitscheni csata",
         "Goitói csata",
@@ -4251,7 +4252,6 @@
         "Szőlősi csata",
         "Wesenbergi csata",
         "Bilećai csata",
-        "Légrádi csata",
         "Akroinoni csata",
         "Saragarhi csata",
         "Pastrengói csata",
@@ -4875,7 +4875,7 @@
         "E. T. A. Hoffmann",
         "Heilig Gábor",
         "Járóka Sándor",
-        "Nádas Gábor",
+        "Gerendás Péter",
         "Hajdu Sándor",
         "Kacsóh Pongrác",
         "Egressy Béni",
@@ -4961,8 +4961,8 @@
         "Karai József",
         "Berki László",
         "Balassa Sándor",
-        "Darvas Benedek",
-        "Engelbert Humperdinck",
+        "Lavotta János",
+        "Bozay Attila",
         "Klaus Badelt",
         "Csiga Sándor",
         "Gyulai-Gaál Ferenc",
@@ -5063,18 +5063,18 @@
         "Jandó Jenő",
         "Kelemenné Zathureczky Berta",
         "Bernáth Ferenc",
-        "Cseh István",
-        "Geszler György",
+        "Ferruccio Benvenuto Busoni",
+        "Donászy Kálmán",
+        "Kenessey Jenő",
         "Kardos István",
-        "Moór Emánuel",
-        "Albrecht Sándor",
-        "Muzsay András",
-        "Jereb Ervin",
-        "Halász Rudolf",
-        "Erkel Jenő",
-        "Johann Michael Bach I",
-        "Bíró Attila",
-        "Kondor Ádám",
+        "Mihalovich Ödön",
+        "Daniel Speer",
+        "Boczonádi Szabó Imre",
+        "Chudy József",
+        "Dely Csaba",
+        "Böhm József",
+        "Johann Bernhard Bach I",
+        "Johann Lorenz Bach",
         "Hanns Eisler",
         "Friedrich von Flotow",
         "Rob Mayth",
@@ -5085,48 +5085,48 @@
         "Lászlóffy Zsolt",
         "Eichinger Tibor",
         "Bánfi Sándor",
-        "Kentner Lajos",
-        "Maros Miklós",
-        "Laczó Zoltán Vince",
+        "Fáy István",
+        "Lavotta Rezső",
+        "Gáty Zoltán",
+        "Erőd Iván",
         "Mathia Károly",
-        "Baráth Bálint",
-        "Hajós József",
-        "Gárdonyi Zsolt",
-        "Kállay Gábor",
-        "Móder Rezső",
-        "Ludwig August Lebrun",
-        "Hűvösvölgyi Péter",
-        "Johann Gottlieb Goldberg",
-        "Behár György",
-        "Korbay Ferenc",
+        "Király László",
+        "Kereszty István",
+        "Menner Bernát",
+        "Ág Tibor",
+        "Garai Imre",
+        "Fátyol Tibor",
+        "Gerots Zoltán",
+        "Georg Katzer",
+        "Barta Gergely",
+        "Csizmarek Mátyás",
         "Csanak Béla",
-        "Jankó Pál",
-        "Nagy Olivér",
-        "Balatoni Sándor",
-        "Barbara Buchholz",
-        "Fáy Gusztáv",
-        "Alle Farben",
-        "Chován Kálmán",
-        "Bachrich Zsigmond",
-        "Heinrich Bach I",
-        "Kálmán Lajos",
-        "Mária Antónia bajor hercegnő",
+        "Hűvös Iván",
+        "Z. Horváth Gyula",
+        "Antos Kálmán",
+        "Chris Pohl",
+        "Harsányi Tibor",
+        "Kemény Gábor",
+        "Feleki László",
+        "Ferdinand Hiller",
+        "Heinrich Wilhelm Ernst",
+        "Kecskés D. Balázs",
+        "Roman Hoffstetter",
         "Ludger Stühlmeyer",
-        "Megyeri Lajos",
-        "Heinrich Marschner",
-        "Herzfeld Viktor",
-        "Birtalan József",
-        "Kákonyi Árpád",
-        "Bánffy György",
-        "Dömény Sándor",
-        "Kern Aurél",
-        "Kersch Ferenc",
-        "Király Ernő",
+        "Johann Crüger",
+        "Kováts Barna",
+        "Horváth Balázs",
+        "Hergenrőder Miklós",
+        "Major Ervin",
+        "Nádor József",
+        "Kelen Hugó",
+        "Nagy Árpád",
+        "Kuti Sándor",
+        "Annette von Droste-Hülshoff",
         "Adolph Henselt",
-        "Magala Ronnie",
-        "Helmut Lachenmann",
-        "Adler Tibor",
-        "Brodszky Miklós",
+        "Oskar Rieding",
+        "Darvas Gábor",
+        "Johann Sigismund Kusser",
         "Amtmann Prosper",
         "Bujdosó Márton",
         "Georg Hajdu",
@@ -5163,44 +5163,44 @@
         "Garczik Richárd",
         "Hermann Goetz",
         "Matók Béla",
-        "Anton Reicha",
-        "Juhász Frigyes",
-        "Beretvás Hugó",
-        "Csányi Mátyás",
-        "Bengraf József",
-        "Johann Gottlieb Graun",
-        "Galánffy Lajos",
-        "Esztényi Szabolcs",
-        "Ferch Irma",
+        "Nagypál Béla",
+        "Kalmár László",
+        "Boksay János",
+        "Müller Adolf",
+        "Haász Albert",
+        "Balogh Gusztáv",
+        "Johann August Just",
+        "Gustav Adolf Merkel",
+        "Erdős Armand",
+        "Johann Bach",
         "Adorján Jenő",
-        "Adler Vince",
-        "Samuel Scheidt",
-        "Adler Ignác",
-        "Antos Károly",
-        "Otto Goldschmidt",
-        "Kossovits József",
-        "Nagy Imre Erik",
-        "Georg Joseph Vogler",
-        "Jakab István",
-        "Csíky Csaba",
-        "Chorin Géza",
+        "Bakki József",
+        "Johann Ludwig Bach",
+        "Haják Károly",
+        "Johann Philipp Bach",
+        "Deutsch Vilmos",
+        "Dedinszky Izabella",
+        "Domokos János Antal",
+        "Kertész Erika",
+        "Otto Nicolai",
+        "Linz Márta",
+        "Mátrai Péter",
         "Chris Hülsbeck",
-        "Karl Allmendinger",
-        "Hevesi András",
-        "Czencz József",
-        "Frid Géza",
-        "Járosy Dezső",
-        "Dobos Kálmán",
-        "Fejér Jenő",
-        "Karossa Endre",
-        "Berény Henrik",
-        "Kirchner Elek",
-        "Lajtai-Lazarus Walter",
+        "Lovas Gábor",
+        "Jarnó György",
+        "Donáth Ede",
+        "Berg Lili",
+        "Gergely Pál",
+        "Lendvai Ervin",
+        "Alexander von Schlippenbach",
+        "Mathias Rehfeldt",
+        "Langer Viktor",
+        "Franz Abt",
+        "Hetessy Csaba",
         "Böhm Gusztáv",
-        "Emil Naumann",
-        "László Ákos",
-        "Willy Rosen",
-        "Carl Friedrich Christian Fasch",
+        "Bátor Szidor",
+        "Csiky János",
+        "Komjáti Károly",
         "Hoós János",
         "Dömötör Károly",
         "August Klughardt",
@@ -5279,8 +5279,8 @@
         "Capella"
       ],
       "3": [
-        "Regulus",
         "Nóva",
+        "Regulus",
         "Vörös óriás",
         "Canopus",
         "TRAPPIST-1",
@@ -5465,7 +5465,7 @@
         "4": "Irinyi János|Déri Miksa|Bláthy Ottó Titusz|Zipernowsky Károly|Galamb József|Asbóth Oszkár|Fonó Albert|Kármán Tódor|Erdős Pál|Varga István|Leslie L. Vadász|Soós Ferenc|Batthyány Tódor|Cornides István|Csicsátka Antal|Holenda Barnabás|Fröhlich Georgina|Molnár Áron|Szárits János|Reuss Endre|Chudy József|Surányi Endre|Kiss Dezső|Gombás Pál|Bartoniek Géza|Imre Lajos|Forgó László",
         "5": "Bolyai Farkas|Kempelen Farkas|Hell József Károly|Segner János András|Riesz Frigyes|Fejér Lipót|Haar Alfréd|Lovász László|Szemerédi Endre|Gingl Zoltán|Horváth József|Angeli István|Kedvessy György|Gábos Zoltán|Zipernovszky Ferenc|Fazekas Patrik|Derényi Imre|Barabás Béla|Enyedi Sámuel|Báder Imre|Rátai Dániel|Winter Ernő|Kolláth Zoltán|Dézsi István|Láner Kornél|Jeszenszky Ferenc|Szondi József",
         "6": "Bay Zoltán|Simonyi Károly|Telkes Mária|Pavlics Ferenc|Richter Gedeon|Bródy Imre|Mihály Dénes|Tihanyi Kálmán|Polányi Mihály|Csorba György|Rómer István|Bucsánszki Csaba|Pálfalvi Attila|Barnóthy Forró Magdolna|Frank Gábor|Maróti Lajos|Szőke Béla|Vecsei Géza|Kóta József|László József|Kőmíves Tamás|Markó Dezső|Horvai Rezső|Gömöry Pál|Doktorics Benő",
-        "7": "Pattantyús-Ábrahám Géza|Rátz László|Kőnig Gyula|Rédei László|Turán Pál|Rényi Alfréd|Marx György|Lánczos Kornél|Szentágothai János|Korányi Sándor|Szabad Szilárd|Sklenár János|Hegedűs Imre|Kunsági-Máté Sándor|Kosály György|Kováts-Martiny Gábor Pál|Jéki László|Deák Gyula|Bodócs István|Radnai János"
+        "7": "Pattantyús-Ábrahám Géza|Rátz László|Kőnig Gyula|Rédei László|Turán Pál|Rényi Alfréd|Marx György|Lánczos Kornél|Szentágothai János|Korányi Sándor|Szabad Szilárd|Sklenár János|Hatházi Dániel|Forró László|Béll Béla|Nádai Béla|Kliegl József|Kézsmárki István|Kanyó Sándor|Mondl Ferenc"
       },
       "aliases": {
         "semmelweis": "Semmelweis Ignác",
@@ -5713,10 +5713,10 @@
       "tiers": {
         "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana|Limp Bizkit|Duran Duran|Electric Light Orchestra|Creedence Clearwater Revival|The Cult",
         "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2|New Order|Smokie|Foreigner|Maroon 5|Sweet|Jefferson Airplane|Greta Van Fleet|Blue Öyster Cult|Herman’s Hermits",
-        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|Los Lobos|Ten Years After|Breaking Benjamin|The Darkness|The Band|Kings of Leon|The Doobie Brothers|The Sisters of Mercy|Interpol|The Cars|The Hollies|The Monkees|Hoobastank|Lostprophets",
-        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Killing Joke|Christian Death|Manfred Mann|Halestorm|Buffalo Springfield|Atomic Rooster|Snow Patrol|Magnum|The Mothers of Invention|Geordie|The Jeff Beck Group|Mott the Hoople|Queen + Adam Lambert|Foghat|Hole|Cactus|Bread|King’s X",
+        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|Los Lobos|Chicago|Breaking Benjamin|The Darkness|The Band|Kings of Leon|The Doobie Brothers|The Sisters of Mercy|Interpol|The Cars|The Hollies|The Monkees|Hoobastank|Lostprophets",
+        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Killing Joke|Christian Death|Manfred Mann|Halestorm|Buffalo Springfield|Atomic Rooster|Snow Patrol|Magnum|The Mothers of Invention|Huey Lewis and the News|Alter Bridge|The Damned|The Knack|Blind Melon|Hole|Cactus|Bread|King’s X",
         "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|.38 Special|The Dave Clark Five|Pretty Things|Gang of Four|McFly|The Kingsmen|The Head Cat|Dave Matthews Band|The Slits|Kingdom Come|Moby Grape|Fecal Matter|Hollywood Rose|The Crickets|Finch|Gun|Meat Puppets|Dread Zeppelin",
-        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|Kutless|Country Joe and the Fish|Animal Collective|Mr. Fox|Vistas|Device|Manassas|The Mountain Goats|British Sea Power|Faster Pussycat|Aztec Two-Step|Deep End|Comets on Fire|Jokers Wild|Purson|The Fabulous Thunderbirds",
+        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|Kutless|Country Joe and the Fish|Animal Collective|Showaddywaddy|Cop Shoot Cop|The Almighty|Mt. Helium|Freddie and the Dreamers|The Afghan Whigs|Autograph|Aztec Two-Step|Deep End|Comets on Fire|Jokers Wild|Purson|The Fabulous Thunderbirds",
         "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|Earthlings?|Matchbox|Dispatch|Killdozer|The Action|Slaughter and the Dogs|Dwarves|The Mekons|Los Straitjackets|The Cows"
       },
       "aliases": {
@@ -6130,7 +6130,7 @@
         "2": "Lehár Ferenc|Ligeti György|Kurtág György|Dohnányi Ernő|Eötvös Péter|Czutor Zoltán|Bodnár Attila|Bágya András|Dobos Attila|Bolba Lajos|Dinyés Dániel|Berki Tamás|Balogh Máté|Wictor Charon",
         "3": "Weiner Leó|Goldmark Károly|Huszka Jenő|Ábrahám Pál|Jacobi Viktor|Lajtha László|Bakfark Bálint|Bérces Viktor|Balázs Árpád|Aldobolyi Nagy György|Balázs Elemér|Dénes József|Darvas Kristóf|Daróci Bárdos Tamás|Andorka Péter|Darvas Benedek|Brandenburg Ádám|Beamter Jenő|De Fries Károly|Balassa P. Tamás",
         "4": "Bárdos Lajos|Farkas Ferenc|Petrovics Emil|Szokolay Sándor|Kadosa Pál|Ránki György|Hubay Jenő|Dobri Dániel|Ács Dominika|Buttykay Ákos|Cziczó Attila|Bogár István|Barna Izsó|Csermák Antal György|Angyal László|Bánkövi Gyula|Borgulya András|Anda Géza|Békefi Antal|Dargay Marcell|Barabás Árpád|Csenki Imre|Árvai György|Antalffy-Zsiross Dezső|Decsényi János",
-        "5": "Mosonyi Mihály|Bihari János|Lavotta János|Csermák Antal|Veress Sándor|Járdányi Pál|Szervánszky Endre|Diószegi Sándor|Deák-Bárdos György|Bodon Pál|Ákom Lajos|Bertha Sándor|Cseh István|Boczonádi Szabó Imre|Dely Csaba|Bíró Attila|Arnold György|Baráth Bálint|Behár György|Csizmarek Mátyás|Balatoni Sándor|Chován Kálmán|Birtalan József|Darvas Gábor|Brodszky Miklós",
+        "5": "Mosonyi Mihály|Bihari János|Lavotta János|Csermák Antal|Veress Sándor|Járdányi Pál|Szervánszky Endre|Diószegi Sándor|Deák-Bárdos György|Bodon Pál|Ákom Lajos|Bertha Sándor|Cseh István|Boczonádi Szabó Imre|Dely Csaba|Bíró Attila|Arnold György|Brodszky Miklós|Ág Tibor|Barta Gergely|Csanak Béla|Antos Kálmán|Bachrich Zsigmond|Bánffy György|Adler Tibor",
         "6": "Bozay Attila|Durkó Zsolt|Sáry László|Vidovszky László|Jeney Zoltán|Vajda János|Kocsár Miklós|Orbán György|Bujdosó Márton|Czobor Károly|Amadé Tádé|Bauer Henrik|Czibulka Alfonz|Dán Leó|Dobozy Károly|Bartay Endre|Bachó István|Berg Ottó|Beretvás Hugó|Balogh Gusztáv|Adler Vince|Adler Ignác|Deutsch Vilmos|Csíky Csaba",
         "7": "Volkmann Róbert|Mihálovich Ödön|Ábrányi Kornél|Zimay László|Beliczay Gyula|Kacsóh Pongrác|Szirmai Albert|Fényes Szabolcs|Eisemann Mihály|Zerkovitz Béla|Seress Rezső|Polgár Tibor|Soproni József|Balassa Sándor|Berg Lili|Berény Henrik|Bátor Szidor|Bertha István|Bartay Ede|Aszódy Ferenc|Adler György|András Béla|Au Alajos|Cathry Szaléz"
       },
@@ -6159,10 +6159,10 @@
       "enWikiHints": [],
       "tiers": {
         "1": "Munkácsy Mihály|Csontváry Kosztka Tivadar|Szinyei Merse Pál|Rippl-Rónai József|Victor Vasarely|Beck Judit|Batthyány Gyula|Baktay Ervin|Andrássy Manó|Baska József",
-        "2": "Barabás Miklós|Benczúr Gyula|Székely Bertalan|Lotz Károly|Mednyánszky László|Ferenczy Károly|Bada Tibor|Árkay Aladár|Balla Margit|Árkayné Sztehlo Lili|Balló Ede|Barabás Lujza|Almár György|Bartha László|Aggházy Gyula",
-        "3": "Aba-Novák Vilmos|Gulácsy Lajos|Moholy-Nagy László|Vajda Lajos|Egry József|Derkovits Gyula|Baditz Ottó|Basch Edit|Gérné Mezősi Aranka|Ábrahám Rafael|Ádám Zoltán|Baji Miklós Zoltán|Abonyi Arany|Áldozó József|Balla Béla|Andorkó Gyula|Badacsonyi Sándor|Angyal Géza|Ács József|Balogh Jenő",
-        "4": "Czóbel Béla|Berény Róbert|Kernstok Károly|Tihanyi Lajos|Farkas István|Kondor Béla|Kassák Lajos|Barabás Gizella|Benedek Jenő|Baksai József|Balogh András|Bartl József|Apátfalvi Czene János|Balogh István Vilmos|Bakos István|Bende Róbert|Bacsa Ildikó|Barta Ernő|Basch Árpád|Aczél György|Abonyi Tivadar|Ács Lipót|Ágoston Ernő|Bak Áron|Bartus Ödön",
-        "5": "Hollósy Simon|Iványi-Grünwald Béla|Réti István|Thorma János|Paál László|Mészöly Géza|Madarász Viktor|Balogh István|Bács Emese|B. Mikli Ferenc|Basch Andor|Balázs József Róbert|Aczél Ilona|Alföldi László András|David Beery|Agárdi Lajos|Bacsó István|Bartos Endre|Bednár János|Béli Vörös Ernő|Beer József Konstantin|Bardon Alfréd|Bednay Éva|Almási Gyula Béla|Aszmann Ferenc",
+        "2": "Barabás Miklós|Benczúr Gyula|Székely Bertalan|Lotz Károly|Mednyánszky László|Ferenczy Károly|Bada Tibor|Árkay Aladár|Basilides Sándor|Árkayné Sztehlo Lili|Balló Ede|Barabás Lujza|Almár György|Bartha László|Aggházy Gyula",
+        "3": "Aba-Novák Vilmos|Gulácsy Lajos|Moholy-Nagy László|Vajda Lajos|Egry József|Derkovits Gyula|Baditz Ottó|Basch Edit|Gérné Mezősi Aranka|Ábrahám Rafael|Ádám Zoltán|Áldozó József|Abonyi Arany|Barkász Lajos|Balla Béla|Bacsa András|Baky Péter|Bátki József|Ács Ágoston|Arató István",
+        "4": "Czóbel Béla|Berény Róbert|Kernstok Károly|Tihanyi Lajos|Farkas István|Kondor Béla|Kassák Lajos|Belányi Viktor|Andruskó Károly|Barzó Endre|Benczúr Ida|Ács Ferenc|Ábrányi Lajos|Balogh József|Andaházi Kasnya Béla|Aczél Henrik Emil|Bán Tibor|Bacher Rózsi|Bán Edit|Benedek György|Baranski E. László|Albert Zsuzsa|Benkhard Ágost|Abonyi Ernő|Baranyai Levente",
+        "5": "Hollósy Simon|Iványi-Grünwald Béla|Réti István|Thorma János|Paál László|Mészöly Géza|Madarász Viktor|Bada Márta|Avedik Félix|Bacskai Béla|Balogh Balázs András|Bánovszky Miklós|Barta István|Balló Aurél|András Tibor|Baranyó Sándor|Bajor Ágost|Barabás László|Békéssy Leó|Barta Mária|Balkay Pál|Bardon Alfréd|Bednay Éva|Almási Gyula Béla|Aszmann Ferenc",
         "6": "Mányoki Ádám|Markó Károly|Brocky Károly|Than Mór|Zichy Mihály|Ámos Imre|Anna Margit|Bálint Endre|Hantai Simon|Benczúr Béla|Benedek Péter|Ady József|Bánáti Schwerak József|Bazsonyi Arany|Benke László|Bazán Vladimir|Bencsik János|Balázs Ferenc|Alconière Tivadar|Alberth Ferenc|Baukó János|Belák András|Báli Péter|Benes József|Barsy Adolf Ágost",
         "7": "Bortnyik Sándor|Nemes Lampérth József|Perlrott-Csaba Vilmos|Vaszary János|Bernáth Aurél|Szőnyi István|Barcsay Jenő|Korniss Dezső|Frey Krisztián|Keserü Ilona|Nádler István|Bak Imre|Maurer Dóra|Csernus Tibor|Barabás Márton|Beck Vilmos|Balázs Sándor|Baráth Áron|Antal József|Baky Győző|Benjamin Herman|Almási Róbert|Adler Miklós|Bakosi László"
       },
@@ -6193,9 +6193,9 @@
         "1": "Ybl Miklós|Steindl Imre|Lechner Ödön|Makovecz Imre|Schulek Frigyes|Csókay András|Bory Jenő|Bukovics Gyula|Árkay Aladár|Árkay Bertalan",
         "2": "Pollack Mihály|Hild József|Hauszmann Alajos|Feszl Frigyes|Kós Károly|Breuer Marcell|Csomay Zsófia|Ferencz Marcel|Benczúr László|Bachman Gábor|Erő Zoltán|Bán Ferenc|Fábián Gáspár|Baliga Kornél|Fellner Sándor",
         "3": "Fadrusz János|Zala György|Stróbl Alajos|Kisfaludi Strobl Zsigmond|Borsos Miklós|Melocco Miklós|Varga Imre|Ferkai András|Baumgarten Sándor|Bodonyi Csaba|Áldor János László|Dávid Károly|Csernyus Lőrinc|Beczássy-Oláh Gyula|Erdélyi Balázs|Csikós Attila|Almási Balogh Loránd|Füredi Oszkár|Dragonits Tamás|Földes László|Finta Sándor",
-        "4": "Alpár Ignác|Petschacher Gusztáv|Lajta Béla|Korb Flóris|Giergl Kálmán|Medgyaszay István|Finta József|Falus Elek|Ankerl Géza|Borsa Antal|Basa Péter|Fridrich Lajos|Farkas Gábor|Domány Ferenc|Cságoly Ferenc|Czigány Tamás|Cselovszki Zoltán|Adler Károly|Feszty Gyula|Balogh István|Bernovits Gusztáv|Diebold Hermann|Beregszászi Nagy Pál|Fodor Gyula|Benkó Károly",
-        "5": "Ferenczy István|Izsó Miklós|Ligeti Miklós|Medgyessy Ferenc|Ferenczy Béni|Pátzay Pál|Amerigo Tot|Schaár Erzsébet|Berczik Gyula|Árva Pál|Benes Imre|Bábolnay József|Barcza Elek|Bach János|Borsos László|Breuer Imre|Friedrich Loránd|Aczél Gábor|Farkas Tibor|Bánszky Mihály|Fittler Kamill|Fort Sándor|Forrai Sándor|Benczúr Béla|Dékány Csabáné|Brein Ferenc",
-        "6": "Vilt Tibor|Somogyi József|Rieger Tibor|Magyar Ede|Komor Marcell|Jakab Dezső|Bálint Zoltán|Jámbor Lajos|Berzenczey Domokos|Freund Dezső|Ázbej Sándor|Bachmann Károly|Berger Dezső|Führer Miklós|Csaba Rezső|Erdei Ferenc|Gábor László|Eberling Béla|Benjamin Károly|Ágoston Miklós|Feszl László|Brein Ignác|Dümmerling Ödön|Dajka Péter",
+        "4": "Alpár Ignác|Petschacher Gusztáv|Lajta Béla|Korb Flóris|Giergl Kálmán|Medgyaszay István|Finta József|Falus Elek|Ankerl Géza|Borsa Antal|Basa Péter|Bauer Emil|Böhm Henrik|Filep Mária|Csordás Tibor|Callmeyer Ferenc|Dvorák Ede|Adler Károly|Feszty Gyula|Balogh István|Bernovits Gusztáv|Diebold Hermann|Beregszászi Nagy Pál|Fodor Gyula|Benkó Károly",
+        "5": "Ferenczy István|Izsó Miklós|Ligeti Miklós|Medgyessy Ferenc|Ferenczy Béni|Pátzay Pál|Amerigo Tot|Schaár Erzsébet|Berczik Gyula|Árva Pál|Benes Imre|Bábolnay József|Barcza Elek|Bach János|Borsos László|Breuer Imre|Friedrich Loránd|Aczél Gábor|Ács Gábor|Benedicty József|K. Császár Ferenc|Forbát Alfréd|Edelényi Dezső|Barát Béla|Boross Zoltán|Bőhm Viktor",
+        "6": "Vilt Tibor|Somogyi József|Rieger Tibor|Magyar Ede|Komor Marcell|Jakab Dezső|Bálint Zoltán|Jámbor Lajos|Ámon József|Csontos Csaba|Csikós Mihály|Exler Jenő|Berger Dezső|Führer Miklós|Csaba Rezső|Erdei Ferenc|Gábor László|Eberling Béla|Benjamin Károly|Ágoston Miklós|Feszl László|Brein Ignác|Dümmerling Ödön|Dajka Péter",
         "7": "Fellner Jakab|Hillebrandt Franz Anton|Czigler Győző|Kallina Mór|Pecz Samu|Foerk Ernő|Rimanóczy Gyula|Molnár Farkas|Fischer József|Lauber László|Nyiri István|Janáky István|Ekler Dezső|Turi Attila|Farkasdi Zoltán|Bernthaller Adolf|Ágostházi László|Benkhard Ágost|Bodrossy Attila|Ágoston Géza|Dittler Ferenc|Eleőd Ákos|Baumann Károly Bernát|Bartunek Ferenc"
       },
       "aliases": {
@@ -6349,13 +6349,13 @@
       ],
       "enWikiHints": [],
       "tiers": {
-        "1": "Omega|LGT|Tankcsapda|Quimby|Azahriah|Bergendy-együttes|4S Street|Sugarloaf|A Grund – vígszínházi fiúzenekar|Generál",
-        "2": "Illés|Edda Művek|Republic|Kispál és a Borz|Halott Pénz|Carson Coma|Krúbi|Animal Cannibals|Fresh|100 Folk Celsius|Fekete Vonat|Crystal|Fonográf|Kozmix|Magashegyi Underground|Rapülők",
-        "3": "Bikini|P. Mobil|Beatrice|Neoton Família|Hungária|Hobo Blues Band|Vad Fruttik|30Y|Bagossy Brothers Company|Anima Sound System|Children of Distance|Bojtorján|Akkezdet Phiai|NKS|Alma együttes|Kerekes Band|Ricsárdgír|AD Studio|Rühös Foxi|Syconor|Mystery Gang|Express|C’est La Vie",
-        "4": "Csík Zenekar|Punnany Massif|Irie Maffia|Wellhello|Follow the Flow|Elefánt|Esti Kornél|Blahalouisiana|Margaret Island|KGB|The KOLIN|Kelemen Kabátban|Brains|Tolcsvay-trió|Rózsaszín Bombázók|Atlantis|Pannonia Allstars Ska Orchestra|Tárkány Művek|Kampec Dolores|Duckshell|Club 54|Stúdió 11|Suhancos|Kávészünet zenekar|Populär|Palladio Orchestra|Kifli Zenekar",
-        "5": "Kowalsky meg a Vega|Road|Depresszió|Alvin és a Mókusok|Ossian|Pokolgép|Lord|Karthago|Piramis|Skorpió|Metro|ColorStar|G-Play|Spoon 21|Magidom|Thomastic|R-Port|Ando Drom|Sör És Fű|Bijou|Mantra|The Moog|Pedrofon|Erik Sumo Band|Continoom|TheShowCrew|Meteor|Kállay Saunders Band|Muzzaik",
-        "6": "Európa Kiadó|Kontroll Csoport|Trabant|URH|Balaton|Vágtázó Halottkémek|KFT|Első Emelet|R-GO|Bonanza Banzai|Ákos|Koncz Zsuzsa|Zorán|5let|Swetter|Banchieri Énekegyüttes|Kinopuskin|Ezüst-Patak|Testi Egyenleg Ska Kollektíva|Feed The Mogul|Balkán Tourist|The Sharonz|Blow Up|Dirty Slippers|Kényes Foltok|Carbovaris|Rehab Nation|Extensive|Sound Height 69",
-        "7": "Syrius|Mini|Taurus|Dinamit|Korál|East|Solaris|After Crying|Thy Catafalque|Sear Bliss|Dalriada|Leander Kills|AWS|Bohemian Betyars|Parno Graszt|Aurevoir.|Fran Palermo|Platon Karataev|Beton.Hofi|Pogány Induló|Dzsúdló|Harsányi-énekegyüttes|Bőrgyári Capriccio|Realistic Crew|The Mighty Fishers|Emma Undressed|KAMARI|Ricky and the Drunken Sailors|Eichinger Quartet|Sapphyre Project|Karmapolis"
+        "1": "Omega|LGT|Tankcsapda|Quimby|Azahriah|Bergendy-együttes|4S Street|Sugarloaf|A Grund – vígszínházi fiúzenekar|Color",
+        "2": "Illés|Edda Művek|Republic|Kispál és a Borz|Halott Pénz|Carson Coma|Krúbi|Hooligans|Girlhood|Dolly Roll|Jazz+Az|Kati és a Kerek Perec|Budapest Bár|Ladánybene 27|Carpe Diem|Corvina",
+        "3": "Bikini|P. Mobil|Beatrice|Neoton Família|Hungária|Hobo Blues Band|Vad Fruttik|30Y|Bagossy Brothers Company|Children of Distance|Kócbabák|Kistehén Tánczenekar|PartYssimo|Emberek|Neo|Kimnowak|Misztrál|M7|Fish!|Hősök|Besh o droM|Express|C’est La Vie",
+        "4": "Csík Zenekar|Punnany Massif|Irie Maffia|Wellhello|Follow the Flow|Elefánt|Esti Kornél|Blahalouisiana|Margaret Island|Ocho Macho|No Sugar|Juventus|Korai Öröm|Compact Disco|Non-Stop|Atlantis|Pannonia Allstars Ska Orchestra|Tárkány Művek|Old Boys|Gerilla|Hollywoodoo|M.É.Z.|Eleven Hold|Cairo|Mayberian Sanskülotts|Favágók|Harmadik Figyelmeztetés",
+        "5": "Kowalsky meg a Vega|Road|Depresszió|Alvin és a Mókusok|Ossian|Pokolgép|Lord|Karthago|Piramis|Skorpió|Metro|Ef Zámbó Happy Dead Band|Spoon 21|Magidom|Thomastic|Emelet|Inflagranti|Sör És Fű|Bijou|Mantra|The Moog|Pedrofon|Erik Sumo Band|Continoom|TheShowCrew|Meteor|Kállay Saunders Band|Muzzaik|Jambalaya",
+        "6": "Európa Kiadó|Kontroll Csoport|Trabant|URH|Balaton|Vágtázó Halottkémek|KFT|Első Emelet|R-GO|Bonanza Banzai|Ákos|Koncz Zsuzsa|Zorán|IFS|Banchieri Énekegyüttes|Kinopuskin|Ezüst-Patak|Testi Egyenleg Ska Kollektíva|Feed The Mogul|Balkán Tourist|The Sharonz|Trogaz|Blow Up|Dirty Slippers|Kényes Foltok|Carbovaris|Rehab Nation|Extensive|Sound Height 69",
+        "7": "Syrius|Mini|Taurus|Dinamit|Korál|East|Solaris|After Crying|Thy Catafalque|Sear Bliss|Dalriada|Leander Kills|AWS|Bohemian Betyars|Parno Graszt|Aurevoir.|Fran Palermo|Platon Karataev|Beton.Hofi|Pogány Induló|Dzsúdló|Free Style Chamber Orchestra|Harsányi-énekegyüttes|Kon-Tiki|Naked Truckers|Emma Undressed|KAMARI|Ricky and the Drunken Sailors|Eichinger Quartet|Sapphyre Project|Karmapolis"
       },
       "aliases": {
         "locomotiv gt": "LGT",
@@ -6534,7 +6534,7 @@
         "raptor"
       ],
       "tiers": {
-        "1": "Veréb|Fecske|Gólya|Sas|Bagoly|Pingvin|Hajnalmadár|Holló|Dolmányos varjú|Házi veréb|Füsti fecske",
+        "1": "Veréb|Fecske|Gólya|Sas|Bagoly|Pingvin|Hajnalmadár|Holló|Dolmányos varjú|Fekete rigó|Füsti fecske",
         "2": "Galamb|Varjú|Szarka|Rigó|Cinke|Harkály|Hattyú|Kacsa|Páva|Strucc|Flamingó|Papagáj|Hóbagoly|Barátcinege|Balkáni gerle|Csíz|Fekete gólya|Búbos cinege|Európai szalakóta|Halászsas|Fakó keselyű",
         "3": "Sólyom|Héja|Ölyv|Keselyű|Kondor|Pelikán|Gém|Kócsag|Siraly|Kormorán|Albatrosz|Kolibri|Tukán|Kivi|Füleskuvik|Borzas gödény|Házi rozsdafarkú|Fekete harkály|Búbospacsirta|Fenyőrigó|Császármadár|Csicsörke|Kenderike|Kékes rétihéja|Böjti réce|Kabasólyom|Dögkeselyű|Guvat",
         "4": "Fülemüle|Vörösbegy|Pacsirta|Seregély|Kakukk|Búbos banka|Jégmadár|Gyurgyalag|Szalakóta|Túzok|Fácán|Fogoly|Fürj|Daru|Cigánycsuk|Fekete sas|Gatyáskuvik|Dankasirály|Cigányréce|Balkáni fakopáncs|Barátkeselyű|Fekete réce|Fehérhátú fakopáncs|Énekes hattyú|Havasi csóka|Havasi varjú|Hegyi fakusz|Fenyőpinty|Barátréce|Északi búvár|Héjasas|Kígyászölyv",
@@ -6649,10 +6649,10 @@
       ],
       "tiers": {
         "1": "Tölgy|Rózsa|Tulipán|Napraforgó|Fenyő|Nyírfa|Datolyaszilva|Fenyőfélék|Közönséges tiszafa|Csirimojó|Magyal",
-        "2": "Bükk|Juhar|Fűzfa|Hársfa|Akác|Orchidea|Liliom|Nárcisz|Kaktusz|Bambusz|Mangó|Jákafa|Eperfa|Narancseper|Ecetfa|Közönséges füge|Gesztenye|Fekete dió|Kajszibarack",
-        "3": "Diófa|Gesztenyefa|Kőris|Éger|Nyárfa|Platán|Ciprus|Cédrus|Pálma|Pitypang|Pipacs|Ibolya|Hóvirág|Levendula|Körte|Közönséges dió|Cseresznye|Babér|Hikoridió|Meggy|Közönséges magyal|Paliszander|Kanári sárkányfa|Norfolk-szigeti araukária|Mezei szil|Paradió|Bugás csörgőfa|Nyír",
-        "4": "Gyertyán|Szilfa|Jegenye|Lucfenyő|Erdeifenyő|Vörösfenyő|Tiszafa|Boróka|Tuja|Orgona|Jázmin|Magnólia|Kamelia|Hortenzia|Muskátli|Kecskefűz|Délfenyő|Japánnaspolya|Liliomfa|Kanadai nyár|Kaukázusi luc|Kínai mamutfenyő|Ním-fa|Amerikai tulipánfa|Aleppói fenyő|Amerikai ámbrafa|Kenyérfa|Barringtonia asiatica|Araukáriafélék|Kínai papíreperfa|Kőtiszafa|Amerikai sárgafenyő|Mosódiófa",
-        "5": "Mamutfenyő|Majomkenyérfa|Baobab|Eukaliptusz|Páfrányfenyő|Ginkgo|Szomorúfűz|Galagonya|Kökény|Som|Bodza|Mogyoró|Kökörcsin|Búzavirág|Kankalin|Afrikai szilvafa|Ernyőakácia|Gyöngyvirágos tölgyes|Keskeny levelű araukária|Oxyfa|Ceyloni ében|Oszloptiszafa|Amerikai bükk|Banksia serrata|Kéreg|Karmazsintölgy|Dipterocarpus|Ezüst akácia|Aucoumea klaineana|Ausztráliai araukária|Indiai vadgesztenye|Hegyeslevelű tölgy|Colophospermum mopane",
+        "2": "Bükk|Juhar|Fűzfa|Hársfa|Akác|Orchidea|Liliom|Nárcisz|Kaktusz|Bambusz|Durián|Jákafa|Eperfa|Narancseper|Ecetfa|Közönséges füge|Maté|Keskenylevelű ezüstfa|Közönséges platán",
+        "3": "Diófa|Gesztenyefa|Kőris|Éger|Nyárfa|Platán|Ciprus|Cédrus|Pálma|Pitypang|Pipacs|Ibolya|Hóvirág|Levendula|Körte|Közönséges dió|Cseresznye|Babér|Hikoridió|Közönséges gyertyán|Paliszander|Közönséges magyal|Kanári sárkányfa|Norfolk-szigeti araukária|Mezei szil|Paradió|Bugás csörgőfa|Nyír",
+        "4": "Gyertyán|Szilfa|Jegenye|Lucfenyő|Erdeifenyő|Vörösfenyő|Tiszafa|Boróka|Tuja|Orgona|Jázmin|Magnólia|Kamelia|Hortenzia|Muskátli|Kecskefűz|Délfenyő|Japánnaspolya|Liliomfa|Kanadai nyár|Kaukázusi luc|Kínai mamutfenyő|Ním-fa|Amerikai tulipánfa|Aleppói fenyő|Amerikai ámbrafa|Kenyérfa|Kőtiszafa|Hamvas éger|Komlógyertyán|Fehér tölgy|Amerikai sárgafenyő|Mosódiófa",
+        "5": "Mamutfenyő|Majomkenyérfa|Baobab|Eukaliptusz|Páfrányfenyő|Ginkgo|Szomorúfűz|Galagonya|Kökény|Som|Bodza|Mogyoró|Kökörcsin|Búzavirág|Kankalin|Ernyőakácia|Hernyóselyemfa|Gyöngyvirágos tölgyes|Keskeny levelű araukária|Oxyfa|Ceyloni ében|Oszloptiszafa|Amerikai bükk|Banksia serrata|Kéreg|Karmazsintölgy|Dipterocarpus|Ezüst akácia|Aucoumea klaineana|Ausztráliai araukária|Indiai vadgesztenye|Hegyeslevelű tölgy|Colophospermum mopane",
         "6": "Kocsányos tölgy|Csertölgy|Molyhos tölgy|Vörös tölgy|Ezüstfenyő|Duglászfenyő|Mandulafenyő|Bálványfa|Szivarfa|Császárfa|Kínai rózsa|Hibiszkusz|Pünkösdi rózsa|Írisz|Nőszirom|Kardvirág|Dália|Krizantém|Őszirózsa|Fehértörzsű fenyő|Bíbor tölgy|Guttaperchafa|Nagylevelű liliomfa|Kaukázusi szárnyasdió|Kínai sárgafa|Japán luc|Aesculus × neglecta|Fűzlevelű tölgy|Arabmézgafa|Hegyeslevelű liliomfa|Kőhányási berkenye|Japán liliomfa|Ernyős liliomfa|Lantlevelű tölgy|Kanári-tölgy",
         "7": "Boglárka|Csillagvirág|Odvas keltike|Tőzike|Gyöngyvirág|Nadragulya|Beléndek|Csattanó maszlag|Bürök|Sisakvirág|Őszi kikerics|Farkasalma|Tavaszi hérics|Szarvasgomba|Vénusz légycsapója|Kancsóka|Harmatfű|Rafflesia|Titánbuzogány|Sárkányfa|Mangrove|Parafa|Mahagóni|Ébenfa|Teakfa|Szentjánoskenyérfa|Olajfa|Gránátalmafa|Fügefa|Áltiszafa|Express fűz|Castanospermum|Árlevelű kőtiszafa|Nagylevelű tölgy|Adenanthos sericeus|Fodorkafenyő|Egylevelű fodorkafenyő|Duna-menti berkenye|Amerikai berkenye"
       },
@@ -6721,12 +6721,12 @@
         "sovereign state in africa"
       ],
       "tiers": {
-        "1": "Egyiptom|Dél-afrikai Köztársaság|Marokkó|Kenya|Nigéria|Plaza de soberanía|Afrika országai",
+        "1": "Egyiptom|Dél-afrikai Köztársaság|Marokkó|Kenya|Nigéria|Afrika országai",
         "2": "Tunézia|Algéria|Etiópia|Tanzánia|Ghána|Madagaszkár|Líbia",
-        "3": "Szudán|Kamerun|Szenegál|Elefántcsontpart|Namíbia|Botswana|Zimbabwe|Uganda|Angola|Kongói Demokratikus Köztársaság|Afrika országainak címerei",
-        "4": "Mali|Niger|Csád|Szomália|Ruanda|Zambia|Mozambik|Mauritius|Seychelle-szigetek|Zöld-foki Köztársaság",
-        "5": "Gabon|Kongói Köztársaság|Közép-afrikai Köztársaság|Burkina Faso|Benin|Togo|Guinea|Sierra Leone|Libéria|Mauritánia|Malawi|Afrikai országok légierői|Afrikai országok zászlóinak képtára",
-        "6": "Burundi|Dél-Szudán|Eritrea|Dzsibuti|Gambia|Bissau-Guinea|Egyenlítői-Guinea|Lesotho|Szváziföld|Eswatini|Comore-szigetek|São Tomé és Príncipe|Arab államok",
+        "3": "Szudán|Kamerun|Szenegál|Elefántcsontpart|Namíbia|Botswana|Zimbabwe|Uganda|Angola|Kongói Demokratikus Köztársaság|Arab államok",
+        "4": "Mali|Niger|Csád|Szomália|Ruanda|Zambia|Mozambik|Mauritius|Seychelle-szigetek|Zöld-foki Köztársaság|Afrikai országok zászlóinak képtára",
+        "5": "Gabon|Kongói Köztársaság|Közép-afrikai Köztársaság|Burkina Faso|Benin|Togo|Guinea|Sierra Leone|Libéria|Mauritánia|Malawi|Afrika országainak címerei|Plaza de soberanía",
+        "6": "Burundi|Dél-Szudán|Eritrea|Dzsibuti|Gambia|Bissau-Guinea|Egyenlítői-Guinea|Lesotho|Szváziföld|Eswatini|Comore-szigetek|São Tomé és Príncipe|Afrikai országok légierői",
         "7": "Dél-Afrika|Zaire|Abesszínia|Rodézia|Tanganyika|Zanzibár|Szomáliföld|Nyugat-Szahara|Puntföld|Biafra|Katanga|Transkei"
       },
       "aliases": {
@@ -6805,8 +6805,8 @@
       ],
       "tiers": {
         "1": "Real Madrid|FC Barcelona|Manchester United|Liverpool|Bayern München|SS Lazio|Liverpool FC|Arsenal FC|FC Internazionale Milano|Aston Villa FC",
-        "2": "Juventus|AC Milan|Inter Milan|Arsenal|Chelsea|Manchester City|Paris Saint-Germain|Ferencváros|Manchester City FC|Tottenham Hotspur FC|Frosinone Calcio|ACF Fiorentina|Fleetwood Town FC|Brentford FC|West Bromwich Albion FC|Sunderland AFC|West Ham United FC",
-        "3": "Borussia Dortmund|Atlético Madrid|Tottenham Hotspur|Ajax|Benfica|FC Porto|Napoli|AS Roma|Újpest|Nottingham Forest FC|Coventry City FC|Palermo FC|Burnley FC|Bradford City AFC|Blackburn Rovers FC|Ipswich Town FC|Genoa CFC|US Sassuolo Calcio|Queens Park Rangers FC|ASD Reggio Calabria|Bolton Wanderers FC|Hellas Verona FC|AC ChievoVerona",
+        "2": "Juventus|AC Milan|Inter Milan|Arsenal|Chelsea|Manchester City|Paris Saint-Germain|Ferencváros|Manchester City FC|Tottenham Hotspur FC|Frosinone Calcio|ACF Fiorentina|Fleetwood Town FC|Brentford FC|West Bromwich Albion FC|UC Sampdoria|West Ham United FC",
+        "3": "Borussia Dortmund|Atlético Madrid|Tottenham Hotspur|Ajax|Benfica|FC Porto|Napoli|AS Roma|Újpest|Nottingham Forest FC|Coventry City FC|Palermo FC|Burnley FC|Bradford City AFC|Blackburn Rovers FC|Ipswich Town FC|Genoa CFC|US Sassuolo Calcio|Queens Park Rangers FC|ASD Reggio Calabria|Bolton Wanderers FC|Hellas Verona FC|Salernitana Calcio 1919",
         "4": "RB Leipzig|Bayer Leverkusen|Sevilla|Valencia|Olympique Marseille|Olympique Lyon|Lazio|Fiorentina|Atalanta|PSV|Feyenoord|Celtic|Rangers|US Triestina Calcio 1918|Grande Torino|Wolverhampton Wanderers FC|Notts County FC|Sheffield United FC|US Cremonese|Sheffield Wednesday FC|Wigan Athletic FC|Watford FC|Milton Keynes Dons FC|Luton Town FC|Derby County FC|Perugia Calcio|Norwich City FC|Salford City FC|Venezia FC|Vicenza Calcio|AS Livorno Calcio",
         "5": "Newcastle United|Aston Villa|West Ham United|Everton|Leicester City|Athletic Bilbao|Real Sociedad|Villarreal|Real Betis|Eintracht Frankfurt|Schalke 04|VfB Stuttgart|Sporting CP|Galatasaray|Fenerbahçe|Tranmere Rovers FC|Middlesbrough FC|Carpi FC 1909|Swindon Town FC|Crewe Alexandra FC|Huddersfield Town FC|Benevento Calcio|AC Ancona|Rotherham United FC|Modena FC|Forest Green Rovers FC|Empoli FC|UC AlbinoLeffe|US Avellino 1912|Gillingham FC|Port Vale FC|Cheltenham Town FC|Yeovil Town FC",
         "6": "Nottingham Forest|Leeds United|Wolverhampton|Brighton|Crystal Palace|Fulham|AS Monaco|Lille|Bologna|Torino|Genoa|Parma|Sampdoria|Hamburger SV|Werder Bremen|Borussia Mönchengladbach|Beşiktaş|Olympiakosz|Panathinaikosz|AC Siena|Juventus II|Burton Albion FC|FC Halifax Town|FBC Torinese|Northampton Town FC|Shrewsbury Town FC|Mansfield Town FC|Hereford United FC|Macclesfield Town FC|Bristol Rovers FC|Hartlepool United FC|ACD Treviso 2013|Welling United FC|Darlington FC|Harrogate Town AFC",
@@ -6891,9 +6891,9 @@
       "tiers": {
         "1": "Pókember|Batman|Superman|Vasember|Joker|Fátum Doktor|Kang, a hódító|Mr. Fantastic|Vadóc|Lény",
         "2": "Amerika Kapitány|Thor|Hulk|Wonder Woman|Deadpool|Rozsomák|Thanos|Bestia|Namor|Fenegyerek|Láthatatlan|Sólyom|Peggy Carter|Nick Fury|Molekulaember|Clint Barton",
-        "3": "Fekete Özvegy|Fekete Párduc|Doctor Strange|Flash|Aquaman|Zöld Lámpás|Loki|Harley Quinn|Venom|Magneto|Cassandra Nova|Kamala Khan|Higanyszál|Hadigép|Mary Jane Watson|Gwen Stacy|Nebula|America Chavez|Elektra Natchios|Miles Morales|Mister Sinister|Förtelem|Pepper Potts|Kitty Pryde",
-        "4": "Hangya|Skarlát Boszorkány|Vízió|Sólyomszem|Űrlord|Groot|Mordály|Daredevil|Megtorló|Macskanő|Lex Luthor|Pingvin|Rébusz|Vasszív|Darázs|Electro|Buldózer|Maria Hill|Happy Hogan|Jégember|Angyal|Plazma|Ned Leeds|Gyík|Agymester|Fáklya|Rachel Summers|Ajak|Doctor Octopus|Kolosszus|Ágyúgolyó",
-        "5": "X Professzor|Küklopsz|Jean Grey|Vihar|Különös|Gambit|Árnyék|Fantasztikus Négyes|Ezüst Utazó|Doctor Doom|Zöld Manó|Doktor Octopus|Kétarc|Bane|Phil Coulson|Amazon|Farkas|Ajtónálló|Fekete Macska|Kraven, a vadász|Psziché|Callisto|Sarkcsillag|Uatu|Ronin|Toxin|Danielle Moonstar|Herkules|Dogpool|Quentin Quire|Napfolt|Mar-Vell",
+        "3": "Fekete Özvegy|Fekete Párduc|Doctor Strange|Flash|Aquaman|Zöld Lámpás|Loki|Harley Quinn|Venom|Magneto|Cassandra Nova|Kamala Khan|Higanyszál|Hadigép|Mary Jane Watson|Gwen Stacy|Nebula|America Chavez|Elektra Natchios|Miles Morales|Mister Sinister|Förtelem|Pepper Potts|Buldózer",
+        "4": "Hangya|Skarlát Boszorkány|Vízió|Sólyomszem|Űrlord|Groot|Mordály|Daredevil|Megtorló|Macskanő|Lex Luthor|Pingvin|Rébusz|MJ|Vasszív|Darázs|Electro|Maria Hill|Happy Hogan|Jégember|Angyal|Plazma|Ned Leeds|Gyík|Agymester|Fáklya|Rachel Summers|Ajak|Doctor Octopus|Kolosszus|Ágyúgolyó",
+        "5": "X Professzor|Küklopsz|Jean Grey|Vihar|Különös|Gambit|Árnyék|Fantasztikus Négyes|Ezüst Utazó|Doctor Doom|Zöld Manó|Doktor Octopus|Kétarc|Bane|Phil Coulson|Amazon|Farkas|Ajtónálló|Fekete Macska|Kraven, a vadász|Psziché|Callisto|Sarkcsillag|Uatu|Quentin Quire|Madelyne Pryor|Toxin|Danielle Moonstar|Herkules|Naptűz|Napfolt|Mar-Vell",
         "6": "Holdlovag|Ms. Marvel|She-Hulk|Blade|Szellemlovas|Luke Cage|Jessica Jones|Vasököl|Zöld Íjász|Cyborg|Shazam|Supergirl|Batgirl|Éjszárny|Robin|Darkseid|Brainiac|Sinestro|Pokolcica|Vörös Szellem|Ajax|Chamber|Sors|Mázlista|Annihilus|Margali Szardos|Forge|Mojo|Kaméleon|Meggan|Riot|Glob Herman|Fudzsikava Rumiko|Phyla-Vell",
         "7": "Galactus|Kang|Ultron|Kingpin|Bullseye|Mysterio|Kraven|Homokember|Elektro|Vérontó|Morbius|Sentry|Adam Warlock|Nova|Beta Ray Bill|Cable|Domino|Psylocke|Colossus|Juggernaut|Apokalipszis|Rorschach|Dr. Manhattan|Spawn|Hellboy|Invincible|Homelander|John Constantine|Zatanna|Lobo|Deathstroke|Ra’s al Ghul|Madárijesztő|S’ym|Krakoa|Stepfordi Kakukkok|Blastaar|Crotus|Rulett|Szuper Skrull|Próteusz|Genis-Vell|Nimród"
       },
@@ -7688,30 +7688,30 @@
       "bonusWords": {
         "alt_afrika_azsia": {
           "2": [
-            "Afrikai országok zászlóinak képtára",
-            "Mauritius"
+            "Törökország",
+            "Vietnám"
           ],
           "3": [
-            "Indonézia"
+            "Dél-Korea"
           ],
           "4": [
-            "Mianmar",
-            "Üzbegisztán",
-            "Madagaszkár"
+            "Kongói Demokratikus Köztársaság",
+            "Palesztina",
+            "Afrika országai"
           ],
           "5": [
-            "Tádzsikisztán",
             "Egyesült Arab Emírségek",
-            "Laosz",
-            "Líbia"
+            "Uganda",
+            "Ghána",
+            "Namíbia"
           ],
           "6": [
-            "Szváziföld"
+            "Mozambik"
           ],
           "7": [
+            "Afrikai országok zászlóinak képtára",
             "Plaza de soberanía",
-            "Kongói Demokratikus Köztársaság",
-            "Kamerun"
+            "Afrika országainak címerei"
           ]
         },
         "jat_oscar_film": {
@@ -7826,10 +7826,10 @@
             "Berlin"
           ],
           "4": [
-            "Chișinău",
+            "Oslo",
             "Koppenhága",
             "Brüsszel",
-            "Kijev",
+            "Chișinău",
             "Vilnius",
             "Lisszabon"
           ],
@@ -8388,21 +8388,21 @@
             "Ardèche"
           ],
           "4": [
-            "Hérault"
+            "Ohře"
           ],
           "5": [
-            "Aubois",
-            "Epte",
+            "Loing",
+            "Dora Riparia",
             "Dropt",
             "Drôme"
           ],
           "6": [
-            "Hers-Vif",
-            "Risle",
-            "Cleurie"
+            "Loir",
+            "Doustre",
+            "Vingeanne"
           ],
           "7": [
-            "Thoré",
+            "Sarsonne",
             "Ouysse",
             "Ourse"
           ]
@@ -8434,7 +8434,7 @@
           ],
           "7": [
             "Csaby Imre",
-            "Benedek József"
+            "Arday János"
           ]
         },
         "hu_var_hegy": {
@@ -8630,7 +8630,7 @@
           ],
           "3": [
             "Pannonhalmi borvidék",
-            "Bükki borvidék"
+            "Móri borvidék"
           ],
           "4": [
             "Balaton-felvidéki borvidék",
@@ -8771,7 +8771,7 @@
             "Fönlaki csata"
           ],
           "5": [
-            "Pécs ostroma",
+            "Goitói csata",
             "Laing’s Nek-i csata",
             "Pastrengói csata",
             "Akroinoni csata"
@@ -8982,8 +8982,8 @@
           ],
           "3": [
             "Vörös törpe",
-            "Nóva",
-            "Regulus"
+            "Regulus",
+            "Nóva"
           ],
           "4": [
             "Protocsillag",
@@ -9088,17 +9088,17 @@
           ],
           "4": [
             "Lasset",
-            "Cèze",
+            "Serein",
             "Gave d’Oloron",
             "Agout"
           ],
           "5": [
             "Gimone",
-            "Blau"
+            "Louge"
           ],
           "6": [
-            "Rhue",
-            "Midouze"
+            "Maronne",
+            "Ouzoum"
           ],
           "7": [
             "Hers-Mort",
@@ -9528,8 +9528,8 @@
             "Egri László"
           ],
           "7": [
-            "Borovszky Oszkár",
-            "Balla Miklós"
+            "Almási István",
+            "Balogh Alajos"
           ]
         }
       }
