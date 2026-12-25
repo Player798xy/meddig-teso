@@ -3538,6 +3538,23 @@ console.log('15. Running Phase 5 checks (topbar, settings, lazy data, noLocalFal
   for (const forbiddenUi of ['hard-badge', 'constraint-banner', 'Gyakorló · Nehéz']) {
     assert.equal(appJsP5.includes(forbiddenUi), false, `app.js must not include "${forbiddenUi}"`);
   }
+
+  // 15f. Pre-game 5s rarity intro screen, Skip button, 3s read-in lock, Home rule strip, compact map, mobile tiers dropdown, persistent run map stage
+  for (const introMarker of ['INTRO_DURATION_MS = 5000', 'READIN_MS = 3000', 'renderPreGameIntro', 'btn-intro-skip', 'btn-home-rules', 'btn-toggle-tiers', 'home-tiers-wrap', 'ensureRunStage', 'run-map-stage', 'play-sheet-wrap', 'is-readin-locked']) {
+    assert.ok(appJsP5.includes(introMarker), `app.js must include ${introMarker}`);
+  }
+  assert.equal(appJsP5.includes('intro-kicker'), false, 'app.js must not include removed intro-kicker pill');
+  const startGameMatch = appJsP5.match(/function startGame\([^)]*\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(
+    startGameMatch && startGameMatch[0].includes('renderPreGameIntro();'),
+    'startGame() must route through renderPreGameIntro()'
+  );
+  const stylesCssForIntro = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert.ok(stylesCssForIntro.includes('.view-intro'), 'styles.css must include .view-intro');
+  assert.ok(stylesCssForIntro.includes('.intro-skip-btn'), 'styles.css must include .intro-skip-btn');
+  const map3dSrc = fs.readFileSync(path.join(__dirname, 'map-3d.js'), 'utf8');
+  assert.ok(map3dSrc.includes('MAJOR_STOP_NAMES'), 'map-3d.js must define MAJOR_STOP_NAMES');
+  assert.ok(map3dSrc.includes('isCompactMap'), 'map-3d.js must compute isCompactMap');
 }
 console.log('   OK: Phase 5 checks passed.');
 

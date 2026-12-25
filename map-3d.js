@@ -351,6 +351,10 @@
     }
   ];
 
+  const MAJOR_STOP_NAMES = new Set([
+    'Záhony', 'Debrecen', 'Szeged', 'Pécs', 'Budapest', 'Győr', 'Sopron'
+  ]);
+
   // Subtle Urban Footprint Glows (major Hungarian cities)
   const URBAN_AREAS = [
     // Budapest (Pest + Buda)
@@ -1581,6 +1585,7 @@
     }
 
     function drawFrame(now) {
+      const isCompactMap = width < 560 || height < 310;
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -1613,7 +1618,7 @@
       ctx.restore();
 
       // 5. Subtle Hungarian Regional Dividers (when zoomed in)
-      if (cam.dist < 470) {
+      if (!isCompactMap && cam.dist < 470) {
         ctx.save();
         ctx.strokeStyle = palette.regionLine;
         ctx.lineWidth = 1;
@@ -1687,10 +1692,12 @@
       ctx.lineJoin = 'round';
 
       // Primary roads (Foutak)
-      ctx.strokeStyle = palette.primaryRoad;
-      ctx.lineWidth = Math.max(0.85, 1.05 * zoomScale);
-      for (let i = 0; i < WORLD_PRIMARY_ROADS.length; i++) {
-        strokePathProjected(WORLD_PRIMARY_ROADS[i], 0);
+      if (!isCompactMap) {
+        ctx.strokeStyle = palette.primaryRoad;
+        ctx.lineWidth = Math.max(0.85, 1.05 * zoomScale);
+        for (let i = 0; i < WORLD_PRIMARY_ROADS.length; i++) {
+          strokePathProjected(WORLD_PRIMARY_ROADS[i], 0);
+        }
       }
 
       // Motorways casing
@@ -1737,54 +1744,56 @@
       const placedBoxes = collectHudSafeBoxes();
 
       // 10. Subtle Neighbor Country & Hungarian Landscape Watermarks + Water Labels
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '800 9.5px "Inter", "Segoe UI", Roboto, sans-serif';
-      for (let i = 0; i < NEIGHBOR_LABELS.length; i++) {
-        const nl = NEIGHBOR_LABELS[i];
-        const p = project3D(nl.wx, nl.wy, 0, cam, width, height);
-        if (p.sx < 24 || p.sx > width - 24 || p.sy < 20 || p.sy > height - 20) continue;
-        const tw = ctx.measureText(nl.name).width + 14;
-        const box = { x1: p.sx - tw * 0.5, y1: p.sy - 7, x2: p.sx + tw * 0.5, y2: p.sy + 7 };
-        if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
-        ctx.fillStyle = palette.neighborLabel;
-        ctx.fillText(nl.name, p.sx, p.sy);
-      }
+      if (!isCompactMap) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 9.5px "Inter", "Segoe UI", Roboto, sans-serif';
+        for (let i = 0; i < NEIGHBOR_LABELS.length; i++) {
+          const nl = NEIGHBOR_LABELS[i];
+          const p = project3D(nl.wx, nl.wy, 0, cam, width, height);
+          if (p.sx < 24 || p.sx > width - 24 || p.sy < 20 || p.sy > height - 20) continue;
+          const tw = ctx.measureText(nl.name).width + 14;
+          const box = { x1: p.sx - tw * 0.5, y1: p.sy - 7, x2: p.sx + tw * 0.5, y2: p.sy + 7 };
+          if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
+          ctx.fillStyle = palette.neighborLabel;
+          ctx.fillText(nl.name, p.sx, p.sy);
+        }
 
-      // Landscape region watermarks (Hortobagy, Kiskunsag, Nagyalfold, Bakony, etc.)
-      ctx.font = 'italic 750 9.5px "Inter", "Segoe UI", Roboto, sans-serif';
-      for (let i = 0; i < LANDSCAPE_LABELS.length; i++) {
-        const ll = LANDSCAPE_LABELS[i];
-        if (cam.dist > ll.maxDist) continue;
-        const p = project3D(ll.wx, ll.wy, 0, cam, width, height);
-        if (p.sx < 28 || p.sx > width - 28 || p.sy < 22 || p.sy > height - 22) continue;
-        const tw = ctx.measureText(ll.name).width + 10;
-        const box = { x1: p.sx - tw * 0.5, y1: p.sy - 6, x2: p.sx + tw * 0.5, y2: p.sy + 6 };
-        if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
-        ctx.fillStyle = palette.landscapeLabel;
-        ctx.fillText(ll.name, p.sx, p.sy);
-      }
+        // Landscape region watermarks (Hortobagy, Kiskunsag, Nagyalfold, Bakony, etc.)
+        ctx.font = 'italic 750 9.5px "Inter", "Segoe UI", Roboto, sans-serif';
+        for (let i = 0; i < LANDSCAPE_LABELS.length; i++) {
+          const ll = LANDSCAPE_LABELS[i];
+          if (cam.dist > ll.maxDist) continue;
+          const p = project3D(ll.wx, ll.wy, 0, cam, width, height);
+          if (p.sx < 28 || p.sx > width - 28 || p.sy < 22 || p.sy > height - 22) continue;
+          const tw = ctx.measureText(ll.name).width + 10;
+          const box = { x1: p.sx - tw * 0.5, y1: p.sy - 6, x2: p.sx + tw * 0.5, y2: p.sy + 6 };
+          if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
+          ctx.fillStyle = palette.landscapeLabel;
+          ctx.fillText(ll.name, p.sx, p.sy);
+        }
 
-      ctx.font = 'italic 700 10px "Inter", "Segoe UI", Roboto, sans-serif';
-      for (let i = 0; i < WATER_LABELS.length; i++) {
-        const wl = WATER_LABELS[i];
-        if (cam.dist > wl.minDist) continue;
-        const p = project3D(wl.wx, wl.wy, 0, cam, width, height);
-        if (p.sx < 24 || p.sx > width - 24 || p.sy < 20 || p.sy > height - 20) continue;
-        const tw = ctx.measureText(wl.name).width;
-        const box = { x1: p.sx - tw * 0.5 - 3, y1: p.sy - 7, x2: p.sx + tw * 0.5 + 3, y2: p.sy + 7 };
-        if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = palette.labelHalo;
-        ctx.strokeText(wl.name, p.sx, p.sy);
-        ctx.fillStyle = palette.waterLabel;
-        ctx.fillText(wl.name, p.sx, p.sy);
+        ctx.font = 'italic 700 10px "Inter", "Segoe UI", Roboto, sans-serif';
+        for (let i = 0; i < WATER_LABELS.length; i++) {
+          const wl = WATER_LABELS[i];
+          if (cam.dist > wl.minDist) continue;
+          const p = project3D(wl.wx, wl.wy, 0, cam, width, height);
+          if (p.sx < 24 || p.sx > width - 24 || p.sy < 20 || p.sy > height - 20) continue;
+          const tw = ctx.measureText(wl.name).width;
+          const box = { x1: p.sx - tw * 0.5 - 3, y1: p.sy - 7, x2: p.sx + tw * 0.5 + 3, y2: p.sy + 7 };
+          if (placedBoxes.some((b) => boxesOverlap(box, b))) continue;
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = palette.labelHalo;
+          ctx.strokeText(wl.name, p.sx, p.sy);
+          ctx.fillStyle = palette.waterLabel;
+          ctx.fillText(wl.name, p.sx, p.sy);
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       // 11. Vector Mountain Peak Markers (when zoomed in)
-      if (cam.dist < 400) {
+      if (!isCompactMap && cam.dist < 400) {
         ctx.save();
         ctx.font = '600 9px "Inter", "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'left';
@@ -1886,26 +1895,30 @@
       ctx.restore();
 
       // 13. Surface-Anchored Concentric Cartographic Stop Nodes
+      let currentStopIdx = 0;
       let nextStopIdx = -1;
       for (let i = 0; i < stops.length; i++) {
-        if (stops[i].km > currentKm) {
+        if (stops[i].km <= currentKm) {
+          currentStopIdx = i;
+        }
+        if (nextStopIdx === -1 && stops[i].km > currentKm) {
           nextStopIdx = i;
-          break;
         }
       }
 
       const stopProj = stops.map((s) => {
         const isEnd = s.idx === 0 || s.idx === stops.length - 1;
+        const isMajor = isEnd || MAJOR_STOP_NAMES.has(s.name);
         const passed = currentKm >= s.km;
         const isNext = s.idx === nextStopIdx;
         const pt = project3D(s.wx, s.wy, 0.4, cam, width, height);
-        return { s, isEnd, passed, isNext, pt, depth: pt.depth };
+        return { s, isEnd, isMajor, passed, isNext, pt, depth: pt.depth };
       });
       stopProj.sort((a, b) => b.depth - a.depth);
 
       const nextHitStops = [];
       for (let i = 0; i < stopProj.length; i++) {
-        const { s, isEnd, passed, isNext, pt } = stopProj[i];
+        const { s, isEnd, isMajor, passed, isNext, pt } = stopProj[i];
 
         const rippleAt = stopRipples[s.idx];
         if (rippleAt && !prefersReducedMotion()) {
@@ -1941,7 +1954,13 @@
           ctx.restore();
         }
 
-        const r = isEnd ? 6.2 : (isNext ? 5.2 : (passed ? 4.4 : 3.9));
+        const r = isEnd
+          ? 6.2
+          : (isNext
+            ? 5.2
+            : (isCompactMap && !isMajor && s.idx !== currentStopIdx
+              ? 2.4
+              : (passed ? 4.4 : 3.9)));
 
         ctx.beginPath();
         ctx.ellipse(pt.sx, pt.sy + 1.8, r + 1.2, (r + 1.2) * 0.65, 0, 0, Math.PI * 2);
@@ -2007,7 +2026,8 @@
       ctx.save();
       ctx.textBaseline = 'middle';
       for (let i = 0; i < labelOrder.length; i++) {
-        const { s, isEnd, isNext, pt } = labelOrder[i];
+        const { s, isEnd, isMajor, isNext, pt } = labelOrder[i];
+        if (isCompactMap && !isEnd && !isNext && s.idx !== currentStopIdx && !isMajor) continue;
         if (pt.sx < 14 || pt.sx > width - 14 || pt.sy < 14 || pt.sy > height - 14) continue;
 
         ctx.font = isEnd
@@ -2016,8 +2036,8 @@
             ? '800 11.5px "Inter", "Segoe UI", Roboto, sans-serif'
             : '750 11px "Inter", "Segoe UI", Roboto, sans-serif');
         const tw = ctx.measureText(s.name).width;
-        const halfW = tw * 0.5 + 4;
-        const halfH = 8;
+        const halfW = tw * 0.5 + (isCompactMap ? 7 : 4);
+        const halfH = isCompactMap ? 10 : 8;
 
         const candidates = [
           { x: pt.sx, y: pt.sy - (isEnd ? 16 : 14), align: 'center' },
@@ -2065,7 +2085,7 @@
       ctx.restore();
 
       // 16. Crisp Mini Highway Shields (M1, M3, M4, M5, M6, M7, M35, M44 when zoomed in)
-      if (cam.dist < 420) {
+      if (!isCompactMap && cam.dist < 420) {
         ctx.save();
         ctx.font = '800 8.5px "Inter", "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
@@ -2099,6 +2119,7 @@
       }
 
       // 17. Secondary Hungarian Towns (3 zoom priority tiers) & Neighbor Cities
+      if (!isCompactMap) {
       ctx.save();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -2168,6 +2189,7 @@
         }
       }
       ctx.restore();
+      }
 
       // 18. Elevated Floating Vehicle Marker
       if (!prefersReducedMotion()) {
@@ -2455,6 +2477,8 @@
     }
 
     if (interactive) {
+      container.style.touchAction = 'none';
+      canvas.style.touchAction = 'none';
       canvas.addEventListener('pointerdown', onPointerDown);
       canvas.addEventListener('pointermove', onPointerMove);
       canvas.addEventListener('pointerup', onPointerUp);
@@ -2462,6 +2486,7 @@
       canvas.addEventListener('wheel', onWheel, { passive: false });
       canvas.addEventListener('dblclick', onDblClick);
     } else {
+      container.style.touchAction = 'pan-y';
       canvas.style.cursor = 'default';
       canvas.style.touchAction = 'pan-y';
       canvas.style.pointerEvents = 'none';

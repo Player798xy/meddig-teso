@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  const READIN_MS = 5000;
+  const INTRO_DURATION_MS = 5000;
+  const READIN_MS = 3000;
   const ACTIVE_MS = 25000;
   const TARGET_KM = 1200;
 
@@ -26,7 +27,7 @@
     contactEmail: 'playerxy798@gmail.com',
     hostProvider: 'Cloudflare, Inc. (EU Edge & EU D1)'
   };
-  const APP_VERSION_FALLBACK = 'v2.4.0';
+  const APP_VERSION_FALLBACK = 'v2.5.0';
   function getAppVersionInfo() {
     const metaVer = document.querySelector('meta[name="meddig-version"]');
     const metaTime = document.querySelector('meta[name="meddig-build-time"]');
@@ -107,6 +108,11 @@
   let manualTheme = false;
   let toastTimer = null;
   let roundTimerRafId = null;
+  let introRafId = null;
+  let introKeyHandler = null;
+  let introKeyEnableTimerId = null;
+  let playMapPauseTimerId = null;
+  let playLeaveTimerId = null;
   let countdownTimerId = null;
   let revealRafId = null;
   let odometerRafId = null;
@@ -120,12 +126,14 @@
   let revealEnterEnableTimer = null;
   let revealMapAnimTimerId = null;
   let revealLeaveTimerId = null;
+  let slotCleanupTimerId = null;
 
   let currentView = 'home'; // 'home' | 'play' | 'reveal' | 'summary'
   let practiceDiff = 'normal'; // 'normal' | 'hard'
   let gameState = null;
   let roundState = null;
   let activeMap3D = null;
+  let liveRunMap = null;
   let preferredCamMode = 'follow'; // 'follow' | 'overview' (used in Play & Reveal)
   let todayOfficialLoadPromise = null;
   let todayOfficialLoadDay = null;
@@ -710,10 +718,42 @@
     }
   }
 
-  function clearActiveEffects() {
+  function isTouchMobileViewport() {
+    return (
+      window.innerWidth <= 767 ||
+      Boolean(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
+    );
+  }
+
+  function clearActiveEffects(options) {
+    const keepMap = Boolean(options && options.keepMap);
     if (roundTimerRafId) {
       cancelAnimationFrame(roundTimerRafId);
       roundTimerRafId = null;
+    }
+    if (introRafId) {
+      cancelAnimationFrame(introRafId);
+      introRafId = null;
+    }
+    if (introKeyEnableTimerId) {
+      clearTimeout(introKeyEnableTimerId);
+      introKeyEnableTimerId = null;
+    }
+    if (introKeyHandler) {
+      document.removeEventListener('keydown', introKeyHandler);
+      introKeyHandler = null;
+    }
+    if (playMapPauseTimerId) {
+      clearTimeout(playMapPauseTimerId);
+      playMapPauseTimerId = null;
+    }
+    if (playLeaveTimerId) {
+      clearTimeout(playLeaveTimerId);
+      playLeaveTimerId = null;
+    }
+    if (slotCleanupTimerId) {
+      clearTimeout(slotCleanupTimerId);
+      slotCleanupTimerId = null;
     }
     if (countdownTimerId) {
       clearInterval(countdownTimerId);
@@ -756,9 +796,13 @@
       document.removeEventListener('keydown', revealEnterHandler);
       revealEnterHandler = null;
     }
-    if (activeMap3D) {
+    if (!keepMap && activeMap3D) {
       activeMap3D.destroy();
       activeMap3D = null;
+      liveRunMap = null;
+    }
+    if (!keepMap) {
+      liveRunMap = null;
     }
     removeTurnstileWidget();
   }
@@ -1143,8 +1187,23 @@
             '</button>' +
           '</div>' +
 
-          '<div class="tiers-strip" aria-label="Járműszintek">' +
-            tierChipsHtml +
+          '<div class="home-rule-strip">' +
+            '<p class="home-rule-text">Minél ritkább a jó válaszod, annál messzebbre jutsz.</p>' +
+            '<button type="button" class="btn btn-ghost home-rules-more-btn" id="btn-home-rules">Összes szabály</button>' +
+          '</div>' +
+
+          '<div class="home-tiers-wrap" id="home-tiers-wrap">' +
+            '<button type="button" class="btn btn-ghost tiers-dropdown-toggle" id="btn-toggle-tiers" aria-expanded="false" aria-controls="home-tiers-panel">' +
+              '<span class="tiers-dropdown-label">Járműszintek <span class="tiers-dropdown-range">(+12–220 km)</span></span>' +
+              '<span class="tiers-dropdown-chevron" aria-hidden="true">' + MeddigIcons.icon('chevronDown') + '</span>' +
+            '</button>' +
+            '<div class="tiers-dropdown-panel" id="home-tiers-panel">' +
+              '<div class="tiers-dropdown-inner">' +
+                '<div class="tiers-strip" aria-label="Járműszintek">' +
+                  tierChipsHtml +
+                '</div>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</section>';
@@ -1197,6 +1256,26 @@
       MeddigAudio.playUiClick();
       openArchiveModal();
     });
+
+    const btnHomeRules = document.getElementById('btn-home-rules');
+    if (btnHomeRules) {
+      btnHomeRules.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        openRulesModal();
+      });
+    }
+
+    const btnToggleTiers = document.getElementById('btn-toggle-tiers');
+    const homeTiersWrap = document.getElementById('home-tiers-wrap');
+    if (btnToggleTiers && homeTiersWrap) {
+      btnToggleTiers.addEventListener('click', () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const isOpen = homeTiersWrap.classList.toggle('is-open');
+        btnToggleTiers.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
 
     const btnHomeLegal = document.getElementById('btn-home-legal');
     if (btnHomeLegal) {
@@ -1288,7 +1367,7 @@
           return null;
         });
     }
-    renderPlayRound();
+    renderPreGameIntro();
   }
 
   function updatePlayModePill() {
@@ -1307,10 +1386,190 @@
     }
   }
 
-  function renderPlayRound() {
+  function renderPreGameIntro() {
     clearActiveEffects();
-    setCurrentView('play');
+    if (!gameState) return;
+    setCurrentView('intro');
     updatePlayModePill();
+
+    const CIRCUMFERENCE = 2 * Math.PI * 44;
+    const dashTotal = CIRCUMFERENCE.toFixed(2);
+
+    mainView.innerHTML =
+      '<section class="view-intro" id="view-intro" aria-live="polite">' +
+        '<div class="intro-card">' +
+          '<div class="intro-countdown-wrap" aria-label="Visszaszámlálás">' +
+            '<svg class="intro-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+              '<circle class="intro-ring-track" cx="50" cy="50" r="44"></circle>' +
+              '<circle class="intro-ring-progress" id="intro-ring-progress" cx="50" cy="50" r="44" stroke-dasharray="' + dashTotal + '" stroke-dashoffset="0"></circle>' +
+            '</svg>' +
+            '<span class="intro-countdown-num" id="intro-countdown-num">5</span>' +
+          '</div>' +
+          '<h2 class="intro-title">Minél ritkább a válaszod, annál messzebbre jutsz!</h2>' +
+          '<p class="intro-sub">Kerüld a legkézenfekvőbb tippeket: a ritka, jó válasz hozza a legtöbb kilométert.</p>' +
+          '<button type="button" class="btn btn-secondary intro-skip-btn" id="btn-intro-skip">' +
+            MeddigIcons.icon('play') + ' Kihagyás' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+
+    const ringEl = document.getElementById('intro-ring-progress');
+    const numEl = document.getElementById('intro-countdown-num');
+    const skipBtn = document.getElementById('btn-intro-skip');
+
+    let finished = false;
+    let startedAt = performance.now();
+    let pausedAt = null;
+    let lastSec = 5;
+
+    function proceedToFirstRound(skipped) {
+      if (finished || !gameState || currentView !== 'intro') return;
+      finished = true;
+      if (skipped) {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+      }
+      clearActiveEffects();
+      renderPlayRound();
+    }
+
+    if (skipBtn) {
+      skipBtn.addEventListener('click', () => {
+        proceedToFirstRound(true);
+      });
+    }
+
+    introKeyEnableTimerId = setTimeout(() => {
+      introKeyEnableTimerId = null;
+      if (finished || currentView !== 'intro') return;
+      introKeyHandler = (e) => {
+        if (currentView !== 'intro' || finished) return;
+        if (modalBackdrop && modalBackdrop.classList.contains('is-open')) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          proceedToFirstRound(true);
+        }
+      };
+      document.addEventListener('keydown', introKeyHandler);
+    }, 180);
+
+    function tickIntro() {
+      if (finished || !gameState || currentView !== 'intro') {
+        introRafId = null;
+        return;
+      }
+      if (modalBackdrop && modalBackdrop.classList.contains('is-open')) {
+        if (pausedAt === null) pausedAt = performance.now();
+        introRafId = requestAnimationFrame(tickIntro);
+        return;
+      }
+      if (pausedAt !== null) {
+        startedAt += (performance.now() - pausedAt);
+        pausedAt = null;
+      }
+
+      const elapsed = Math.max(0, performance.now() - startedAt);
+      const remaining = INTRO_DURATION_MS - elapsed;
+      if (remaining <= 0) {
+        if (ringEl) ringEl.style.strokeDashoffset = dashTotal;
+        proceedToFirstRound(false);
+        return;
+      }
+
+      const fracElapsed = Math.min(1, elapsed / INTRO_DURATION_MS);
+      if (ringEl) {
+        ringEl.style.strokeDashoffset = (CIRCUMFERENCE * fracElapsed).toFixed(2);
+      }
+
+      const sec = Math.max(1, Math.ceil(remaining / 1000));
+      if (sec !== lastSec) {
+        lastSec = sec;
+        if (numEl) {
+          numEl.textContent = String(sec);
+          numEl.classList.remove('is-pop');
+          void numEl.offsetWidth;
+          numEl.classList.add('is-pop');
+        }
+        MeddigAudio.playTick(false);
+      }
+
+      introRafId = requestAnimationFrame(tickIntro);
+    }
+
+    introRafId = requestAnimationFrame(tickIntro);
+  }
+
+  function ensureRunStage(initialKm, vehicleTier) {
+    if (
+      liveRunMap &&
+      liveRunMap.stageEl &&
+      liveRunMap.stageEl.isConnected &&
+      activeMap3D === liveRunMap.ctrl
+    ) {
+      return liveRunMap;
+    }
+
+    const kmVal = Math.max(0, Number(initialKm) || 0);
+    mainView.innerHTML =
+      '<section class="run-stage view-play" id="run-stage">' +
+        '<div class="play-map-stage reveal-map-stage run-map-stage" id="run-map-stage">' +
+          renderMap3DShellHtml({
+            idPrefix: 'run',
+            km: kmVal,
+            mode: preferredCamMode,
+            locSubText: Math.round(kmVal) + ' km Záhonytól'
+          }) +
+          '<div class="journey-progress-track">' +
+            '<div class="journey-progress-fill" id="run-progress-fill" style="width: 0%"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="run-reveal-slot" id="run-reveal-slot"></div>' +
+        '<div class="run-play-slot" id="run-play-slot"></div>' +
+      '</section>';
+
+    const stageEl = document.getElementById('run-stage');
+    const mapStageEl = document.getElementById('run-map-stage');
+    const shellEl = mapStageEl ? mapStageEl.querySelector('.map-3d-shell') : null;
+    const revealSlotEl = document.getElementById('run-reveal-slot');
+    const playSlotEl = document.getElementById('run-play-slot');
+    const progressFillEl = document.getElementById('run-progress-fill');
+
+    const mounted = mountMap3DIn(mapStageEl, {
+      km: kmVal,
+      vehicleTier: vehicleTier,
+      mode: preferredCamMode,
+      interactive: !isTouchMobileViewport(),
+      persistMode: true
+    });
+
+    liveRunMap = {
+      stageEl,
+      mapStageEl,
+      shellEl,
+      revealSlotEl,
+      playSlotEl,
+      progressFillEl,
+      ctrl: mounted ? mounted.ctrl : null,
+      updateHudForKm: mounted ? mounted.updateHudForKm : function () {}
+    };
+    return liveRunMap;
+  }
+
+  function setRunMapRevealOverlay(revealOverlayHtml) {
+    if (!liveRunMap || !liveRunMap.shellEl) return;
+    const shell = liveRunMap.shellEl;
+    shell.querySelectorAll('.map-hud-reveal-pill').forEach((el) => el.remove());
+    if (revealOverlayHtml) {
+      shell.insertAdjacentHTML('beforeend', revealOverlayHtml);
+      shell.classList.add('has-reveal-overlay');
+    } else {
+      shell.classList.remove('has-reveal-overlay');
+    }
+  }
+
+  function renderPlayRound() {
+    clearActiveEffects({ keepMap: true });
+    if (!gameState) return;
 
     const idx = gameState.roundIndex;
     if (idx === 7 && isLiveOfficialDailyGame(gameState) && !gameState.wasAlreadySaved) {
@@ -1322,8 +1581,32 @@
     const pct = Math.min(100, (gameState.totalKm / TARGET_KM) * 100).toFixed(1);
     const pinTier = getLastPositiveVehicleTier(gameState.rounds);
 
-    mainView.innerHTML =
-      '<section class="view-play">' +
+    const runStage = ensureRunStage(gameState.totalKm, pinTier);
+    const wasRevealVisible = Boolean(
+      window.innerWidth <= 767 &&
+      !prefersReducedMotion() &&
+      runStage.revealSlotEl &&
+      runStage.revealSlotEl.firstElementChild
+    );
+
+    runStage.stageEl.className = 'run-stage view-play';
+    setCurrentView('play');
+    updatePlayModePill();
+
+    if (runStage.progressFillEl) {
+      runStage.progressFillEl.style.width = pct + '%';
+    }
+    setRunMapRevealOverlay('');
+    if (runStage.ctrl) {
+      if (typeof runStage.ctrl.setPaused === 'function') runStage.ctrl.setPaused(false);
+      runStage.ctrl.setVehicleTier(pinTier);
+      runStage.ctrl.setKm(gameState.totalKm);
+    }
+    runStage.updateHudForKm(gameState.totalKm);
+
+    runStage.playSlotEl.classList.remove('is-leaving');
+    runStage.playSlotEl.innerHTML =
+      '<div class="play-sheet-wrap" id="play-sheet-wrap">' +
         '<div class="play-mobile-strip" aria-label="Haladás">' +
           '<div class="compact-route-main">' +
             '<div class="compact-route-info">' +
@@ -1342,17 +1625,6 @@
             '<div class="compact-route-bar"><div class="compact-route-fill" style="width: ' + pct + '%"></div></div>' +
           '</div>' +
           '<button type="button" class="compact-kbd-close-btn" id="btn-collapse-kbd" aria-label="Billentyűzet elrejtése">Kész</button>' +
-        '</div>' +
-        '<div class="play-map-stage">' +
-          renderMap3DShellHtml({
-            idPrefix: 'play',
-            km: gameState.totalKm,
-            mode: preferredCamMode,
-            locSubText: gameState.totalKm + ' km · Köv.: ' + (status.next ? status.next.name : 'Sopron / Cél')
-          }) +
-          '<div class="journey-progress-track">' +
-            '<div class="journey-progress-fill" style="width: ' + pct + '%"></div>' +
-          '</div>' +
         '</div>' +
 
         '<div class="question-card" id="question-card">' +
@@ -1378,39 +1650,51 @@
 
           '<div class="timer-wrap">' +
             '<div class="timer-header">' +
-              '<span class="timer-phase-label" id="timer-phase-label" data-phase="readin">Előidő <span class="hide-xs">(már írhatsz!)</span></span>' +
+              '<span class="timer-phase-label" id="timer-phase-label" data-phase="readin">Olvasási idő <span class="hide-xs">(figyeld a kérdést!)</span></span>' +
               '<span class="speed-pill" id="speed-pill" data-speed="fast">' + MeddigIcons.icon('bolt') + ' ×1,3 <span class="hide-xs">Villám!</span></span>' +
-              '<span class="timer-seconds" id="timer-seconds">5 mp</span>' +
+              '<span class="timer-seconds" id="timer-seconds">3 mp</span>' +
             '</div>' +
             '<div class="timer-track">' +
               '<div class="timer-fill is-readin" id="timer-fill" style="transform: scaleX(0)"></div>' +
             '</div>' +
           '</div>' +
 
-          '<form class="answer-form" id="answer-form" autocomplete="off">' +
+          '<form class="answer-form is-readin-locked" id="answer-form" autocomplete="off">' +
             '<div class="answer-main-row">' +
               '<div class="answer-input-wrap">' +
-                '<input type="text" class="answer-input" id="answer-input" placeholder="Írd be a válaszod..." enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+                '<input type="text" class="answer-input" id="answer-input" placeholder="Készülj... (3 mp)" disabled enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
                 '<button type="button" class="input-clear-btn" id="btn-clear-input" aria-label="Szöveg törlése" hidden>' + MeddigIcons.icon('close') + '</button>' +
               '</div>' +
-              '<button type="submit" class="btn btn-primary btn-sheen" id="btn-submit">Mehet!</button>' +
+              '<button type="submit" class="btn btn-primary btn-sheen" id="btn-submit" disabled>Mehet!</button>' +
             '</div>' +
-            '<button type="button" class="btn btn-ghost btn-pass-compact" id="btn-pass">Passz <span class="pass-km-note">(0 km)</span></button>' +
+            '<button type="button" class="btn btn-ghost btn-pass-compact" id="btn-pass" disabled>Passz <span class="pass-km-note">(0 km)</span></button>' +
           '</form>' +
 
           '<div class="feedback-box" id="feedback-box" aria-live="polite"></div>' +
         '</div>' +
-      '</section>';
+      '</div>';
 
-    const mountedPlayMap = mountMap3DIn(mainView.querySelector('.play-map-stage'), {
-      km: gameState.totalKm,
-      vehicleTier: pinTier,
-      mode: preferredCamMode,
-      interactive: true,
-      persistMode: true
-    });
-    if (mountedPlayMap && mountedPlayMap.ctrl && window.innerWidth <= 767 && typeof mountedPlayMap.ctrl.setPaused === 'function') {
-      mountedPlayMap.ctrl.setPaused(true);
+    if (wasRevealVisible) {
+      slotCleanupTimerId = setTimeout(() => {
+        slotCleanupTimerId = null;
+        if (liveRunMap && currentView === 'play') {
+          liveRunMap.revealSlotEl.innerHTML = '';
+        }
+      }, 310);
+    } else if (runStage.revealSlotEl) {
+      runStage.revealSlotEl.innerHTML = '';
+    }
+
+    if (runStage.ctrl && typeof runStage.ctrl.resize === 'function') {
+      runStage.ctrl.resize();
+    }
+    if (runStage.ctrl && window.innerWidth <= 767 && typeof runStage.ctrl.setPaused === 'function') {
+      playMapPauseTimerId = setTimeout(() => {
+        playMapPauseTimerId = null;
+        if (currentView === 'play' && liveRunMap && liveRunMap.ctrl && typeof liveRunMap.ctrl.setPaused === 'function') {
+          liveRunMap.ctrl.setPaused(true);
+        }
+      }, 340);
     }
 
     const questionCardEl = document.getElementById('question-card');
@@ -1462,17 +1746,10 @@
       lastSpeedShort: '×1,3'
     };
 
-    // On desktop focus immediately; on touch phones let the player view the 3D map & question first
+    // Input stays locked during the 3s read-in; focus on desktop only when active time begins
     const isTouchMobile =
       window.innerWidth <= 600 ||
       Boolean(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
-    if (!isTouchMobile) {
-      try {
-        answerInput.focus({ preventScroll: true });
-      } catch (_) {
-        answerInput.focus();
-      }
-    }
 
     function setSpeedPillVisual(iconName, shortText, speed) {
       if (roundState.lastSpeedShort !== shortText) {
@@ -1495,15 +1772,20 @@
 
       if (elapsedMs < READIN_MS) {
         roundState.phase = 'readin';
+        if (!answerInput.disabled) answerInput.disabled = true;
+        if (btnSubmit && !btnSubmit.disabled) btnSubmit.disabled = true;
+        if (btnPass && !btnPass.disabled) btnPass.disabled = true;
+        if (answerForm) answerForm.classList.add('is-readin-locked');
         const remSec = Math.max(1, Math.ceil((READIN_MS - elapsedMs) / 1000));
         const ratioReadin = Math.max(0, Math.min(1, elapsedMs / READIN_MS));
         if (phaseLabelEl.dataset.phase !== 'readin') {
           phaseLabelEl.dataset.phase = 'readin';
-          phaseLabelEl.innerHTML = 'Előidő <span class="hide-xs">(már írhatsz!)</span>';
+          phaseLabelEl.innerHTML = 'Olvasási idő <span class="hide-xs">(figyeld a kérdést!)</span>';
         }
         if (roundState.lastRenderedSec !== 'r' + remSec) {
           roundState.lastRenderedSec = 'r' + remSec;
           timerSecEl.textContent = remSec + ' mp';
+          answerInput.placeholder = 'Készülj... (' + remSec + ' mp)';
         }
         setSpeedPillVisual('bolt', '×1,3', { mult: 1.3 });
         speedPillEl.setAttribute('title', 'Villámgyors');
@@ -1532,7 +1814,22 @@
         return;
       }
 
+      const wasReadin = roundState.phase !== 'active';
       roundState.phase = 'active';
+      if (wasReadin) {
+        answerInput.disabled = false;
+        answerInput.placeholder = 'Írd be a válaszod...';
+        if (!roundState.lookingUp && btnSubmit) btnSubmit.disabled = false;
+        if (btnPass) btnPass.disabled = false;
+        if (answerForm) answerForm.classList.remove('is-readin-locked');
+        if (!isTouchMobile) {
+          try {
+            answerInput.focus({ preventScroll: true });
+          } catch (_) {
+            answerInput.focus();
+          }
+        }
+      }
       const remSec = Math.max(1, Math.ceil(activeRemMs / 1000));
       const ratioRem = Math.max(0, Math.min(1, activeRemMs / ACTIVE_MS));
       const speed = MeddigEngine.getSpeedInfo(activeElapsedSec);
@@ -1711,7 +2008,7 @@
     answerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       MeddigAudio.unlock();
-      if (!roundState || roundState.phase === 'finished' || roundState.lookingUp) return;
+      if (!roundState || roundState.phase !== 'active' || roundState.lookingUp) return;
 
       const activeRound = roundState;
       const raw = answerInput.value.trim();
@@ -1798,7 +2095,7 @@
 
     btnPass.addEventListener('click', () => {
       MeddigAudio.unlock();
-      if (!roundState || roundState.phase === 'finished') return;
+      if (!roundState || roundState.phase !== 'active' || roundState.lookingUp) return;
       const raw = answerInput.value.trim();
       recordRejectedAttempt(raw);
       const lastRejected = roundState.rejectedAttempts.length > 0
@@ -1816,6 +2113,26 @@
     if (roundTimerRafId) {
       cancelAnimationFrame(roundTimerRafId);
       roundTimerRafId = null;
+    }
+    if (introRafId) {
+      cancelAnimationFrame(introRafId);
+      introRafId = null;
+    }
+    if (introKeyEnableTimerId) {
+      clearTimeout(introKeyEnableTimerId);
+      introKeyEnableTimerId = null;
+    }
+    if (introKeyHandler) {
+      document.removeEventListener('keydown', introKeyHandler);
+      introKeyHandler = null;
+    }
+    if (playMapPauseTimerId) {
+      clearTimeout(playMapPauseTimerId);
+      playMapPauseTimerId = null;
+    }
+    if (playLeaveTimerId) {
+      clearTimeout(playLeaveTimerId);
+      playLeaveTimerId = null;
     }
     if (document.activeElement && document.activeElement.id === 'answer-input' && typeof document.activeElement.blur === 'function') {
       document.activeElement.blur();
@@ -1845,6 +2162,11 @@
         }
         if (canUseTurnstile() && buildBatchAnswersPayload(puzzle, gameState.rounds).length > 0) {
           triggerDailyBatchSubmission(puzzle, gameState.rounds.slice(), gameState);
+        }
+      }
+      if (window.innerWidth <= 767 && !prefersReducedMotion()) {
+        if (activeMap3D && typeof activeMap3D.setPaused === 'function') {
+          activeMap3D.setPaused(false);
         }
       }
       renderRevealView(roundRecord);
@@ -2188,7 +2510,12 @@
 
   // ==================== REVEAL VIEW ====================
   function renderRevealView(round) {
-    clearActiveEffects();
+    clearActiveEffects({ keepMap: true });
+    if (!gameState) return;
+    const runStage = ensureRunStage(round.prevKm, round.tier);
+    if (runStage.ctrl && typeof runStage.ctrl.setPaused === 'function') {
+      runStage.ctrl.setPaused(false);
+    }
     setCurrentView('reveal');
     updatePlayModePill();
 
@@ -2315,72 +2642,84 @@
       (w) => MeddigEngine.normalizeText(w, true) === MeddigEngine.normalizeText(round.lastRejected, true)
     );
 
-    mainView.innerHTML =
-      '<section class="view-reveal">' +
-        '<div class="reveal-map-stage">' +
-          renderMap3DShellHtml({
-            idPrefix: 'reveal',
-            km: round.prevKm,
-            mode: preferredCamMode,
-            revealOverlayHtml: revealOverlayHtml
-          }) +
+    const hasPlaySheetAbove = Boolean(
+      window.innerWidth <= 767 &&
+      !prefersReducedMotion() &&
+      runStage.playSlotEl &&
+      runStage.playSlotEl.firstElementChild
+    );
+
+    runStage.stageEl.className = 'run-stage view-reveal' + (hasPlaySheetAbove ? ' is-sheet-animating' : '');
+    setRunMapRevealOverlay(revealOverlayHtml);
+    runStage.updateHudForKm(round.prevKm);
+
+    runStage.revealSlotEl.innerHTML =
+      '<div class="reveal-dock" data-tier="' + round.tier + '">' +
+        '<div class="reveal-dock-top">' +
+          '<div class="reveal-round-info">' +
+            '<span class="round-counter">' + (gameState.roundIndex + 1) + '/8 kör</span>' +
+            '<h2 class="reveal-prompt-title">' + escapeHtml(round.prompt) + '</h2>' +
+          '</div>' +
+          '<span class="reveal-total-pill">Összesen: <span class="reveal-total-km">' + round.prevKm + '</span> / 1200 km</span>' +
         '</div>' +
 
-        '<div class="reveal-dock" data-tier="' + round.tier + '">' +
-          '<div class="reveal-dock-top">' +
-            '<div class="reveal-round-info">' +
-              '<span class="round-counter">' + (gameState.roundIndex + 1) + '/8 kör</span>' +
-              '<h2 class="reveal-prompt-title">' + escapeHtml(round.prompt) + '</h2>' +
+        '<div class="reveal-dock-detail">' +
+          '<div class="reveal-formula-col">' +
+            '<div class="reveal-formula-text">' + escapeHtml(formulaHtml) + '</div>' +
+            '<div class="rarity-bar">' +
+              '<div class="rarity-bar-fill" style="width: 0%" data-target-width="' + rarityWidth + '%"></div>' +
             '</div>' +
-            '<span class="reveal-total-pill">Összesen: <span class="reveal-total-km">' + round.prevKm + '</span> / 1200 km</span>' +
           '</div>' +
-
-          '<div class="reveal-dock-detail">' +
-            '<div class="reveal-formula-col">' +
-              '<div class="reveal-formula-text">' + escapeHtml(formulaHtml) + '</div>' +
-              '<div class="rarity-bar">' +
-                '<div class="rarity-bar-fill" style="width: 0%" data-target-width="' + rarityWidth + '%"></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="reveal-note-col">' + detailRightHtml + '</div>' +
-          '</div>' +
-          buildRevealDistributionHtml(round, gameState.puzzle, gameState.raritySnapshot) +
-          buildCommunityFallbackBannerHtml(gameState) +
-
-          '<div class="reveal-actions">' +
-            '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
-            (showMissedCustomBtn
-              ? '<button type="button" class="btn btn-secondary" id="btn-add-missed-custom"' +
-                (alreadyInCustom ? ' disabled' : '') + '>' +
-                (alreadyInCustom
-                  ? MeddigIcons.icon('check') + ' Már a saját szótárban'
-                  : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
-                '</button>'
-              : '') +
-          '</div>' +
+          '<div class="reveal-note-col">' + detailRightHtml + '</div>' +
         '</div>' +
-      '</section>';
+        buildRevealDistributionHtml(round, gameState.puzzle, gameState.raritySnapshot) +
+        buildCommunityFallbackBannerHtml(gameState) +
 
-    const mapStageEl = mainView.querySelector('.reveal-map-stage');
-    const mountedMap = mountMap3DIn(mapStageEl, {
-      km: round.prevKm,
-      vehicleTier: round.tier,
-      mode: preferredCamMode,
-      interactive: true,
-      persistMode: true
-    });
-    if (mountedMap && mountedMap.ctrl) {
+        '<div class="reveal-actions">' +
+          '<button type="button" class="btn btn-primary btn-sheen" id="btn-next-round">' + nextBtnLabel + '</button>' +
+          (showMissedCustomBtn
+            ? '<button type="button" class="btn btn-secondary" id="btn-add-missed-custom"' +
+              (alreadyInCustom ? ' disabled' : '') + '>' +
+              (alreadyInCustom
+                ? MeddigIcons.icon('check') + ' Már a saját szótárban'
+                : '+ Szótárba: „' + escapeHtml(round.lastRejected) + '”') +
+              '</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+
+    if (runStage.ctrl && typeof runStage.ctrl.resize === 'function') {
+      runStage.ctrl.resize();
+    }
+
+    if (hasPlaySheetAbove) {
+      runStage.playSlotEl.classList.add('is-leaving');
+      slotCleanupTimerId = setTimeout(() => {
+        slotCleanupTimerId = null;
+        if (liveRunMap) {
+          liveRunMap.playSlotEl.innerHTML = '';
+          liveRunMap.playSlotEl.classList.remove('is-leaving');
+          liveRunMap.stageEl.classList.remove('is-sheet-animating');
+        }
+      }, 260);
+    } else if (runStage.playSlotEl) {
+      runStage.playSlotEl.innerHTML = '';
+      runStage.playSlotEl.classList.remove('is-leaving');
+      runStage.stageEl.classList.remove('is-sheet-animating');
+    }
+
+    if (runStage.ctrl) {
       const startMapTravel = () => {
         revealMapAnimTimerId = null;
-        if (currentView !== 'reveal' || !activeMap3D || activeMap3D !== mountedMap.ctrl) return;
-        mountedMap.ctrl.animateToKm(round.prevKm, round.newKm, {
+        if (currentView !== 'reveal' || !liveRunMap || activeMap3D !== runStage.ctrl) return;
+        runStage.ctrl.animateToKm(round.prevKm, round.newKm, {
           durationMs: 920,
           vehicleTier: round.tier,
-          onProgress: mountedMap.updateHudForKm
+          onProgress: runStage.updateHudForKm
         });
       };
-      if (window.innerWidth <= 767 && !prefersReducedMotion()) {
-        revealMapAnimTimerId = setTimeout(startMapTravel, 180);
+      if (hasPlaySheetAbove) {
+        revealMapAnimTimerId = setTimeout(startMapTravel, 110);
       } else {
         startMapTravel();
       }
@@ -2411,25 +2750,14 @@
     let leavingReveal = false;
     function advanceFromReveal() {
       if (!gameState || leavingReveal) return;
+      leavingReveal = true;
       MeddigAudio.unlock();
       MeddigAudio.playUiClick();
-      const proceed = () => {
-        revealLeaveTimerId = null;
-        if (!gameState) return;
-        if (gameState.roundIndex < 7) {
-          gameState.roundIndex += 1;
-          renderPlayRound();
-        } else {
-          completeGameToSummary();
-        }
-      };
-      if (window.innerWidth <= 767 && !prefersReducedMotion()) {
-        leavingReveal = true;
-        const revealEl = mainView.querySelector('.view-reveal');
-        if (revealEl) revealEl.classList.add('is-leaving');
-        revealLeaveTimerId = setTimeout(proceed, 260);
+      if (gameState.roundIndex < 7) {
+        gameState.roundIndex += 1;
+        renderPlayRound();
       } else {
-        proceed();
+        completeGameToSummary();
       }
     }
 
@@ -3745,7 +4073,7 @@
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
           '<li>' + totalCatCount + ' kategória, 8 forduló: 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, 20 napos ismétlődésmentes rotációval és napi ' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal.</li>' +
-          '<li>Időmérés: 5 mp olvasási előidő (már ekkor is küldhetsz választ), majd 25 mp aktív idő.</li>' +
+          '<li>Időmérés: 3 mp olvasási idő (ekkor még nem lehet írni), majd 25 mp aktív idő.</li>' +
           '<li>Válaszelfogadás: ékezet-, elgépelés-, egybeírás- és toldaléktűrő. Ha nincs a helyi szótárban, a játék a magyar és angol Wikipédián, a Wikidatán, valamint opcionálisan AI-val ellenőrzi. A ritkaság dönt a járműről.</li>' +
           '<li>Saját szótár: a fel nem ismert válaszodat egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +
         '</ul>' +
@@ -3753,7 +4081,7 @@
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Gyorsasági szorzók</h3>' +
         '<ul class="rules-list">' +
-          '<li>' + MeddigIcons.icon('bolt') + ' Villámgyors (előidő vagy 0–5 mp): <strong>×1,3</strong></li>' +
+          '<li>' + MeddigIcons.icon('bolt') + ' Villámgyors (0–5 mp): <strong>×1,3</strong></li>' +
           '<li>' + MeddigIcons.icon('wind') + ' Gyors (5–12 mp): <strong>×1,15</strong></li>' +
           '<li>' + MeddigIcons.icon('clock') + ' Normál (12–20 mp): <strong>×1,0</strong></li>' +
           '<li>' + MeddigIcons.icon('snail') + ' Lassú (20–25 mp): <strong>×0,9</strong></li>' +
