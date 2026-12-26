@@ -1337,35 +1337,25 @@
       puzzle.dayNum === MeddigEngine.getDayNumber();
     if (
       isLiveOfficialDaily &&
-      window.MeddigWiki &&
-      typeof MeddigWiki.fetchDailyRaritySnapshot === 'function'
+      typeof MeddigEngine.loadStaticPriors === 'function' &&
+      typeof MeddigEngine.buildStaticPriorsSnapshot === 'function'
     ) {
+      // 0 Worker-request startup: load static CDN priors (live daily counts return from submit-batch)
       const activeGame = gameState;
-      activeGame.communityStatus = 'loading';
-      activeGame.raritySnapshotPromise = MeddigWiki.fetchDailyRaritySnapshot(puzzle.dayNum, 1500)
-        .then((snap) => {
+      activeGame.communityStatus = 'priors';
+      activeGame.raritySnapshot = MeddigEngine.buildStaticPriorsSnapshot(puzzle);
+      activeGame.raritySnapshotPromise = MeddigEngine.loadStaticPriors()
+        .then(() => {
           if (gameState === activeGame) {
-            if (snap && snap.ok && snap.categories) {
+            const snap = MeddigEngine.buildStaticPriorsSnapshot(puzzle);
+            if (snap && snap.ok && activeGame.communityStatus !== 'live') {
               activeGame.raritySnapshot = snap;
-              activeGame.communityStatus = 'live';
-              activeGame.communityReason = null;
-            } else {
-              activeGame.communityStatus = 'unavailable';
-              const errInfo = typeof MeddigWiki.getLastRarityError === 'function'
-                ? MeddigWiki.getLastRarityError()
-                : null;
-              activeGame.communityReason = (errInfo && errInfo.reason) || 'offline';
             }
-          }
-          return snap;
-        })
-        .catch(() => {
-          if (gameState === activeGame) {
-            activeGame.communityStatus = 'unavailable';
-            activeGame.communityReason = 'offline';
+            return snap;
           }
           return null;
-        });
+        })
+        .catch(() => null);
     }
     renderPreGameIntro();
   }
@@ -2884,7 +2874,24 @@
         }, 5000);
         if (res && res.ok) {
           removeTurnstileWidget();
+          if (res.snapshot && res.snapshot.ok && res.snapshot.categories && targetGs) {
+            targetGs.raritySnapshot = res.snapshot;
+            targetGs.communityStatus = 'live';
+            targetGs.communityReason = null;
+          }
           updateState('ok', 'Közösségi statisztika mentve.');
+          if (
+            res.snapshot &&
+            res.snapshot.ok &&
+            currentView === 'summary' &&
+            targetGs &&
+            gameState === targetGs
+          ) {
+            renderSummaryView(targetGs.mode, puzzle, targetGs.totalKm, targetGs.rounds, {
+              snapshot: targetGs.raritySnapshot
+            });
+            syncBatchSubmitStatusDom(targetGs);
+          }
         } else {
           try { console.warn('[MeddigTeso] submit-batch rejected:', res && res.status, res && res.error); } catch (_) {}
           const isTurnstileRetryable = Boolean(res && res.status === 403 && res.error === 'turnstile_failed');

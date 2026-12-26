@@ -42,6 +42,157 @@ const MAX_DAY_CACHE_ENTRIES = 32;
 const YESTERDAY_GRACE_MINUTES = 30;
 const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
 const HAS_CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/;
+const COMPACT_FLUSH_SUBMISSIONS = 15;
+const COMPACT_FLUSH_DELAY_MS = 5000;
+
+const compactTableSupportCache = new WeakMap();
+const pendingCompactBuffer = new Map(); // dayNum -> { submissions, counts: Map<catId, Map<key, number>>, pending: Map<catId, Map<key, { label, hits }>>, flushScheduled }
+
+export function clearCompactCounterState() {
+  pendingCompactBuffer.clear();
+}
+
+async function hasCompactCountersTable(db) {
+  if (!db || typeof db.prepare !== 'function') return false;
+  if (compactTableSupportCache.has(db)) return compactTableSupportCache.get(db);
+  let supported = false;
+  try {
+    const stmt = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'daily_compact_counts' LIMIT 1"
+    );
+    const rows = typeof stmt.all === 'function'
+      ? extractResultsFromBatchItem(await stmt.all())
+      : (typeof db.batch === 'function' ? extractResultsFromBatchItem((await db.batch([stmt]))[0]) : []);
+    supported = Array.isArray(rows) && rows.length > 0;
+  } catch (_) {
+    supported = false;
+  }
+  compactTableSupportCache.set(db, supported);
+  return supported;
+}
+
+function getOrCreateCompactBuffer(dayNum) {
+  let buf = pendingCompactBuffer.get(dayNum);
+  if (!buf) {
+    buf = {
+      submissions: 0,
+      counts: new Map(),
+      pending: new Map(),
+      flushScheduled: false
+    };
+    pendingCompactBuffer.set(dayNum, buf);
+  }
+  return buf;
+}
+
+function addCompactCount(buf, categoryId, canonicalKey, delta = 1) {
+  let catMap = buf.counts.get(categoryId);
+  if (!catMap) {
+    catMap = new Map();
+    buf.counts.set(categoryId, catMap);
+  }
+  catMap.set(canonicalKey, (catMap.get(canonicalKey) || 0) + delta);
+}
+
+function addCompactPending(buf, categoryId, canonicalKey, label, delta = 1) {
+  let catMap = buf.pending.get(categoryId);
+  if (!catMap) {
+    catMap = new Map();
+    buf.pending.set(categoryId, catMap);
+  }
+  const prev = catMap.get(canonicalKey);
+  if (prev) {
+    prev.hits += delta;
+    if (!prev.label && label) prev.label = label;
+  } else {
+    catMap.set(canonicalKey, { label: label || '', hits: delta });
+  }
+}
+
+export async function flushCompactBufferForDay(dayNum, env, now = new Date()) {
+  const d = Math.floor(Number(dayNum));
+  if (!Number.isInteger(d) || d < 1 || !env || !env.DB) return { flushed: false, rowsWritten: 0 };
+  const buf = pendingCompactBuffer.get(d);
+  if (!buf) return { flushed: false, rowsWritten: 0 };
+  if (buf.counts.size === 0 && buf.pending.size === 0) {
+    pendingCompactBuffer.delete(d);
+    return { flushed: false, rowsWritten: 0 };
+  }
+
+  // Atomically detach snapshot so concurrent arrivals buffer cleanly into a fresh entry
+  pendingCompactBuffer.delete(d);
+  const ts = (now instanceof Date ? now : new Date()).toISOString();
+  const stmts = [];
+
+  try {
+    if (buf.counts.size > 0) {
+      let currentObj = {};
+      const selStmt = env.DB.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = ?').bind(d);
+      const selRows = typeof selStmt.all === 'function'
+        ? extractResultsFromBatchItem(await selStmt.all())
+        : extractResultsFromBatchItem((await env.DB.batch([selStmt]))[0]);
+      if (selRows && selRows.length > 0 && typeof selRows[0].counts_json === 'string') {
+        try {
+          const parsed = JSON.parse(selRows[0].counts_json);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            currentObj = parsed;
+          }
+        } catch (_) {}
+      }
+
+      for (const [catId, keyMap] of buf.counts.entries()) {
+        const bucket = (currentObj[catId] && typeof currentObj[catId] === 'object' && !Array.isArray(currentObj[catId]))
+          ? currentObj[catId]
+          : {};
+        for (const [key, delta] of keyMap.entries()) {
+          bucket[key] = Math.max(0, Math.floor((Number(bucket[key]) || 0) + delta));
+        }
+        currentObj[catId] = bucket;
+      }
+
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO daily_compact_counts (day_num, counts_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(day_num) DO UPDATE SET counts_json = excluded.counts_json, updated_at = excluded.updated_at'
+        ).bind(d, JSON.stringify(currentObj), ts)
+      );
+    }
+
+    for (const [catId, keyMap] of buf.pending.entries()) {
+      for (const [key, entry] of keyMap.entries()) {
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, ?) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + excluded.hits'
+          ).bind(d, catId, key, entry.label || '', Math.max(1, Math.floor(entry.hits)))
+        );
+      }
+    }
+
+    if (stmts.length > 0) {
+      await env.DB.batch(stmts);
+    }
+    return { flushed: true, rowsWritten: stmts.length };
+  } catch (err) {
+    // Re-merge deltas back into buffer so transient D1 glitches don't lose votes
+    const target = getOrCreateCompactBuffer(d);
+    target.submissions += buf.submissions;
+    for (const [catId, keyMap] of buf.counts.entries()) {
+      for (const [key, delta] of keyMap.entries()) {
+        addCompactCount(target, catId, key, delta);
+      }
+    }
+    for (const [catId, keyMap] of buf.pending.entries()) {
+      for (const [key, entry] of keyMap.entries()) {
+        addCompactPending(target, catId, key, entry.label, entry.hits);
+      }
+    }
+    logEvent('error', {
+      event: 'compact_flush_error',
+      dayNum: d,
+      error: err instanceof Error ? err.message : String(err)
+    });
+    return { flushed: false, rowsWritten: 0, error: err instanceof Error ? err.message : String(err) };
+  }
+}
 
 let cachedHmacSecretStr = null;
 let cachedHmacKeyPromise = null;
@@ -577,7 +728,53 @@ async function querySnapshotBundle(db, dayNum, categoryIds) {
     // Graceful fallback if migration 0004 has not yet been applied
   }
 
-  return { dailyRows, histTotalsRows, histRows, aiVerifiedLabels };
+  // Merge compact per-day JSON counter row (migration 0005) + unflushed isolate deltas
+  const mergedMap = new Map();
+  const addMerged = (catId, key, delta) => {
+    const hits = Math.max(0, Math.floor(Number(delta) || 0));
+    if (hits <= 0) return;
+    const mk = catId + '\u0000' + key;
+    const prev = mergedMap.get(mk);
+    if (prev) {
+      prev.hits += hits;
+    } else {
+      mergedMap.set(mk, { category_id: catId, canonical_key: key, hits });
+    }
+  };
+  for (const row of dailyRows) {
+    if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
+    addMerged(row.category_id, row.canonical_key, row.hits);
+  }
+  try {
+    const compactStmt = db.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = ?').bind(dayNum);
+    const compactRows = typeof compactStmt.all === 'function'
+      ? extractResultsFromBatchItem(await compactStmt.all())
+      : extractResultsFromBatchItem((await db.batch([compactStmt]))[0]);
+    if (compactRows && compactRows.length > 0 && typeof compactRows[0].counts_json === 'string') {
+      const parsed = JSON.parse(compactRows[0].counts_json);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const [catId, bucket] of Object.entries(parsed)) {
+          if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) continue;
+          for (const [key, hits] of Object.entries(bucket)) {
+            addMerged(catId, key, hits);
+          }
+        }
+      }
+    }
+  } catch (_) {
+    // Graceful fallback if migration 0005 has not yet been applied
+  }
+  const liveBuf = pendingCompactBuffer.get(dayNum);
+  if (liveBuf && liveBuf.counts.size > 0) {
+    for (const [catId, keyMap] of liveBuf.counts.entries()) {
+      for (const [key, hits] of keyMap.entries()) {
+        addMerged(catId, key, hits);
+      }
+    }
+  }
+  const combinedDailyRows = [...mergedMap.values()];
+
+  return { dailyRows: combinedDailyRows, histTotalsRows, histRows, aiVerifiedLabels };
 }
 
 function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows, histRows, aiVerifiedLabels) {
@@ -697,6 +894,9 @@ export async function finalizeDay(dayNum, env, deps = {}) {
   if (!dayLookup) {
     return { ok: false, error: 'day_not_found', dayNum: d, rowsWritten: 0 };
   }
+
+  // Flush any buffered compact writes for this day before reading final snapshot
+  await flushCompactBufferForDay(d, env, deps.now instanceof Date ? deps.now : new Date());
 
   // Step C: Read day answers + historical priors BEFORE adding dayNum
   const catIds = dayLookup.categories.map(c => c.id);
@@ -1034,7 +1234,7 @@ async function handleRarityStats(request, env, ctx, deps) {
   }
 }
 
-async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl = fetch) {
+async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(), fetchImpl = fetch, deps = {}) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
   }
@@ -1109,7 +1309,10 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
     return jsonResponse({ ok: false, error: turnstileRes.error }, tsStatus, { 'Cache-Control': 'no-store' });
   }
 
+  const useCompact = await hasCompactCountersTable(env.DB);
   const stmts = [];
+  const compactKnown = [];
+  const compactPending = [];
   let acceptedKnown = 0;
   let acceptedPending = 0;
 
@@ -1118,11 +1321,15 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
     const known = catLookup.keyToInfo.get(ans.canonicalKey);
     if (known) {
       acceptedKnown += 1;
-      stmts.push(
-        env.DB.prepare(
-          'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-        ).bind(dayNum, ans.categoryId, ans.canonicalKey, known.displayLabel)
-      );
+      if (useCompact) {
+        compactKnown.push({ categoryId: ans.categoryId, canonicalKey: ans.canonicalKey });
+      } else {
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+          ).bind(dayNum, ans.categoryId, ans.canonicalKey, known.displayLabel)
+        );
+      }
     } else {
       // Check persistent D1 AI verdict cache so server-verified AI answers count directly in daily_answers
       let aiVerified = null;
@@ -1140,31 +1347,68 @@ async function handleRaritySubmitBatch(request, env, now = new Date(), fetchImpl
 
       if (aiVerified) {
         acceptedKnown += 1;
-        stmts.push(
-          env.DB.prepare(
-            'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-          ).bind(dayNum, ans.categoryId, ans.canonicalKey, aiVerified.canonical_label.trim())
-        );
+        if (useCompact) {
+          compactKnown.push({ categoryId: ans.categoryId, canonicalKey: ans.canonicalKey });
+        } else {
+          stmts.push(
+            env.DB.prepare(
+              'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+            ).bind(dayNum, ans.categoryId, ans.canonicalKey, aiVerified.canonical_label.trim())
+          );
+        }
       } else {
         acceptedPending += 1;
-        stmts.push(
-          env.DB.prepare(
-            'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-          ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
-        );
+        if (useCompact) {
+          compactPending.push({ categoryId: ans.categoryId, canonicalKey: ans.canonicalKey, label: ans.pendingLabel || '' });
+        } else {
+          stmts.push(
+            env.DB.prepare(
+              'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+            ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
+          );
+        }
       }
     }
   }
 
   try {
-    if (stmts.length > 0) {
+    if (useCompact) {
+      const buf = getOrCreateCompactBuffer(dayNum);
+      buf.submissions += 1;
+      for (const k of compactKnown) addCompactCount(buf, k.categoryId, k.canonicalKey, 1);
+      for (const p of compactPending) addCompactPending(buf, p.categoryId, p.canonicalKey, p.label, 1);
+
+      const shouldFlushNow =
+        deps.flushImmediately === true ||
+        buf.submissions >= COMPACT_FLUSH_SUBMISSIONS ||
+        !ctx ||
+        typeof ctx.waitUntil !== 'function';
+      if (shouldFlushNow) {
+        await flushCompactBufferForDay(dayNum, env, now);
+      } else if (!buf.flushScheduled) {
+        buf.flushScheduled = true;
+        ctx.waitUntil(
+          new Promise(resolve => setTimeout(resolve, COMPACT_FLUSH_DELAY_MS))
+            .then(() => flushCompactBufferForDay(dayNum, env, now))
+        );
+      }
+    } else if (stmts.length > 0) {
       await env.DB.batch(stmts);
     }
+
+    // Best-effort return fresh snapshot so client gets live community distribution in 1 total Worker request
+    let snapshotPayload = null;
+    try {
+      const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps);
+      if (snap && snap.ok && snap.payload) snapshotPayload = snap.payload;
+    } catch (_) {}
+
     return jsonResponse({
       ok: true,
       dayNum,
       acceptedKnown,
-      acceptedPending
+      acceptedPending,
+      snapshot: snapshotPayload
     }, 200, { 'Cache-Control': 'no-store' });
   } catch (err) {
     logEvent('error', {
@@ -1595,7 +1839,7 @@ export async function handleRequest(request, env, ctx, deps = {}) {
   } else if (pathname === '/api/rarity/final') {
     response = await handleRarityFinal(request, env, ctx, deps);
   } else if (pathname === '/api/rarity/submit-batch') {
-    response = await handleRaritySubmitBatch(request, env, now, fetchImpl);
+    response = await handleRaritySubmitBatch(request, env, ctx, now, fetchImpl, deps);
   } else if (pathname === '/api/rarity/submit') {
     response = jsonResponse(
       { ok: false, error: 'endpoint_gone', replacement: '/api/rarity/submit-batch' },

@@ -1440,6 +1440,86 @@
     };
   }
 
+  let staticPriorsCache = undefined; // undefined = not loaded, null = unavailable, object = loaded
+  let staticPriorsPromise = null;
+
+  function registerStaticPriors(priorsObj) {
+    if (!priorsObj || priorsObj.schemaVersion !== 1 || !priorsObj.categories || typeof priorsObj.categories !== 'object') {
+      staticPriorsCache = null;
+      return null;
+    }
+    staticPriorsCache = priorsObj;
+    return priorsObj;
+  }
+
+  async function loadStaticPriors(options) {
+    if (staticPriorsCache !== undefined) return staticPriorsCache;
+    if (staticPriorsPromise) return staticPriorsPromise;
+    if (
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function' ||
+      (root.location && root.location.protocol === 'file:')
+    ) {
+      staticPriorsCache = null;
+      return null;
+    }
+    const timeoutMs = (options && Number(options.timeoutMs)) || 2000;
+    staticPriorsPromise = (async () => {
+      let timer = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) {
+          timer = setTimeout(() => {
+            try { controller.abort(); } catch (_) {}
+          }, timeoutMs);
+        }
+        const res = await fetch('./days/priors.json', controller ? { signal: controller.signal } : undefined);
+        if (!res || !res.ok) {
+          staticPriorsCache = null;
+          return null;
+        }
+        const json = await res.json();
+        return registerStaticPriors(json);
+      } catch (_) {
+        staticPriorsCache = null;
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        staticPriorsPromise = null;
+      }
+    })();
+    return staticPriorsPromise;
+  }
+
+  function buildStaticPriorsSnapshot(puzzle) {
+    if (!puzzle || !Array.isArray(puzzle.categories)) return null;
+    const globalCats = (staticPriorsCache && staticPriorsCache.categories) ? staticPriorsCache.categories : {};
+    const categories = Object.create(null);
+    for (const cat of puzzle.categories) {
+      if (!cat || !cat.id) continue;
+      const src = (cat.historyPriors && typeof cat.historyPriors === 'object')
+        ? cat.historyPriors
+        : (Object.prototype.hasOwnProperty.call(globalCats, cat.id) ? globalCats[cat.id] : null);
+      const historyTotal = src ? Math.max(0, Math.floor(Number(src.historyTotal) || 0)) : 0;
+      const historyCounts = (src && src.historyCounts && typeof src.historyCounts === 'object')
+        ? { ...src.historyCounts }
+        : Object.create(null);
+      categories[cat.id] = {
+        total: 0,
+        counts: Object.create(null),
+        labels: Object.create(null),
+        historyTotal,
+        historyCounts
+      };
+    }
+    return {
+      ok: true,
+      dayNum: Number(puzzle.dayNum) || 0,
+      isStaticPriors: true,
+      categories
+    };
+  }
+
   function registerExternalDailyData(data) {
     if (data && typeof data === 'object') {
       externalDailyData = data;
@@ -2541,6 +2621,9 @@
     hasDailyLexiconLoaded,
     loadDailyLexicon,
     lookupDailyLexicon,
+    registerStaticPriors,
+    loadStaticPriors,
+    buildStaticPriorsSnapshot,
     getDailyPuzzle,
     getPracticePuzzle,
     registerExternalDailyData,

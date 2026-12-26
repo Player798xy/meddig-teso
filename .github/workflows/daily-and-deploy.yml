@@ -46,6 +46,15 @@ jobs:
       - name: Audit category data quality
         run: node scripts/audit-categories.mjs
 
+      - name: Learn validated pending answers and refresh static priors
+        if: ${{ env.HAS_CF_TOKEN == 'true' }}
+        env:
+          HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        continue-on-error: true
+        run: node scripts/learn-pending-answers.mjs --d1-remote
+
       - name: Generate static daily lexicons
         run: node scripts/generate-lexicon.mjs --window 3
 
@@ -54,10 +63,10 @@ jobs:
 
       - name: Commit and push updated daily data
         run: |
-          if [ -n "$(git status --porcelain -- daily-questions.json days)" ]; then
+          if [ -n "$(git status --porcelain -- daily-questions.json days data-learned.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add daily-questions.json days
+            git add daily-questions.json days data-learned.json
             git commit -m "chore(daily): napi Wikipedia kérdéscsomag és változtathatatlan napi fájlok"
             git push
           else

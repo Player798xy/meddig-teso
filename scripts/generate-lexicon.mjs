@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DAYS_DIR = path.join(ROOT_DIR, 'days');
 const DAILY_JSON_PATH = path.join(ROOT_DIR, 'daily-questions.json');
+const LEARNED_JSON_PATH = path.join(ROOT_DIR, 'data-learned.json');
 const EPOCH_UTC = Date.UTC(2026, 10, 1);
 
 const MAX_ENTRIES_PER_CAT = 600;
@@ -110,6 +111,9 @@ export async function buildDayLexicon(dayObj, options = {}) {
   const offline = Boolean(options.offline);
   const fetchImpl = options.fetch || fetch;
   const dailyData = options.dailyData || null;
+  const learnedCats = (options.learnedData && options.learnedData.categories && typeof options.learnedData.categories === 'object')
+    ? options.learnedData.categories
+    : {};
   const dynamicById = new Map();
   if (dailyData && Array.isArray(dailyData.dynamicTopics)) {
     for (const dt of dailyData.dynamicTopics) {
@@ -156,6 +160,22 @@ export async function buildDayLexicon(dayObj, options = {}) {
           titleToNormKey.set(label.toLowerCase(), n);
           entryCount += 1;
         }
+      }
+    }
+
+    const learnedCat = learnedCats[cat.id];
+    if (learnedCat && learnedCat.entries && typeof learnedCat.entries === 'object') {
+      for (const [k, val] of Object.entries(learnedCat.entries)) {
+        if (entryCount >= MAX_ENTRIES_PER_CAT) break;
+        if (!Array.isArray(val) || !val[0]) continue;
+        const label = shared.stripParens(String(val[0]).trim()) || String(val[0]).trim();
+        const tier = Math.max(1, Math.min(7, Number(val[1]) || 5));
+        const n = shared.normalizeText(k, true) || shared.normalizeText(label, true);
+        if (!n || knownEntryNorms.has(n)) continue;
+        entries[n] = [label, tier];
+        knownEntryNorms.add(n);
+        titleToNormKey.set(label.toLowerCase(), n);
+        entryCount += 1;
       }
     }
 
@@ -235,6 +255,13 @@ export async function generateDailyLexicons(options = {}) {
     } catch (_) {}
   }
 
+  let learnedData = options.learnedData || null;
+  if (!learnedData && fs.existsSync(LEARNED_JSON_PATH)) {
+    try {
+      learnedData = JSON.parse(fs.readFileSync(LEARNED_JSON_PATH, 'utf8'));
+    } catch (_) {}
+  }
+
   const results = [];
   for (let d = startDay; d < startDay + windowSize; d++) {
     const dayPath = path.join(daysDir, `${d}.json`);
@@ -245,7 +272,7 @@ export async function generateDailyLexicons(options = {}) {
       continue;
     }
     const dayObj = JSON.parse(fs.readFileSync(dayPath, 'utf8'));
-    const lex = await buildDayLexicon(dayObj, { offline, dailyData, fetch: options.fetch, now: options.now });
+    const lex = await buildDayLexicon(dayObj, { offline, dailyData, learnedData, fetch: options.fetch, now: options.now });
     const raw = serializeLexicon(lex);
     fs.writeFileSync(outPath, raw, 'utf8');
     results.push({

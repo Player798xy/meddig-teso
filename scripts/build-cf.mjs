@@ -11,7 +11,8 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 const STATIC_ROOT_FILES = [
   'manifest.webmanifest',
-  'daily-questions.json'
+  'daily-questions.json',
+  'data-learned.json'
 ];
 
 const PRACTICE_DATA_JS_FILES = [
@@ -391,15 +392,19 @@ export function buildCloudflareDist() {
   fs.mkdirSync(daysDestDir, { recursive: true });
   let dayFileCount = 0;
   let lexiconFileCount = 0;
+  let auxDayFileCount = 0;
   for (const name of fs.readdirSync(daysSrcDir).sort()) {
     const isLexicon = /^\d+-lexicon\.json$/.test(name);
-    if (name !== 'index.json' && !/^\d+\.json$/.test(name) && !isLexicon) continue;
+    const isPriors = name === 'priors.json';
+    if (name !== 'index.json' && !/^\d+\.json$/.test(name) && !isLexicon && !isPriors) continue;
     const src = path.join(daysSrcDir, name);
     const dest = path.join(daysDestDir, name);
     fs.copyFileSync(src, dest);
     totalBytes += fs.statSync(dest).size;
     if (isLexicon) {
       lexiconFileCount += 1;
+    } else if (isPriors) {
+      auxDayFileCount += 1;
     } else {
       dayFileCount += 1;
     }
@@ -417,9 +422,10 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + fontFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + auxDayFileCount + fontFileCount,
     dayFileCount,
     lexiconFileCount,
+    auxDayFileCount,
     fontFileCount,
     totalBytes,
     assetMap,

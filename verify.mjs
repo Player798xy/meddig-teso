@@ -2405,6 +2405,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   // Snapshot & Stats Edge Cache + profanity/injection filtering
   const waitPromises = [];
   const mockCtx = { waitUntil(p) { waitPromises.push(p); } };
+  const readsBeforeSnap1 = d1Reads;
   const snap1 = await workerMod.handleRequest(
     new Request('https://meddig-teso.workers.dev/api/rarity/snapshot?day=50'),
     baseEnv,
@@ -2415,7 +2416,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.equal(snap1.status, 200);
   assert.equal(snap1.headers.get('X-Rarity-Cache'), 'MISS');
   assert.ok((snap1.headers.get('Cache-Control') || '').includes('max-age=60'));
-  assert.equal(d1Reads, 1);
+  assert.equal(d1Reads - readsBeforeSnap1, 1);
   const snap1Json = await snap1.json();
   assert.equal(snap1Json.ok, true);
   assert.equal(Object.keys(snap1Json.categories).length, 8);
@@ -2434,7 +2435,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   );
   assert.equal(snap2.status, 200);
   assert.equal(snap2.headers.get('X-Rarity-Cache'), 'HIT');
-  assert.equal(d1Reads, 1, 'Cached snapshot must not trigger extra D1 reads');
+  assert.equal(d1Reads, readsBeforeSnap1 + 1, 'Cached snapshot must not trigger extra D1 reads');
 
   // /api/rarity/stats reuses cached snapshot and exposes only verified labels
   const statsResp = await workerMod.handleRequest(
@@ -2445,7 +2446,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   );
   assert.equal(statsResp.status, 200);
   assert.equal(statsResp.headers.get('X-Rarity-Cache'), 'HIT');
-  assert.equal(d1Reads, 1, 'Stats endpoint must reuse cached snapshot without D1 read');
+  assert.equal(d1Reads, readsBeforeSnap1 + 1, 'Stats endpoint must reuse cached snapshot without D1 read');
   const statsJson = await statsResp.json();
   assert.equal(statsJson.ok, true);
   assert.equal(statsJson.totals.length, 1);
@@ -2475,7 +2476,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
 
   const appJsPhase3 = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
   assert.equal(appJsPhase3.includes('submitCommunityRarity('), false, 'app.js must not call legacy per-round submitCommunityRarity');
-  assert.ok(appJsPhase3.includes('fetchDailyRaritySnapshot'), 'app.js must fetch rarity snapshot at start of daily game');
+  assert.ok(appJsPhase3.includes('loadStaticPriors') && appJsPhase3.includes('buildStaticPriorsSnapshot'), 'app.js must use 0-request static priors at start of daily game');
   assert.ok(appJsPhase3.includes('submitDailyRarityBatch'), 'app.js must submit batch at end of daily game');
   assert.ok(appJsPhase3.includes('r.isCustom || !r.catId || !r.canonicalKey'), 'app.js must exclude custom dictionary answers from batch submit');
   assert.ok(day50Json.categories.length === 8);
@@ -4616,4 +4617,206 @@ console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
   assert.ok(fallbackFetchCalls >= 1, 'Missing lexicon must fall back cleanly to live Wiki path');
 }
 console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Daily Lexicon tests passed.');
+
+// Task 3: $0/mo Cloudflare Free scaling (migration 0005 compact D1 counters, 0-request priors, self-learning flywheel)
+{
+  const { DatabaseSync } = await import('node:sqlite');
+  const db5 = new DatabaseSync(':memory:');
+  for (const mig of [
+    '0001_init.sql',
+    '0002_optimize_rarity.sql',
+    '0003_history_and_final.sql',
+    '0004_ai_verdict_cache.sql',
+    '0005_compact_daily_counters.sql'
+  ]) {
+    db5.exec(fs.readFileSync(path.join(__dirname, 'migrations', mig), 'utf8'));
+  }
+
+  // Wrap node:sqlite DatabaseSync into D1-compatible async interface
+  const d1Compact = {
+    prepare(sql) {
+      const compiled = db5.prepare(sql);
+      return {
+        sql,
+        args: [],
+        bind(...args) {
+          this.args = args;
+          return this;
+        },
+        async all() {
+          return { results: compiled.all(...this.args) };
+        },
+        async run() {
+          compiled.run(...this.args);
+          return { success: true };
+        }
+      };
+    },
+    async batch(stmts) {
+      const out = [];
+      for (const st of stmts) {
+        if (/^\s*SELECT\b/i.test(st.sql)) {
+          out.push({ results: db5.prepare(st.sql).all(...st.args) });
+        } else {
+          db5.prepare(st.sql).run(...st.args);
+          out.push({ results: [] });
+        }
+      }
+      return out;
+    }
+  };
+
+  const day56Obj = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '56.json'), 'utf8'));
+  const cat0 = day56Obj.categories[0];
+  const cat1 = day56Obj.categories[1];
+  const key0 = Object.keys(cat0.canonicalKeys)[0];
+  const key1 = Object.keys(cat1.canonicalKeys)[0];
+
+  const workerScale = await import('./worker/index.js');
+  workerScale.clearDayLookupCache();
+  workerScale.clearCompactCounterState();
+
+  const scaleEnv = {
+    DB: d1Compact,
+    TURNSTILE_SECRET_KEY: 'test-secret',
+    TURNSTILE_EXPECTED_HOSTNAMES: 'meddig-teso.workers.dev',
+    ASSETS: {
+      fetch: async (req) => {
+        const u = new URL(req.url);
+        if (u.pathname === '/days/56.json') {
+          return new Response(JSON.stringify(day56Obj), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('Not found', { status: 404 });
+      }
+    }
+  };
+  const scaleTsFetch = async () => new Response(JSON.stringify({
+    success: true,
+    hostname: 'meddig-teso.workers.dev',
+    action: 'daily_submit'
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const now56 = new Date('2026-12-26T12:00:00Z');
+  const waitPromises = [];
+  const scaleCtx = { waitUntil(p) { waitPromises.push(p); } };
+
+  // Submit 3 batches with coalescing buffer enabled (never flush immediately)
+  for (let i = 0; i < 3; i++) {
+    const resp = await workerScale.handleRequest(
+      new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dayNum: 56,
+          turnstileToken: 'tok-scale-' + i + '-123456',
+          answers: [
+            { categoryId: cat0.id, canonicalKey: key0, pendingLabel: '' },
+            { categoryId: cat1.id, canonicalKey: key1, pendingLabel: '' }
+          ]
+        })
+      }),
+      scaleEnv,
+      scaleCtx,
+      { now: now56, cache: null, fetch: scaleTsFetch, flushImmediately: false }
+    );
+    assert.equal(resp.status, 200, `submit-batch #${i + 1} must succeed`);
+    const json = await resp.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.acceptedKnown, 2);
+    assert.ok(json.snapshot && json.snapshot.ok === true, 'submit-batch must return fresh snapshot');
+    assert.equal(json.snapshot.categories[cat0.id].counts[key0], i + 1, 'Live snapshot must include coalesced buffered counts');
+  }
+
+  // Explicitly flush buffered deltas -> MUST write exactly 1 compact row, 0 legacy daily_answers rows
+  const flushRes = await workerScale.flushCompactBufferForDay(56, scaleEnv, now56);
+  assert.equal(flushRes.flushed, true);
+  assert.equal(flushRes.rowsWritten, 1, '3 players x 2 categories must coalesce into 1 single D1 compact write');
+  assert.equal(db5.prepare('SELECT COUNT(*) AS c FROM daily_compact_counts').get().c, 1, 'daily_compact_counts must contain exactly 1 row');
+  assert.equal(db5.prepare('SELECT COUNT(*) AS c FROM daily_answers').get().c, 0, 'Legacy daily_answers must remain untouched');
+  const savedCompact = JSON.parse(db5.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 56').get().counts_json);
+  assert.equal(savedCompact[cat0.id][key0], 3);
+  assert.equal(savedCompact[cat1.id][key1], 3);
+
+  // Add one more buffered vote and verify finalizeDay flushes it into daily_final & category_history
+  await workerScale.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 56,
+        turnstileToken: 'tok-scale-final-123456',
+        answers: [{ categoryId: cat0.id, canonicalKey: key0, pendingLabel: '' }]
+      })
+    }),
+    scaleEnv,
+    scaleCtx,
+    { now: now56, cache: null, fetch: scaleTsFetch, flushImmediately: false }
+  );
+  const finRes = await workerScale.finalizeDay(56, scaleEnv, { now: now56 });
+  assert.equal(finRes.ok, true);
+  assert.equal(finRes.alreadyFinalized, false);
+  const finalSnap = JSON.parse(db5.prepare('SELECT snapshot_json FROM daily_final WHERE day_num = 56').get().snapshot_json);
+  assert.equal(finalSnap.categories[cat0.id].counts[key0], 4, 'finalizeDay must flush buffered compact vote before freezing');
+  const histRow = db5.prepare('SELECT hits FROM category_history WHERE category_id = ? AND canonical_key = ?').get(cat0.id, key0);
+  assert.equal(histRow && histRow.hits, 4, 'category_history must receive flushed compact vote total');
+
+  workerScale.clearCompactCounterState();
+  workerScale.clearDayLookupCache();
+
+  // Static priors (0 Worker requests at startup)
+  const testPriors = {
+    schemaVersion: 1,
+    updatedAt: '2026-12-26T00:00:00.000Z',
+    categories: {
+      [cat0.id]: { historyTotal: 42, historyCounts: { [key0]: 12 } }
+    }
+  };
+  engine.registerStaticPriors(testPriors);
+  const staticSnap = engine.buildStaticPriorsSnapshot(day56Obj);
+  assert.equal(staticSnap.ok, true);
+  assert.equal(staticSnap.isStaticPriors, true);
+  assert.equal(staticSnap.categories[cat0.id].historyTotal, 42);
+  assert.equal(staticSnap.categories[cat0.id].historyCounts[key0], 12);
+  assert.equal(staticSnap.categories[cat1.id].historyTotal, 0);
+
+  // Self-learning pending_answers flywheel
+  const { processPendingRows, buildPriorsFromHistory } = await import('./scripts/learn-pending-answers.mjs');
+  const learnRes = await processPendingRows(
+    [
+      { category_id: 'hu_varos', raw_label: 'Ritkaváros', total_hits: 2 },
+      { category_id: 'hu_varos', raw_label: 'Budaörs', total_hits: 5 },
+      { category_id: 'alt_usa_allam', raw_label: 'Kamustan', total_hits: 10 },
+      { category_id: 'hu_varos', raw_label: 'Százhalombatta', total_hits: 4 }
+    ],
+    {
+      minHits: 3,
+      offline: false,
+      now: new Date('2026-12-26T12:00:00Z'),
+      existingLearned: { schemaVersion: 1, categories: {} },
+      categoryMetaById: new Map([
+        ['hu_varos', { id: 'hu_varos', closedSet: false, baseNorms: new Set(['budapest']) }],
+        ['alt_usa_allam', { id: 'alt_usa_allam', closedSet: true, baseNorms: new Set(['texas']) }]
+      ]),
+      fetchImpl: async (url) => {
+        const s = decodeURIComponent(String(url));
+        if (s.includes('Százhalombatta')) {
+          return { ok: true, async json() { return { query: { pages: { '1': { ns: 0, title: 'Százhalombatta' } } } }; } };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, missing: '' } } } }; } };
+      }
+    }
+  );
+  assert.equal(learnRes.acceptedCount, 1, 'Only hits>=3, open-set, Wiki-verified item must be accepted');
+  assert.deepEqual(learnRes.learned.categories.hu_varos.entries.szazhalombatta, ['Százhalombatta', 5]);
+
+  const builtPriors = buildPriorsFromHistory(
+    [{ category_id: 'hu_varos', total_submissions: 50 }, { category_id: 'hu_iro', total_submissions: 5 }],
+    [{ category_id: 'hu_varos', canonical_key: 'norm:budapest', hits: 20 }],
+    new Date('2026-12-26T12:00:00Z')
+  );
+  assert.equal(builtPriors.schemaVersion, 1);
+  assert.equal(builtPriors.categories.hu_varos.historyTotal, 50);
+  assert.equal(builtPriors.categories.hu_varos.historyCounts['norm:budapest'], 20);
+  assert.equal(builtPriors.categories.hu_iro, undefined, 'Categories below MIN_HISTORY_TOTAL must be excluded');
+}
+console.log('   OK: Task 3 scaling tests (migration 0005, compact batching, priors, flywheel) passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
