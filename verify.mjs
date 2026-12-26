@@ -2660,6 +2660,46 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
     distIndexHtml.includes(`<meta name="meddig-practice-bundle" content="${distInfo.assetMap['practice-data.js']}">`),
     'dist/index.html must expose lazy practice-data bundle via meta tag'
   );
+  const gscVerifyPath = path.join(distInfo.distDir, 'google16c3c4d5b70c79b1.html');
+  assert.ok(fs.existsSync(gscVerifyPath), 'dist/google16c3c4d5b70c79b1.html must exist');
+  assert.equal(
+    fs.readFileSync(gscVerifyPath, 'utf8'),
+    'google-site-verification: google16c3c4d5b70c79b1.html',
+    'dist/google16c3c4d5b70c79b1.html must have exact Google verification text'
+  );
+  const robotsPath = path.join(distInfo.distDir, 'robots.txt');
+  assert.ok(fs.existsSync(robotsPath), 'dist/robots.txt must exist');
+  const robotsTxt = fs.readFileSync(robotsPath, 'utf8');
+  assert.ok(robotsTxt.includes('Allow: /'), 'dist/robots.txt must allow root');
+  assert.ok(robotsTxt.includes('Disallow: /api/'), 'dist/robots.txt must disallow /api/');
+  assert.ok(
+    robotsTxt.includes('Sitemap: https://meddig-teso.meddigteso.workers.dev/sitemap.xml'),
+    'dist/robots.txt must reference sitemap.xml'
+  );
+  const sitemapPath = path.join(distInfo.distDir, 'sitemap.xml');
+  assert.ok(fs.existsSync(sitemapPath), 'dist/sitemap.xml must exist');
+  const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  assert.ok(
+    sitemapXml.includes('<loc>https://meddig-teso.meddigteso.workers.dev/</loc>'),
+    'dist/sitemap.xml must include canonical root URL'
+  );
+  assert.ok(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml), 'dist/sitemap.xml must include YYYY-MM-DD lastmod');
+  assert.ok(
+    distIndexHtml.includes('<link rel="canonical" href="https://meddig-teso.meddigteso.workers.dev/">'),
+    'dist/index.html must include canonical link'
+  );
+  assert.ok(distIndexHtml.includes('property="og:locale" content="hu_HU"'), 'dist/index.html must include hu_HU og:locale');
+  assert.ok(distIndexHtml.includes('<noscript>'), 'dist/index.html must include <noscript> SEO fallback');
+  const ldJsonMatch = distIndexHtml.match(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/i);
+  assert.ok(ldJsonMatch, 'dist/index.html must include JSON-LD script block');
+  const ldJsonObj = JSON.parse(ldJsonMatch[1]);
+  assert.equal(ldJsonObj['@type'], 'WebApplication', 'JSON-LD @type must be WebApplication');
+  assert.equal(ldJsonObj.url, 'https://meddig-teso.meddigteso.workers.dev/', 'JSON-LD url must match canonical site URL');
+  assert.equal(indexHtml.includes('workers.dev'), false, 'Source index.html must remain offline without workers.dev URL');
+  assert.equal(indexHtml.includes('application/ld+json'), false, 'Source index.html must remain offline without JSON-LD');
+  assert.ok(headersRaw.includes('/robots.txt'), 'public/_headers must include /robots.txt');
+  assert.ok(headersRaw.includes('/sitemap.xml'), 'public/_headers must include /sitemap.xml');
+  assert.ok(headersRaw.includes('/google16c3c4d5b70c79b1.html'), 'public/_headers must include /google16c3c4d5b70c79b1.html');
   const minAppCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['app.js']), 'utf8');
   new vm.Script(minAppCode, { filename: distInfo.assetMap['app.js'] });
   const minPracticeCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['practice-data.js']), 'utf8');

@@ -35,3 +35,15 @@
 /version.json
   Cache-Control: no-cache, no-store, must-revalidate
   Content-Type: application/json; charset=utf-8
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+  Content-Type: text/plain; charset=utf-8
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+  Content-Type: application/xml; charset=utf-8
+
+/google16c3c4d5b70c79b1.html
+  Cache-Control: public, max-age=3600
+  Content-Type: text/html; charset=utf-8

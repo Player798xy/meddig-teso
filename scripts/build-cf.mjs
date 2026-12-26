@@ -64,6 +64,39 @@ const ALL_SOURCE_SCRIPT_FILES = [...PRACTICE_DATA_JS_FILES, ...CORE_JS_FILES];
 const CF_WEB_ANALYTICS_SNIPPET =
   `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b92eda59dbc14294b920e1b5ffff1a9a"}'></script><!-- End Cloudflare Web Analytics -->`;
 
+const SITE_ORIGIN = 'https://meddig-teso.meddigteso.workers.dev';
+const SITE_URL = `${SITE_ORIGIN}/`;
+const PUBLIC_SEO_FILES = ['robots.txt', 'google16c3c4d5b70c79b1.html'];
+const SEO_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Meddig, tesó?',
+  alternateName: 'Meddig tesó',
+  url: SITE_URL,
+  inLanguage: 'hu',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  description: 'Magyar nyelvű napi és gyakorló utazós kvízjáték Záhonytól Sopronig (1200 km). Nyolc körben kell minél ritkább, mégis helyes válaszokat adnod 25 másodperc alatt.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'HUF' }
+});
+const SEO_HEAD_SNIPPET = [
+  '  <meta name="robots" content="index, follow">',
+  `  <link rel="canonical" href="${SITE_URL}">`,
+  '  <meta property="og:type" content="website">',
+  '  <meta property="og:locale" content="hu_HU">',
+  '  <meta property="og:site_name" content="Meddig, tesó?">',
+  '  <meta property="og:title" content="Meddig, tesó? | Napi magyar utazós kvízjáték">',
+  '  <meta property="og:description" content="Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Adj minél ritkább, mégis helyes választ 8 körben, körönként 25 másodperc alatt.">',
+  `  <meta property="og:url" content="${SITE_URL}">`,
+  '  <meta name="twitter:card" content="summary">',
+  '  <meta name="twitter:title" content="Meddig, tesó? | Napi magyar utazós kvízjáték">',
+  '  <meta name="twitter:description" content="Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Adj minél ritkább választ 25 másodperc alatt.">',
+  `  <script type="application/ld+json">${SEO_JSON_LD}</script>`
+].join('\n');
+const SEO_NOSCRIPT_FALLBACK =
+  '<noscript><section class="seo-noscript"><h1>Meddig, tesó?</h1><p>Ingyenes magyar nyelvű napi és gyakorló utazós kvízjáték Záhonytól Sopronig (1200 km). Nyolc körben kell minél ritkább, mégis helyes választ adnod körönként 25 másodperc alatt. A játék futtatásához engedélyezd a JavaScriptet.</p></section></noscript>';
+
 const FORBIDDEN_DIST_ENTRIES = [
   'worker',
   'scripts',
@@ -89,7 +122,7 @@ function computeShortHash(buffer) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.5.0';
+  let version = '2.5.1';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
@@ -268,8 +301,14 @@ export function buildCloudflareDist() {
   }
   html = html.replace(
     headCloseRe,
-    `  <meta name="meddig-practice-bundle" content="${assetMap['practice-data.js']}">\n</head>`
+    `  <meta name="meddig-practice-bundle" content="${assetMap['practice-data.js']}">\n${SEO_HEAD_SNIPPET}\n</head>`
   );
+
+  const mainViewRe = /<main\s+id=["']main-view["']\s*><\/main>/i;
+  if (!mainViewRe.test(html)) {
+    throw new Error('Missing <main id="main-view"></main> placeholder in index.html');
+  }
+  html = html.replace(mainViewRe, `<main id="main-view">${SEO_NOSCRIPT_FALLBACK}</main>`);
 
   for (const rel of ALL_SOURCE_SCRIPT_FILES) {
     if (rel === 'app.js') {
@@ -313,6 +352,30 @@ export function buildCloudflareDist() {
   fs.copyFileSync(headersSrc, headersDest);
   totalBytes += fs.statSync(headersDest).size;
 
+  for (const rel of PUBLIC_SEO_FILES) {
+    const src = path.join(ROOT_DIR, 'public', rel);
+    if (!fs.existsSync(src)) {
+      throw new Error(`Missing public SEO file: public/${rel}`);
+    }
+    const dest = path.join(DIST_DIR, rel);
+    fs.copyFileSync(src, dest);
+    totalBytes += fs.statSync(dest).size;
+  }
+
+  const sitemapSrc = path.join(ROOT_DIR, 'public', 'sitemap.xml');
+  if (!fs.existsSync(sitemapSrc)) {
+    throw new Error('Missing public/sitemap.xml');
+  }
+  const rawSitemap = fs.readFileSync(sitemapSrc, 'utf8');
+  if (!rawSitemap.includes('</loc>')) {
+    throw new Error('public/sitemap.xml is missing </loc> tag');
+  }
+  const budapestDate = buildMeta.builtAt.slice(0, 10).replace(/\./g, '-');
+  const distSitemap = rawSitemap.replace('</loc>', `</loc>\n    <lastmod>${budapestDate}</lastmod>`);
+  const sitemapDest = path.join(DIST_DIR, 'sitemap.xml');
+  fs.writeFileSync(sitemapDest, distSitemap, 'utf8');
+  totalBytes += Buffer.byteLength(distSitemap, 'utf8');
+
   const versionJsonStr = JSON.stringify(buildMeta, null, 2) + '\n';
   const versionDest = path.join(DIST_DIR, 'version.json');
   fs.writeFileSync(versionDest, versionJsonStr, 'utf8');
@@ -348,7 +411,7 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + dayFileCount + fontFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + fontFileCount,
     dayFileCount,
     fontFileCount,
     totalBytes,

@@ -2,6 +2,8 @@
 
 Magyar nyelvű napi és gyakorló szókincs- és műveltségi játék Záhonytól Sopronig (1200 km). Nyolc forduló alatt kell minél ritkább, mégis helyes válaszokat adnod, hogy gyorsabb járművel juss el nyugat felé.
 
+Élő játék: https://meddig-teso.meddigteso.workers.dev/
+
 ## Hogyan működik?
 
 Minden nap új, nyolckategóriás rejtvény jelenik meg az `Europe/Budapest` időzóna szerint. A kérdések négy témakörből érkeznek (*Magyarország*, *Általános*, *Játékos*, *Kvíz*), összesen 1 000 aktív statikus kategóriával (témakörönként 250-250 darab, 84 116 válasszal) és napi dinamikus Wikipédia-témákkal. A napi sorsolás 20 napig nem ismétel kategóriát.

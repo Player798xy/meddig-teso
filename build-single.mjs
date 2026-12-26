@@ -303,7 +303,7 @@ function validateInlineScriptsCompile(html) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.5.0';
+  let version = '2.5.1';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {

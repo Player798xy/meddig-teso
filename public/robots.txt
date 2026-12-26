@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://meddig-teso.meddigteso.workers.dev/sitemap.xml
