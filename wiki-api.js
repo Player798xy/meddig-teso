@@ -846,6 +846,10 @@
       domain: 'person',
       lifespan: { minDeath: 1805, maxBirth: 1888, fallbackKeywords: ['19 szazad', '1848', 'reformkor'] }
     },
+    wiki_reneszansz_muvesz: {
+      domain: 'person',
+      lifespan: { minDeath: 1300, maxBirth: 1760, fallbackKeywords: ['reneszansz', 'barokk', '16 szazad', '17 szazad', '18 szazad'] }
+    },
     hu_20sz_iro: {
       domain: 'person',
       lifespan: { minDeath: 1905, maxBirth: 1985, fallbackKeywords: ['20 szazad', 'nyugat'] },
@@ -962,6 +966,13 @@
     hu_etel_paprika_nelkul: {
       excludeText: ['paprikas', 'porkolt', 'gulyas', 'lecso', 'halaszle', 'tokany']
     }
+  };
+
+  const EXTRA_HU_HINTS = {
+    wiki_reneszansz_muvesz: ['zeneszerzo', 'barokk zene', 'komponista', 'orgonamuvesz', 'karmester', 'zenemuvesz']
+  };
+  const EXTRA_EN_HINTS = {
+    wiki_reneszansz_muvesz: ['baroque composer', 'composer', 'classical composer', 'organist']
   };
 
   const PERSON_ALLOWED_NON_PERSON_CATS = new Set([
@@ -1758,6 +1769,13 @@
     if (Array.isArray(rule.p106) && rule.p106.length > 0) {
       if (p106.some(q => rule.p106.includes(q))) return true;
     }
+    // Reneszánsz/barokk művész: a korabeli zeneszerzők (Bach, Vivaldi, Händel, Mozart) is művészek
+    if (cat.id === 'wiki_reneszansz_muvesz') {
+      const birth = parseWikidataYear(entity, 'P569');
+      if (p106.some(q => ['Q36834', 'Q158852', 'Q639669', 'Q486748', 'Q855091'].includes(q)) && birth !== null && birth <= 1760) {
+        return true;
+      }
+    }
     if (Array.isArray(rule.p31) && rule.p31.length > 0) {
       // For person categories that specify p106, require occupation match rather than bare Q5 (human)
       const p31Targets = (cat.person && Array.isArray(rule.p106) && rule.p106.length > 0)
@@ -2406,9 +2424,9 @@
     }
 
     try {
-      const huHints = Array.isArray(cat.wikiHints)
+      const huHints = (Array.isArray(cat.wikiHints)
         ? cat.wikiHints
-        : (WIKI_CATEGORY_HINTS[cat.id] || []);
+        : (WIKI_CATEGORY_HINTS[cat.id] || [])).concat(EXTRA_HU_HINTS[cat.id] || []);
 
       let anyNetworkOk = false;
       let rejectedTitle = null;
@@ -2429,9 +2447,9 @@
         !String(cat.id || '').startsWith('hu_') &&
         !EN_DISALLOWED_IDS.has(cat.id) &&
         cat.allowEnWiki !== false;
-      const enHints = Array.isArray(cat.enWikiHints)
+      const enHints = (Array.isArray(cat.enWikiHints)
         ? cat.enWikiHints
-        : (WIKI_EN_HINTS[cat.id] || []);
+        : (WIKI_EN_HINTS[cat.id] || [])).concat(EXTRA_EN_HINTS[cat.id] || []);
 
       // Secondary confirmation via Wikidata claims if HU page matched on title and has a QID
       if (huRes.rejectedPage && huRes.rejectedPage.pageprops && huRes.rejectedPage.pageprops.wikibase_item) {

@@ -4116,4 +4116,39 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   workerMod16.clearDayLookupCache();
 }
 console.log('   OK: v2.3.2 checks passed.');
+
+// Self-hosted Hungarian display & handwriting font assets
+{
+  const requiredFonts = [
+    'fff-magyar-nemzet-bold.woff2',
+    'playwrite-hu-latin-400.woff2',
+    'playwrite-hu-extra-400.woff2'
+  ];
+  const cssForFonts = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert.ok(cssForFonts.includes('font-family: "FFF Magyar Nemzet"'), 'styles.css must declare @font-face for FFF Magyar Nemzet');
+  assert.ok(cssForFonts.includes('font-family: "Playwrite HU"'), 'styles.css must declare @font-face for Playwrite HU');
+  assert.ok(cssForFonts.includes('--font-display:'), 'styles.css must define --font-display');
+  assert.ok(cssForFonts.includes('--font-hand:'), 'styles.css must define --font-hand');
+  assert.ok(cssForFonts.includes('playwrite-hu-extra-400.woff2'), 'styles.css must reference Playwrite HU extra subset for ő/ű');
+  // Topbar brand logotype uses FFF Magyar Nemzet; small timed headings stay in --font-sans
+  const brandTitleMatch = cssForFonts.match(/(?:^|\n)\s*\.brand-title\s*\{([^}]*)\}/);
+  assert.ok(brandTitleMatch && brandTitleMatch[1].includes('--font-display'), '.brand-title must use --font-display');
+  for (const smallSel of ['h2.question-prompt', '.reveal-prompt-title', 'h2#modal-title']) {
+    const selEsc = smallSel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const ruleMatch = cssForFonts.match(new RegExp(`(?:^|\\n)\\s*${selEsc}\\s*\\{([^}]*)\\}`));
+    assert.ok(ruleMatch, `Missing CSS rule for ${smallSel}`);
+    assert.equal(ruleMatch[1].includes('--font-display'), false, `${smallSel} must stay in --font-sans for small-size legibility`);
+  }
+  const { buildCloudflareDist: buildCfForFonts } = await import('./scripts/build-cf.mjs');
+  const distForFonts = buildCfForFonts();
+  assert.equal(distForFonts.fontFileCount, requiredFonts.length, `dist/assets/fonts/ must contain ${requiredFonts.length} .woff2 files`);
+  for (const fn of requiredFonts) {
+    const srcPath = path.join(__dirname, 'fonts', fn);
+    const distPath = path.join(distForFonts.distDir, 'assets', 'fonts', fn);
+    assert.ok(fs.existsSync(srcPath), `Missing fonts/${fn}`);
+    assert.ok(fs.existsSync(distPath), `Missing dist/assets/fonts/${fn}`);
+    assert.equal(fs.readFileSync(srcPath).subarray(0, 4).toString('latin1'), 'wOF2', `fonts/${fn} must be a valid wOFF2 file`);
+  }
+}
+console.log('   OK: Self-hosted Hungarian font assets passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

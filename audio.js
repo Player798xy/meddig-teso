@@ -2,7 +2,7 @@
   'use strict';
 
   const SAMPLE_RATE = 22050;
-  const MASTER_GAIN = 0.92;
+  const MASTER_GAIN = 0.58;
   const GESTURE_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'];
 
   let ctx = null;
@@ -14,9 +14,10 @@
   const wavCache = Object.create(null);
 
   const TEST_NOTES = [
-    { freq: 523.25, duration: 0.14, type: 'triangle', gain: 0.50, delay: 0 },
-    { freq: 659.25, duration: 0.14, type: 'triangle', gain: 0.50, delay: 0.11 },
-    { freq: 783.99, duration: 0.28, type: 'sine', gain: 0.54, delay: 0.22 }
+    { freq: 587.33, duration: 0.19, type: 'triangle', gain: 0.42, delay: 0.00, filterHz: 2600, kneeRatio: 0.40 },
+    { freq: 739.99, duration: 0.21, type: 'triangle', gain: 0.42, delay: 0.10, filterHz: 2800, kneeRatio: 0.40 },
+    { freq: 880.00, duration: 0.34, type: 'sine', gain: 0.46, delay: 0.20, filterHz: 3200, kneeRatio: 0.44 },
+    { freq: 1760.00, duration: 0.28, type: 'sine', gain: 0.14, delay: 0.22, filterHz: 3600, kneeRatio: 0.30 }
   ];
 
   function loadMuteState() {
@@ -59,21 +60,46 @@
         } else if (gain && gain.gain) {
           gain.gain.value = MASTER_GAIN;
         }
+
+        let busNode = gain;
+        if (typeof ctx.createBiquadFilter === 'function') {
+          try {
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            if (lp.frequency) {
+              if (typeof lp.frequency.setValueAtTime === 'function') {
+                lp.frequency.setValueAtTime(3400, t);
+              } else {
+                lp.frequency.value = 3400;
+              }
+            }
+            if (lp.Q) {
+              if (typeof lp.Q.setValueAtTime === 'function') {
+                lp.Q.setValueAtTime(0.65, t);
+              } else {
+                lp.Q.value = 0.65;
+              }
+            }
+            busNode.connect(lp);
+            busNode = lp;
+          } catch (_) {}
+        }
+
         if (typeof ctx.createDynamicsCompressor === 'function') {
           try {
             const comp = ctx.createDynamicsCompressor();
-            if (comp && comp.threshold) comp.threshold.value = -3;
-            if (comp && comp.knee) comp.knee.value = 12;
-            if (comp && comp.ratio) comp.ratio.value = 4;
-            if (comp && comp.attack) comp.attack.value = 0.004;
-            if (comp && comp.release) comp.release.value = 0.12;
-            gain.connect(comp);
+            if (comp && comp.threshold) comp.threshold.value = -6;
+            if (comp && comp.knee) comp.knee.value = 14;
+            if (comp && comp.ratio) comp.ratio.value = 3.5;
+            if (comp && comp.attack) comp.attack.value = 0.005;
+            if (comp && comp.release) comp.release.value = 0.16;
+            busNode.connect(comp);
             comp.connect(ctx.destination);
           } catch (_) {
-            gain.connect(ctx.destination);
+            busNode.connect(ctx.destination);
           }
         } else {
-          gain.connect(ctx.destination);
+          busNode.connect(ctx.destination);
         }
         masterGain = gain;
       } catch (_) {
@@ -164,7 +190,7 @@
       const end = (notes[i].delay || 0) + (notes[i].duration || 0.1);
       if (end > maxEnd) maxEnd = end;
     }
-    const totalSec = Math.min(2.6, maxEnd + 0.03);
+    const totalSec = Math.min(2.6, maxEnd + 0.04);
     const numSamples = Math.max(1, Math.floor(totalSec * SAMPLE_RATE));
     const mix = new Float32Array(numSamples);
 
@@ -173,14 +199,21 @@
       const dur = Math.max(0.02, n.duration || 0.1);
       const startSample = Math.max(0, Math.floor((n.delay || 0) * SAMPLE_RATE));
       const lenSamples = Math.max(1, Math.floor(dur * SAMPLE_RATE));
-      const f0 = Math.max(40, n.freq || 440);
-      const f1 = n.endFreq && n.endFreq > 0 ? n.endFreq : f0;
-      const amp = Math.min(0.95, Math.max(0.02, n.gain || 0.4)) * MASTER_GAIN;
-      const attackSec = Math.min(0.008, dur * 0.18);
-      const sustainEndSec = Math.max(attackSec, dur * 0.68);
+      const detuneRatio = n.detune ? Math.pow(2, n.detune / 1200) : 1;
+      const f0 = Math.max(40, (n.freq || 440) * detuneRatio);
+      const f1 = n.endFreq && n.endFreq > 0 ? (n.endFreq * detuneRatio) : f0;
+      const amp = Math.min(0.95, Math.max(0.02, n.gain || 0.36)) * MASTER_GAIN;
+      const attackSec = Math.min(0.008, dur * 0.14);
+      const kneeSec = attackSec + (dur - attackSec) * 0.30;
+      const kneeRatio = typeof n.kneeRatio === 'number' ? Math.max(0.05, Math.min(0.95, n.kneeRatio)) : 0.42;
       const waveType = n.type || 'sine';
+      const cutoffHz = Math.max(220, Math.min(9000, n.filterHz || 3200));
+      const rc = 1 / (2 * Math.PI * cutoffHz);
+      const dt = 1 / SAMPLE_RATE;
+      const alpha = dt / (rc + dt);
 
       let phase = 0;
+      let lpState = 0;
       for (let k = 0; k < lenSamples; k++) {
         const idx = startSample + k;
         if (idx >= numSamples) break;
@@ -191,15 +224,18 @@
 
         let env;
         if (t < attackSec) {
-          env = attackSec > 0 ? t / attackSec : 1;
-        } else if (t < sustainEndSec) {
-          const sustainSpan = Math.max(0.0001, sustainEndSec - attackSec);
-          env = 1 - 0.12 * ((t - attackSec) / sustainSpan);
+          env = attackSec > 0 ? (t / attackSec) : 1;
+        } else if (t < kneeSec) {
+          const span = Math.max(0.0001, kneeSec - attackSec);
+          env = 1 - (1 - kneeRatio) * ((t - attackSec) / span);
         } else {
-          const relSpan = Math.max(0.0001, dur - sustainEndSec);
-          env = 0.88 * Math.max(0, 1 - (t - sustainEndSec) / relSpan);
+          const relSpan = Math.max(0.0001, dur - kneeSec);
+          env = kneeRatio * Math.max(0, 1 - (t - kneeSec) / relSpan);
         }
-        mix[idx] += sampleWave(waveType, phase) * env * amp;
+
+        const raw = sampleWave(waveType, phase);
+        lpState += alpha * (raw - lpState);
+        mix[idx] += lpState * env * amp;
       }
     }
 
@@ -302,8 +338,8 @@
     return masterGain || ac.destination;
   }
 
-  function toneOn(ac, freq, duration, type = 'sine', gainVal = 0.42, delay = 0, endFreq = null, baseOverride = null) {
-    if (!ac || typeof ac.createOscillator !== 'function' || typeof ac.createGain !== 'function') {
+  function toneOn(ac, note, baseOverride = null) {
+    if (!ac || !note || typeof ac.createOscillator !== 'function' || typeof ac.createGain !== 'function') {
       return;
     }
     try {
@@ -311,29 +347,33 @@
       const startBase = baseOverride !== null
         ? baseOverride
         : (acTime < 0.08 ? acTime + 0.03 : acTime + 0.005);
-      const dur = Math.max(0.03, duration || 0.1);
-      const now = startBase + (delay || 0);
-      const safeGain = Math.min(0.9, Math.max(0.02, gainVal || 0.4));
+      const freq = Math.max(40, note.freq || 440);
+      const endFreq = note.endFreq && note.endFreq > 0 ? note.endFreq : null;
+      const dur = Math.max(0.03, note.duration || 0.1);
+      const now = startBase + (note.delay || 0);
+      const safeGain = Math.min(0.9, Math.max(0.02, note.gain || 0.36));
+      const kneeRatio = typeof note.kneeRatio === 'number' ? Math.max(0.05, Math.min(0.95, note.kneeRatio)) : 0.42;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
 
-      osc.type = type || 'sine';
+      osc.type = note.type || 'sine';
       if (osc.frequency && typeof osc.frequency.setValueAtTime === 'function') {
         osc.frequency.setValueAtTime(freq, now);
-        if (endFreq && endFreq > 0 && typeof osc.frequency.exponentialRampToValueAtTime === 'function') {
+        if (endFreq && typeof osc.frequency.exponentialRampToValueAtTime === 'function') {
           osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
         }
       }
+      if (note.detune && osc.detune && typeof osc.detune.setValueAtTime === 'function') {
+        osc.detune.setValueAtTime(note.detune, now);
+      }
 
       if (gain.gain && typeof gain.gain.setValueAtTime === 'function') {
-        const attack = Math.min(0.01, dur * 0.18);
-        const sustainEnd = Math.max(attack + 0.005, dur * 0.68);
-        gain.gain.setValueAtTime(0.001, now);
+        const attack = Math.min(0.008, dur * 0.14);
+        const kneeTime = now + attack + (dur - attack) * 0.30;
+        gain.gain.setValueAtTime(0.0005, now);
         if (typeof gain.gain.linearRampToValueAtTime === 'function') {
           gain.gain.linearRampToValueAtTime(safeGain, now + attack);
-          if (sustainEnd < dur) {
-            gain.gain.setValueAtTime(safeGain * 0.88, now + sustainEnd);
-          }
+          gain.gain.linearRampToValueAtTime(safeGain * kneeRatio, kneeTime);
           gain.gain.linearRampToValueAtTime(0.0001, now + dur);
         } else if (typeof gain.gain.exponentialRampToValueAtTime === 'function') {
           gain.gain.exponentialRampToValueAtTime(safeGain, now + attack);
@@ -341,10 +381,30 @@
         }
       }
 
-      osc.connect(gain);
+      let sourceNode = osc;
+      if (note.filterHz && typeof ac.createBiquadFilter === 'function') {
+        try {
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          if (lp.frequency && typeof lp.frequency.setValueAtTime === 'function') {
+            lp.frequency.setValueAtTime(Math.max(180, note.filterHz), now);
+          } else if (lp.frequency) {
+            lp.frequency.value = Math.max(180, note.filterHz);
+          }
+          if (lp.Q && typeof lp.Q.setValueAtTime === 'function') {
+            lp.Q.setValueAtTime(0.7, now);
+          } else if (lp.Q) {
+            lp.Q.value = 0.7;
+          }
+          sourceNode.connect(lp);
+          sourceNode = lp;
+        } catch (_) {}
+      }
+
+      sourceNode.connect(gain);
       gain.connect(getOutputNode(ac));
       osc.start(now);
-      osc.stop(now + dur + 0.025);
+      osc.stop(now + dur + 0.03);
     } catch (_) {}
   }
 
@@ -352,8 +412,7 @@
     const acTime = typeof ac.currentTime === 'number' ? ac.currentTime : 0;
     const startBase = acTime < 0.08 ? acTime + 0.03 : acTime + 0.005;
     for (let i = 0; i < notes.length; i++) {
-      const n = notes[i];
-      toneOn(ac, n.freq, n.duration, n.type, n.gain, n.delay || 0, n.endFreq || null, startBase);
+      toneOn(ac, notes[i], startBase);
     }
   }
 
@@ -445,57 +504,72 @@
     return 'webaudio';
   }
 
-  function makeChordNotes(freqs, duration, type = 'triangle', gain = 0.36, delay = 0, stagger = 0.025) {
+  function makeChordNotes(freqs, duration, type = 'sine', gain = 0.28, delay = 0, stagger = 0.024, opts = {}) {
     return freqs.map((f, idx) => ({
       freq: f,
       duration,
       type,
       gain,
-      delay: delay + idx * stagger
+      delay: delay + idx * stagger,
+      filterHz: opts.filterHz,
+      detune: opts.detuneByIndex ? opts.detuneByIndex[idx] : opts.detune,
+      kneeRatio: opts.kneeRatio
     }));
   }
 
   const TRAVEL_NOTE_MAP = {
+    // 1: Gyalog — light 2-step marimba pluck
     1: [
-      { freq: 290, endFreq: 330, duration: 0.11, type: 'triangle', gain: 0.44, delay: 0 },
-      { freq: 360, endFreq: 400, duration: 0.13, type: 'triangle', gain: 0.44, delay: 0.12 }
+      { freq: 261.63, endFreq: 293.66, duration: 0.12, type: 'triangle', gain: 0.36, delay: 0.00, filterHz: 1400, kneeRatio: 0.35 },
+      { freq: 392.00, duration: 0.18, type: 'triangle', gain: 0.38, delay: 0.11, filterHz: 1400, kneeRatio: 0.38 }
     ],
+    // 2: Városi bringa — crisp bicycle bell double-ring
     2: [
-      { freq: 1320, duration: 0.18, type: 'sine', gain: 0.44, delay: 0 },
-      { freq: 1560, duration: 0.26, type: 'sine', gain: 0.46, delay: 0.09 },
-      { freq: 2640, duration: 0.14, type: 'sine', gain: 0.16, delay: 0.02 }
+      { freq: 1318.51, duration: 0.22, type: 'sine', gain: 0.30, delay: 0.00, kneeRatio: 0.36 },
+      { freq: 2637.02, duration: 0.15, type: 'sine', gain: 0.10, delay: 0.00, kneeRatio: 0.28 },
+      { freq: 1975.53, duration: 0.28, type: 'sine', gain: 0.28, delay: 0.09, kneeRatio: 0.36 },
+      { freq: 2637.02, duration: 0.16, type: 'sine', gain: 0.09, delay: 0.09, kneeRatio: 0.25 }
     ],
+    // 3: Személyvonat — warm 3-note rail chime
     3: [
-      { freq: 587.33, duration: 0.19, type: 'triangle', gain: 0.46, delay: 0 },
-      { freq: 440.0, duration: 0.19, type: 'triangle', gain: 0.44, delay: 0.15 },
-      { freq: 659.25, duration: 0.30, type: 'sine', gain: 0.48, delay: 0.30 }
+      { freq: 587.33, duration: 0.22, type: 'triangle', gain: 0.38, delay: 0.00, filterHz: 2200, kneeRatio: 0.42 },
+      { freq: 440.00, duration: 0.24, type: 'triangle', gain: 0.36, delay: 0.14, filterHz: 2200, kneeRatio: 0.42 },
+      { freq: 739.99, duration: 0.36, type: 'sine', gain: 0.40, delay: 0.28, filterHz: 2400, kneeRatio: 0.46 }
     ],
+    // 4: Távolsági busz — confident warm C-major roll
     4: [
-      { freq: 220, endFreq: 260, duration: 0.15, type: 'sawtooth', gain: 0.34, delay: 0 },
-      { freq: 330, duration: 0.16, type: 'triangle', gain: 0.46, delay: 0.10 },
-      { freq: 440, duration: 0.28, type: 'triangle', gain: 0.48, delay: 0.20 }
+      { freq: 261.63, duration: 0.28, type: 'triangle', gain: 0.30, delay: 0.00, filterHz: 1400, kneeRatio: 0.44 },
+      { freq: 392.00, duration: 0.20, type: 'triangle', gain: 0.36, delay: 0.06, filterHz: 1800, kneeRatio: 0.40 },
+      { freq: 523.25, duration: 0.22, type: 'triangle', gain: 0.38, delay: 0.14, filterHz: 1800, kneeRatio: 0.40 },
+      { freq: 659.25, duration: 0.34, type: 'sine', gain: 0.42, delay: 0.22, filterHz: 2200, kneeRatio: 0.44 }
     ],
+    // 5: Villogó fehér furgon — energetic 4-note express arpeggio
     5: [
-      { freq: 360, endFreq: 560, duration: 0.14, type: 'triangle', gain: 0.42, delay: 0 },
-      { freq: 523.25, duration: 0.14, type: 'sine', gain: 0.46, delay: 0.10 },
-      { freq: 659.25, duration: 0.17, type: 'sine', gain: 0.46, delay: 0.19 },
-      { freq: 783.99, duration: 0.28, type: 'sine', gain: 0.50, delay: 0.28 }
+      { freq: 587.33, duration: 0.16, type: 'triangle', gain: 0.36, delay: 0.00, filterHz: 2400, kneeRatio: 0.38 },
+      { freq: 739.99, duration: 0.18, type: 'triangle', gain: 0.38, delay: 0.075, filterHz: 2500, kneeRatio: 0.38 },
+      { freq: 880.00, duration: 0.20, type: 'sine', gain: 0.40, delay: 0.15, filterHz: 2800, kneeRatio: 0.40 },
+      { freq: 1174.66, duration: 0.34, type: 'sine', gain: 0.42, delay: 0.225, filterHz: 3000, kneeRatio: 0.46 }
     ],
+    // 6: Fapados repülő — airy 4-note takeoff chime + shimmer
     6: [
-      { freq: 523.25, duration: 0.16, type: 'sine', gain: 0.46, delay: 0 },
-      { freq: 659.25, duration: 0.16, type: 'sine', gain: 0.46, delay: 0.11 },
-      { freq: 783.99, duration: 0.19, type: 'sine', gain: 0.48, delay: 0.22 },
-      { freq: 1046.5, duration: 0.36, type: 'sine', gain: 0.52, delay: 0.32 }
+      { freq: 659.25, duration: 0.20, type: 'sine', gain: 0.36, delay: 0.00, filterHz: 2800, kneeRatio: 0.42 },
+      { freq: 830.61, duration: 0.22, type: 'sine', gain: 0.38, delay: 0.09, filterHz: 3000, kneeRatio: 0.42 },
+      { freq: 987.77, duration: 0.24, type: 'sine', gain: 0.38, delay: 0.18, filterHz: 3200, kneeRatio: 0.44 },
+      { freq: 1318.51, duration: 0.42, type: 'sine', gain: 0.42, delay: 0.27, filterHz: 3400, kneeRatio: 0.48 },
+      { freq: 1975.53, duration: 0.34, type: 'sine', gain: 0.12, delay: 0.29, filterHz: 3600, kneeRatio: 0.30 }
     ],
+    // 7: VIP magánjet — lush 8-note golden Cmaj9 fanfare
     7: [
-      { freq: 130, endFreq: 190, duration: 0.08, type: 'sawtooth', gain: 0.28, delay: 0.00 },
-      { freq: 152, endFreq: 218, duration: 0.08, type: 'sawtooth', gain: 0.28, delay: 0.055 },
-      { freq: 174, endFreq: 246, duration: 0.08, type: 'sawtooth', gain: 0.28, delay: 0.11 },
-      { freq: 196, endFreq: 274, duration: 0.08, type: 'sawtooth', gain: 0.28, delay: 0.165 },
-      { freq: 523.25, duration: 0.19, type: 'triangle', gain: 0.48, delay: 0.23 },
-      { freq: 659.25, duration: 0.19, type: 'triangle', gain: 0.48, delay: 0.31 },
-      { freq: 783.99, duration: 0.23, type: 'triangle', gain: 0.50, delay: 0.39 },
-      ...makeChordNotes([1046.5, 1318.51, 1567.98], 0.46, 'sine', 0.36, 0.47, 0.02)
+      { freq: 261.63, duration: 0.42, type: 'triangle', gain: 0.30, delay: 0.00, filterHz: 1800, kneeRatio: 0.48 },
+      { freq: 392.00, duration: 0.24, type: 'triangle', gain: 0.32, delay: 0.06, filterHz: 2400, kneeRatio: 0.42 },
+      { freq: 523.25, duration: 0.24, type: 'triangle', gain: 0.34, delay: 0.12, filterHz: 2600, kneeRatio: 0.42 },
+      { freq: 659.25, duration: 0.26, type: 'sine', gain: 0.36, delay: 0.18, filterHz: 2800, kneeRatio: 0.44 },
+      { freq: 783.99, duration: 0.28, type: 'sine', gain: 0.38, delay: 0.24, filterHz: 3000, kneeRatio: 0.44 },
+      ...makeChordNotes([1046.50, 1174.66, 1567.98], 0.56, 'sine', 0.26, 0.31, 0.022, {
+        filterHz: 3000,
+        detuneByIndex: [-5, 0, 5],
+        kneeRatio: 0.48
+      })
     ]
   };
 
@@ -547,57 +621,58 @@
     },
     playUnmute() {
       return playNotes('unmute', [
-        { freq: 587.33, duration: 0.11, type: 'triangle', gain: 0.48, delay: 0 },
-        { freq: 880, duration: 0.20, type: 'sine', gain: 0.52, delay: 0.08 }
+        { freq: 440.00, duration: 0.14, type: 'triangle', gain: 0.34, delay: 0.00, filterHz: 2200, kneeRatio: 0.40 },
+        { freq: 659.25, duration: 0.24, type: 'sine', gain: 0.38, delay: 0.08, filterHz: 2800, kneeRatio: 0.44 }
       ]);
     },
     playUiClick() {
       return playNotes('uiclick', [
-        { freq: 640, endFreq: 760, duration: 0.06, type: 'sine', gain: 0.34, delay: 0 }
+        { freq: 540, endFreq: 680, duration: 0.038, type: 'sine', gain: 0.17, delay: 0, filterHz: 2400, kneeRatio: 0.35 }
       ]);
     },
     playStart() {
       return playNotes('start', [
-        { freq: 440, duration: 0.11, type: 'triangle', gain: 0.44, delay: 0 },
-        { freq: 554.37, duration: 0.12, type: 'triangle', gain: 0.44, delay: 0.075 },
-        { freq: 659.25, duration: 0.20, type: 'sine', gain: 0.48, delay: 0.15 }
+        { freq: 587.33, duration: 0.14, type: 'triangle', gain: 0.34, delay: 0.00, filterHz: 2400, kneeRatio: 0.38 },
+        { freq: 739.99, duration: 0.15, type: 'triangle', gain: 0.36, delay: 0.075, filterHz: 2400, kneeRatio: 0.38 },
+        { freq: 880.00, duration: 0.26, type: 'sine', gain: 0.40, delay: 0.15, filterHz: 2600, kneeRatio: 0.44 }
       ]);
     },
     playTick(urgent) {
       if (urgent) {
         return playNotes('tick_urgent', [
-          { freq: 960, duration: 0.075, type: 'triangle', gain: 0.46, delay: 0 },
-          { freq: 480, duration: 0.065, type: 'sine', gain: 0.24, delay: 0.01 }
+          { freq: 783.99, duration: 0.058, type: 'triangle', gain: 0.28, delay: 0.00, filterHz: 2200, kneeRatio: 0.32 },
+          { freq: 1174.66, duration: 0.050, type: 'sine', gain: 0.15, delay: 0.008, filterHz: 2600, kneeRatio: 0.28 }
         ]);
       }
       return playNotes('tick_soft', [
-        { freq: 640, duration: 0.065, type: 'triangle', gain: 0.32, delay: 0 }
+        { freq: 460, endFreq: 390, duration: 0.042, type: 'triangle', gain: 0.17, delay: 0, filterHz: 1100, kneeRatio: 0.28 }
       ]);
     },
     playInvalid() {
       return playNotes('invalid', [
-        { freq: 230, endFreq: 175, duration: 0.12, type: 'sawtooth', gain: 0.38, delay: 0 },
-        { freq: 170, endFreq: 128, duration: 0.16, type: 'sawtooth', gain: 0.34, delay: 0.10 }
+        { freq: 196.00, endFreq: 164.81, duration: 0.085, type: 'triangle', gain: 0.30, delay: 0.00, filterHz: 620, kneeRatio: 0.36 },
+        { freq: 155.56, endFreq: 130.81, duration: 0.110, type: 'triangle', gain: 0.30, delay: 0.085, filterHz: 620, kneeRatio: 0.32 }
       ]);
     },
     playSuggest() {
       return playNotes('suggest', [
-        { freq: 523.25, duration: 0.11, type: 'sine', gain: 0.44, delay: 0 },
-        { freq: 659.25, duration: 0.16, type: 'sine', gain: 0.48, delay: 0.07 }
+        { freq: 659.25, duration: 0.13, type: 'sine', gain: 0.34, delay: 0.00, filterHz: 2600, kneeRatio: 0.38 },
+        { freq: 880.00, duration: 0.20, type: 'sine', gain: 0.38, delay: 0.07, filterHz: 2800, kneeRatio: 0.42 }
       ]);
     },
     playTrafficJam() {
       return playNotes('jam', [
-        { freq: 315, endFreq: 275, duration: 0.19, type: 'sawtooth', gain: 0.38, delay: 0 },
-        { freq: 270, endFreq: 150, duration: 0.32, type: 'sawtooth', gain: 0.38, delay: 0.17 },
-        { freq: 155, endFreq: 115, duration: 0.24, type: 'triangle', gain: 0.30, delay: 0.20 }
+        { freq: 329.63, endFreq: 311.13, duration: 0.16, type: 'triangle', gain: 0.30, delay: 0.00, filterHz: 850, kneeRatio: 0.42 },
+        { freq: 293.66, endFreq: 220.00, duration: 0.26, type: 'triangle', gain: 0.30, delay: 0.14, filterHz: 850, kneeRatio: 0.40 },
+        { freq: 146.83, endFreq: 130.81, duration: 0.28, type: 'sine', gain: 0.24, delay: 0.15, filterHz: 520, kneeRatio: 0.42 }
       ]);
     },
     playMilestone() {
       return playNotes('milestone', [
-        { freq: 880, duration: 0.15, type: 'sine', gain: 0.40, delay: 0 },
-        { freq: 1174.66, duration: 0.23, type: 'sine', gain: 0.44, delay: 0.09 },
-        { freq: 1318.51, duration: 0.28, type: 'triangle', gain: 0.36, delay: 0.18 }
+        { freq: 880.00, duration: 0.18, type: 'sine', gain: 0.32, delay: 0.00, filterHz: 3200, kneeRatio: 0.40 },
+        { freq: 1108.73, duration: 0.22, type: 'sine', gain: 0.34, delay: 0.085, filterHz: 3200, kneeRatio: 0.42 },
+        { freq: 1318.51, duration: 0.32, type: 'sine', gain: 0.36, delay: 0.17, filterHz: 3400, kneeRatio: 0.46 },
+        { freq: 1760.00, duration: 0.28, type: 'sine', gain: 0.11, delay: 0.19, filterHz: 3600, kneeRatio: 0.28 }
       ]);
     },
     playTravel(tier) {
@@ -612,16 +687,21 @@
     playFinish(reachedSopron) {
       if (reachedSopron) {
         return playNotes('finish_win', [
-          { freq: 523.25, duration: 0.16, type: 'triangle', gain: 0.46, delay: 0 },
-          { freq: 659.25, duration: 0.16, type: 'triangle', gain: 0.46, delay: 0.10 },
-          { freq: 783.99, duration: 0.18, type: 'triangle', gain: 0.48, delay: 0.20 },
-          ...makeChordNotes([1046.5, 1318.51, 1567.98], 0.50, 'sine', 0.38, 0.30, 0.02)
+          { freq: 587.33, duration: 0.20, type: 'triangle', gain: 0.34, delay: 0.00, filterHz: 2600, kneeRatio: 0.44 },
+          { freq: 739.99, duration: 0.22, type: 'triangle', gain: 0.34, delay: 0.09, filterHz: 2800, kneeRatio: 0.44 },
+          { freq: 880.00, duration: 0.26, type: 'sine', gain: 0.36, delay: 0.18, filterHz: 3000, kneeRatio: 0.46 },
+          ...makeChordNotes([1174.66, 1479.98, 1760.00, 1108.73], 0.58, 'sine', 0.22, 0.27, 0.024, {
+            filterHz: 3200,
+            detuneByIndex: [-4, 2, 4, -2],
+            kneeRatio: 0.48
+          })
         ]);
       }
       return playNotes('finish_end', [
-        { freq: 440, duration: 0.16, type: 'triangle', gain: 0.44, delay: 0 },
-        { freq: 554.37, duration: 0.16, type: 'triangle', gain: 0.44, delay: 0.11 },
-        { freq: 659.25, duration: 0.34, type: 'sine', gain: 0.48, delay: 0.22 }
+        { freq: 440.00, duration: 0.22, type: 'triangle', gain: 0.30, delay: 0.00, filterHz: 2200, kneeRatio: 0.44 },
+        { freq: 554.37, duration: 0.24, type: 'triangle', gain: 0.30, delay: 0.10, filterHz: 2300, kneeRatio: 0.44 },
+        { freq: 659.25, duration: 0.30, type: 'sine', gain: 0.32, delay: 0.20, filterHz: 2600, kneeRatio: 0.46 },
+        { freq: 830.61, duration: 0.44, type: 'sine', gain: 0.30, delay: 0.30, filterHz: 2800, kneeRatio: 0.48 }
       ]);
     },
     _synthesizeWavDataUri: synthesizeWavDataUri

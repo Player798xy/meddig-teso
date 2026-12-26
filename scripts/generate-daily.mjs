@@ -784,9 +784,9 @@ const BASE_DYNAMIC_TOPIC_SPECS = [
     harder: true,
     person: true,
     prompt: 'Reneszánsz vagy barokk művész',
-    hint: 'Wikipédia-téma: a reneszánsz vagy a barokk kor olasz, németalföldi, spanyol vagy német mestere',
-    wikiHints: ['reneszansz festo', 'barokk festo', 'reneszansz szobrasz', 'barokk szobrasz', 'festo', 'szobrasz', 'olasz muvesz'],
-    enWikiHints: ['renaissance painter', 'baroque painter', 'sculptor', 'italian renaissance', 'dutch golden age'],
+    hint: 'Wikipédia-téma: a reneszánsz vagy a barokk kor festője, szobrásza vagy zeneszerzője (pl. Bach, Vivaldi)',
+    wikiHints: ['reneszansz festo', 'barokk festo', 'reneszansz szobrasz', 'barokk szobrasz', 'festo', 'szobrasz', 'olasz muvesz', 'zeneszerzo', 'barokk zene', 'komponista'],
+    enWikiHints: ['renaissance painter', 'baroque painter', 'sculptor', 'italian renaissance', 'dutch golden age', 'baroque composer', 'composer'],
     sources: [
       { category: 'Kategória:Reneszánsz festők', cmtype: 'page', limit: 60 },
       { category: 'Kategória:Barokk festők', cmtype: 'page', limit: 60 }

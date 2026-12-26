@@ -92,6 +92,18 @@ function escapeStyleClose(cssCode) {
   return cssCode.replace(/<\/style/gi, '<\\/style');
 }
 
+function inlineLocalFontUrls(cssCode) {
+  const fontUrlRe = /url\(\s*["']?(?:\.\/)?fonts\/([a-zA-Z0-9._-]+\.woff2)["']?\s*\)/gi;
+  return cssCode.replace(fontUrlRe, (_match, fileName) => {
+    const fontPath = path.join(__dirname, 'fonts', fileName);
+    if (!fs.existsSync(fontPath)) {
+      throw new Error(`Missing local font file referenced by styles.css: fonts/${fileName}`);
+    }
+    const b64 = fs.readFileSync(fontPath).toString('base64');
+    return `url("data:font/woff2;base64,${b64}")`;
+  });
+}
+
 function isAllowedExternalUrl(cleaned) {
   return (
     cleaned === 'http://www.w3.org/2000/svg' ||
@@ -359,7 +371,7 @@ export function buildBundle(outPath) {
   if (!fs.existsSync(cssPath)) {
     throw new Error(`Missing ${cssPath}`);
   }
-  const cssContent = escapeStyleClose(fs.readFileSync(cssPath, 'utf8'));
+  const cssContent = escapeStyleClose(inlineLocalFontUrls(fs.readFileSync(cssPath, 'utf8')));
   const cssLinkRe = /<link\b[^>]*\bhref=["'](?:\.\/)?styles\.css["'][^>]*\/?>/gi;
   const cssMatches = html.match(cssLinkRe) || [];
   if (cssMatches.length !== 1) {
