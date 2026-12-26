@@ -4441,4 +4441,179 @@ console.log('   OK: Self-hosted Hungarian font assets passed.');
   workerModArtist.clearDayLookupCache();
 }
 console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
+
+// Task 2: Category audit linter, Hungarian inflection & phonetic matching, and static Daily Lexicon
+{
+  const { auditAllCategories } = await import('./scripts/audit-categories.mjs');
+  const auditRes = auditAllCategories(__dirname);
+  assert.equal(
+    auditRes.ok,
+    true,
+    'audit-categories must pass with 0 issues: ' + auditRes.issues.map(i => i.message).join('; ')
+  );
+
+  // Hungarian morphological inflection matching (exact stem only)
+  const folyoCat = byId.get('hu_folyo_to');
+  const varosCat = byId.get('hu_varos');
+  const iroCat = byId.get('hu_iro');
+  assert.ok(folyoCat && varosCat && iroCat, 'Core Hungarian categories must exist');
+
+  for (const [inp, expected] of [['Balatont', 'Balaton'], ['Dunával', 'Duna'], ['balatoni', 'Balaton']]) {
+    const r = engine.evaluateAnswer(folyoCat, inp, []);
+    assert.equal(r.ok, true, `hu_folyo_to must accept inflected "${inp}"`);
+    assert.equal(r.canonical, expected, `"${inp}" must resolve to "${expected}"`);
+  }
+  for (const [inp, expected] of [['egri', 'Eger'], ['Budapesten', 'Budapest']]) {
+    const r = engine.evaluateAnswer(varosCat, inp, []);
+    assert.equal(r.ok, true, `hu_varos must accept inflected "${inp}"`);
+    assert.equal(r.canonical, expected, `"${inp}" must resolve to "${expected}"`);
+  }
+  // Negative tests: no -i stripping for person categories, no bogus match on closedSet
+  assert.equal(
+    engine.stripHungarianInflections('petofisandori', iroCat).includes('petofisandor'),
+    false,
+    'Person category must not strip adjectival -i suffix'
+  );
+  const personNeg = engine.evaluateAnswer(iroCat, 'petofisandori', []);
+  assert.notEqual(personNeg.matchType, 'inflection', 'Person category must not match via -i inflection stripping');
+  const closedTestCat = {
+    id: 'test_closed_morph',
+    closedSet: true,
+    person: false,
+    tiers: { 1: 'Alfa|Béta|Gamma|Delta|Eger' }
+  };
+  assert.equal(engine.evaluateAnswer(closedTestCat, 'egri', []).ok, false, 'Closed-set category must not apply adjectival -i stripping');
+  assert.equal(engine.evaluateAnswer(closedTestCat, 'krixkrax', []).ok, false, 'Closed-set category must reject unrelated word');
+
+  // Phonetic matching (huPhoneticKey)
+  assert.equal(engine.huPhoneticKey('Cappuccino'), engine.huPhoneticKey('kapucsínó'), 'Cappuccino == kapucsínó');
+  assert.equal(engine.huPhoneticKey('Kossuth'), engine.huPhoneticKey('Kossut'), 'Kossuth == Kossut');
+  assert.equal(engine.huPhoneticKey('Széchenyi'), engine.huPhoneticKey('Szecsenyi'), 'Széchenyi == Szecsenyi');
+  assert.notEqual(engine.huPhoneticKey('kat'), engine.huPhoneticKey('kút'), 'Short unrelated words must differ');
+
+  const coffeeCat = {
+    id: 'test_coffee_phonetic',
+    person: false,
+    tiers: { 1: 'Cappuccino|Espresso|Latte' }
+  };
+  const capRes = engine.evaluateAnswer(coffeeCat, 'kapucsínó', []);
+  assert.equal(capRes.ok, true, 'Phonetic match must accept "kapucsínó" for "Cappuccino"');
+  assert.equal(capRes.canonical, 'Cappuccino');
+  assert.equal(capRes.matchType, 'phonetic');
+
+  const histCat = byId.get('hu_19sz_szemely') || byId.get('hu_tortenelem');
+  const kossuthRes = engine.evaluateAnswer(histCat, 'Kossut', []);
+  assert.equal(kossuthRes.ok, true, 'Phonetic/alias match must accept "Kossut"');
+  assert.equal(kossuthRes.canonical, 'Kossuth Lajos');
+  const szechenyiRes = engine.evaluateAnswer(histCat, 'Szecsenyi', []);
+  assert.equal(szechenyiRes.ok, true, 'Phonetic/alias match must accept "Szecsenyi"');
+  assert.equal(szechenyiRes.canonical, 'Széchenyi István');
+
+  // Negative phonetic test: ambiguous collision must NOT falsely match
+  const ambigCat = {
+    id: 'test_phonetic_ambig',
+    person: false,
+    tiers: { 1: 'Kossuth|Kossut' }
+  };
+  const ambigIdx = engine.buildCategoryIndex(ambigCat);
+  assert.equal(ambigIdx.phoneticMap.get(engine.huPhoneticKey('Kossuth')), null, 'Ambiguous phonetic key must be disabled (null)');
+  assert.equal(engine.evaluateAnswer(ambigCat, 'Kosut', []).ok, true, 'Note: fuzzy may still match real typo, phoneticMap itself is nulled');
+  assert.equal(engine.evaluateAnswer({ id: 'test_short_neg', person: false, tiers: { 1: 'kút|ház|nap' } }, 'kat', []).ok, false, 'Short unrelated "kat" must not match "kút"');
+
+  // Static Daily Lexicon builder & client fast-path (0 network fetch calls)
+  const { buildDayLexicon } = await import('./scripts/generate-lexicon.mjs');
+  const mockDayForLex = {
+    dayNum: 999,
+    categories: [
+      {
+        id: 'hu_varos',
+        closedSet: false,
+        person: false,
+        tiers: { 1: 'Budapest|Debrecen' },
+        aliases: {}
+      }
+    ]
+  };
+  const builtLex = await buildDayLexicon(mockDayForLex, {
+    offline: false,
+    now: new Date('2026-12-26T12:00:00Z'),
+    dailyData: {
+      dynamicTopics: [
+        { id: 'hu_varos', tiers: { 5: 'Százhalombatta' } }
+      ]
+    },
+    fetch: async () => ({
+      ok: true,
+      async json() {
+        return {
+          query: {
+            pages: {
+              '1': {
+                title: 'Budapest',
+                redirects: [{ title: 'Pest-Buda' }, { title: 'Főváros (egyértelműsítő lap)' }]
+              }
+            }
+          }
+        };
+      }
+    })
+  });
+  assert.equal(builtLex.schemaVersion, 1);
+  assert.ok(builtLex.categories.hu_varos, 'Lexicon must include hu_varos');
+  assert.ok(builtLex.categories.hu_varos.entries['szazhalombatta'], 'Lexicon must include dynamicTopics entry');
+  assert.equal(builtLex.categories.hu_varos.redirects['pest buda'], 'budapest', 'Lexicon must include cleaned redirect');
+  assert.equal(builtLex.categories.hu_varos.redirects['fovaros'], undefined, 'Disambiguation redirect must be skipped');
+
+  let lexFetchCalls = 0;
+  const lexSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async () => {
+      lexFetchCalls += 1;
+      return { ok: true, status: 200, json: async () => ({ query: { pages: {} } }) };
+    }
+  });
+  lexSandbox.MeddigEngine.registerDailyLexicon(999, builtLex);
+  const lexEntryHit = await lexSandbox.MeddigWiki.lookupAnswer(
+    mockDayForLex.categories[0],
+    'Százhalombatta',
+    { mode: 'daily', dayNum: 999 }
+  );
+  assert.equal(lexEntryHit.ok, true, 'Lexicon entry must resolve cleanly');
+  assert.equal(lexEntryHit.isLexicon, true);
+  assert.equal(lexEntryHit.canonical, 'Százhalombatta');
+  const lexRedirHit = await lexSandbox.MeddigWiki.lookupAnswer(
+    mockDayForLex.categories[0],
+    'Pest-Buda',
+    { mode: 'daily', dayNum: 999 }
+  );
+  assert.equal(lexRedirHit.ok, true, 'Lexicon redirect must resolve cleanly');
+  assert.equal(lexRedirHit.isLexicon, true);
+  assert.equal(lexRedirHit.canonical, 'Budapest');
+  assert.equal(lexFetchCalls, 0, 'Lexicon fast-path must perform 0 network fetch calls');
+
+  // Missing lexicon (404) falls back cleanly to live Wiki without throwing
+  let fallbackFetchCalls = 0;
+  const missLexSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async (url) => {
+      fallbackFetchCalls += 1;
+      const sUrl = String(url);
+      if (sUrl.includes('-lexicon.json')) {
+        return { ok: false, status: 404, async json() { return {}; } };
+      }
+      if (sUrl.includes('wikidata.org')) {
+        return { ok: true, async json() { return { search: [], entities: {} }; } };
+      }
+      return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+    }
+  });
+  const missRes = await missLexSandbox.MeddigWiki.lookupAnswer(
+    mockDayForLex.categories[0],
+    'IsmeretlenHely999',
+    { mode: 'daily', dayNum: 998 }
+  );
+  assert.equal(missRes.ok, false);
+  assert.ok(fallbackFetchCalls >= 1, 'Missing lexicon must fall back cleanly to live Wiki path');
+}
+console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Daily Lexicon tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

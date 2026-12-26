@@ -390,13 +390,19 @@ export function buildCloudflareDist() {
   const daysDestDir = path.join(DIST_DIR, 'days');
   fs.mkdirSync(daysDestDir, { recursive: true });
   let dayFileCount = 0;
+  let lexiconFileCount = 0;
   for (const name of fs.readdirSync(daysSrcDir).sort()) {
-    if (name !== 'index.json' && !/^\d+\.json$/.test(name)) continue;
+    const isLexicon = /^\d+-lexicon\.json$/.test(name);
+    if (name !== 'index.json' && !/^\d+\.json$/.test(name) && !isLexicon) continue;
     const src = path.join(daysSrcDir, name);
     const dest = path.join(daysDestDir, name);
     fs.copyFileSync(src, dest);
     totalBytes += fs.statSync(dest).size;
-    dayFileCount += 1;
+    if (isLexicon) {
+      lexiconFileCount += 1;
+    } else {
+      dayFileCount += 1;
+    }
   }
   if (dayFileCount < 2) {
     throw new Error('days/ directory must contain index.json and at least one <dayNum>.json file');
@@ -411,8 +417,9 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + fontFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + fontFileCount,
     dayFileCount,
+    lexiconFileCount,
     fontFileCount,
     totalBytes,
     assetMap,

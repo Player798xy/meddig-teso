@@ -43,6 +43,12 @@ jobs:
       - name: Generate daily Wikipedia question pools
         run: node scripts/generate-daily.mjs
 
+      - name: Audit category data quality
+        run: node scripts/audit-categories.mjs
+
+      - name: Generate static daily lexicons
+        run: node scripts/generate-lexicon.mjs --window 3
+
       - name: Verify data, engine, and Wikipedia coverage
         run: node verify.mjs
 

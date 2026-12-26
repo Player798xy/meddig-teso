@@ -2423,6 +2423,32 @@
       return cacheAndReturn({ ok: false, reason: 'not_found' });
     }
 
+    // Pre-built static Daily Lexicon fast path (< 1 ms, 0 /api/wiki-proxy calls)
+    if (opts.mode === 'daily' && Number.isInteger(opts.dayNum) && opts.dayNum >= 1) {
+      const engine = getEngine();
+      if (engine && typeof engine.lookupDailyLexicon === 'function') {
+        if (
+          typeof engine.hasDailyLexiconLoaded === 'function' &&
+          !engine.hasDailyLexiconLoaded(opts.dayNum) &&
+          typeof engine.loadDailyLexicon === 'function' &&
+          typeof fetch === 'function'
+        ) {
+          let lexTimer = null;
+          try {
+            await Promise.race([
+              engine.loadDailyLexicon(opts.dayNum),
+              new Promise(resolve => { lexTimer = setTimeout(resolve, 350); })
+            ]);
+          } catch (_) {}
+          if (lexTimer) clearTimeout(lexTimer);
+        }
+        const lexHit = engine.lookupDailyLexicon(opts.dayNum, cat, trimmed);
+        if (lexHit && lexHit.ok) {
+          return cacheAndReturn(lexHit);
+        }
+      }
+    }
+
     try {
       const huHints = (Array.isArray(cat.wikiHints)
         ? cat.wikiHints

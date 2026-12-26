@@ -56,6 +56,50 @@
     return s;
   }
 
+  function huPhoneticKey(str) {
+    const norm = normalizeText(str, true);
+    if (!norm) return '';
+    return norm
+      .split(' ')
+      .filter(Boolean)
+      .map(word => {
+        let w = word
+          .replace(/cz/g, '\u0001')
+          .replace(/cs/g, '\u0002')
+          .replace(/sz/g, '\u0003')
+          .replace(/zs/g, '\u0004');
+        w = w
+          .replace(/cc(?=[ie])/g, '\u0002')
+          .replace(/ch/g, '\u0002')
+          .replace(/sh/g, 's')
+          .replace(/th/g, 't')
+          .replace(/ph/g, 'f')
+          .replace(/qu/g, 'kv')
+          .replace(/ck/g, 'k')
+          .replace(/c(?=[aou])/g, 'k')
+          .replace(/w/g, 'v')
+          .replace(/y/g, 'i')
+          .replace(/x/g, 'ksz');
+        w = w.replace(/([a-z\u0001-\u0004])\1+/g, '$1');
+        w = w
+          .replace(/\u0001/g, 'c')
+          .replace(/\u0002/g, 'cs')
+          .replace(/\u0003/g, 'sz')
+          .replace(/\u0004/g, 'zs');
+        w = w
+          .replace(/ssz/g, 'sz')
+          .replace(/ccs/g, 'cs')
+          .replace(/zzs/g, 'zs')
+          .replace(/tty/g, 'ty')
+          .replace(/ggy/g, 'gy')
+          .replace(/nny/g, 'ny')
+          .replace(/lly/g, 'ly')
+          .replace(/([a-z])\1+/g, '$1');
+        return w;
+      })
+      .join(' ');
+  }
+
   function getCanonicalKey(catId, canonical, wikidataId) {
     if (wikidataId && /^Q\d+$/i.test(String(wikidataId).trim())) {
       return 'wd:' + String(wikidataId).trim().toUpperCase();
@@ -193,6 +237,7 @@
     TIER_PRIOR_MIDPOINTS,
     stripParens,
     normalizeText,
+    huPhoneticKey,
     getCanonicalKey,
     hashString,
     computeRarityPercent,

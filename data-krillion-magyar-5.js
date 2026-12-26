@@ -389,7 +389,7 @@ window.MEDDIG_CATEGORIES.push(
       4: 'A kód|Pénz vagy élet|Bumm!|Vigyázat, gyerekkel vagyok!|Vigyázat, szülőkkel vagyok!|Tippelj és nyerj!|Kvízparádé|Családi tűzfészek|Activity|Kalandra fal!',
       5: 'Van benne valami|Különös szilveszter|Kettős látás|Láncszem|Párbaj|Nyelvművelő vetélkedő|Szórakoztató tudomány|Kicsi Óriások|Kicsi az esély|Nagy durranás',
       6: 'Álarcos Énekes|Sztárban Sztár|Dancing with the Stars|A Konyhafőnök|Séfek Séfe|Cápák között|Gázolás|Az ének iskolája|Megasztár|X-Faktor',
-      7: 'Való Világ|Big Brother| Survivor|Éden Hotel|Kőgazdag Fiatalok|Házasság első látásra|A Nagy Ő|Totem|Ázsia Expressz|Bár'
+      7: 'Való Világ|Big Brother|Survivor|Éden Hotel|Kőgazdag Fiatalok|Házasság első látásra|A Nagy Ő|Totem|Ázsia Expressz|Bár'
     }
   },
   {

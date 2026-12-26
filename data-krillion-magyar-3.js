@@ -554,7 +554,7 @@ window.MEDDIG_CATEGORIES.push(
       1: 'Makói hagyma|Szabolcsi alma|Szegedi paprika|Kalocsai paprika|Gönci kajszibarack|Kecsői meggy|Újfehértói fürtös meggy|Besztercei szilva|Szatmári szilva|Hevesi dinnye',
       2: 'Csányi dinnye|Vecsési savanyú káposzta|Nagykőrösi meggy|Ceglédi óriás kajszi|Budatétényi cseresznye|Germersdorfi cseresznye|Érdi bőtermő meggy|Jonathan alma|Idared alma|Vilmos körte',
       3: 'Bosc kobak körte|Szentendrei őszibarack|Alföldi paradicsom|Bogyiszlói paprika|Almapaprika|Fehérözön paprika|Cseresznyepaprika|Kosszarvú paprika|Pritaminpaprika|Kápia paprika',
-      4: 'Hegyes erős paprika|Törtői hagyma|Zöldségfélék|Győri lila hagyma|Sárgaborsó|Tarka bab|Zöldborsó|Karalábé|Petrezselyem|Zeller',
+      4: 'Hegyes erős paprika|Törtői hagyma|Makói bronz hagyma|Győri lila hagyma|Sárgaborsó|Tarka bab|Zöldborsó|Karalábé|Petrezselyem|Zeller',
       5: 'Cékla|Paszternák|Torma|Hajdúsági torma|Debreceni torma|Rebarbara|Sóska|Spenót|Fokhagyma|Makói fokhagyma',
       6: 'Magyar kajszi|Piroska meggy|Debreceni bőtermő|Körösi szilva|Cacanska lepotica|Téli aranyparmen|Húsvéti rozmaring|Batul alma|Pónyik alma|Szabadkai alma',
       7: 'Budaörsi őszibarack|Pécsi fekete cseresznye|Solymári cseresznye|Jászsági görögdinnye|Medgyesegyházi dinnye|Csávolyi dinnye|Pázmándi krumpli|Kisvárdai burgonya|Balatoni mandula|Diósdi dió'

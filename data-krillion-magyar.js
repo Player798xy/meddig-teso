@@ -74,10 +74,10 @@
       enWikiHints: [],
       tiers: {
         1: 'Mohácsi csata|Nándorfehérvár ostroma|Eger ostroma|Pozsonyi csata|Isaszegi csata|Muhi csata|Buda visszafoglalása|Szigetvár ostroma',
-        2: 'Augsburgi csata|Pákozdi csata|Világosi fegyverletétel|Segesvári csata|Temesvári csata|Kápolnai csata|Váczi csata|Buda ostroma 1849|Rákóczi-szabadságharc ütközetei|Don-kanyari csata',
+        2: 'Augsburgi csata|Pákozdi csata|Világosi fegyverletétel|Segesvári csata|Temesvári csata|Kápolnai csata|Váczi csata|Buda ostroma 1849|Vezekényi csata|Don-kanyari csata',
         3: 'Ménfői csata|Mogyoródi csata|Rozgonyi csata|Kenyérmezei csata|Rigómezei csata|Várnai csata|Kőszeg ostroma|Drégely ostroma|Győr ostroma|Zentai csata|Szentgotthárdi csata|Köbölkúti csata',
         4: 'Komáromi csata|Hatvani csata|Tápióbicskei csata|Nagysallói csata|Szolnoki csata|Branyiszkói ütközet|Piski csata|Nagyszebeni csata|Schwechati csata|Móri csata|Keresztesi csata|Párkányi csata',
-        5: 'Trenchéni csata|Romhányi csata|Zsibói csata|Tiszabecsi csata|Majtényi fegyverletétel|Székelyudvarhelyi ütközet|Fehéregyházi csata|Vízaknai csata|Déva ostroma|Bánffyhunyadi ütközet|Kaposvári csata|Szabadkai csata|Szegedi csata 1849|Szőregi csata',
+        5: 'Trencséni csata|Romhányi csata|Zsibói csata|Tiszabecsi csata|Majtényi fegyverletétel|Székelyudvarhelyi ütközet|Fehéregyházi csata|Vízaknai csata|Déva ostroma|Bánffyhunyadi ütközet|Kaposvári csata|Szabadkai csata|Szegedi csata 1849|Szőregi csata',
         6: 'Báthori csata|Posadai csata|Lajtai csata|Marchfeldi csata|Dürnkruti csata|Csúti csata|Bányai csata|Bánovai csata|Kálmánszállási csata|Sárospataki ostrom|Munkácsi ostrom|Buda 1541-es bevétele|Temesvár 1552-es ostroma|Eger 1596-os ostroma|Kanizsa ostroma',
         7: 'Budaörsi csata|Csanád csata|Ajtony elleni csata|Koppány legyőzése|Szentendrei csata|Visegrádi ostrom|Esztergom 1543-as ostroma|Fülek ostroma|Székesfehérvár 1543-as ostroma|Tata 1597-es ostroma|Várpalota ostroma|Sárvári csata|Gyulafehérvár ostroma|Budaörsi ütközet 1921|Szolnok 1919-es ütközet|Párizsi-vágány ütközet|Miskolci csata 1919|Kassai csata|Selmecbányai csata|Eperjesi csata|Lőcsei csata|Kolozsvári csata|Tordai csata 1944|Debreceni tankcsata|Budapest ostroma 1944–1945|Balatoni csata 1945|Kőszegi ütközet|Siklósi ostrom|Harkányi csata|Pécsi ütközet|Kecskeméti csata|Jászberényi ütközet|Gyöngyösi ütközet|Gödöllői csata|Fóti ütközet|Zimony ostroma'
       },
@@ -104,17 +104,17 @@
       wikiHints: ['tajszo', 'nyelvjaras', 'regies', 'magyar', 'szotar'],
       enWikiHints: [],
       tiers: {
-        1: 'tengeri|pityóka|paszuly|murok|kukurica|makuka|krumpli|lángos|puliska|fusulyka',
-        2: 'bicska|csákány|káposztafélék|törökbúza|kolompér|paradicsompaprika|vinkó|gánica|dödölle|túróscsusz|kófic|csürhe',
+        1: 'tengeri|pityóka|paszuly|murok|kukurica|makuka|kumpér|cibere|puliska|fusulyka',
+        2: 'bicska|csákány|málé|törökbúza|kolompér|paradicsompaprika|vinkó|gánica|dödölle|görhe|kófic|csürhe',
         3: 'spájz|veranda|gang|tábori|kredenc|stelázsi|lajbi|reklame|kóklér|bakter|ispán|parasztember|gazda|cseléd',
         4: 'sublót|almárium|kamra|tornác|szérű|csűr|pajta|istálló|akol|hodály|karám|kúria|tanya|dűlő|mezsgye',
-        5: 'kátrány|szurok|guzsaly|rokka|szövőszék|gereblye|kasza|sarló|kapa|villa|lapát|ásó|cséplő|szekér|taliga|kordé',
+        5: 'kátrány|szurok|guzsaly|rokka|szövőszék|gereblye|kasza|sarló|kapa|kótyavetye|furik|ásó|cséplő|szekér|taliga|kordé',
         6: 'háj|zsírszalonna|tepertő|töpörtyű|szalonna|kocsonya|hurka|stifolder|szárazkolbász|gömböc|szalámiféle|disznósajt|laskatészta|tarhonya|lebbencs',
-        7: 'csutora|kulacs|kantáros|korsó|köcsög|fazék|tepsi|lábas|üst|bogrács|szita|rosta|teknő|vályú|cseber|veder|puttony|kosár|szatyor|tarisznya|batyu|gúnya|ködmön|szűr|suba|guba|bekecs|bunda|csizma|bocskor|kucsma|kalap|pörge|kendő|kötény|pendely|alsószoknya|párta|konty|hajcsat|melles|kacagány|dolmány|mente|nadrág|csizmanadrág|bőgatya|pendelyes|bókol|dörgölőzik|sunnyog|kullog|ballag|bandukol|cammog|battyog|liheg|piheg|hortyog|szuszog|gubbaszt|kuporog|guggol|cövekel|ácsorog|dülöngél|tántorog|imbolyog|lötyög|kotyog|csörög|zörög|nyikorog|recseg|ropog|serceg| sistereg'
+        7: 'csutora|kulacs|kantáros|korsó|köcsög|firhang|lajtorja|stafírung|üst|bogrács|szita|rosta|teknő|vályú|cseber|veder|puttony|kalamáris|nyoszolya|tarisznya|batyu|gúnya|ködmön|szűr|suba|guba|bekecs|bunda|derékalj|bocskor|kucsma|góré|pörge|dunna|pampuska|pendely|alsószoknya|párta|konty|krajcár|melles|kacagány|dolmány|mente|cséza|csizmanadrág|bőgatya|pendelyes|bókol|dörgölőzik|sunnyog|kullog|ballag|bandukol|cammog|battyog|liheg|piheg|hortyog|szuszog|gubbaszt|kuporog|guggol|cövekel|ácsorog|dülöngél|tántorog|imbolyog|lötyög|kotyog|csörög|zörög|nyikorog|recseg|ropog|serceg|boglya'
       },
       aliases: {
         'tengeri kukorica': 'tengeri',
-        'krumplis': 'krumpli',
+        'krumplis': 'kumpér',
         'toportyu': 'tepertő'
       }
     },
@@ -132,7 +132,7 @@
         2: 'Toldi Miklós|Dobó István|Bornemissza Gergely|Cecey Éva|Jumurdzsák|Tímár Mihály|Noémi|Tímea|Athalie|Bánk bán',
         3: 'Melinda|Gertrudis|Baradlay Kázmér|Baradlay Richárd|Baradlay Jenő|Baradlay Ödön|Mikes Kelemen|Szulejmán szultán|Tóth Mari|Rózsa Sándor',
         4: 'Bánki Donát|Bodor Pál|Szőke Zsuzsi|Nyilas Misi|Török bácsi|Sarkadi|Gimesi|Bíró|Ortutay|Pásztor fivérek|Áts Feri|Csónakos',
-        5: 'Geréb Dezső|Weisz|Barabás|Kolnay|Richter|Leszik|Csele|Kendeffy|Zebulon|Pál apostol|Fanni|Karnyóné|Liliomfi|Mariska',
+        5: 'Geréb Dezső|Weisz|Barabás|Kolnay|Richter|Leszik|Csele|Kendeffy|Zebulon|Szaffi|Fanni|Karnyóné|Liliomfi|Mariska',
         6: 'Szilvai professzor|Kányai fogadós|Csendes|Beretvás|Dancs|Bíró Lajos|Széll|Ráday|Mézga Géza|Mézga Paula|Mézga Kriszta|Mézga Aladár|MZ/X|Máris szomszéd',
         7: 'Frakk|Lukrécia|Szerénke|Károly bácsi|Irma néni|Dr. Bubó|Ursula|Sándor|József|Benedek|Misi mókus|Kockásfülű nyúl|Bóbita|Tündér Lala|Írisz|Aterpater|Gigi|Amalfi|Csil|Csol|Mazsola|Tádé|Manócska|Mirr-Murr|Oriza Triznyák|Bubu|Csőrmester|Picur|Dömdödöm|Mikkamakka|Bruckner Szigfrid|Aromo|Ló Szerafin|Vacskamati|Nagy Zoárd|Szörnyeteg Lajos|Kisvakond|Gergő|Fekete István kutyája|Bogáncs|Kele|Tüskevár Tutajos|Bütyök|Matula bácsi'
       },

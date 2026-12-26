@@ -996,7 +996,7 @@
       tiers: {
         1: 'Egér|Házi egér|Patkány|Vándorpatkány|Hörcsög|Szíriai aranyhörcsög|Tengerimalac|Mókus|Vörös mókus|Sün|Vakond|Denevér|Csincsilla|Degu|Törpenyúl|Görény',
         2: 'Ürge|Pele|Nagy pele|Mogyorós pele|Mezei pocok|Földi pocok|Pézsmapocok|Közönséges cickány|Vízicickány|Törpecickány|Futóegér|Mongol futóegér|Törpehörcsög|Dzsungáriai törpehörcsög|Roborovszki törpehörcsög|Kínai törpehörcsög',
-        3: 'Vadászgörény|Nyérc|Menyét|Hermelin|Görényfélék|Törpemajom|Selyemmajom|Cukormókus|Repülőmókus|Mormota|Csíkos mókus|Közönséges csincsilla|Afrikai törpesün|Törpe sün|Szőrcincér|Büszke egér',
+        3: 'Vadászgörény|Nyérc|Menyét|Hermelin|Molnárgörény|Törpemajom|Selyemmajom|Cukormókus|Repülőmókus|Mormota|Csíkos mókus|Közönséges csincsilla|Afrikai törpesün|Törpe sün|Szőrcincér|Büszke egér',
         4: 'Mezei egér|Erdei egér|Törpeegér|Pirók erdeiegér|Sárganyakú erdeiegér|Csíkos egér|Házi patkány|Barna patkány|Lemming|Közönséges lemming|Ugróegér|Sivatagi ugróegér|Bozótpatkány|Földi kutya|Törpe kenguru|Quokka',
         5: 'Kis patkósdenevér|Nagy patkósdenevér|Közönséges denevér|Törpedenevér|Barna hosszúfülű denevér|Szürke hosszúfülű denevér|Rőt koraidenevér|Vízidenevér|Tavi denevér|Horgasszőrű denevér|Pálmamókus|Szibériai csíkosmókus|Prérikutya|Közönséges szurikáta|Közönséges cickányok|Törpemongúz',
         6: 'Vámpírdenevér|Gyümölcsdenevér|Kis repülőkutya|Pöttyös egér|Kékegér|Laboratóriumi egér|Mezei cickány|Fehérfogú cickány|Keleti cickány|Kerti cickány|Bükkös pele|Erdei pele|Földipocok|Vízipocok|Közönséges mogyoróspele|Kereszteshörcsög',

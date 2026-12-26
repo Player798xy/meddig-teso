@@ -7,6 +7,7 @@
     HISTORY_MIN_SUBMISSIONS,
     stripParens,
     normalizeText,
+    huPhoneticKey,
     getCanonicalKey,
     hashString,
     computeRarityPercent,
@@ -254,6 +255,71 @@
           const stemWord = lastWord.slice(0, -end.length);
           const candidate = (prefix + stemWord).trim();
           if (candidate.length >= 3) pushCandidate(candidate);
+        }
+      }
+    }
+
+    return out;
+  }
+
+  const HU_CASE_ENDINGS = [
+    'ban', 'ben', 'val', 'vel', 'bol', 'nak', 'nek', 'rol', 'tol',
+    'nal', 'nel', 'hoz', 'hez', 'ra', 're', 'ba', 'be', 'on', 'en',
+    'ot', 'et', 'at', 't'
+  ];
+  const HU_VOWEL_CHARS = new Set(['a', 'e', 'i', 'o', 'u']);
+
+  // Safe Hungarian morphological inflection stripping (EXACT stem lookup only, never fuzzy)
+  function stripHungarianInflections(normStr, cat) {
+    if (!normStr) return [];
+    const words = String(normStr).split(' ').filter(Boolean);
+    if (words.length === 0) return [];
+    const lastWord = words[words.length - 1];
+    const prefix = words.length > 1 ? words.slice(0, -1).join(' ') + ' ' : '';
+    const minStem = (cat && cat.closedSet) ? 4 : 3;
+    const isPerson = Boolean(cat && cat.person);
+    const isClosed = Boolean(cat && cat.closedSet);
+    const out = [];
+    const seen = new Set([normStr]);
+
+    function push(wordStem) {
+      if (!wordStem || wordStem.length < minStem) return;
+      const cand = (prefix + wordStem).trim();
+      if (cand.length >= minStem && !seen.has(cand)) {
+        seen.add(cand);
+        out.push(cand);
+      }
+    }
+
+    // 1. Standard case/noun endings (longest first)
+    for (const end of HU_CASE_ENDINGS) {
+      if (lastWord.length >= end.length + minStem && lastWord.endsWith(end)) {
+        push(lastWord.slice(0, -end.length));
+      }
+    }
+
+    // 2. Assimilated -val/-vel ending (e.g. "balatonnal" -> "balaton", "tiszaval" already handled above)
+    if (lastWord.length >= minStem + 3 && (lastWord.endsWith('al') || lastWord.endsWith('el'))) {
+      const before = lastWord.slice(0, -2);
+      const len = before.length;
+      if (len >= minStem + 1 && before[len - 1] === before[len - 2] && !HU_VOWEL_CHARS.has(before[len - 1])) {
+        push(before.slice(0, -1));
+      }
+    }
+
+    // 3. Adjectival -i suffix (only for non-closed, non-person categories)
+    if (!isClosed && !isPerson && lastWord.length >= 4 && lastWord.endsWith('i')) {
+      const stem = lastWord.slice(0, -1);
+      push(stem);
+      // Fleeting-vowel restoration (e.g. "egri" -> "egr" -> "eger")
+      if (stem.length >= 3) {
+        const c1 = stem[stem.length - 2];
+        const c2 = stem[stem.length - 1];
+        if (!HU_VOWEL_CHARS.has(c1) && !HU_VOWEL_CHARS.has(c2)) {
+          const head = stem.slice(0, -1);
+          push(head + 'e' + c2);
+          push(head + 'o' + c2);
+          push(head + 'a' + c2);
         }
       }
     }
@@ -538,7 +604,31 @@
       }
     }
 
-    const built = { exactMap, numeralMap, compactMap, allItems, aliasEntries, supplementItems };
+    const phoneticMap = new Map(); // huPhoneticKey -> { canonical, tier, sourceNorm } | null (ambiguous)
+    function registerPhonetic(normKey, entry) {
+      if (!normKey) return;
+      const pk = huPhoneticKey(normKey);
+      if (!pk || pk.length < 5) return;
+      if (!phoneticMap.has(pk)) {
+        phoneticMap.set(pk, { canonical: entry.canonical, tier: entry.tier, sourceNorm: normKey });
+      } else {
+        const existing = phoneticMap.get(pk);
+        if (existing && existing.canonical !== entry.canonical) {
+          phoneticMap.set(pk, null);
+        }
+      }
+    }
+    for (const item of allItems) {
+      registerPhonetic(item.norm, item);
+    }
+    for (const alias of aliasEntries) {
+      registerPhonetic(alias.norm, alias);
+    }
+    for (const sup of supplementItems) {
+      registerPhonetic(sup.norm, sup);
+    }
+
+    const built = { exactMap, numeralMap, compactMap, allItems, aliasEntries, supplementItems, phoneticMap };
     indexCache.set(cat, built);
     return built;
   }
@@ -650,6 +740,31 @@
         (candCompact.length >= 4 ? idx.compactMap.get(candCompact) : null);
       if (hit) {
         return acceptMatched(hit, 'morphology', 'Elfogadva: ' + hit.canonical);
+      }
+    }
+
+    // 1c. Safe Hungarian case/adjectival inflection stripping (exact stem hit only)
+    const inflectedCandidates = stripHungarianInflections(norm, cat);
+    for (const cand of inflectedCandidates) {
+      const hit = idx.exactMap.get(cand);
+      if (hit) {
+        return acceptMatched(hit, 'inflection', 'Elfogadva: ' + hit.canonical);
+      }
+    }
+
+    // 1d. Unambiguous Hungarian phonetic skeleton match (before fuzzy Levenshtein)
+    if (idx.phoneticMap && typeof huPhoneticKey === 'function') {
+      const pk = huPhoneticKey(norm);
+      const minPhoneticLen = (cat && cat.closedSet) ? 6 : 5;
+      if (pk && pk.length >= minPhoneticLen) {
+        const pEntry = idx.phoneticMap.get(pk);
+        if (pEntry) {
+          const refNorm = pEntry.sourceNorm || normalizeText(pEntry.canonical, true);
+          const dist = damerauLevenshtein(norm, refNorm);
+          if (dist <= Math.max(3, Math.ceil(norm.length * 0.45))) {
+            return acceptMatched(pEntry, 'phonetic', 'Elfogadva: ' + pEntry.canonical);
+          }
+        }
       }
     }
 
@@ -1166,12 +1281,163 @@
       if (!isValidOfficialDayData(json, d)) {
         return fallbackResult();
       }
+      if (typeof loadDailyLexicon === 'function') {
+        loadDailyLexicon(d).catch(() => null);
+      }
       return registerOfficialDailyPuzzle(json) || fallbackResult();
     } catch (_) {
       return fallbackResult();
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  const dailyLexiconCache = new Map(); // dayNum -> lexiconObj | null
+  const dailyLexiconPromises = new Map();
+
+  function registerDailyLexicon(dayNum, lexiconObj) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
+    if (!d) return null;
+    if (!lexiconObj || lexiconObj.schemaVersion !== 1 || !lexiconObj.categories || typeof lexiconObj.categories !== 'object') {
+      dailyLexiconCache.set(d, null);
+      return null;
+    }
+    dailyLexiconCache.set(d, lexiconObj);
+    return lexiconObj;
+  }
+
+  function hasDailyLexiconLoaded(dayNum) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
+    return dailyLexiconCache.has(d);
+  }
+
+  async function loadDailyLexicon(dayNum, options) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
+    if (!d) return null;
+    if (dailyLexiconCache.has(d)) return dailyLexiconCache.get(d);
+    if (dailyLexiconPromises.has(d)) return dailyLexiconPromises.get(d);
+    if (
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function' ||
+      (root.location && root.location.protocol === 'file:')
+    ) {
+      dailyLexiconCache.set(d, null);
+      return null;
+    }
+    const timeoutMs = (options && Number(options.timeoutMs)) || 2000;
+    const p = (async () => {
+      let timer = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) {
+          timer = setTimeout(() => {
+            try { controller.abort(); } catch (_) {}
+          }, timeoutMs);
+        }
+        const res = await fetch('./days/' + d + '-lexicon.json', controller ? { signal: controller.signal } : undefined);
+        if (!res || !res.ok) {
+          dailyLexiconCache.set(d, null);
+          return null;
+        }
+        const json = await res.json();
+        return registerDailyLexicon(d, json);
+      } catch (_) {
+        dailyLexiconCache.set(d, null);
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        dailyLexiconPromises.delete(d);
+      }
+    })();
+    dailyLexiconPromises.set(d, p);
+    return p;
+  }
+
+  function lookupDailyLexicon(dayNum, cat, rawInput) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
+    if (!d || !cat || !cat.id || cat.closedSet === true) return null;
+    const lex = dailyLexiconCache.get(d);
+    if (!lex || !lex.categories) return null;
+    const catLex = lex.categories[cat.id];
+    if (!catLex || typeof catLex !== 'object') return null;
+
+    const entries = catLex.entries && typeof catLex.entries === 'object' ? catLex.entries : null;
+    const redirects = catLex.redirects && typeof catLex.redirects === 'object' ? catLex.redirects : null;
+    if (!entries && !redirects) return null;
+
+    const norm = normalizeText(rawInput, true);
+    if (!norm) return null;
+    const candidates = [norm, ...stripHungarianInflections(norm, cat)];
+
+    let found = null;
+    for (const key of candidates) {
+      if (entries && Object.prototype.hasOwnProperty.call(entries, key)) {
+        found = entries[key];
+        break;
+      }
+      if (redirects && Object.prototype.hasOwnProperty.call(redirects, key)) {
+        const targetKey = redirects[key];
+        if (entries && Object.prototype.hasOwnProperty.call(entries, targetKey)) {
+          found = entries[targetKey];
+          break;
+        }
+      }
+    }
+
+    if (!found && typeof huPhoneticKey === 'function') {
+      const pk = huPhoneticKey(norm);
+      if (pk && pk.length >= 5) {
+        let phoneticHit = null;
+        let ambiguous = false;
+        const consider = (key, entryVal) => {
+          if (huPhoneticKey(key) !== pk) return;
+          if (!phoneticHit) {
+            phoneticHit = entryVal;
+          } else if (phoneticHit[0] !== entryVal[0]) {
+            ambiguous = true;
+          }
+        };
+        if (entries) {
+          for (const [k, val] of Object.entries(entries)) {
+            consider(k, val);
+            if (ambiguous) break;
+          }
+        }
+        if (!ambiguous && redirects && entries) {
+          for (const [k, targetKey] of Object.entries(redirects)) {
+            if (Object.prototype.hasOwnProperty.call(entries, targetKey)) {
+              consider(k, entries[targetKey]);
+              if (ambiguous) break;
+            }
+          }
+        }
+        if (!ambiguous && phoneticHit) {
+          found = phoneticHit;
+        }
+      }
+    }
+
+    if (!Array.isArray(found) || !found[0]) return null;
+    const canonical = String(found[0]);
+    const tier = Math.max(1, Math.min(7, Number(found[1]) || 4));
+    const cCheck = checkConstraint(canonical, cat.constraint);
+    if (!cCheck.ok) {
+      return {
+        ok: false,
+        reason: 'constraint_failed',
+        constraintMsg: cCheck.msg,
+        canonical
+      };
+    }
+    return {
+      ok: true,
+      canonical,
+      canonicalKey: getCanonicalKey(cat.id, canonical, null),
+      tier,
+      matchType: 'lexicon',
+      isLexicon: true,
+      note: 'Napi lexikonból elfogadva'
+    };
   }
 
   function registerExternalDailyData(data) {
@@ -2242,6 +2508,8 @@
     stripParens,
     normalizeNumerals,
     stripCategorySuffixes,
+    stripHungarianInflections,
+    huPhoneticKey,
     getCanonicalKey,
     normalizeText,
     levenshtein,
@@ -2269,6 +2537,10 @@
     getOfficialDailyPuzzle,
     clearOfficialDailyPuzzles,
     loadOfficialDailyPuzzle,
+    registerDailyLexicon,
+    hasDailyLexiconLoaded,
+    loadDailyLexicon,
+    lookupDailyLexicon,
     getDailyPuzzle,
     getPracticePuzzle,
     registerExternalDailyData,
