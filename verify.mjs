@@ -4191,4 +4191,254 @@ console.log('   OK: v2.3.2 checks passed.');
   }
 }
 console.log('   OK: Self-hosted Hungarian font assets passed.');
+
+// wiki_reneszansz_muvesz: composers/musicians count as artists (offline supplement, Wiki/Wikidata, Worker AI cache v2)
+{
+  const day56Raw = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '56.json'), 'utf8'));
+  const day56ArtistCat = day56Raw.categories.find(c => c.id === 'wiki_reneszansz_muvesz');
+  assert.ok(day56ArtistCat, 'days/56.json must contain wiki_reneszansz_muvesz');
+
+  // 1. Offline/static engine evaluation on immutable days/56.json via RUNTIME_CATEGORY_SUPPLEMENTS
+  const expectedOffline = [
+    ['Mozart', 'Wolfgang Amadeus Mozart'],
+    ['Bach', 'Johann Sebastian Bach'],
+    ['Vivaldi', 'Antonio Vivaldi'],
+    ['Händel', 'Georg Friedrich Händel']
+  ];
+  for (const [input, expectedCanonical] of expectedOffline) {
+    const res = engine.evaluateAnswer(day56ArtistCat, input, []);
+    assert.equal(res.ok, true, `Offline days/56.json must accept "${input}" for wiki_reneszansz_muvesz`);
+    assert.equal(res.canonical, expectedCanonical, `"${input}" must map to "${expectedCanonical}"`);
+  }
+
+  // 2. Mock MeddigWiki lookup on a stripped wiki_reneszansz_muvesz (no static composers)
+  const strippedArtistCat = {
+    id: 'wiki_reneszansz_muvesz',
+    topicTag: 'art',
+    person: true,
+    isWikiTopic: true,
+    prompt: 'Reneszánsz vagy barokk művész',
+    hint: 'Wikipédia-téma: a reneszánsz vagy a barokk kor olasz, németalföldi, spanyol vagy német mestere',
+    wikiHints: ['reneszansz festo', 'barokk festo', 'festo', 'szobrasz'],
+    enWikiHints: ['renaissance painter', 'baroque painter', 'sculptor'],
+    tiers: { 1: 'Leonardo da Vinci' }
+  };
+  const composerWikiSandbox = createSandbox({
+    fetch: async (url) => {
+      const sUrl = String(url);
+      if (sUrl.includes('wikidata.org/w/api.php')) {
+        if (sUrl.includes('wbsearchentities')) {
+          if (sUrl.includes('Mozart') || sUrl.toLowerCase().includes('mozart')) {
+            return { ok: true, async json() { return { search: [{ id: 'Q254', label: 'Wolfgang Amadeus Mozart', match: { text: 'Wolfgang Amadeus Mozart' } }] }; } };
+          }
+          if (sUrl.includes('Bach') || sUrl.toLowerCase().includes('bach')) {
+            return { ok: true, async json() { return { search: [{ id: 'Q1339', label: 'Johann Sebastian Bach', match: { text: 'Johann Sebastian Bach' } }] }; } };
+          }
+          if (sUrl.includes('Beethoven') || sUrl.toLowerCase().includes('beethoven')) {
+            return { ok: true, async json() { return { search: [{ id: 'Q255', label: 'Ludwig van Beethoven', match: { text: 'Ludwig van Beethoven' } }] }; } };
+          }
+          return { ok: true, async json() { return { search: [] }; } };
+        }
+        if (sUrl.includes('wbgetentities')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                entities: {
+                  Q254: {
+                    id: 'Q254',
+                    sitelinks: { huwiki: { title: 'Wolfgang Amadeus Mozart' } },
+                    labels: { hu: { value: 'Wolfgang Amadeus Mozart' } },
+                    claims: {
+                      P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }],
+                      P106: [{ mainsnak: { datavalue: { value: { id: 'Q36834' } } } }],
+                      P569: [{ mainsnak: { datavalue: { value: { time: '+1756-01-27T00:00:00Z' } } } }],
+                      P570: [{ mainsnak: { datavalue: { value: { time: '+1791-12-05T00:00:00Z' } } } }]
+                    }
+                  },
+                  Q1339: {
+                    id: 'Q1339',
+                    sitelinks: { huwiki: { title: 'Johann Sebastian Bach' } },
+                    labels: { hu: { value: 'Johann Sebastian Bach' } },
+                    claims: {
+                      P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }],
+                      P106: [{ mainsnak: { datavalue: { value: { id: 'Q36834' } } } }],
+                      P569: [{ mainsnak: { datavalue: { value: { time: '+1685-03-31T00:00:00Z' } } } }],
+                      P570: [{ mainsnak: { datavalue: { value: { time: '+1750-07-28T00:00:00Z' } } } }]
+                    }
+                  },
+                  Q255: {
+                    id: 'Q255',
+                    sitelinks: { huwiki: { title: 'Ludwig van Beethoven' } },
+                    labels: { hu: { value: 'Ludwig van Beethoven' } },
+                    claims: {
+                      P31: [{ mainsnak: { datavalue: { value: { id: 'Q5' } } } }],
+                      P106: [{ mainsnak: { datavalue: { value: { id: 'Q36834' } } } }],
+                      P569: [{ mainsnak: { datavalue: { value: { time: '+1770-12-16T00:00:00Z' } } } }],
+                      P570: [{ mainsnak: { datavalue: { value: { time: '+1827-03-26T00:00:00Z' } } } }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+      }
+      if (sUrl.includes('hu.wikipedia.org/w/api.php')) {
+        if (sUrl.includes('Mozart') || sUrl.toLowerCase().includes('mozart')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '7101': {
+                      pageid: 7101,
+                      ns: 0,
+                      index: 1,
+                      title: 'Wolfgang Amadeus Mozart',
+                      length: 60000,
+                      pageprops: { wikibase_item: 'Q254' },
+                      extract: 'Wolfgang Amadeus Mozart (1756–1791) osztrák zeneszerző, a bécsi klasszicizmus kiemelkedő alakja.',
+                      categories: [{ title: 'Kategória:Osztrák zeneszerzők' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Bach') || sUrl.toLowerCase().includes('bach')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '7102': {
+                      pageid: 7102,
+                      ns: 0,
+                      index: 1,
+                      title: 'Johann Sebastian Bach',
+                      length: 75000,
+                      pageprops: { wikibase_item: 'Q1339' },
+                      extract: 'Johann Sebastian Bach (1685–1750) a barokk kor egyik legnagyobb német zeneszerzője és orgonaművésze.',
+                      categories: [{ title: 'Kategória:Barokk zeneszerzők' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Beethoven') || sUrl.toLowerCase().includes('beethoven')) {
+          return {
+            ok: true,
+            async json() {
+              return {
+                query: {
+                  pages: {
+                    '7103': {
+                      pageid: 7103,
+                      ns: 0,
+                      index: 1,
+                      title: 'Ludwig van Beethoven',
+                      length: 70000,
+                      pageprops: { wikibase_item: 'Q255' },
+                      extract: 'Ludwig van Beethoven (1770–1827) német zeneszerző, a bécsi klasszicizmus és a romantika átmeneti alakja.',
+                      categories: [{ title: 'Kategória:Német zeneszerzők' }]
+                    }
+                  }
+                }
+              };
+            }
+          };
+        }
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('en.wikipedia.org/w/api.php')) {
+        return { ok: true, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+      }
+      if (sUrl.includes('wikimedia.org/api/rest_v1/metrics/pageviews/')) {
+        return { ok: true, async json() { return { items: [{ views: 5000 }] }; } };
+      }
+      throw new Error('Unexpected composerWikiSandbox fetch url: ' + sUrl);
+    }
+  });
+
+  const mozartWikiRes = await composerWikiSandbox.MeddigWiki.lookupAnswer(strippedArtistCat, 'Mozart');
+  assert.equal(mozartWikiRes.ok, true, 'Mock Wiki/Wikidata must accept Mozart (1756, Q36834) for wiki_reneszansz_muvesz');
+  const bachWikiRes = await composerWikiSandbox.MeddigWiki.lookupAnswer(strippedArtistCat, 'Bach');
+  assert.equal(bachWikiRes.ok, true, 'Mock Wiki/Wikidata must accept Bach (1685, Q36834) for wiki_reneszansz_muvesz');
+  const beethovenWikiRes = await composerWikiSandbox.MeddigWiki.lookupAnswer(strippedArtistCat, 'Beethoven');
+  assert.equal(beethovenWikiRes.ok, false, 'Mock Wiki/Wikidata must reject Beethoven (1770 > 1760) for wiki_reneszansz_muvesz');
+
+  // 3. Worker /api/validate uses cache key wiki_reneszansz_muvesz:v2 and mentions composers in prompt
+  const workerModArtist = await import('./worker/index.js');
+  workerModArtist.clearDayLookupCache();
+  const capturedSqlBinds = [];
+  let capturedAiPrompt = '';
+  const artistEnv = {
+    GEMINI_API_KEY: 'test-gemini-key',
+    ASSETS: {
+      fetch: async (req) => {
+        const u = new URL(req.url);
+        if (u.pathname === '/days/56.json') {
+          return new Response(JSON.stringify(day56Raw), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('Not found', { status: 404 });
+      }
+    },
+    DB: {
+      prepare: (sql) => ({
+        bind: (...args) => {
+          capturedSqlBinds.push({ sql, args });
+          return {
+            all: async () => ({ results: [] }),
+            run: async () => ({ success: true })
+          };
+        }
+      })
+    }
+  };
+  const artistAiFetch = async (_url, init) => {
+    capturedAiPrompt = String(init && init.body ? init.body : '');
+    return new Response(JSON.stringify({
+      candidates: [{
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              valid: true,
+              canonical: 'Wolfgang Amadeus Mozart',
+              tier: 4,
+              reason: '1756-ban született zeneszerző.'
+            })
+          }]
+        }
+      }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const now56 = new Date('2026-12-26T12:00:00Z');
+  const artistValResp = await workerModArtist.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 56, categoryId: 'wiki_reneszansz_muvesz', answer: 'Mozart' })
+    }),
+    artistEnv,
+    { waitUntil() {} },
+    { now: now56, cache: null, fetch: artistAiFetch }
+  );
+  assert.equal(artistValResp.status, 200, 'Worker /api/validate must return 200 for wiki_reneszansz_muvesz');
+  const artistValJson = await artistValResp.json();
+  assert.equal(artistValJson.ok, true);
+  assert.equal(artistValJson.valid, true);
+  const selectBind = capturedSqlBinds.find(b => b.sql.includes('SELECT') && b.sql.includes('ai_verdict_cache'));
+  const insertBind = capturedSqlBinds.find(b => b.sql.includes('INSERT') && b.sql.includes('ai_verdict_cache'));
+  assert.ok(selectBind && selectBind.args[0] === 'wiki_reneszansz_muvesz:v2', 'D1 SELECT must use versioned cache key wiki_reneszansz_muvesz:v2');
+  assert.ok(insertBind && insertBind.args[0] === 'wiki_reneszansz_muvesz:v2', 'D1 INSERT must use versioned cache key wiki_reneszansz_muvesz:v2');
+  assert.ok(capturedAiPrompt.includes('Mozart') && capturedAiPrompt.includes('Bach'), 'AI judge prompt must explicitly mention Mozart and Bach as valid artists');
+  workerModArtist.clearDayLookupCache();
+}
+console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

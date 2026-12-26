@@ -1360,12 +1360,20 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     return jsonResponse({ ok: false, error: 'unknown_category_id' }, 400, { 'Cache-Control': 'no-store' });
   }
 
+  // Per-category cache version bump to bypass stale verdicts without SQL migrations
+  const AI_CACHE_CATEGORY_VERSION = {
+    wiki_reneszansz_muvesz: 'v2'
+  };
+  const cacheCategoryId = Object.prototype.hasOwnProperty.call(AI_CACHE_CATEGORY_VERSION, categoryId)
+    ? (categoryId + ':' + AI_CACHE_CATEGORY_VERSION[categoryId])
+    : categoryId;
+
   // 1. Permanent D1 cache lookup (0 AI quota cost, works across all days for the same category + answer)
   if (env && env.DB) {
     try {
       const cacheStmt = env.DB.prepare(
         'SELECT valid, canonical_key, canonical_label, tier, reason, provider FROM ai_verdict_cache WHERE category_id = ? AND norm_answer = ? LIMIT 1'
-      ).bind(categoryId, normAnswer);
+      ).bind(cacheCategoryId, normAnswer);
       const cachedRows = (typeof cacheStmt.all === 'function')
         ? extractResultsFromBatchItem(await cacheStmt.all())
         : extractResultsFromBatchItem((await env.DB.batch([cacheStmt]))[0]);
@@ -1393,7 +1401,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   }
 
   // 2. Secondary Edge Cache lookup
-  const edgeCacheKey = (categoryId + '::' + normAnswer).slice(0, 240);
+  const edgeCacheKey = (cacheCategoryId + '::' + normAnswer).slice(0, 240);
   const edgeCache = getEdgeCache(deps);
   const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v2/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
   if (edgeCache) {
@@ -1475,6 +1483,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       'Te egy okos, de pontos magyar kvízbíró vagy egy utazós/ritkasági szójátékban („Meddig, tesó?”). ' +
       'Döntsd el, hogy a játékos válasza tényszerűen beletartozik-e a megadott kategóriába. ' +
       'Fogadd el a kisebb elírásokat, ékezethiányt, hétköznapi szinonimákat, külön-/egybeírási eltéréseket (pl. "busz vezető" -> "Buszvezető") és az ismert nemzetközi márkákat/fogalmakat (pl. "Next" ruhamárka -> "Next"). ' +
+      'A „művész” jellegű kategóriákban (pl. reneszánsz vagy barokk művész) a korszak zenészei és zeneszerzői (pl. Bach, Vivaldi, Händel, Mozart, Monteverdi) is teljes értékű művészek, akkor is, ha a kategória tippje csak festőt vagy szobrászt említ. ' +
       'Szigorúan utasítsd el a rossz típust, a túl tág/üres válaszokat, a halandzsát és a nem létező dolgokat. ' +
       'A "canonical" mezőbe írd a szép, helyes magyar (vagy nemzetközi) egyes számú nevet. ' +
       'A "tier" mező NEM azt jelenti, hogy létező vagy ismert szó-e, hanem hogy 100 magyar játékosból hányan írnák be pontosan ezt a választ 30 másodperc alatt egy asszociációs kvízben (1=~40% top klisé, 2=~21% nagyon gyakori, 3=~11% gyakori, 4=~5,5% közepes, 5=~2,7% ritkább/kreatív, 6=~1,1% ritka, 7=~0,35% különleges gyöngyszem). Szigorúan a megadott kategória-referenciákhoz viszonyíts! Mivel ez a válasz nincs a szótár legkézenfekvőbb alaplistájában, szinte mindig 4 és 7 közé esik (1-et vagy 2-t ne adj szótáron kívüli válasznak). ' +
@@ -1484,6 +1493,9 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   const userPrompt =
     'Kategória: ' + catLookup.prompt +
     (catLookup.hint ? '\nTipp: ' + catLookup.hint : '') +
+    (categoryId === 'wiki_reneszansz_muvesz'
+      ? '\nMegjegyzés: a reneszánsz és barokk (valamint 1760-ig született korai klasszicista) zeneszerzők és zenészek (pl. Bach, Vivaldi, Händel, Mozart) is érvényes művészek.'
+      : '') +
     rarityRefBlock +
     (closedList && closedList.length > 0 ? '\nHivatalos lista: ' + closedList.join(', ') : '') +
     '\nJátékos válasza: ' + answer;
@@ -1530,7 +1542,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       await env.DB.prepare(
         'INSERT OR REPLACE INTO ai_verdict_cache (category_id, norm_answer, valid, canonical_key, canonical_label, tier, reason, provider, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
       ).bind(
-        categoryId,
+        cacheCategoryId,
         normAnswer,
         finalValid ? 1 : 0,
         canonicalKey,

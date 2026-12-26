@@ -355,6 +355,35 @@
     'rosa', 'virginia', 'frida', 'alfred', 'ernst', 'edgar', 'walter', 'arthur', 'samuel'
   ]);
 
+  const RUNTIME_CATEGORY_SUPPLEMENTS = {
+    wiki_reneszansz_muvesz: {
+      tiers: {
+        1: 'Johann Sebastian Bach|Wolfgang Amadeus Mozart',
+        2: 'Antonio Vivaldi|Georg Friedrich Händel',
+        3: 'Claudio Monteverdi|Henry Purcell',
+        4: 'Giovanni Pierluigi da Palestrina|Georg Philipp Telemann|Domenico Scarlatti',
+        5: 'Arcangelo Corelli|Christoph Willibald Gluck|Jean-Baptiste Lully',
+        6: 'Orlando di Lasso|Jean-Philippe Rameau|Tomaso Albinoni',
+        7: 'Josquin des Prez|Heinrich Schütz|Dietrich Buxtehude'
+      },
+      aliases: {
+        'bach': 'Johann Sebastian Bach',
+        'j. s. bach': 'Johann Sebastian Bach',
+        'mozart': 'Wolfgang Amadeus Mozart',
+        'vivaldi': 'Antonio Vivaldi',
+        'handel': 'Georg Friedrich Händel',
+        'haendel': 'Georg Friedrich Händel',
+        'monteverdi': 'Claudio Monteverdi',
+        'purcell': 'Henry Purcell',
+        'palestrina': 'Giovanni Pierluigi da Palestrina',
+        'telemann': 'Georg Philipp Telemann',
+        'scarlatti': 'Domenico Scarlatti',
+        'corelli': 'Arcangelo Corelli',
+        'gluck': 'Christoph Willibald Gluck'
+      }
+    }
+  };
+
   const indexCache = new WeakMap();
 
   function buildCategoryIndex(cat) {
@@ -420,6 +449,49 @@
       }
     }
 
+    // Runtime supplements for immutable active days without editing days/*.json
+    // Kept out of allItems/aliasEntries so buildCanonicalKeysMap stays strictly identical to immutable days/*.json
+    const supplementItems = [];
+    const supplement = (cat && cat.id && Object.prototype.hasOwnProperty.call(RUNTIME_CATEGORY_SUPPLEMENTS, cat.id))
+      ? RUNTIME_CATEGORY_SUPPLEMENTS[cat.id]
+      : null;
+    if (supplement) {
+      if (supplement.tiers) {
+        for (let t = 1; t <= 7; t++) {
+          const raw = supplement.tiers[t] || '';
+          const parts = raw.split('|').map(s => s.trim()).filter(Boolean);
+          for (const canonical of parts) {
+            const n = normalizeText(canonical, true);
+            if (!n) continue;
+            if (!canonicalTierMap.has(n)) {
+              const entry = { canonical, tier: t };
+              registerKey(n, entry);
+              canonicalTierMap.set(n, entry);
+              supplementItems.push({ canonical, norm: n, tier: t });
+            }
+            const nRaw = normalizeText(canonical, false);
+            if (nRaw && nRaw !== n) {
+              registerKey(nRaw, { canonical, tier: t });
+            }
+          }
+        }
+      }
+      if (supplement.aliases) {
+        for (const [aliasKey, targetName] of Object.entries(supplement.aliases)) {
+          const normKey = normalizeText(aliasKey, true);
+          const normTarget = normalizeText(targetName, true);
+          const found = canonicalTierMap.get(normTarget);
+          if (normKey && !exactMap.has(normKey)) {
+            const entry = found
+              ? { canonical: found.canonical, tier: found.tier }
+              : { canonical: targetName, tier: 4 };
+            registerKey(normKey, entry);
+            supplementItems.push({ norm: normKey, canonical: entry.canonical, tier: entry.tier });
+          }
+        }
+      }
+    }
+
     // Person name support: reversed 2-word names, regnal-stripped names & unambiguous surname extraction
     if (cat.person) {
       const surnameCandidates = new Map(); // token -> Array<{ canonical, tier }>
@@ -466,7 +538,7 @@
       }
     }
 
-    const built = { exactMap, numeralMap, compactMap, allItems, aliasEntries };
+    const built = { exactMap, numeralMap, compactMap, allItems, aliasEntries, supplementItems };
     indexCache.set(cat, built);
     return built;
   }
@@ -615,7 +687,7 @@
     const allowStrict4To5 = norm.length === 4 && /[aeiouy]/.test(norm) && !/^(.)\1+$/.test(norm);
     if (maxDist > 0 || allowStrict4To5) {
       let best = null;
-      const pool = idx.allItems.concat(idx.aliasEntries);
+      const pool = idx.allItems.concat(idx.aliasEntries, idx.supplementItems || []);
       const effMaxDist = maxDist > 0 ? maxDist : 1;
       for (const item of pool) {
         const itemCompact = item.norm.replace(/\s+/g, '');

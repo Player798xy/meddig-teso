@@ -784,24 +784,36 @@ const BASE_DYNAMIC_TOPIC_SPECS = [
     harder: true,
     person: true,
     prompt: 'Reneszánsz vagy barokk művész',
-    hint: 'Wikipédia-téma: a reneszánsz vagy a barokk kor festője, szobrásza vagy zeneszerzője (pl. Bach, Vivaldi)',
+    hint: 'Wikipédia-téma: a reneszánsz vagy a barokk kor festője, szobrásza vagy zeneszerzője (pl. Bach, Vivaldi, Mozart)',
     wikiHints: ['reneszansz festo', 'barokk festo', 'reneszansz szobrasz', 'barokk szobrasz', 'festo', 'szobrasz', 'olasz muvesz', 'zeneszerzo', 'barokk zene', 'komponista'],
     enWikiHints: ['renaissance painter', 'baroque painter', 'sculptor', 'italian renaissance', 'dutch golden age', 'baroque composer', 'composer'],
     sources: [
       { category: 'Kategória:Reneszánsz festők', cmtype: 'page', limit: 60 },
-      { category: 'Kategória:Barokk festők', cmtype: 'page', limit: 60 }
+      { category: 'Kategória:Barokk festők', cmtype: 'page', limit: 60 },
+      { category: 'Kategória:Barokk zeneszerzők', cmtype: 'page', limit: 60 }
     ],
     excludeExact: [],
     tiers: {
-      1: 'Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio',
-      2: 'Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco',
-      3: 'Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico',
-      4: 'Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein',
-      5: 'Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo',
-      6: 'Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain',
-      7: 'Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám'
+      1: 'Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio|Johann Sebastian Bach|Wolfgang Amadeus Mozart',
+      2: 'Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco|Antonio Vivaldi|Georg Friedrich Händel',
+      3: 'Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Claudio Monteverdi|Henry Purcell',
+      4: 'Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|Giovanni Pierluigi da Palestrina|Georg Philipp Telemann|Domenico Scarlatti',
+      5: 'Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Arcangelo Corelli|Christoph Willibald Gluck|Jean-Baptiste Lully',
+      6: 'Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Orlando di Lasso|Jean-Philippe Rameau|Tomaso Albinoni',
+      7: 'Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Josquin des Prez|Heinrich Schütz|Dietrich Buxtehude'
     },
-    aliases: { 'leonardo': 'Leonardo da Vinci', 'da vinci': 'Leonardo da Vinci', 'michelangelo': 'Michelangelo', 'raffaello': 'Raffaello', 'rembrandt': 'Rembrandt', 'rubens': 'Peter Paul Rubens', 'botticelli': 'Sandro Botticelli', 'durer': 'Albrecht Dürer', 'vermeer': 'Johannes Vermeer', 'velazquez': 'Diego Velázquez', 'bernini': 'Gian Lorenzo Bernini' }
+    aliases: {
+      'leonardo': 'Leonardo da Vinci', 'da vinci': 'Leonardo da Vinci', 'michelangelo': 'Michelangelo',
+      'raffaello': 'Raffaello', 'rembrandt': 'Rembrandt', 'rubens': 'Peter Paul Rubens',
+      'botticelli': 'Sandro Botticelli', 'durer': 'Albrecht Dürer', 'vermeer': 'Johannes Vermeer',
+      'velazquez': 'Diego Velázquez', 'bernini': 'Gian Lorenzo Bernini',
+      'bach': 'Johann Sebastian Bach', 'j. s. bach': 'Johann Sebastian Bach',
+      'mozart': 'Wolfgang Amadeus Mozart', 'vivaldi': 'Antonio Vivaldi',
+      'handel': 'Georg Friedrich Händel', 'haendel': 'Georg Friedrich Händel',
+      'monteverdi': 'Claudio Monteverdi', 'purcell': 'Henry Purcell',
+      'palestrina': 'Giovanni Pierluigi da Palestrina', 'telemann': 'Georg Philipp Telemann',
+      'scarlatti': 'Domenico Scarlatti', 'corelli': 'Arcangelo Corelli', 'gluck': 'Christoph Willibald Gluck'
+    }
   },
   {
     id: 'wiki_urmisszio',

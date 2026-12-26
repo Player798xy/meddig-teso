@@ -140,16 +140,16 @@ window.MEDDIG_CATEGORIES.push(
     prompt: 'A reneszánsz kor híres alakja vagy művészeti alkotása',
     hint: 'Pl. Leonardo da Vinci, Michelangelo, Botticelli',
     person: true,
-    wikiHints: ['reneszánsz', 'reneszánsz művészet', 'Leonardo da Vinci', 'Michelangelo'],
-    enWikiHints: ['Renaissance', 'Renaissance art', 'High Renaissance'],
+    wikiHints: ['reneszánsz', 'reneszánsz művészet', 'Leonardo da Vinci', 'Michelangelo', 'reneszánsz zeneszerző'],
+    enWikiHints: ['Renaissance', 'Renaissance art', 'High Renaissance', 'Renaissance composer'],
     tiers: {
       1: 'Leonardo da Vinci|Michelangelo|Botticelli|Raffaello|Donatello|Tiziano|Mona Lisa|Utolsó vacsora|Dávid-szobor|Sixtus-kápolna',
       2: 'Vénusz születése|Brunelleschi|Masaccio|Giotto|Dürer|Jan van Eyck|Bosch|Bruegel|El Greco|Tintoretto',
       3: 'Veronese|Giorgione|Bellini|Mantegna|Piero della Francesca|Fra Angelico|Ghiberti|Cellini|Bramante|Palladio',
       4: 'Vasari|Machiavelli|Petrarca|Boccaccio|Dante|Erasmus|Morus Tamás|Shakespeare|Cervantes|Rabelais',
-      5: 'Montaigne|Ariosto|Tasso|Gutenberg|Kopernikusz|Galileo Galilei|Kepler|Vesalius|Paracelsus|Bruno',
+      5: 'Montaigne|Ariosto|Tasso|Gutenberg|Kopernikusz|Galileo Galilei|Kepler|Vesalius|Paracelsus|Bruno|Palestrina|Monteverdi',
       6: 'Pietà|Athéni iskola|Tavasz|Ádám teremtése|Utolsó ítélet|Vitruvius-tanulmány|Gattamelata|Condottiero|Arnolfini házaspár|Földi gyönyörök kertje',
-      7: 'Sandro Botticelli|Filippo Brunelleschi|Leon Battista Alberti|Sofonisba Anguissola|Artemisia Gentileschi|Holbein|Cranach|Altdorfer|Grünewald|Titian'
+      7: 'Sandro Botticelli|Filippo Brunelleschi|Leon Battista Alberti|Sofonisba Anguissola|Artemisia Gentileschi|Holbein|Cranach|Altdorfer|Grünewald|Titian|Orlando di Lasso|Josquin des Prez'
     }
   },
   {
