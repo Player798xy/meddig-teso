@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-26T18:08:13.382Z",
+  "generatedAt": "2026-12-26T18:19:19.761Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 56,
@@ -650,6 +650,7 @@
         "Csenger",
         "Százhalombatta",
         "Bonyhád",
+        "Tapolca",
         "Celldömölk",
         "Vásárosnamény",
         "Oroszlány",
@@ -659,7 +660,6 @@
         "Fertőd",
         "Szécsény",
         "Gyál",
-        "Tapolca",
         "Ráckeve",
         "Várpalota"
       ],
@@ -781,6 +781,7 @@
         "Polgár",
         "Mélykút",
         "Tolna",
+        "Szabadszállás",
         "Mezőcsát",
         "Őriszentpéter",
         "Elek",
@@ -798,15 +799,14 @@
         "Soltvadkert",
         "Örkény",
         "Ajak",
-        "Vésztő",
-        "Kerepes"
+        "Vésztő"
       ],
       "6": [
+        "Kerepes",
         "Kistarcsa",
         "Jászárokszállás",
         "Pécsvárad",
         "Piliscsaba",
-        "Szabadszállás",
         "Kiskunmajsa",
         "Sajószentpéter",
         "Sásd",
@@ -4954,15 +4954,15 @@
         "Doráti Antal",
         "Gárdonyi Zoltán",
         "Lányi Ernő",
-        "Beliczay Gyula",
-        "Kovács Adrián",
-        "Berki László",
+        "Engelbert Humperdinck",
+        "Lányi Viktor Géza",
+        "Karai József",
+        "Födő Sándor",
         "Tom Tykwer",
-        "Wilhelm Furtwängler",
-        "Bella Máté",
-        "Lavotta János",
-        "Fischer Sándor",
-        "Klaus Badelt",
+        "Max Bruch",
+        "Csiga Sándor",
+        "Gyulai Gaál János",
+        "Berkesi Sándor",
         "Brandenburg Ádám",
         "Giacomo Meyerbeer",
         "Darvas Benedek",
@@ -5979,13 +5979,13 @@
         "composer"
       ],
       "tiers": {
-        "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio|Johann Sebastian Bach|Wolfgang Amadeus Mozart|M S mester|Johann Pachelbel|Franz Anton Maulbertsch|Michael Praetorius|Marc-Antoine Charpentier",
-        "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco|Antonio Vivaldi|Georg Friedrich Händel|Alessandro Scarlatti|Giuseppe Torelli|Giuseppe Tartini|Marin Marais|Johann Adolph Hasse|Giulio Caccini|Jan Dismas Zelenka|Joseph Bodin de Boismortier|Nicola Porpora",
-        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Claudio Monteverdi|Henry Purcell|Jacopo Peri|Johann Joachim Quantz|Hans Leo Hassler|Johann Michael Bach I|Christoph Bach|Antonio Caldara|Leonardo Vinci|Heinrich Ignaz Biber|Alessandro Marcello|Johann Lorenz Bach|Nicholas Hilliard|Jan Zach|Pierre Mignard|Pascal Collasse",
-        "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|Giovanni Pierluigi da Palestrina|Georg Philipp Telemann|Domenico Scarlatti|Daniel Gran|Heinrich Bach I|Johann Bernhard Bach I|John Blow|Erasmus Quellinus II|Alberich Mazak|Antonio Cesti|Francesco Scarlatti|Francesco Geminiani|Luigi Rossi|Pierre Puget|Karel Škréta|Johann Michael Rottmayr|John Wilbye|Gregor Joseph Werner|Giuseppe Sammartini|Johann Mattheson|Johann Crüger",
-        "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Arcangelo Corelli|Christoph Willibald Gluck|Jean-Baptiste Lully|Francesca Caccini|Paul Troger|Bernhard Keil|Francesco Maria Veracini|Johann Rudolf Huber|Johann Ludwig Bach|Martin Johann Schmidt|Johann Elias Bach|Johann Rosenmüller|Jacques Champion de Chambonnières|Carl Heinrich Graun|Jeremiah Clarke|Johann Jakob Walther|Luis de Morales|Antonio Maria Abbatini|Alessandro Stradella|Anton Cebej|Laurent de La Hyre",
-        "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Orlando di Lasso|Jean-Philippe Rameau|Tomaso Albinoni|Johann Gottlieb Graun|Orient József|Pietro Nardini|Johann Bach|Veress Mátyás|Johann Christoph Bach I|Ivan Ranger|André Campra|Louis Couperin|Leonardo Leo|Konrad Witz|Sigismondo d’India|Justus Sustermans|Joan Cererols|Hiray Antal György|Johann Bernhard Bach II",
-        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Josquin des Prez|Heinrich Schütz|Dietrich Buxtehude|Johann Aegidius Bach|Francesco Gasparini|Johannes Schenck|Gregorius|Gaspar Sanz|Pietro Gnocchi|Bernardo Pasquini|Michelagnolo Galilei|Marco da Gagliano|Richard Mudge"
+        "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio|Johann Sebastian Bach|Wolfgang Amadeus Mozart|M S mester|Johann Pachelbel|Michael Praetorius|Marc-Antoine Charpentier|Giovanni Battista Pergolesi",
+        "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco|Antonio Vivaldi|Georg Friedrich Händel|Alessandro Scarlatti|Giuseppe Torelli|Giuseppe Tartini|Marin Marais|Johann Adolph Hasse|François Couperin|Giulio Caccini|Jan Dismas Zelenka",
+        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Claudio Monteverdi|Henry Purcell|Joseph Bodin de Boismortier|Nicola Porpora|Benedetto Marcello|Jacopo Peri|Johann Joachim Quantz|Hans Leo Hassler|Johann Michael Bach I|Christoph Bach|Antonio Caldara|Leonardo Vinci|Francesco Cavalli|Heinrich Ignaz Biber|Alessandro Marcello",
+        "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|Giovanni Pierluigi da Palestrina|Georg Philipp Telemann|Domenico Scarlatti|Johann Lorenz Bach|Nicholas Hilliard|Jan Zach|Pascal Collasse|Giacomo Carissimi|Heinrich Bach I|Johann Bernhard Bach I|John Blow|Alberich Mazak|Johann Joseph Fux|Antonio Cesti|Francesco Scarlatti|Francesco Geminiani|Luigi Rossi|John Wilbye|Gregor Joseph Werner|Giuseppe Sammartini",
+        "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Arcangelo Corelli|Christoph Willibald Gluck|Jean-Baptiste Lully|Johann Mattheson|Johann Crüger|Francesca Caccini|Francesco Maria Veracini|Johann Ludwig Bach|Domenico Gabrielli|Johann Elias Bach|Johann Rosenmüller|Jacques Champion de Chambonnières|Carl Heinrich Graun|Jeremiah Clarke|Giovanni Benedetto Platti|Johann Jakob Walther|Luis de Morales|Antonio Maria Abbatini|Alessandro Stradella|Giovanni Battista Somis|Johann Gottlieb Graun",
+        "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Orlando di Lasso|Jean-Philippe Rameau|Tomaso Albinoni|Pietro Nardini|Johann Bach|Johann Christoph Bach I|André Campra|Louis Couperin|Leonardo Leo|Konrad Witz|Sigismondo d’India|Jean-François Dandrieu|Joan Cererols|Hiray Antal György|Johann Bernhard Bach II|Thomas Selle|Johann Aegidius Bach|Francesco Gasparini",
+        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Josquin des Prez|Heinrich Schütz|Dietrich Buxtehude|Johannes Schenck|Gregorius|Gaspar Sanz|Pietro Gnocchi|Bernardo Pasquini|Michelagnolo Galilei|Marco da Gagliano|Richard Mudge|Nicola Fago|Johann Christoph Bach II"
       },
       "aliases": {
         "leonardo": "Leonardo da Vinci",
@@ -6824,7 +6824,7 @@
         "1": "Real Madrid|FC Barcelona|Manchester United|Liverpool|Bayern München|SS Lazio|Liverpool FC|Arsenal FC|FC Internazionale Milano|Aston Villa FC",
         "2": "Juventus|AC Milan|Inter Milan|Arsenal|Chelsea|Manchester City|Paris Saint-Germain|Ferencváros|Manchester City FC|Tottenham Hotspur FC|Como 1907|Frosinone Calcio|Leeds United FC|Brentford FC|West Bromwich Albion FC|Everton FC|Sunderland AFC",
         "3": "Borussia Dortmund|Atlético Madrid|Tottenham Hotspur|Ajax|Benfica|FC Porto|Napoli|AS Roma|Újpest|Coventry City FC|Brighton & Hove Albion FC|Palermo FC|Burnley FC|Bradford City AFC|Blackburn Rovers FC|Genoa CFC|Plymouth Argyle FC|Wimbledon FC|Bologna FC 1909|Bristol City FC|ASD Reggio Calabria|Bolton Wanderers FC|Grande Torino",
-        "4": "RB Leipzig|Bayer Leverkusen|Sevilla|Valencia|Olympique Marseille|Olympique Lyon|Lazio|Fiorentina|Atalanta|PSV|Feyenoord|Celtic|Rangers|AC ChievoVerona|Stoke City FC|Wolverhampton Wanderers FC|Birmingham City FC|SPAL|Cagliari Calcio|Sheffield Wednesday FC|US Lecce|Wigan Athletic FC|Milton Keynes Dons FC|Perugia Calcio|Luton Town FC|Venezia FC|Middlesbrough FC|Derby County FC|Spezia Calcio 1906|Blackpool FC|Southampton FC",
+        "4": "RB Leipzig|Bayer Leverkusen|Sevilla|Valencia|Olympique Marseille|Olympique Lyon|Lazio|Fiorentina|Atalanta|PSV|Feyenoord|Celtic|Rangers|AC ChievoVerona|Stoke City FC|Wolverhampton Wanderers FC|Birmingham City FC|SPAL|Cagliari Calcio|Sheffield Wednesday FC|US Lecce|Wigan Athletic FC|Milton Keynes Dons FC|Watford FC|Luton Town FC|Venezia FC|Middlesbrough FC|Derby County FC|Spezia Calcio 1906|Blackpool FC|Southampton FC",
         "5": "Newcastle United|Aston Villa|West Ham United|Everton|Leicester City|Athletic Bilbao|Real Sociedad|Villarreal|Real Betis|Eintracht Frankfurt|Schalke 04|VfB Stuttgart|Sporting CP|Galatasaray|Fenerbahçe|Vicenza Calcio|Carpi FC 1909|A Bradford City AFC története|Leyton Orient FC|ACR Messina|Benevento Calcio|AC Ancona|Swindon Town FC|Modena FC|Virtus Entella|AS Cisco Roma|US Avellino 1912|Gillingham FC|Forest Green Rovers FC|Empoli FC|Burton Albion FC|Port Vale FC|Bury FC",
         "6": "Nottingham Forest|Leeds United|Wolverhampton|Brighton|Crystal Palace|Fulham|AS Monaco|Lille|Bologna|Torino|Genoa|Parma|Sampdoria|Hamburger SV|Werder Bremen|Borussia Mönchengladbach|Beşiktaş|Olympiakosz|Panathinaikosz|Yeovil Town FC|Grimsby Town FC|Cheltenham Town FC|FC Halifax Town|Juventus II|Accrington Stanley FC|Barrow AFC|Mansfield Town FC|FBC Torinese|Macclesfield Town FC|Shrewsbury Town FC|Colchester United FC|Hartlepool United FC|Chester FC|Stevenage FC|Varese Calcio SSD",
         "7": "Anderlecht|Club Brugge|Standard Liège|Basel|Young Boys|Red Bull Salzburg|Rapid Wien|Austria Wien|Sparta Praha|Slavia Praha|Legia Warszawa|Lech Poznań|Dinamo Zagreb|Hajduk Split|Crvena Zvezda|Partizan|Steaua București|CFR Cluj|Slovan Bratislava|København|Malmö FF|Rosenborg|Bodø/Glimt|Sahtar Doneck|Dinamo Kijev|Debreceni VSC|Fehérvár FC|Paksi FC|MTK|Budapest Honvéd|Győri ETO|Carlisle United FC|AC Cesena|San Marino Calcio|Welling United FC|Trapani Calcio|Hashtag United FC|Maidstone United FC|Cambridge United FC|Morecambe FC|Dartford FC"
@@ -7499,8 +7499,8 @@
       ],
       "tiers": {
         "1": "Gyémánt|Rubin|Zafír|Smaragd|Gránit|Márvány|Féldrágakő|Kristály",
-        "2": "Kvarc|Ametiszt|Opál|Türkiz|Borostyán|Bazalt|Mészkő|Homokkő|Obszidián|Pirit|Ásvány|Fulgurit",
-        "3": "Topáz|Jáde|Onix|Achát|Gránát|Akvamarin|Holdkő|Malachit|Lapis lazuli|Dolomit|Andezit|Gneisz|Pala|Gipsz|Kordierit|Gemmológia|Kobaltin|Meteorvas",
+        "2": "Kvarc|Ametiszt|Opál|Türkiz|Borostyán|Bazalt|Mészkő|Homokkő|Obszidián|Pirit|Ásvány|Kordierit",
+        "3": "Topáz|Jáde|Onix|Achát|Gránát|Akvamarin|Holdkő|Malachit|Lapis lazuli|Dolomit|Andezit|Gneisz|Pala|Gipsz|Fulgurit|Gemmológia|Kobaltin|Meteorvas",
         "4": "Kalcit|Földpát|Csillám|Muszkovit|Biotit|Fluorit|Bauxit|Hematit|Magnetit|Galenit|Szfalerit|Kalkopirit|Kőszén|Lignit|Tőzeg|Tufa|Riolit|Habkő|Afghánit|Semseyit|Haxonit|Krennerit",
         "5": "Citrin|Rózsakvarc|Füstkvarc|Tigrisszem|Jáspis|Karneol|Kalcedon|Krizopráz|Peridot|Olivin|Turmalin|Tanzanit|Alexandrit|Spinel|Cirkon|Krizoberill|Görgeyit|Fizélyit|Andorit|Allopalládium|Hunchunit",
         "6": "Azurit|Rodokrozit|Rodonit|Szodalit|Labradorit|Amazonit|Napfénykő|Aventurin|Szelenit|Barit|Cölesztin|Apatit|Talk|Zsírkő|Kaolin|Bentonit|Zeolit|Gabbró|Diorit|Peridotit|Kvarcit|Konglomerátum|Breccsa|Leószilárdit|Ásványos összetétel|Kanatzidisit|Zipserit|Platinafémek ásványai",
@@ -7648,7 +7648,7 @@
             "Pilisvörösvár"
           ],
           "6": [
-            "Piliscsaba"
+            "Pécsvárad"
           ],
           "7": [
             "Demecser",
@@ -8601,7 +8601,7 @@
             "Dunakeszi"
           ],
           "3": [
-            "Szécsény",
+            "Fertőd",
             "Fehérgyarmat"
           ],
           "4": [
@@ -8706,7 +8706,7 @@
             "Tiszaújváros"
           ],
           "3": [
-            "Oroszlány"
+            "Vásárosnamény"
           ],
           "4": [
             "Velence",
@@ -8719,7 +8719,7 @@
           ],
           "5": [
             "Nádudvar",
-            "Őriszentpéter"
+            "Mezőcsát"
           ],
           "6": [
             "Szendrő"
@@ -9307,7 +9307,7 @@
             "Sárvár",
             "Dombóvár",
             "Karcag",
-            "Celldömölk"
+            "Tapolca"
           ],
           "4": [
             "Sárbogárd",
