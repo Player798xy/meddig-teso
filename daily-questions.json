@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-26T17:00:33.030Z",
+  "generatedAt": "2026-12-26T17:43:11.683Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 56,
@@ -705,6 +705,7 @@
         "Abony",
         "Monor",
         "Csákvár",
+        "Fonyód",
         "Tura",
         "Tiszavasvári",
         "Püspökladány",
@@ -720,7 +721,6 @@
         "Megyei jogú város",
         "Zalaszentgrót",
         "Tiszafüred",
-        "Fonyód",
         "Békés",
         "Dorog",
         "Balatonalmádi",
@@ -2581,10 +2581,10 @@
         "V’73",
         "The Qualitons",
         "Gerilla",
+        "After Crying",
         "Senator",
         "Dance",
         "Wellington",
-        "After Crying",
         "Titán",
         "Belmondo",
         "Fáraó",
@@ -2755,9 +2755,9 @@
       "2": [
         "Bécs",
         "London",
+        "Párizs",
         "Róma",
-        "Moszkva",
-        "Párizs"
+        "Moszkva"
       ],
       "3": [
         "Berlin",
@@ -2787,8 +2787,8 @@
         "Dublin",
         "Helsinki",
         "Szófia",
-        "Riga",
         "Valletta",
+        "Riga",
         "Szkopje",
         "Bern"
       ],
@@ -5956,7 +5956,7 @@
       "harder": true,
       "person": true,
       "prompt": "Reneszánsz vagy barokk művész",
-      "hint": "Wikipédia-téma: a reneszánsz vagy a barokk kor festője, szobrásza vagy zeneszerzője (pl. Bach, Vivaldi)",
+      "hint": "Wikipédia-téma: a reneszánsz vagy a barokk kor festője, szobrásza vagy zeneszerzője (pl. Bach, Vivaldi, Mozart)",
       "wikiHints": [
         "reneszansz festo",
         "barokk festo",
@@ -5979,13 +5979,13 @@
         "composer"
       ],
       "tiers": {
-        "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio|M S mester|Franz Anton Maulbertsch",
-        "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco|Nicholas Hilliard|Pierre Mignard",
-        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Daniel Gran|Erasmus Quellinus II|Pierre Puget|Karel Škréta",
-        "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|Petr Brandl|Johann Michael Rottmayr|Georg Weikert|Paul Troger|Bernhard Keil",
-        "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Johann Rudolf Huber|Martin Johann Schmidt|Luis de Morales|Anton Cebej|Laurent de La Hyre|Orient József",
-        "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Theodoor van Thulden|Veress Mátyás|Ivan Ranger|Johann Hiebel",
-        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Konrad Witz|Justus Sustermans|Gregorius"
+        "1": "Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt|Peter Paul Rubens|Caravaggio|Johann Sebastian Bach|Wolfgang Amadeus Mozart|M S mester|Johann Pachelbel|Franz Anton Maulbertsch|Michael Praetorius|Marc-Antoine Charpentier",
+        "2": "Sandro Botticelli|Tiziano|Donatello|Albrecht Dürer|Johannes Vermeer|Diego Velázquez|El Greco|Antonio Vivaldi|Georg Friedrich Händel|Alessandro Scarlatti|Giuseppe Torelli|Giuseppe Tartini|Marin Marais|Johann Adolph Hasse|Giulio Caccini|Jan Dismas Zelenka|Joseph Bodin de Boismortier|Nicola Porpora",
+        "3": "Giotto|Hieronymus Bosch|Idősebb Pieter Bruegel|Jan van Eyck|Gian Lorenzo Bernini|Tintoretto|Paolo Veronese|Fra Angelico|Claudio Monteverdi|Henry Purcell|Jacopo Peri|Johann Joachim Quantz|Hans Leo Hassler|Johann Michael Bach I|Christoph Bach|Antonio Caldara|Leonardo Vinci|Heinrich Ignaz Biber|Alessandro Marcello|Johann Lorenz Bach|Nicholas Hilliard|Jan Zach|Pierre Mignard|Pascal Collasse",
+        "4": "Masaccio|Filippo Brunelleschi|Lorenzo Ghiberti|Andrea Mantegna|Giovanni Bellini|Giorgione|Correggio|Lucas Cranach|Hans Holbein|Giovanni Pierluigi da Palestrina|Georg Philipp Telemann|Domenico Scarlatti|Daniel Gran|Heinrich Bach I|Johann Bernhard Bach I|John Blow|Erasmus Quellinus II|Alberich Mazak|Antonio Cesti|Francesco Scarlatti|Francesco Geminiani|Luigi Rossi|Pierre Puget|Karel Škréta|Johann Michael Rottmayr|John Wilbye|Gregor Joseph Werner|Giuseppe Sammartini|Johann Mattheson|Johann Crüger",
+        "5": "Piero della Francesca|Paolo Uccello|Andrea del Verrocchio|Benvenuto Cellini|Artemisia Gentileschi|Anthony van Dyck|Frans Hals|Bartolomé Esteban Murillo|Arcangelo Corelli|Christoph Willibald Gluck|Jean-Baptiste Lully|Francesca Caccini|Paul Troger|Bernhard Keil|Francesco Maria Veracini|Johann Rudolf Huber|Johann Ludwig Bach|Martin Johann Schmidt|Johann Elias Bach|Johann Rosenmüller|Jacques Champion de Chambonnières|Carl Heinrich Graun|Jeremiah Clarke|Johann Jakob Walther|Luis de Morales|Antonio Maria Abbatini|Alessandro Stradella|Anton Cebej|Laurent de La Hyre",
+        "6": "Cimabue|Duccio|Simone Martini|Antonello da Messina|Parmigianino|Bronzino|Jacopo Pontormo|Giorgio Vasari|Guido Reni|Annibale Carracci|Nicolas Poussin|Claude Lorrain|Orlando di Lasso|Jean-Philippe Rameau|Tomaso Albinoni|Johann Gottlieb Graun|Orient József|Pietro Nardini|Johann Bach|Veress Mátyás|Johann Christoph Bach I|Ivan Ranger|André Campra|Louis Couperin|Leonardo Leo|Konrad Witz|Sigismondo d’India|Justus Sustermans|Joan Cererols|Hiray Antal György|Johann Bernhard Bach II",
+        "7": "Ghirlandaio|Perugino|Signorelli|Carpaccio|Dosso Dossi|Guercino|Domenichino|Pietro da Cortona|Luca Giordano|Georges de La Tour|Jacob van Ruisdael|Meindert Hobbema|Pieter de Hooch|Jan Steen|Willem Claesz Heda|Mányoki Ádám|Josquin des Prez|Heinrich Schütz|Dietrich Buxtehude|Johann Aegidius Bach|Francesco Gasparini|Johannes Schenck|Gregorius|Gaspar Sanz|Pietro Gnocchi|Bernardo Pasquini|Michelagnolo Galilei|Marco da Gagliano|Richard Mudge"
       },
       "aliases": {
         "leonardo": "Leonardo da Vinci",
@@ -5998,7 +5998,20 @@
         "durer": "Albrecht Dürer",
         "vermeer": "Johannes Vermeer",
         "velazquez": "Diego Velázquez",
-        "bernini": "Gian Lorenzo Bernini"
+        "bernini": "Gian Lorenzo Bernini",
+        "bach": "Johann Sebastian Bach",
+        "j. s. bach": "Johann Sebastian Bach",
+        "mozart": "Wolfgang Amadeus Mozart",
+        "vivaldi": "Antonio Vivaldi",
+        "handel": "Georg Friedrich Händel",
+        "haendel": "Georg Friedrich Händel",
+        "monteverdi": "Claudio Monteverdi",
+        "purcell": "Henry Purcell",
+        "palestrina": "Giovanni Pierluigi da Palestrina",
+        "telemann": "Georg Philipp Telemann",
+        "scarlatti": "Domenico Scarlatti",
+        "corelli": "Arcangelo Corelli",
+        "gluck": "Christoph Willibald Gluck"
       }
     },
     {
@@ -6428,13 +6441,13 @@
         "eruption"
       ],
       "tiers": {
-        "1": "Vezúv|Etna|Fudzsi|Kilimandzsáró|Krakatau|Tanúhegy",
-        "2": "Stromboli|Mauna Loa|Saint Helens|Popocatépetl|Eyjafjallajökull|Yellowstone|Szupervulkán",
-        "3": "Kilauea|Mauna Kea|Teide|Cotopaxi|Pinatubo|Tambora|Chimborazo|Vulcano|Vulkanikus törmelékár",
-        "4": "Hekla|Katla|Merapi|Bromo|Szakuradzsima|Aso|Rainier|Shasta|Hood|Villarrica|Emi Koussi|Iszapvulkán",
-        "5": "Nyiragongo|Ol Doinyo Lengai|Erta Ale|Piton de la Fournaise|Pelée|Soufrière|Arenal|Poás|Erebus|Buzăui iszapvulkánok|Kitörési oszlop",
-        "6": "Grímsvötn|Bárdarbunga|Askja|Krafla|Toba|Semeru|Rinjani|Agung|Taal|Mayon|Unzen|Kljucsevszkaja|Jólnir",
-        "7": "Ojos del Salado|Nevado del Ruiz|Galeras|Tungurahua|Sangay|Reventador|Sabancaya|Ubinas|Misti|Llaima|Osorno|Chaitén|Calbuco|Fuego|Pacaya|Santiaguito|Masaya|Momotombo|Irazú|Turrialba|Ruapehu|Ngauruhoe|Tongariro|White Island|Taupo|Yasur|Ambrym|Rabaul|Ulawun|Bezymianny|Shiveluch|Karymsky|Ugyina"
+        "1": "Vezúv|Etna|Fudzsi|Kilimandzsáró|Krakatau|Buzăui iszapvulkánok",
+        "2": "Stromboli|Mauna Loa|Saint Helens|Popocatépetl|Eyjafjallajökull|Yellowstone|Emi Koussi",
+        "3": "Kilauea|Mauna Kea|Teide|Cotopaxi|Pinatubo|Tambora|Chimborazo|Vulcano|Iszapvulkán",
+        "4": "Hekla|Katla|Merapi|Bromo|Szakuradzsima|Aso|Rainier|Shasta|Hood|Villarrica|Jólnir|Kitörési oszlop",
+        "5": "Nyiragongo|Ol Doinyo Lengai|Erta Ale|Piton de la Fournaise|Pelée|Soufrière|Arenal|Poás|Erebus|Szupervulkán|Tanúhegy",
+        "6": "Grímsvötn|Bárdarbunga|Askja|Krafla|Toba|Semeru|Rinjani|Agung|Taal|Mayon|Unzen|Kljucsevszkaja|Ugyina",
+        "7": "Ojos del Salado|Nevado del Ruiz|Galeras|Tungurahua|Sangay|Reventador|Sabancaya|Ubinas|Misti|Llaima|Osorno|Chaitén|Calbuco|Fuego|Pacaya|Santiaguito|Masaya|Momotombo|Irazú|Turrialba|Ruapehu|Ngauruhoe|Tongariro|White Island|Taupo|Yasur|Ambrym|Rabaul|Ulawun|Bezymianny|Shiveluch|Karymsky|Vulkanikus törmelékár"
       },
       "aliases": {
         "fuji": "Fudzsi",
@@ -8696,7 +8709,7 @@
             "Oroszlány"
           ],
           "4": [
-            "Ócsa",
+            "Velence",
             "Nagykálló",
             "Fót",
             "Tamási",
@@ -9511,7 +9524,7 @@
             "Budapest"
           ],
           "2": [
-            "Moszkva"
+            "Róma"
           ],
           "3": [
             "Lisszabon"
