@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-26T17:43:11.683Z",
+  "generatedAt": "2026-12-26T17:51:10.880Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 56,
@@ -6441,13 +6441,13 @@
         "eruption"
       ],
       "tiers": {
-        "1": "Vezúv|Etna|Fudzsi|Kilimandzsáró|Krakatau|Buzăui iszapvulkánok",
-        "2": "Stromboli|Mauna Loa|Saint Helens|Popocatépetl|Eyjafjallajökull|Yellowstone|Emi Koussi",
-        "3": "Kilauea|Mauna Kea|Teide|Cotopaxi|Pinatubo|Tambora|Chimborazo|Vulcano|Iszapvulkán",
-        "4": "Hekla|Katla|Merapi|Bromo|Szakuradzsima|Aso|Rainier|Shasta|Hood|Villarrica|Jólnir|Kitörési oszlop",
-        "5": "Nyiragongo|Ol Doinyo Lengai|Erta Ale|Piton de la Fournaise|Pelée|Soufrière|Arenal|Poás|Erebus|Szupervulkán|Tanúhegy",
-        "6": "Grímsvötn|Bárdarbunga|Askja|Krafla|Toba|Semeru|Rinjani|Agung|Taal|Mayon|Unzen|Kljucsevszkaja|Ugyina",
-        "7": "Ojos del Salado|Nevado del Ruiz|Galeras|Tungurahua|Sangay|Reventador|Sabancaya|Ubinas|Misti|Llaima|Osorno|Chaitén|Calbuco|Fuego|Pacaya|Santiaguito|Masaya|Momotombo|Irazú|Turrialba|Ruapehu|Ngauruhoe|Tongariro|White Island|Taupo|Yasur|Ambrym|Rabaul|Ulawun|Bezymianny|Shiveluch|Karymsky|Vulkanikus törmelékár"
+        "1": "Vezúv|Etna|Fudzsi|Kilimandzsáró|Krakatau|Tanúhegy",
+        "2": "Stromboli|Mauna Loa|Saint Helens|Popocatépetl|Eyjafjallajökull|Yellowstone|Szupervulkán",
+        "3": "Kilauea|Mauna Kea|Teide|Cotopaxi|Pinatubo|Tambora|Chimborazo|Vulcano|Vulkanikus törmelékár",
+        "4": "Hekla|Katla|Merapi|Bromo|Szakuradzsima|Aso|Rainier|Shasta|Hood|Villarrica|Emi Koussi|Iszapvulkán",
+        "5": "Nyiragongo|Ol Doinyo Lengai|Erta Ale|Piton de la Fournaise|Pelée|Soufrière|Arenal|Poás|Erebus|Buzăui iszapvulkánok|Kitörési oszlop",
+        "6": "Grímsvötn|Bárdarbunga|Askja|Krafla|Toba|Semeru|Rinjani|Agung|Taal|Mayon|Unzen|Kljucsevszkaja|Jólnir",
+        "7": "Ojos del Salado|Nevado del Ruiz|Galeras|Tungurahua|Sangay|Reventador|Sabancaya|Ubinas|Misti|Llaima|Osorno|Chaitén|Calbuco|Fuego|Pacaya|Santiaguito|Masaya|Momotombo|Irazú|Turrialba|Ruapehu|Ngauruhoe|Tongariro|White Island|Taupo|Yasur|Ambrym|Rabaul|Ulawun|Bezymianny|Shiveluch|Karymsky|Ugyina"
       },
       "aliases": {
         "fuji": "Fudzsi",
