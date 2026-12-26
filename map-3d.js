@@ -1324,6 +1324,7 @@
     let vehicleTier = opts.vehicleTier != null ? opts.vehicleTier : 'logo';
     let camMode = opts.mode === 'overview' ? 'overview' : 'follow';
     const interactive = opts.interactive !== false;
+    const cooperativeTouch = Boolean(opts.cooperativeTouch);
     const ambient = Boolean(opts.ambient);
     const onStopSelect = typeof opts.onStopSelect === 'function' ? opts.onStopSelect : null;
     const onModeChange = typeof opts.onModeChange === 'function' ? opts.onModeChange : null;
@@ -2344,6 +2345,8 @@
     let dragState = null;
     let pinchStartDist = 0;
     let pinchStartScale = 1;
+    let pinchLastMidX = 0;
+    let pinchLastMidY = 0;
     let lastTapTime = 0;
 
     function getLocalXY(e) {
@@ -2366,8 +2369,9 @@
       if (!interactive) return;
       if (e.button !== undefined && e.button !== 0) return;
       const pt = getLocalXY(e);
+      const isCoopTouch = cooperativeTouch && e.pointerType === 'touch';
       activePointers.set(e.pointerId, pt);
-      if (typeof canvas.setPointerCapture === 'function') {
+      if (!isCoopTouch && typeof canvas.setPointerCapture === 'function') {
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       }
 
@@ -2375,6 +2379,8 @@
         const pts = Array.from(activePointers.values());
         pinchStartDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
         pinchStartScale = manualDistScale;
+        pinchLastMidX = (pts[0].x + pts[1].x) * 0.5;
+        pinchLastMidY = (pts[0].y + pts[1].y) * 0.5;
         dragState = null;
         return;
       }
@@ -2384,9 +2390,12 @@
         lastX: pt.x,
         lastY: pt.y,
         moved: 0,
-        isTilt: Boolean(e.shiftKey)
+        isTilt: Boolean(e.shiftKey),
+        touchScrollOnly: isCoopTouch
       };
-      canvas.style.cursor = 'grabbing';
+      if (!isCoopTouch) {
+        canvas.style.cursor = 'grabbing';
+      }
     }
 
     function onPointerMove(e) {
@@ -2399,6 +2408,19 @@
         const curDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
         const ratio = pinchStartDist / curDist;
         manualDistScale = Math.max(0.42, Math.min(1.75, pinchStartScale * ratio));
+        const curMidX = (pts[0].x + pts[1].x) * 0.5;
+        const curMidY = (pts[0].y + pts[1].y) * 0.5;
+        const midDx = curMidX - pinchLastMidX;
+        const midDy = curMidY - pinchLastMidY;
+        pinchLastMidX = curMidX;
+        pinchLastMidY = curMidY;
+        if (Math.abs(midDx) > 0 || Math.abs(midDy) > 0) {
+          const centerProj = project3D(cam.tx, cam.ty, 0, cam, width, height);
+          const invScale = 1 / Math.max(0.35, centerProj.scale);
+          const cosP = Math.max(0.35, Math.cos(cam.pitch));
+          manualPanX = Math.max(-220, Math.min(220, manualPanX - midDx * invScale));
+          manualPanY = Math.max(-150, Math.min(150, manualPanY - (midDy * invScale) / cosP));
+        }
         needsDraw = true;
         return;
       }
@@ -2409,6 +2431,11 @@
       dragState.moved += Math.hypot(dx, dy);
       dragState.lastX = pt.x;
       dragState.lastY = pt.y;
+
+      // Single-finger touch in cooperative mode lets the browser scroll the page natively
+      if (dragState.touchScrollOnly) {
+        return;
+      }
 
       if (dragState.isTilt || e.shiftKey) {
         manualPitchDelta = Math.max(-0.24, Math.min(0.28, manualPitchDelta + dy * 0.0032));
@@ -2476,15 +2503,25 @@
       resetManualCamera();
     }
 
+    function onTouchMove(e) {
+      if (e.touches && e.touches.length >= 2) {
+        e.preventDefault();
+      }
+    }
+
     if (interactive) {
-      container.style.touchAction = 'none';
-      canvas.style.touchAction = 'none';
+      const ta = cooperativeTouch ? 'pan-y' : 'none';
+      container.style.touchAction = ta;
+      canvas.style.touchAction = ta;
       canvas.addEventListener('pointerdown', onPointerDown);
       canvas.addEventListener('pointermove', onPointerMove);
       canvas.addEventListener('pointerup', onPointerUp);
       canvas.addEventListener('pointercancel', onPointerUp);
       canvas.addEventListener('wheel', onWheel, { passive: false });
       canvas.addEventListener('dblclick', onDblClick);
+      if (cooperativeTouch) {
+        canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+      }
     } else {
       container.style.touchAction = 'pan-y';
       canvas.style.cursor = 'default';
@@ -2576,6 +2613,9 @@
           canvas.removeEventListener('pointercancel', onPointerUp);
           canvas.removeEventListener('wheel', onWheel);
           canvas.removeEventListener('dblclick', onDblClick);
+          if (cooperativeTouch) {
+            canvas.removeEventListener('touchmove', onTouchMove);
+          }
         }
         if (canvas.parentNode === container) {
           container.removeChild(canvas);

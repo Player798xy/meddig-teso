@@ -1045,6 +1045,7 @@
           vehicleTier: opts.vehicleTier != null ? opts.vehicleTier : 'logo',
           mode: camMode,
           interactive: opts.interactive !== false,
+          cooperativeTouch: Boolean(opts.cooperativeTouch),
           ambient: Boolean(opts.ambient),
           onStopSelect(stop) {
             if (!tooltip) return;
@@ -1528,7 +1529,8 @@
       km: kmVal,
       vehicleTier: vehicleTier,
       mode: preferredCamMode,
-      interactive: !isTouchMobileViewport(),
+      interactive: true,
+      cooperativeTouch: isTouchMobileViewport(),
       persistMode: true
     });
 
@@ -3202,7 +3204,7 @@
             idPrefix: 'summary',
             km: totalKm,
             mode: 'overview',
-            isStatic: true,
+            isStatic: false,
             locSubText: totalKm + ' / 1200 km'
           }) +
         '</div>' +
@@ -3232,7 +3234,8 @@
       km: totalKm,
       vehicleTier: summaryVehicleTier,
       mode: 'overview',
-      interactive: false,
+      interactive: true,
+      cooperativeTouch: true,
       persistMode: false,
       fixedLocSub: true
     });

@@ -4819,4 +4819,22 @@ console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Dail
   assert.equal(builtPriors.categories.hu_iro, undefined, 'Categories below MIN_HISTORY_TOTAL must be excluded');
 }
 console.log('   OK: Task 3 scaling tests (migration 0005, compact batching, priors, flywheel) passed.');
+
+// Cooperative touch map interaction on Summary screen (desktop drag/wheel + mobile 1-finger pan-y scroll & 2-finger pan/zoom)
+{
+  const map3dSrc = fs.readFileSync(path.join(__dirname, 'map-3d.js'), 'utf8');
+  assert.ok(map3dSrc.includes('cooperativeTouch'), 'map-3d.js must support cooperativeTouch option');
+  assert.ok(map3dSrc.includes("cooperativeTouch ? 'pan-y' : 'none'"), 'map-3d.js must set touch-action: pan-y in cooperativeTouch mode');
+  assert.ok(map3dSrc.includes('touchScrollOnly'), 'map-3d.js must allow 1-finger native scroll in cooperativeTouch mode');
+  const appCoopSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(
+    /mountMap3DIn\(mainView\.querySelector\('\.summary-map-wrap'\),\s*\{[^}]*interactive:\s*true[^}]*cooperativeTouch:\s*true/s.test(appCoopSrc),
+    'app.js must mount Summary map with interactive: true and cooperativeTouch: true'
+  );
+  assert.ok(
+    /renderMap3DShellHtml\(\{\s*idPrefix:\s*'summary',[^}]*isStatic:\s*false/s.test(appCoopSrc),
+    'app.js must render Summary map shell with isStatic: false'
+  );
+}
+console.log('   OK: Cooperative touch map assertions passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
