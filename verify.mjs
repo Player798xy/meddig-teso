@@ -2694,13 +2694,58 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   const ldJsonMatch = distIndexHtml.match(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/i);
   assert.ok(ldJsonMatch, 'dist/index.html must include JSON-LD script block');
   const ldJsonObj = JSON.parse(ldJsonMatch[1]);
-  assert.equal(ldJsonObj['@type'], 'WebApplication', 'JSON-LD @type must be WebApplication');
-  assert.equal(ldJsonObj.url, 'https://meddig-teso.meddigteso.workers.dev/', 'JSON-LD url must match canonical site URL');
+  assert.ok(Array.isArray(ldJsonObj['@graph']), 'JSON-LD must use @graph array');
+  const webSiteNode = ldJsonObj['@graph'].find(n => n && n['@type'] === 'WebSite');
+  const webAppNode = ldJsonObj['@graph'].find(n => n && n['@type'] === 'WebApplication');
+  assert.ok(webSiteNode, 'JSON-LD @graph must include WebSite node');
+  assert.equal(webSiteNode.name, 'Meddig, tesó?', 'WebSite name must match brand');
+  assert.equal(webSiteNode.alternateName, 'Meddig tesó', 'WebSite alternateName must match');
+  assert.equal(webSiteNode.url, 'https://meddig-teso.meddigteso.workers.dev/', 'WebSite url must match canonical site URL');
+  assert.ok(webAppNode, 'JSON-LD @graph must include WebApplication node');
+  assert.equal(webAppNode.url, 'https://meddig-teso.meddigteso.workers.dev/', 'WebApplication url must match canonical site URL');
+  const faviconSvgPath = path.join(distInfo.distDir, 'favicon.svg');
+  assert.ok(fs.existsSync(faviconSvgPath), 'dist/favicon.svg must exist');
+  const faviconSvg = fs.readFileSync(faviconSvgPath, 'utf8');
+  assert.ok(faviconSvg.includes('<svg') && faviconSvg.includes('viewBox="0 0 64 64"'), 'dist/favicon.svg must be valid 64x64 SVG');
+  const faviconPngPath = path.join(distInfo.distDir, 'favicon.png');
+  assert.ok(fs.existsSync(faviconPngPath), 'dist/favicon.png must exist');
+  const faviconPngBuf = fs.readFileSync(faviconPngPath);
+  assert.deepEqual(
+    [...faviconPngBuf.subarray(0, 8)],
+    [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+    'dist/favicon.png must have valid PNG magic bytes'
+  );
+  assert.equal(faviconPngBuf.readUInt32BE(16), 192, 'dist/favicon.png width must be 192');
+  assert.equal(faviconPngBuf.readUInt32BE(20), 192, 'dist/favicon.png height must be 192');
+  const faviconIcoPath = path.join(distInfo.distDir, 'favicon.ico');
+  assert.ok(fs.existsSync(faviconIcoPath), 'dist/favicon.ico must exist');
+  const faviconIcoBuf = fs.readFileSync(faviconIcoPath);
+  assert.deepEqual(
+    [...faviconIcoBuf.subarray(0, 4)],
+    [0x00, 0x00, 0x01, 0x00],
+    'dist/favicon.ico must have valid ICO header'
+  );
+  assert.equal(faviconIcoBuf.readUInt16LE(4), 3, 'dist/favicon.ico must contain exactly 3 icon sizes');
+  const icoSizes = [0, 1, 2].map(i => `${faviconIcoBuf[6 + i * 16]}x${faviconIcoBuf[7 + i * 16]}`).sort();
+  assert.deepEqual(icoSizes, ['16x16', '32x32', '48x48'], 'dist/favicon.ico must contain 16x16, 32x32, and 48x48');
+  assert.ok(distIndexHtml.includes('<link rel="icon" href="/favicon.ico" sizes="any">'), 'dist/index.html must link /favicon.ico');
+  assert.ok(distIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'dist/index.html must link /favicon.svg');
+  assert.ok(distIndexHtml.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), 'dist/index.html must link /favicon.png 192x192');
+  assert.ok(distIndexHtml.includes('rel="apple-touch-icon"'), 'dist/index.html must include apple-touch-icon');
+  assert.equal(
+    distIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml'),
+    false,
+    'dist/index.html must replace inline SVG data URI favicon'
+  );
+  assert.ok(indexHtml.includes('data:image/svg+xml'), 'Source index.html must retain inline SVG data URI favicon');
   assert.equal(indexHtml.includes('workers.dev'), false, 'Source index.html must remain offline without workers.dev URL');
   assert.equal(indexHtml.includes('application/ld+json'), false, 'Source index.html must remain offline without JSON-LD');
   assert.ok(headersRaw.includes('/robots.txt'), 'public/_headers must include /robots.txt');
   assert.ok(headersRaw.includes('/sitemap.xml'), 'public/_headers must include /sitemap.xml');
   assert.ok(headersRaw.includes('/google16c3c4d5b70c79b1.html'), 'public/_headers must include /google16c3c4d5b70c79b1.html');
+  assert.ok(headersRaw.includes('/favicon.ico'), 'public/_headers must include /favicon.ico');
+  assert.ok(headersRaw.includes('/favicon.svg'), 'public/_headers must include /favicon.svg');
+  assert.ok(headersRaw.includes('/favicon.png'), 'public/_headers must include /favicon.png');
   const minAppCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['app.js']), 'utf8');
   new vm.Script(minAppCode, { filename: distInfo.assetMap['app.js'] });
   const minPracticeCode = fs.readFileSync(path.join(distInfo.distDir, distInfo.assetMap['practice-data.js']), 'utf8');

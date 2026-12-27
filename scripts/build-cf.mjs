@@ -67,19 +67,44 @@ const CF_WEB_ANALYTICS_SNIPPET =
 
 const SITE_ORIGIN = 'https://meddig-teso.meddigteso.workers.dev';
 const SITE_URL = `${SITE_ORIGIN}/`;
-const PUBLIC_SEO_FILES = ['robots.txt', 'google16c3c4d5b70c79b1.html'];
+const PUBLIC_SEO_FILES = [
+  'robots.txt',
+  'google16c3c4d5b70c79b1.html',
+  'favicon.svg',
+  'favicon.png',
+  'favicon.ico'
+];
+const CF_FAVICON_LINKS = [
+  '<link rel="icon" href="/favicon.ico" sizes="any">',
+  '  <link rel="icon" type="image/svg+xml" href="/favicon.svg">',
+  '  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">',
+  '  <link rel="apple-touch-icon" sizes="192x192" href="/favicon.png">'
+].join('\n');
 const SEO_JSON_LD = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Meddig, tesó?',
-  alternateName: 'Meddig tesó',
-  url: SITE_URL,
-  inLanguage: 'hu',
-  applicationCategory: 'GameApplication',
-  operatingSystem: 'Any',
-  isAccessibleForFree: true,
-  description: 'Magyar nyelvű napi és gyakorló utazós kvízjáték Záhonytól Sopronig (1200 km). Nyolc körben kell minél ritkább, mégis helyes válaszokat adnod 25 másodperc alatt.',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'HUF' }
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}#website`,
+      name: 'Meddig, tesó?',
+      alternateName: 'Meddig tesó',
+      url: SITE_URL,
+      inLanguage: 'hu'
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}#webapp`,
+      name: 'Meddig, tesó?',
+      alternateName: 'Meddig tesó',
+      url: SITE_URL,
+      inLanguage: 'hu',
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      description: 'Magyar nyelvű napi és gyakorló utazós kvízjáték Záhonytól Sopronig (1200 km). Nyolc körben kell minél ritkább, mégis helyes válaszokat adnod 25 másodperc alatt.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'HUF' }
+    }
+  ]
 });
 const SEO_HEAD_SNIPPET = [
   '  <meta name="robots" content="index, follow">',
@@ -123,7 +148,7 @@ function computeShortHash(buffer) {
 }
 
 function resolveBuildMeta() {
-  let version = '2.5.1';
+  let version = '2.5.2';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
@@ -295,6 +320,13 @@ export function buildCloudflareDist() {
     versionMetaRe,
     `<meta name="meddig-version" content="${buildMeta.label}">\n  <meta name="meddig-build-time" content="${buildMeta.builtAt}">`
   );
+
+  const faviconLinkRe = /<link\b[^>]*\brel=["']icon["'][^>]*\bhref=["']data:image\/svg\+xml,[^"']*["'][^>]*\/?>/gi;
+  const faviconMatches = html.match(faviconLinkRe) || [];
+  if (faviconMatches.length !== 1) {
+    throw new Error(`Expected exactly 1 inline SVG data-URI favicon <link> in index.html, found ${faviconMatches.length}`);
+  }
+  html = html.replace(faviconLinkRe, CF_FAVICON_LINKS);
 
   const headCloseRe = /<\/head\s*>/i;
   if (!headCloseRe.test(html)) {
