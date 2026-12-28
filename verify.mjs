@@ -4882,4 +4882,167 @@ console.log('   OK: Task 3 scaling tests (migration 0005, compact batching, prio
   );
 }
 console.log('   OK: Cooperative touch map assertions passed.');
+
+// AI judge anti-spoiler sanitization unit & integration tests (days/58.json, kr2_hu_vizilabdas)
+{
+  const workerSpoiler = await import('./worker/index.js');
+  const day58Raw = fs.readFileSync(path.join(__dirname, 'days', '58.json'), 'utf8');
+  const day58Obj = JSON.parse(day58Raw);
+  const day58Lookup = workerSpoiler.buildDayLookup(day58Obj);
+  assert.ok(day58Lookup, 'days/58.json must build a valid lookup');
+  const wpCat = day58Lookup.byCategoryId.get('kr2_hu_vizilabdas');
+  assert.ok(wpCat, 'days/58.json must contain kr2_hu_vizilabdas');
+  assert.equal(wpCat.person, true, 'kr2_hu_vizilabdas lookup must preserve person: true');
+
+  // Unit tests for sanitizeAiRejectionReason
+  const rawSpoiler = 'A név önmagában túl pontatlan, nem azonosítható egyértelműen egy adott vízilabdázóval (pl. Bíró Attila teljes névvel lenne érvényes).';
+  const cleanedSpoiler = workerSpoiler.sanitizeAiRejectionReason(rawSpoiler, wpCat, 'biro');
+  assert.equal(cleanedSpoiler, 'A megadott név önmagában túl pontatlan, adj meg teljes nevet.');
+  assert.ok(!/Bíró|Attila|\bpl\./i.test(cleanedSpoiler), 'Spoiler reason must not leak Bíró Attila or pl.');
+
+  const fakeClosedCat = {
+    id: 'alt_eu_tagallam',
+    closedSet: true,
+    person: false,
+    keyToInfo: new Map([
+      ['norm:magyarorszag', { displayLabel: 'Magyarország', tier: 1 }],
+      ['norm:ausztria', { displayLabel: 'Ausztria', tier: 1 }]
+    ])
+  };
+  assert.equal(
+    workerSpoiler.sanitizeAiRejectionReason('Nincs a listán, Magyarország és Ausztria szerepel rajta.', fakeClosedCat, 'norvegia'),
+    'Ez a válasz nem szerepel a kategória hivatalos listájában.'
+  );
+
+  const inflectedLeak = workerSpoiler.sanitizeAiRejectionReason('Ez nem vízilabdázó, Kásás Tamást elfogadnám.', wpCat, 'valami');
+  assert.ok(!/Kásás/i.test(inflectedLeak), 'Inflected dictionary answer leak must be stripped');
+
+  const offDictCompletion = workerSpoiler.sanitizeAiRejectionReason('A Bíró Péter alakot írd be.', wpCat, 'biro');
+  assert.ok(!/Péter/i.test(offDictCompletion), 'Off-dictionary partial-name completion must be stripped');
+
+  // Safe non-spoiler reasons preserved verbatim
+  assert.equal(
+    workerSpoiler.sanitizeAiRejectionReason('Ez nem magyar vízilabdázó, hanem labdarúgó.', wpCat, 'messi'),
+    'Ez nem magyar vízilabdázó, hanem labdarúgó.'
+  );
+  assert.equal(
+    workerSpoiler.sanitizeAiRejectionReason('Norvégia nem tagja az Európai Uniónak.', fakeClosedCat, 'norvegia'),
+    'Norvégia nem tagja az Európai Uniónak.'
+  );
+  assert.equal(
+    workerSpoiler.sanitizeAiRejectionReason('A „Bíró” vezetéknév önmagában nem azonosítható egyértelműen.', wpCat, 'biro'),
+    'A „Bíró” vezetéknév önmagában nem azonosítható egyértelműen.'
+  );
+
+  // Integration tests via handleRequest on POST /api/validate (days/58.json)
+  workerSpoiler.clearDayLookupCache();
+  const assets58 = {
+    async fetch(req) {
+      if (new URL(req.url).pathname === '/days/58.json') {
+        return new Response(day58Raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('not found', { status: 404 });
+    }
+  };
+  const now58 = new Date('2026-12-28T12:00:00Z');
+  let capturedPromptText = '';
+  let insertedReason = null;
+  let staleCacheRow = null;
+
+  const mockDb58 = {
+    prepare(sql) {
+      return {
+        _sql: sql,
+        _args: [],
+        bind(...args) {
+          this._args = args;
+          return this;
+        },
+        async all() {
+          if (this._sql.includes('SELECT') && this._sql.includes('ai_verdict_cache') && staleCacheRow) {
+            return { results: [staleCacheRow] };
+          }
+          return { results: [] };
+        },
+        async run() {
+          if (this._sql.includes('INSERT OR REPLACE INTO ai_verdict_cache')) {
+            insertedReason = this._args[6];
+          }
+          return { success: true };
+        }
+      };
+    },
+    async batch(stmts) {
+      const out = [];
+      for (const s of stmts) out.push(await s.all());
+      return out;
+    }
+  };
+
+  const env58 = { DB: mockDb58, ASSETS: assets58, GEMINI_API_KEY: 'test-key' };
+  const mockSpoilerGemini = async (_url, init) => {
+    const reqBody = JSON.parse(init.body);
+    capturedPromptText = reqBody.system_instruction.parts.map(p => p.text).join('\n');
+    return new Response(JSON.stringify({
+      candidates: [{
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              valid: false,
+              canonical: 'biro',
+              tier: 4,
+              reason: rawSpoiler
+            })
+          }]
+        }
+      }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+
+  // Fresh verdict: prompt contains ANTI-SPOILER rule, response & D1 insert are sanitized
+  const freshResp58 = await workerSpoiler.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 58, categoryId: 'kr2_hu_vizilabdas', answer: 'biro' })
+    }),
+    env58,
+    { waitUntil() {} },
+    { now: now58, fetch: mockSpoilerGemini, cache: null }
+  );
+  assert.equal(freshResp58.status, 200);
+  const freshJson58 = await freshResp58.json();
+  assert.equal(freshJson58.valid, false);
+  assert.ok(capturedPromptText.includes('ANTI-SPOILER'), 'Gemini system prompt must include ANTI-SPOILER rule');
+  assert.ok(!/Bíró|Attila|\bpl\./i.test(freshJson58.reason), 'Fresh /api/validate JSON reason must not leak Bíró Attila');
+  assert.equal(freshJson58.reason, 'A megadott név önmagában túl pontatlan, adj meg teljes nevet.');
+  assert.equal(insertedReason, freshJson58.reason, 'Sanitized reason must be stored in D1 ai_verdict_cache');
+
+  // Pre-existing stale D1 spoiler row: sanitized on read at D1-HIT
+  staleCacheRow = {
+    valid: 0,
+    canonical_key: 'norm:biro',
+    canonical_label: 'biro',
+    tier: 4,
+    reason: rawSpoiler,
+    provider: 'gemini'
+  };
+  const d1HitResp58 = await workerSpoiler.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 58, categoryId: 'kr2_hu_vizilabdas', answer: 'biro' })
+    }),
+    env58,
+    { waitUntil() {} },
+    { now: now58, fetch: mockSpoilerGemini, cache: null }
+  );
+  assert.equal(d1HitResp58.status, 200);
+  assert.equal(d1HitResp58.headers.get('X-Validate-Cache'), 'D1-HIT');
+  const d1HitJson58 = await d1HitResp58.json();
+  assert.equal(d1HitJson58.valid, false);
+  assert.ok(!/Bíró|Attila|\bpl\./i.test(d1HitJson58.reason), 'D1-HIT response must sanitize stale spoiler reason');
+  assert.equal(d1HitJson58.reason, 'A megadott név önmagában túl pontatlan, adj meg teljes nevet.');
+}
+console.log('   OK: AI judge anti-spoiler sanitization tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

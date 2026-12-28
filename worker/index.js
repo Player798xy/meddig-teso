@@ -376,6 +376,7 @@ export function buildDayLookup(dayJson) {
       id: cat.id,
       prompt: cat.prompt || '',
       hint: cat.hint || '',
+      person: Boolean(cat.person),
       closedSet: Boolean(cat.closedSet),
       tierExamples,
       keyToInfo
@@ -1446,6 +1447,86 @@ export function validateAiPayload(body) {
   };
 }
 
+function buildSafeRejectFallback(text, catLookup) {
+  if (/pontatlan|önmagában|teljes\s+név|vezetéknév|keresztnév|túl\s+általános|nem\s+egyértelmű|pontosíts|részletesebb/i.test(text)) {
+    return ((catLookup && catLookup.person) || /(?:^|[\s([{"„,;:])név/i.test(text))
+      ? 'A megadott név önmagában túl pontatlan, adj meg teljes nevet.'
+      : 'A megadott válasz túl általános vagy pontatlan ehhez a kategóriához.';
+  }
+  if (catLookup && catLookup.closedSet) {
+    return 'Ez a válasz nem szerepel a kategória hivatalos listájában.';
+  }
+  return 'Ez a válasz nem felel meg ennek a kategóriának.';
+}
+
+const AI_SPOILER_CUE_RES = [
+  /(?:^|[\s([{"„,;:])pl\.?(?=$|[\s:),;])/i,
+  /(?:^|[\s([{"„,;:])például(?=$|[\s:),;.!?])/i,
+  /(?:^|[\s([{"„,;:])(?:helyette|helyettük|inkább|próbáld|javasolt|ajánlott|javaslom|ajánlom|érdemes|tipp(?:el)?|gondolhattál|gondoltál)(?=$|[\s)\]}"”,.;:!?])/i,
+  /(?:lenne|volna)\s+(?:érvényes|helyes|jó|megfelelő|elfogadható|pontos)/i,
+  /(?:érvényes|helyes|elfogadható|megfelelő)\s+(?:lenne|volna|válasz(?:ok)?\s*[:(])/i,
+  /listá(?:n|ból)\s+(?:szerepel|van|pl|például|:)/i
+];
+
+export function sanitizeAiRejectionReason(rawReason, catLookup, normAnswer) {
+  const text = sanitizeLabel(rawReason, 160);
+  if (!text) return '';
+
+  // 1. Explicit example / hint / suggestion cues
+  for (const re of AI_SPOILER_CUE_RES) {
+    if (re.test(text)) {
+      return buildSafeRejectFallback(text, catLookup);
+    }
+  }
+
+  const normReason = normalizeText(text, true);
+  const paddedReason = ' ' + normReason + ' ';
+  const userNorm = normalizeText(normAnswer || '', true);
+  const paddedUser = ' ' + userNorm + ' ';
+
+  // 2. Known-answer leak against category dictionary
+  if (catLookup && catLookup.keyToInfo && typeof catLookup.keyToInfo.values === 'function') {
+    for (const info of catLookup.keyToInfo.values()) {
+      const normLabel = normalizeText((info && info.displayLabel) || '', true);
+      if (!normLabel || normLabel.length < 3 || paddedUser.includes(' ' + normLabel + ' ')) {
+        continue;
+      }
+      if (
+        paddedReason.includes(' ' + normLabel + ' ') ||
+        (normLabel.includes(' ') && normLabel.length >= 6 && paddedReason.includes(' ' + normLabel))
+      ) {
+        return buildSafeRejectFallback(text, catLookup);
+      }
+    }
+  }
+
+  // 3. Person-category partial-name completion leak (off-dictionary names)
+  if (catLookup && catLookup.person && userNorm.length >= 3 && !userNorm.includes(' ')) {
+    const capPairRe = /[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{1,}(?:-[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{1,})?\s+[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{1,}/g;
+    const pairs = text.match(capPairRe) || [];
+    for (const pair of pairs) {
+      const nm = normalizeText(pair, true);
+      if (nm && nm !== userNorm && (' ' + nm + ' ').includes(' ' + userNorm + ' ')) {
+        return buildSafeRejectFallback(text, catLookup);
+      }
+    }
+  }
+
+  // 4. Parenthetical proper-name leak
+  const parens = text.match(/\([^)]{2,80}\)/g) || [];
+  for (const paren of parens) {
+    const capWords = paren.match(/[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,}/g) || [];
+    for (const word of capWords) {
+      const nw = normalizeText(word, true);
+      if (nw && !paddedUser.includes(' ' + nw + ' ')) {
+        return buildSafeRejectFallback(text, catLookup);
+      }
+    }
+  }
+
+  return text;
+}
+
 function parseAiVerdict(rawText, fallbackAnswer) {
   const str = String(rawText || '').trim();
   if (!str) return null;
@@ -1630,7 +1711,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
           canonical: row.canonical_label,
           canonicalKey: row.canonical_key,
           tier: Math.max(1, Math.min(7, Number(row.tier) || 4)),
-          reason: row.reason || '',
+          reason: row.valid ? '' : sanitizeAiRejectionReason(row.reason || '', catLookup, normAnswer),
           provider: row.provider || 'cache',
           closedMatch: isClosedMatch,
           cached: true
@@ -1647,7 +1728,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   // 2. Secondary Edge Cache lookup
   const edgeCacheKey = (cacheCategoryId + '::' + normAnswer).slice(0, 240);
   const edgeCache = getEdgeCache(deps);
-  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v2/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v3/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
   if (edgeCache) {
     try {
       const cached = await edgeCache.match(cacheReq);
@@ -1721,6 +1802,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       'Te egy szigorú magyar kvízbíró vagy. Egy zárt, véges listás kategóriában kell eldöntened, hogy a játékos válasza egyértelműen megfelel-e valamelyik hivatalos listaelemnek (elírás, ékezethiány, magyar/angol elnevezés, rövidítés vagy szóközhiba megengedett). ' +
       'SOHA ne fogadj el olyan elemet, amely nincs a megadott hivatalos listán. ' +
       'Ha megfelel, a "canonical" mezőbe PONTOSAN a listában szereplő nevet írd! ' +
+      'Elutasításkor (valid: false) a "reason" mezőben SOHA ne említs a hivatalos listából egyetlen érvényes elemet, példát vagy javaslatot sem (tilos: "pl. ...", "helyette ...", "inkább ..."); csak 1 rövid mondatban írd le, miért nem jó a játékos válasza. Ha valid: true, a "reason" legyen üres string "". ' +
       'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"pontos név a listából","tier":1-7,"reason":"rövid magyar indoklás"}.'
     )
     : (
@@ -1731,6 +1813,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       'Szigorúan utasítsd el a rossz típust, a túl tág/üres válaszokat, a halandzsát és a nem létező dolgokat. ' +
       'A "canonical" mezőbe írd a szép, helyes magyar (vagy nemzetközi) egyes számú nevet. ' +
       'A "tier" mező NEM azt jelenti, hogy létező vagy ismert szó-e, hanem hogy 100 magyar játékosból hányan írnák be pontosan ezt a választ 30 másodperc alatt egy asszociációs kvízben (1=~40% top klisé, 2=~21% nagyon gyakori, 3=~11% gyakori, 4=~5,5% közepes, 5=~2,7% ritkább/kreatív, 6=~1,1% ritka, 7=~0,35% különleges gyöngyszem). Szigorúan a megadott kategória-referenciákhoz viszonyíts! Mivel ez a válasz nincs a szótár legkézenfekvőbb alaplistájában, szinte mindig 4 és 7 közé esik (1-et vagy 2-t ne adj szótáron kívüli válasznak). ' +
+      'FONTOS ANTI-SPOILER SZABÁLY: Elutasításkor (valid: false) a "reason" mezőben SOHA ne adj meg érvényes választ, példát, teljes nevet, utalást vagy a ritkasági referenciából származó elemet (szigorúan tilos pl. „pl. ...”, „helyette ...”, „inkább ...”, „teljes névvel lenne érvényes”)! Csak röviden (max. 1 mondatban) írd le, miért nem jó a beadott válasz (pl. „A megadott név önmagában túl pontatlan, adj meg teljes nevet.”). Ha valid: true, a "reason" legyen üres string "". ' +
       'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"kanonikus név","tier":1-7,"reason":"rövid magyar indoklás"}.'
     );
 
@@ -1777,7 +1860,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     finalTier = Math.max(4, finalTier);
   }
 
-  const finalReason = finalValid ? '' : (verdict.reason || '');
+  const finalReason = finalValid ? '' : sanitizeAiRejectionReason(verdict.reason || '', catLookup, normAnswer);
   const provider = verdict.provider || 'ai';
 
   // 6. Persist permanently to D1 ai_verdict_cache (best-effort)
