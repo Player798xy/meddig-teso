@@ -5048,6 +5048,7 @@ div.rules-list {
 }
 
 .turnstile-prewarm-host.is-active {
+  z-index: 260;
   pointer-events: auto;
   background: var(--bg-card);
   border: 1.5px solid var(--border-strong);

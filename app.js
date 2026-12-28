@@ -170,6 +170,9 @@
       } catch (_) {}
       activeTurnstileWidgetId = null;
     }
+    if (gameState && gameState.turnstile) {
+      gameState.turnstile.widgetId = null;
+    }
     if (turnstileHostEl) {
       turnstileHostEl.classList.remove('is-active');
     }
@@ -217,6 +220,7 @@
 
     loadTurnstileScript().then((loaded) => {
       if (gameState !== gs || !loaded || !window.turnstile || typeof window.turnstile.render !== 'function') {
+        tsState.errored = true;
         notifyWaiters(null);
         return;
       }
@@ -265,8 +269,12 @@
         tsState.widgetId = wid;
         activeTurnstileWidgetId = wid;
       } catch (_) {
+        tsState.errored = true;
         notifyWaiters(null);
       }
+    }).catch(() => {
+      tsState.errored = true;
+      notifyWaiters(null);
     });
   }
 
@@ -293,15 +301,27 @@
       try {
         if (window.turnstile && typeof window.turnstile.reset === 'function' && activeTs.widgetId !== null) {
           window.turnstile.reset(activeTs.widgetId);
+        } else {
+          removeTurnstileWidget();
+          startTurnstilePrewarm(gs);
         }
-      } catch (_) {}
+      } catch (_) {
+        removeTurnstileWidget();
+        startTurnstilePrewarm(gs);
+      }
     } else if (activeTs.widgetId !== null && !activeTs.token && activeTs.errored) {
       activeTs.errored = false;
       try {
         if (window.turnstile && typeof window.turnstile.reset === 'function') {
           window.turnstile.reset(activeTs.widgetId);
+        } else {
+          removeTurnstileWidget();
+          startTurnstilePrewarm(gs);
         }
-      } catch (_) {}
+      } catch (_) {
+        removeTurnstileWidget();
+        startTurnstilePrewarm(gs);
+      }
     }
 
     return new Promise((resolve) => {
@@ -804,7 +824,6 @@
     if (!keepMap) {
       liveRunMap = null;
     }
-    removeTurnstileWidget();
   }
 
   function setModePill(text) {
@@ -1564,7 +1583,7 @@
     if (!gameState) return;
 
     const idx = gameState.roundIndex;
-    if (idx === 7 && isLiveOfficialDailyGame(gameState) && !gameState.wasAlreadySaved) {
+    if (idx >= 5 && isLiveOfficialDailyGame(gameState) && !gameState.wasAlreadySaved) {
       startTurnstilePrewarm(gameState);
     }
     const cat = gameState.puzzle.categories[idx];
@@ -2161,7 +2180,7 @@
             gameState.rounds,
             status.milestoneName,
             true,
-            { isOfficial: true }
+            { isOfficial: true, communitySubmitted: false }
           );
           gameState.recordedInSession = true;
         }
@@ -2830,35 +2849,65 @@
       maxAttempts: 2,
       state: 'pending',
       message: 'Közösségi statisztika ellenőrzése...',
-      retry: null
+      retry: null,
+      donePromise: null,
+      resolveDone: null
     };
     if (targetGs) targetGs.batchSubmit = bs;
+
+    const resetDonePromise = () => {
+      bs.donePromise = new Promise((resolve) => {
+        bs.resolveDone = resolve;
+      });
+    };
+    const settleDone = (state) => {
+      if (typeof bs.resolveDone === 'function') {
+        const fn = bs.resolveDone;
+        bs.resolveDone = null;
+        fn(state);
+      }
+    };
 
     const updateState = (state, message) => {
       bs.state = state;
       bs.message = message;
+      if (state === 'ok' || state === 'retry' || state === 'error') {
+        settleDone(state);
+      }
       if (currentView === 'summary' && (!targetGs || gameState === targetGs)) {
         syncBatchSubmitStatusDom(bs === (targetGs && targetGs.batchSubmit) ? targetGs : { batchSubmit: bs });
+      }
+    };
+
+    const resetOrRemoveTurnstile = () => {
+      if (targetGs && targetGs.turnstile) {
+        targetGs.turnstile.token = null;
+        targetGs.turnstile.obtainedAt = 0;
+        let resetOk = false;
+        try {
+          if (window.turnstile && typeof window.turnstile.reset === 'function' && targetGs.turnstile.widgetId !== null) {
+            window.turnstile.reset(targetGs.turnstile.widgetId);
+            resetOk = true;
+          }
+        } catch (_) {}
+        if (!resetOk) {
+          removeTurnstileWidget();
+        }
+      } else {
+        removeTurnstileWidget();
       }
     };
 
     const runAttempt = async () => {
       if (bs.attempts >= bs.maxAttempts) return;
       bs.attempts += 1;
+      resetDonePromise();
       updateState('pending', 'Közösségi statisztika ellenőrzése...');
 
       const token = await acquireFreshTurnstileToken(targetGs, 15000);
       if (!token) {
         if (bs.attempts < bs.maxAttempts) {
-          if (targetGs && targetGs.turnstile) {
-            targetGs.turnstile.token = null;
-            targetGs.turnstile.obtainedAt = 0;
-            try {
-              if (window.turnstile && typeof window.turnstile.reset === 'function' && targetGs.turnstile.widgetId !== null) {
-                window.turnstile.reset(targetGs.turnstile.widgetId);
-              }
-            } catch (_) {}
-          }
+          resetOrRemoveTurnstile();
           bs.retry = runAttempt;
           updateState('retry', 'A bot-ellenőrzés nem fejeződött be.');
         } else {
@@ -2876,15 +2925,19 @@
         }, 5000);
         if (res && res.ok) {
           removeTurnstileWidget();
-          if (res.snapshot && res.snapshot.ok && res.snapshot.categories && targetGs) {
-            targetGs.raritySnapshot = res.snapshot;
+          if (typeof MeddigEngine.markDailyCommunitySubmitted === 'function') {
+            MeddigEngine.markDailyCommunitySubmitted(puzzle.dayNum);
+          }
+          const liveSnap = (res.data && res.data.snapshot) || res.snapshot || null;
+          if (liveSnap && liveSnap.ok && liveSnap.categories && targetGs) {
+            targetGs.raritySnapshot = liveSnap;
             targetGs.communityStatus = 'live';
             targetGs.communityReason = null;
           }
           updateState('ok', 'Közösségi statisztika mentve.');
           if (
-            res.snapshot &&
-            res.snapshot.ok &&
+            liveSnap &&
+            liveSnap.ok &&
             currentView === 'summary' &&
             targetGs &&
             gameState === targetGs
@@ -2898,15 +2951,7 @@
           try { console.warn('[MeddigTeso] submit-batch rejected:', res && res.status, res && res.error); } catch (_) {}
           const isTurnstileRetryable = Boolean(res && res.status === 403 && res.error === 'turnstile_failed');
           if (res && (res.retryable || isTurnstileRetryable) && bs.attempts < bs.maxAttempts) {
-            if (targetGs && targetGs.turnstile) {
-              targetGs.turnstile.token = null;
-              targetGs.turnstile.obtainedAt = 0;
-              try {
-                if (window.turnstile && typeof window.turnstile.reset === 'function' && targetGs.turnstile.widgetId !== null) {
-                  window.turnstile.reset(targetGs.turnstile.widgetId);
-                }
-              } catch (_) {}
-            }
+            resetOrRemoveTurnstile();
             const isOverloaded = res.status === 429 || res.status === 503;
             bs.retry = runAttempt;
             updateState(
@@ -2958,7 +3003,10 @@
         gameState.rounds,
         status.milestoneName,
         isLiveToday,
-        { isOfficial: puzzle.isOfficial === true }
+        {
+          isOfficial: puzzle.isOfficial === true,
+          ...(isLiveToday && puzzle.isOfficial === true ? { communitySubmitted: false } : {})
+        }
       );
       gameState.recordedInSession = true;
     }
@@ -3002,6 +3050,35 @@
       lastRejected: r.tier === 0 ? (r.userInput || '') : ''
     }));
     renderSummaryView(mode, puzzle, savedResult.totalKm, rounds, { savedMeta: savedResult });
+
+    const canRecoverCommunitySubmit = Boolean(
+      puzzle &&
+      puzzle.dayNum &&
+      savedResult &&
+      savedResult.isOfficial === true &&
+      savedResult.communitySubmitted === false &&
+      puzzle.dayNum === MeddigEngine.getDayNumber() &&
+      canUseTurnstile() &&
+      buildBatchAnswersPayload(puzzle, rounds).length > 0
+    );
+    if (canRecoverCommunitySubmit) {
+      gameState = {
+        mode,
+        puzzle,
+        totalKm: savedResult.totalKm,
+        rounds,
+        wasAlreadySaved: false,
+        recordedInSession: true,
+        raritySnapshot: null,
+        communityStatus: 'none',
+        communityReason: null,
+        turnstile: null,
+        batchSubmit: null
+      };
+      triggerDailyBatchSubmission(puzzle, rounds, gameState);
+    } else {
+      removeTurnstileWidget();
+    }
 
     if (
       puzzle &&
@@ -3710,18 +3787,35 @@
     }
   }
 
-  function openCommunityVotesModal(puzzle, rounds) {
+  async function openCommunityVotesModal(puzzle, rounds) {
     if (!puzzle || !puzzle.dayNum) return;
     const dayNum = puzzle.dayNum;
     const cats = Array.isArray(puzzle.categories) ? puzzle.categories : [];
     const safeRounds = Array.isArray(rounds) ? rounds : [];
+    const activeBatch = (
+      gameState &&
+      gameState.puzzle &&
+      gameState.puzzle.dayNum === dayNum &&
+      gameState.batchSubmit
+    ) ? gameState.batchSubmit : null;
 
     openModal(
       'Közösségi szavazatok · #' + dayNum,
       '<div class="votes-modal-content" id="community-votes-body">' +
-        '<p class="votes-status-note">Közösségi válaszok betöltése...</p>' +
+        '<p class="votes-status-note">' +
+          (activeBatch && activeBatch.state === 'pending'
+            ? 'Közösségi szavazat mentése és betöltése...'
+            : 'Közösségi válaszok betöltése...') +
+        '</p>' +
       '</div>'
     );
+
+    if (activeBatch && activeBatch.state === 'pending' && activeBatch.donePromise) {
+      await Promise.race([
+        activeBatch.donePromise,
+        new Promise((resolve) => setTimeout(resolve, 4000))
+      ]);
+    }
 
     const renderFallback = () => {
       const container = document.getElementById('community-votes-body');
@@ -3764,7 +3858,7 @@
       return;
     }
 
-    MeddigWiki.fetchDailyRarityStats(dayNum, 2500).then((data) => {
+    MeddigWiki.fetchDailyRarityStats(dayNum, 3000).then((data) => {
       const container = document.getElementById('community-votes-body');
       if (!container) return;
       if (!data || !data.ok) {
@@ -3820,9 +3914,38 @@
         );
       }).join('');
 
+      const currentBatch = (
+        gameState &&
+        gameState.puzzle &&
+        gameState.puzzle.dayNum === dayNum &&
+        gameState.batchSubmit
+      ) ? gameState.batchSubmit : null;
+      const unsentNoticeHtml = (currentBatch && (currentBatch.state === 'retry' || currentBatch.state === 'error'))
+        ? '<p class="votes-status-note">' +
+            '<span>A saját mai szavazatod még nem rögzült (' + escapeHtml(currentBatch.message || 'átmeneti hiba') + ').</span>' +
+            (typeof currentBatch.retry === 'function' && currentBatch.state === 'retry'
+              ? ' <button type="button" class="btn-batch-retry" id="btn-votes-modal-retry">Újrapróbálás</button>'
+              : '') +
+          '</p>'
+        : '';
+
       container.innerHTML =
+        unsentNoticeHtml +
         '<p class="votes-status-note">Anonim, sütimentes közösségi bontás az EU D1 adatbázisból (legnépszerűbb válaszok kategóriánként).</p>' +
         cardsHtml;
+
+      const btnModalRetry = document.getElementById('btn-votes-modal-retry');
+      if (btnModalRetry && currentBatch && typeof currentBatch.retry === 'function') {
+        btnModalRetry.addEventListener('click', () => {
+          btnModalRetry.disabled = true;
+          currentBatch.retry();
+          setTimeout(() => {
+            if (modalBackdrop.classList.contains('is-open') && modalTitle.textContent === 'Közösségi szavazatok · #' + dayNum) {
+              openCommunityVotesModal(puzzle, rounds);
+            }
+          }, 150);
+        });
+      }
     }).catch(() => {
       renderFallback();
     });

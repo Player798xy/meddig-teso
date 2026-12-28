@@ -47,9 +47,11 @@ const COMPACT_FLUSH_DELAY_MS = 5000;
 
 const compactTableSupportCache = new WeakMap();
 const pendingCompactBuffer = new Map(); // dayNum -> { submissions, counts: Map<catId, Map<key, number>>, pending: Map<catId, Map<key, { label, hits }>>, flushScheduled }
+const lastCompactFlushAt = new Map();
 
 export function clearCompactCounterState() {
   pendingCompactBuffer.clear();
+  lastCompactFlushAt.clear();
 }
 
 async function hasCompactCountersTable(db) {
@@ -169,6 +171,7 @@ export async function flushCompactBufferForDay(dayNum, env, now = new Date()) {
 
     if (stmts.length > 0) {
       await env.DB.batch(stmts);
+      lastCompactFlushAt.set(d, (now instanceof Date ? now : new Date()).getTime());
     }
     return { flushed: true, rowsWritten: stmts.length };
   } catch (err) {
@@ -829,11 +832,12 @@ function buildCategoriesDistributionPayload(dayLookup, dailyRows, histTotalsRows
   return categories;
 }
 
-async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps) {
+async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps, options = {}) {
   const edgeCache = getEdgeCache(deps);
   const cacheKey = new Request('https://meddig-teso.invalid/api/rarity/snapshot?day=' + dayNum, { method: 'GET' });
+  const bypassCache = Boolean(options && options.bypassCache === true);
 
-  if (edgeCache) {
+  if (edgeCache && !bypassCache) {
     try {
       const cached = await edgeCache.match(cacheKey);
       if (cached) {
@@ -1379,8 +1383,13 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
       for (const k of compactKnown) addCompactCount(buf, k.categoryId, k.canonicalKey, 1);
       for (const p of compactPending) addCompactPending(buf, p.categoryId, p.canonicalKey, p.label, 1);
 
+      const flushDelayMs = typeof deps.flushDelayMs === 'number' ? deps.flushDelayMs : COMPACT_FLUSH_DELAY_MS;
+      const nowMs = (now instanceof Date ? now : new Date()).getTime();
+      const lastFlushMs = lastCompactFlushAt.get(dayNum) || 0;
+      const isIdleInterval = !lastFlushMs || (nowMs - lastFlushMs) >= flushDelayMs;
       const shouldFlushNow =
         deps.flushImmediately === true ||
+        (deps.flushImmediately !== false && isIdleInterval) ||
         buf.submissions >= COMPACT_FLUSH_SUBMISSIONS ||
         !ctx ||
         typeof ctx.waitUntil !== 'function';
@@ -1389,7 +1398,7 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
       } else if (!buf.flushScheduled) {
         buf.flushScheduled = true;
         ctx.waitUntil(
-          new Promise(resolve => setTimeout(resolve, COMPACT_FLUSH_DELAY_MS))
+          new Promise(resolve => setTimeout(resolve, flushDelayMs))
             .then(() => flushCompactBufferForDay(dayNum, env, now))
         );
       }
@@ -1397,10 +1406,10 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
       await env.DB.batch(stmts);
     }
 
-    // Best-effort return fresh snapshot so client gets live community distribution in 1 total Worker request
+    // Best-effort return fresh snapshot & refresh Edge Cache so live community votes appear immediately
     let snapshotPayload = null;
     try {
-      const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps);
+      const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps, { bypassCache: true });
       if (snap && snap.ok && snap.payload) snapshotPayload = snap.payload;
     } catch (_) {}
 

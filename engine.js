@@ -2352,6 +2352,7 @@
         isFinalized: Boolean(safeMeta.isFinalized),
         finalizedAt: safeMeta.finalizedAt || null,
         isOfficial: Boolean(safeMeta.isOfficial),
+        ...(typeof safeMeta.communitySubmitted === 'boolean' ? { communitySubmitted: safeMeta.communitySubmitted } : {}),
         stopName,
         rounds: rounds.map(r => ({
           catId: r.catId,
@@ -2414,6 +2415,17 @@
     }
 
     return history[key];
+  }
+
+  function markDailyCommunitySubmitted(dayNum) {
+    const history = getDailyHistory();
+    const key = String(dayNum);
+    if (!history || !Object.prototype.hasOwnProperty.call(history, key) || !history[key]) {
+      return false;
+    }
+    history[key].communitySubmitted = true;
+    SafeStorage.setJSON(KEYS.DAILY_HISTORY, history);
+    return true;
   }
 
   function recalculateFinalDailyResult(savedRecord, finalPayload, resolveStopName) {
@@ -2639,6 +2651,7 @@
     getDailyHistory,
     getDailyResult,
     recordDailyResult,
+    markDailyCommunitySubmitted,
     recalculateFinalDailyResult,
     applyFinalizedDailyResult,
     generateShareText

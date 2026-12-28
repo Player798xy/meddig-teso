@@ -2742,7 +2742,11 @@
       return null;
     }
     try {
-      const resp = await fetchWithTimeout('/api/rarity/stats?day=' + encodeURIComponent(String(dayNum)), timeoutMs || 1000);
+      const resp = await fetchWithTimeout(
+        '/api/rarity/stats?day=' + encodeURIComponent(String(dayNum)),
+        timeoutMs || 1000,
+        { cache: 'no-store' }
+      );
       const ct = (resp && resp.headers && typeof resp.headers.get === 'function')
         ? String(resp.headers.get('content-type') || '')
         : 'application/json';

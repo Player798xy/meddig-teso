@@ -5045,4 +5045,195 @@ console.log('   OK: Cooperative touch map assertions passed.');
   assert.equal(d1HitJson58.reason, 'A megadott név önmagában túl pontatlan, adj meg teljes nevet.');
 }
 console.log('   OK: AI judge anti-spoiler sanitization tests passed.');
+
+// Community votes regression tests (Turnstile lifecycle, live snapshot unwrap, no-store stats, adaptive flush & cache refresh)
+{
+  const appVotesSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  const clearEffectsMatch = appVotesSrc.match(/function clearActiveEffects\s*\([^)]*\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(clearEffectsMatch, 'app.js must define clearActiveEffects()');
+  assert.ok(
+    !clearEffectsMatch[0].includes('removeTurnstileWidget('),
+    'clearActiveEffects() must NOT destroy the Turnstile widget mid-submission'
+  );
+  assert.ok(
+    appVotesSrc.includes('res.data && res.data.snapshot'),
+    'app.js must unwrap snapshot from res.data.snapshot returned by submitDailyRarityBatch'
+  );
+  assert.ok(
+    appVotesSrc.includes('markDailyCommunitySubmitted'),
+    'app.js must mark daily run communitySubmitted=true after submit-batch succeeds'
+  );
+
+  const wikiVotesSrc = fs.readFileSync(path.join(__dirname, 'wiki-api.js'), 'utf8');
+  const statsFnMatch = wikiVotesSrc.match(/async function fetchDailyRarityStats\s*\([^)]*\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(statsFnMatch, 'wiki-api.js must define fetchDailyRarityStats()');
+  assert.ok(
+    statsFnMatch[0].includes("cache: 'no-store'"),
+    "fetchDailyRarityStats() must pass cache: 'no-store' so updated votes are never masked by HTTP cache"
+  );
+
+  // Engine communitySubmitted lifecycle (sandboxed in-memory storage)
+  const recSaved = engine.recordDailyResult(9999, 400, [], 'Szolnok', false, {
+    isOfficial: true,
+    communitySubmitted: false
+  });
+  assert.equal(recSaved.communitySubmitted, false, 'recordDailyResult must persist communitySubmitted: false');
+  assert.equal(engine.markDailyCommunitySubmitted(9999), true, 'markDailyCommunitySubmitted must return true for saved day');
+  assert.equal(engine.getDailyResult(9999).communitySubmitted, true, 'communitySubmitted must flip to true');
+  assert.equal(engine.markDailyCommunitySubmitted(9998), false, 'markDailyCommunitySubmitted must return false for unsaved day');
+
+  // Worker adaptive immediate flush + Edge Cache refresh + 5s burst coalescing
+  const { DatabaseSync } = await import('node:sqlite');
+  const dbVotes = new DatabaseSync(':memory:');
+  for (const mig of [
+    '0001_init.sql',
+    '0002_optimize_rarity.sql',
+    '0003_history_and_final.sql',
+    '0004_ai_verdict_cache.sql',
+    '0005_compact_daily_counters.sql'
+  ]) {
+    dbVotes.exec(fs.readFileSync(path.join(__dirname, 'migrations', mig), 'utf8'));
+  }
+  const makeD1VotesAdapter = (sqliteDb) => {
+    const mkStmt = (sql, boundArgs = []) => ({
+      _sql: sql,
+      _args: boundArgs,
+      bind(...args) { return mkStmt(sql, args); },
+      async all() { return { results: sqliteDb.prepare(sql).all(...boundArgs) }; },
+      async run() { return { success: true, meta: sqliteDb.prepare(sql).run(...boundArgs) }; }
+    });
+    return {
+      prepare(sql) { return mkStmt(sql); },
+      async batch(stmts) {
+        const out = [];
+        for (const s of stmts) {
+          if (/^\s*SELECT/i.test(s._sql)) {
+            out.push({ results: sqliteDb.prepare(s._sql).all(...s._args) });
+          } else {
+            out.push({ success: true, meta: sqliteDb.prepare(s._sql).run(...s._args) });
+          }
+        }
+        return out;
+      }
+    };
+  };
+
+  const day56VotesRaw = fs.readFileSync(path.join(__dirname, 'days', '56.json'), 'utf8');
+  const day56VotesObj = JSON.parse(day56VotesRaw);
+  const vCat0 = day56VotesObj.categories[0];
+  const vKey0 = Object.keys(vCat0.canonicalKeys)[0];
+  // Seed 1 existing vote in D1 compact row
+  dbVotes.prepare('INSERT INTO daily_compact_counts (day_num, counts_json, updated_at) VALUES (?, ?, ?)').run(
+    56,
+    JSON.stringify({ [vCat0.id]: { [vKey0]: 1 } }),
+    '2026-12-26T10:00:00.000Z'
+  );
+
+  const workerVotes = await import('./worker/index.js');
+  workerVotes.clearDayLookupCache();
+  workerVotes.clearCompactCounterState();
+
+  const edgeStore = new Map();
+  const mockVotesCache = {
+    async match(req) {
+      const hit = edgeStore.get(typeof req === 'string' ? req : req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, resp) {
+      edgeStore.set(typeof req === 'string' ? req : req.url, resp.clone());
+    }
+  };
+  // Pre-populate stale 1-vote Edge Cache snapshot
+  edgeStore.set(
+    'https://meddig-teso.invalid/api/rarity/snapshot?day=56',
+    new Response(JSON.stringify({
+      ok: true,
+      dayNum: 56,
+      categories: { [vCat0.id]: { total: 1, counts: { [vKey0]: 1 }, labels: { [vKey0]: 'Stale' }, historyTotal: 0, historyCounts: {} } }
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+  );
+
+  const votesEnv = {
+    DB: makeD1VotesAdapter(dbVotes),
+    TURNSTILE_SECRET_KEY: 'test-secret',
+    TURNSTILE_EXPECTED_HOSTNAMES: 'meddig-teso.workers.dev',
+    ASSETS: {
+      async fetch(req) {
+        if (new URL(req.url).pathname === '/days/56.json') {
+          return new Response(day56VotesRaw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('not found', { status: 404 });
+      }
+    }
+  };
+  const votesTsFetch = async () => new Response(JSON.stringify({
+    success: true,
+    hostname: 'meddig-teso.workers.dev',
+    action: 'daily_submit'
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const votesWaitPromises = [];
+  const votesCtx = { waitUntil(p) { votesWaitPromises.push(p); } };
+
+  // Player #2 submits on idle interval -> must flush immediately & overwrite stale Edge Cache
+  const sub2Resp = await workerVotes.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 56,
+        turnstileToken: 'tok-v2-123456',
+        answers: [{ categoryId: vCat0.id, canonicalKey: vKey0, pendingLabel: '' }]
+      })
+    }),
+    votesEnv,
+    votesCtx,
+    { now: new Date('2026-12-26T12:00:00Z'), cache: mockVotesCache, fetch: votesTsFetch, flushDelayMs: 5000 }
+  );
+  assert.equal(sub2Resp.status, 200);
+  const sub2Json = await sub2Resp.json();
+  assert.equal(sub2Json.snapshot.categories[vCat0.id].counts[vKey0], 2, 'submit-batch snapshot must bypass stale Edge Cache');
+  const d1After2 = JSON.parse(dbVotes.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 56').get().counts_json);
+  assert.equal(d1After2[vCat0.id][vKey0], 2, 'Idle submit-batch must flush immediately to D1');
+
+  // Wait only for Edge Cache put (not the 5s timer since idle flush did not schedule one)
+  await Promise.all(votesWaitPromises);
+  const statsAfter2Resp = await workerVotes.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=56'),
+    votesEnv,
+    { waitUntil() {} },
+    { cache: mockVotesCache }
+  );
+  assert.equal(statsAfter2Resp.headers.get('X-Rarity-Cache'), 'HIT', 'Stats must hit refreshed Edge Cache');
+  const statsAfter2Json = await statsAfter2Resp.json();
+  assert.equal(statsAfter2Json.totals.find(t => t.category_id === vCat0.id).total_submissions, 2, 'Refreshed Edge Cache stats must show 2 votes');
+
+  // Player #3 submits 1s later (within 5s burst window) -> coalesces in buffer, D1 stays 2 until flush, snapshot shows 3
+  const sub3Resp = await workerVotes.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 56,
+        turnstileToken: 'tok-v3-123456',
+        answers: [{ categoryId: vCat0.id, canonicalKey: vKey0, pendingLabel: '' }]
+      })
+    }),
+    votesEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-26T12:00:01Z'), cache: mockVotesCache, fetch: votesTsFetch, flushDelayMs: 5000 }
+  );
+  assert.equal(sub3Resp.status, 200);
+  const sub3Json = await sub3Resp.json();
+  assert.equal(sub3Json.snapshot.categories[vCat0.id].counts[vKey0], 3, 'Burst snapshot must include live buffered count (3)');
+  const d1DuringBurst = JSON.parse(dbVotes.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 56').get().counts_json);
+  assert.equal(d1DuringBurst[vCat0.id][vKey0], 2, 'Burst submission within 5s window must coalesce in memory before flush');
+
+  await workerVotes.flushCompactBufferForDay(56, votesEnv, new Date('2026-12-26T12:00:06Z'));
+  const d1AfterFlush = JSON.parse(dbVotes.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 56').get().counts_json);
+  assert.equal(d1AfterFlush[vCat0.id][vKey0], 3, 'D1 must show 3 votes after burst flush');
+
+  workerVotes.clearCompactCounterState();
+  workerVotes.clearDayLookupCache();
+}
+console.log('   OK: Community votes regression tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
