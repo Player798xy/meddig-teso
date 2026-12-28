@@ -1,5 +1,14 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T00:00:00.000Z",
-  "categories": {}
+  "updatedAt": "2026-12-28T02:53:49.073Z",
+  "categories": {
+    "jat_szuperhos": {
+      "entries": {
+        "darth maul": [
+          "Darth Maul",
+          5
+        ]
+      }
+    }
+  }
 }
