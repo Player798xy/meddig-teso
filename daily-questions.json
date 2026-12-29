@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-29T14:49:39.523Z",
+  "generatedAt": "2026-12-29T19:32:11.002Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 59,
@@ -1427,7 +1427,7 @@
         "Adorjáni Bálint",
         "Bereczki Zoltán",
         "Alfonzó",
-        "Csőre Gábor",
+        "Csórics Balázs",
         "Bolba Tamás",
         "Damu Roland",
         "Anger Zsolt",
@@ -1490,14 +1490,14 @@
         "Dévai Balázs",
         "Buss Gyula",
         "Domokos László",
-        "Bodó Viktor",
+        "Bozsó Péter",
+        "Csányi János",
         "Dankó István",
-        "Bárány Frigyes",
+        "Ajtay Andor",
         "Buch Tibor",
         "Berettyán Nándor",
-        "Borbíró András",
+        "Barabás Richárd",
         "Bácskai János",
-        "Blaskó Péter",
         "Boncsér Gergely",
         "Benedek Tibor",
         "Bor Zoltán",
@@ -2400,6 +2400,7 @@
         "Szarka Zoltán",
         "Kutasi György",
         "Dónusz Éva",
+        "Prokopp Sándor",
         "Sárkány Miklós",
         "Ambrus Miklós",
         "Orbán Árpád",
@@ -2410,10 +2411,10 @@
         "Horváth Csaba",
         "Brandi Jenő",
         "Ivády Sándor",
-        "Kovácsi Aladár",
-        "Tatai Tibor"
+        "Kovácsi Aladár"
       ],
       "7": [
+        "Tatai Tibor",
         "Katona Sándor",
         "Antal Róbert",
         "Hadvina Dóra",
@@ -2421,7 +2422,6 @@
         "Nagy Imre",
         "Németh Ferenc",
         "Gombos Sándor",
-        "Prokopp Sándor",
         "Mészáros Erika",
         "Barta István",
         "Rajczy Imre",
@@ -4880,7 +4880,7 @@
         "Járóka Sándor",
         "Gerlóczy Zsigmond",
         "Bencsik Sándor",
-        "Kispál András",
+        "Bodnár Attila",
         "Kacsóh Pongrác",
         "Molnár Viktor",
         "Kocsák Tibor",
@@ -7626,8 +7626,8 @@
           ],
           "6": [
             "Sudár Attila",
-            "Novák Ilona",
-            "Kovácsi Aladár",
+            "Hódosi Sándor",
+            "Ivády Sándor",
             "Foltán László"
           ],
           "7": [
@@ -7857,7 +7857,7 @@
             "Szalay Miklós"
           ],
           "6": [
-            "Brandi Jenő"
+            "Horváth Csaba"
           ],
           "7": [
             "Mészáros Ervin"
@@ -8495,7 +8495,7 @@
             "Foltán László"
           ],
           "7": [
-            "Katona Sándor",
+            "Tatai Tibor",
             "Barta István",
             "Delneky Gábor"
           ]
