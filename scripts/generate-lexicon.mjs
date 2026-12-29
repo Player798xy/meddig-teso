@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { fetchStructuredCategoryItems, hasStructuredSource } from './lexicon-sources.mjs';
 
 const require = createRequire(import.meta.url);
 const shared = require('../rarity-shared.js');
@@ -13,8 +14,9 @@ const DAILY_JSON_PATH = path.join(ROOT_DIR, 'daily-questions.json');
 const LEARNED_JSON_PATH = path.join(ROOT_DIR, 'data-learned.json');
 const EPOCH_UTC = Date.UTC(2026, 10, 1);
 
-const MAX_ENTRIES_PER_CAT = 600;
-const MAX_REDIRECTS_PER_CAT = 1500;
+const MAX_ENTRIES_PER_CAT = 1500;
+const MAX_REDIRECTS_PER_CAT = 2500;
+const MAX_HU_REDIRECT_TITLES = 600;
 const REDIRECT_BATCH_SIZE = 50;
 const FETCH_TIMEOUT_MS = 4000;
 const USER_AGENT = 'MeddigTesoLexiconBot/1.0 (+https://meddig-teso.meddigteso.workers.dev/)';
@@ -121,8 +123,10 @@ export async function buildDayLexicon(dayObj, options = {}) {
     }
   }
 
+  const structuredCache = options.structuredCache instanceof Map ? options.structuredCache : new Map();
   const categories = {};
   let totalEntries = 0;
+  let totalStructuredEntries = 0;
   let totalRedirects = 0;
 
   for (const cat of dayObj.categories) {
@@ -179,9 +183,63 @@ export async function buildDayLexicon(dayObj, options = {}) {
       }
     }
 
+    let structuredEntryCount = 0;
     let redirectCount = 0;
+    if (!offline && typeof fetchImpl === 'function' && options.structured !== false && hasStructuredSource(cat.id)) {
+      const structuredItems = await fetchStructuredCategoryItems(cat.id, {
+        fetch: fetchImpl,
+        cache: structuredCache,
+        skipDelay: options.skipDelay !== undefined ? options.skipDelay : (fetchImpl !== fetch),
+        quiet: options.quiet
+      });
+      for (const item of structuredItems) {
+        if (!item || !item.label) continue;
+        const cleanLabel = shared.stripParens(String(item.label).trim()) || String(item.label).trim();
+        const targetNorm = shared.normalizeText(cleanLabel, true);
+        if (!targetNorm || targetNorm.length < 2) continue;
+        const itemTier = Math.max(1, Math.min(7, Number(item.tier) || 5));
+
+        if (!knownEntryNorms.has(targetNorm) && entryCount < MAX_ENTRIES_PER_CAT) {
+          entries[targetNorm] = [cleanLabel, itemTier];
+          knownEntryNorms.add(targetNorm);
+          titleToNormKey.set(cleanLabel.toLowerCase(), targetNorm);
+          entryCount += 1;
+          structuredEntryCount += 1;
+        }
+
+        const ensureTargetEntry = () => {
+          if (Object.prototype.hasOwnProperty.call(entries, targetNorm)) return true;
+          if (!existingNorms.has(targetNorm)) return false;
+          if (entryCount >= MAX_ENTRIES_PER_CAT) return false;
+          const resolvedTier = tierByCanonical.get(cleanLabel) || itemTier;
+          entries[targetNorm] = [cleanLabel, resolvedTier];
+          entryCount += 1;
+          return true;
+        };
+
+        const addAliasRedirect = (aliasRaw, minLen) => {
+          if (redirectCount >= MAX_REDIRECTS_PER_CAT) return;
+          if (!aliasRaw || typeof aliasRaw !== 'string') return;
+          const cleanAlias = shared.stripParens(aliasRaw.trim()) || aliasRaw.trim();
+          const aliasNorm = shared.normalizeText(cleanAlias, true);
+          if (!aliasNorm || aliasNorm.length < minLen || aliasNorm === targetNorm) return;
+          if (knownEntryNorms.has(aliasNorm) || Object.prototype.hasOwnProperty.call(redirects, aliasNorm)) return;
+          if (!ensureTargetEntry()) return;
+          redirects[aliasNorm] = targetNorm;
+          redirectCount += 1;
+        };
+
+        if (Array.isArray(item.aliases)) {
+          for (const a of item.aliases) addAliasRedirect(a, 3);
+        }
+        if (Array.isArray(item.shortAliases)) {
+          for (const sa of item.shortAliases) addAliasRedirect(sa, 2);
+        }
+      }
+    }
+
     if (!offline && typeof fetchImpl === 'function' && titles.length > 0) {
-      const queryTitles = titles.slice(0, MAX_ENTRIES_PER_CAT);
+      const queryTitles = titles.slice(0, MAX_HU_REDIRECT_TITLES);
       for (let i = 0; i < queryTitles.length && redirectCount < MAX_REDIRECTS_PER_CAT; i += REDIRECT_BATCH_SIZE) {
         const batch = queryTitles.slice(i, i + REDIRECT_BATCH_SIZE);
         const pairs = await fetchHuWikiRedirectsBatch(batch, fetchImpl);
@@ -216,6 +274,7 @@ export async function buildDayLexicon(dayObj, options = {}) {
     if (entryCount > 0 || redirectCount > 0) {
       categories[cat.id] = { entries, redirects };
       totalEntries += entryCount;
+      totalStructuredEntries += structuredEntryCount;
       totalRedirects += redirectCount;
     }
   }
@@ -225,7 +284,7 @@ export async function buildDayLexicon(dayObj, options = {}) {
     dayNum,
     generatedAt: (options.now || new Date()).toISOString(),
     categories,
-    _meta: { totalEntries, totalRedirects }
+    _meta: { totalEntries, structuredEntries: totalStructuredEntries, totalRedirects }
   };
 }
 
@@ -262,6 +321,7 @@ export async function generateDailyLexicons(options = {}) {
     } catch (_) {}
   }
 
+  const structuredCache = new Map();
   const results = [];
   for (let d = startDay; d < startDay + windowSize; d++) {
     const dayPath = path.join(daysDir, `${d}.json`);
@@ -272,7 +332,16 @@ export async function generateDailyLexicons(options = {}) {
       continue;
     }
     const dayObj = JSON.parse(fs.readFileSync(dayPath, 'utf8'));
-    const lex = await buildDayLexicon(dayObj, { offline, dailyData, learnedData, fetch: options.fetch, now: options.now });
+    const lex = await buildDayLexicon(dayObj, {
+      offline,
+      dailyData,
+      learnedData,
+      fetch: options.fetch,
+      now: options.now,
+      structured: options.structured,
+      structuredCache,
+      skipDelay: options.skipDelay
+    });
     const raw = serializeLexicon(lex);
     fs.writeFileSync(outPath, raw, 'utf8');
     results.push({
@@ -282,6 +351,7 @@ export async function generateDailyLexicons(options = {}) {
       bytes: Buffer.byteLength(raw, 'utf8'),
       categories: Object.keys(lex.categories).length,
       entries: lex._meta.totalEntries,
+      structuredEntries: lex._meta.structuredEntries,
       redirects: lex._meta.totalRedirects
     });
   }
@@ -314,7 +384,7 @@ if (isMain) {
       console.log(`[generate-lexicon] day #${r.dayNum}: skipped (already exists)`);
     } else {
       console.log(
-        `[generate-lexicon] day #${r.dayNum}: ${r.categories} cats, ${r.entries} entries, ${r.redirects} redirects (${r.bytes} bytes)`
+        `[generate-lexicon] day #${r.dayNum}: ${r.categories} cats, ${r.entries} entries (${r.structuredEntries || 0} structured), ${r.redirects} redirects (${r.bytes} bytes)`
       );
     }
   }

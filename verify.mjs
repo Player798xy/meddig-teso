@@ -4667,6 +4667,261 @@ console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
 }
 console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Daily Lexicon tests passed.');
 
+// Structured Daily Lexicon sources (Wikidata SPARQL + Jolpica F1) — preserving live Wiki & AI
+{
+  const {
+    sitelinksToTier,
+    isCleanStructuredLabel,
+    hasStructuredSource
+  } = await import('./scripts/lexicon-sources.mjs');
+  const { buildDayLexicon } = await import('./scripts/generate-lexicon.mjs');
+
+  // Helper monotonicity & label hygiene
+  assert.ok(sitelinksToTier(120, 0, 200) <= 2, 'High sitelinks must map to tier 1-2');
+  assert.ok(sitelinksToTier(3, 195, 200) >= 6, 'Low sitelinks must map to tier 6-7');
+  assert.ok(sitelinksToTier(120, 0, 200) < sitelinksToTier(40, 25, 200));
+  assert.ok(sitelinksToTier(40, 25, 200) < sitelinksToTier(12, 100, 200));
+  assert.ok(sitelinksToTier(12, 100, 200) < sitelinksToTier(3, 195, 200));
+
+  assert.equal(isCleanStructuredLabel('Q12345'), false);
+  assert.equal(isCleanStructuredLabel('Foo (egyértelműsítő lap)'), false);
+  assert.equal(isCleanStructuredLabel('Magyarország hegyeinek listája'), false);
+  assert.equal(isCleanStructuredLabel('Kategória:Hegyek'), false);
+  assert.equal(isCleanStructuredLabel('Mont Blanc'), true);
+  assert.equal(isCleanStructuredLabel('Gerlachfalvi-csúcs'), true);
+  assert.equal(isCleanStructuredLabel('Großglockner'), true);
+
+  assert.equal(hasStructuredSource('wiki_alpok_karpatok'), true);
+  assert.equal(hasStructuredSource('wiki_f1_sport'), true);
+  assert.equal(hasStructuredSource('wiki_penznem'), true);
+  assert.equal(hasStructuredSource('non_existent_cat_xyz'), false);
+
+  const mockStructuredDay = {
+    dayNum: 1001,
+    categories: [
+      {
+        id: 'wiki_alpok_karpatok',
+        prompt: 'Az Alpok vagy a Kárpátok hegycsúcsa',
+        closedSet: false,
+        person: false,
+        tiers: { 1: 'Mont Blanc|Matterhorn' },
+        aliases: {}
+      },
+      {
+        id: 'wiki_f1_sport',
+        prompt: 'Formula–1-es világbajnok vagy pilóta',
+        closedSet: false,
+        person: true,
+        tiers: { 1: 'Lewis Hamilton|Michael Schumacher' },
+        aliases: {}
+      },
+      {
+        id: 'wiki_penznem',
+        prompt: 'Mai vagy történelmi pénznem',
+        closedSet: false,
+        person: false,
+        tiers: { 1: 'Forint|Euró' },
+        aliases: {}
+      }
+    ]
+  };
+
+  const builtStructuredLex = await buildDayLexicon(mockStructuredDay, {
+    offline: false,
+    skipDelay: true,
+    now: new Date('2026-12-29T12:00:00Z'),
+    dailyData: { dynamicTopics: [] },
+    learnedData: { categories: {} },
+    fetch: async (url) => {
+      const sUrl = String(url);
+      if (sUrl.includes('query.wikidata.org/sparql')) {
+        if (sUrl.includes('Q8502')) {
+          return {
+            ok: true,
+            status: 200,
+            async json() {
+              return {
+                results: {
+                  bindings: [
+                    {
+                      item: { value: 'http://www.wikidata.org/entity/Q1' },
+                      huLabel: { value: 'Piz Bernina' },
+                      enLabel: { value: 'Piz Bernina' },
+                      sitelinks: { value: '42' }
+                    },
+                    {
+                      item: { value: 'http://www.wikidata.org/entity/Q2' },
+                      huLabel: { value: 'Grossglockner' },
+                      localLabel: { value: 'Großglockner' },
+                      sitelinks: { value: '63' }
+                    },
+                    {
+                      item: { value: 'http://www.wikidata.org/entity/Q3' },
+                      huLabel: { value: 'Lomnici-csúcs' },
+                      enLabel: { value: 'Lomnický štít' },
+                      sitelinks: { value: '48' }
+                    },
+                    {
+                      item: { value: 'http://www.wikidata.org/entity/Q99999' },
+                      huLabel: { value: 'Q99999' },
+                      sitelinks: { value: '50' }
+                    }
+                  ]
+                }
+              };
+            }
+          };
+        }
+        if (sUrl.includes('Q8142')) {
+          return {
+            ok: true,
+            status: 200,
+            async json() {
+              return {
+                results: {
+                  bindings: [
+                    {
+                      item: { value: 'http://www.wikidata.org/entity/Q1104069' },
+                      huLabel: { value: 'Kanadai dollár' },
+                      enLabel: { value: 'Canadian dollar' },
+                      code: { value: 'CAD' },
+                      sitelinks: { value: '95' }
+                    }
+                  ]
+                }
+              };
+            }
+          };
+        }
+      }
+      if (sUrl.includes('api.jolpi.ca/ergast/f1/drivers.json')) {
+        if (sUrl.includes('offset=0')) {
+          return {
+            ok: true,
+            status: 200,
+            async json() {
+              return {
+                MRData: {
+                  total: '101',
+                  DriverTable: {
+                    Drivers: [
+                      { givenName: 'Carlo', familyName: 'Abate', dateOfBirth: '1932-07-10' },
+                      { givenName: 'Valtteri', familyName: 'Bottas', dateOfBirth: '1989-08-28' }
+                    ]
+                  }
+                }
+              };
+            }
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          async json() {
+            return {
+              MRData: {
+                total: '101',
+                DriverTable: {
+                  Drivers: [
+                    { givenName: 'Zsolt', familyName: 'Baumgartner', dateOfBirth: '1981-01-01' }
+                  ]
+                }
+              }
+            };
+          }
+        };
+      }
+      return { ok: true, status: 200, async json() { return { query: { pages: {} } }; } };
+    }
+  });
+
+  assert.ok(builtStructuredLex.categories.wiki_alpok_karpatok.entries['piz bernina'], 'WDQS peak must be added');
+  assert.ok(builtStructuredLex.categories.wiki_alpok_karpatok.entries['grossglockner'], 'WDQS peak Grossglockner must be added');
+  assert.equal(builtStructuredLex.categories.wiki_alpok_karpatok.entries['q99999'], undefined, 'Raw QID label must be skipped');
+  assert.equal(builtStructuredLex.categories.wiki_alpok_karpatok.redirects['lomnicky stit'], 'lomnici csucs', 'Multilingual redirect must map to canonical HU peak');
+  assert.ok(builtStructuredLex.categories.wiki_f1_sport.entries['carlo abate'], 'Jolpica F1 page 1 driver must be added');
+  assert.ok(builtStructuredLex.categories.wiki_f1_sport.entries['zsolt baumgartner'], 'Jolpica F1 page 2 driver must be added');
+  assert.equal(builtStructuredLex.categories.wiki_f1_sport.entries['carlo abate'][1], 6, 'Pre-1975 F1 driver should be tier 6');
+  assert.equal(builtStructuredLex.categories.wiki_f1_sport.entries['valtteri bottas'][1], 5, 'Post-1975 F1 driver should be tier 5');
+  assert.equal(builtStructuredLex.categories.wiki_penznem.redirects['cad'], 'kanadai dollar', 'ISO-4217 code must redirect to canonical currency');
+  assert.ok(builtStructuredLex._meta.structuredEntries >= 6);
+
+  // Fail-safe: WDQS HTTP 500 must not throw
+  const failSafeLex = await buildDayLexicon(
+    {
+      dayNum: 1002,
+      categories: [mockStructuredDay.categories[0]]
+    },
+    {
+      offline: false,
+      skipDelay: true,
+      quiet: true,
+      now: new Date('2026-12-29T12:00:00Z'),
+      dailyData: { dynamicTopics: [] },
+      learnedData: { categories: {} },
+      fetch: async (url) => {
+        if (String(url).includes('query.wikidata.org/sparql')) {
+          return { ok: false, status: 500, async json() { return {}; } };
+        }
+        return { ok: true, status: 200, async json() { return { query: { pages: {} } }; } };
+      }
+    }
+  );
+  assert.equal(failSafeLex.schemaVersion, 1);
+
+  // 0-network client resolution from structured entries & multilingual redirects, while unlisted falls through to live Wiki
+  let structFetchCalls = 0;
+  const structSandbox = createSandbox({
+    location: { protocol: 'https:', origin: 'https://meddig-teso.workers.dev' },
+    fetch: async (url) => {
+      structFetchCalls += 1;
+      const sUrl = String(url);
+      if (sUrl.includes('wikidata.org')) {
+        return { ok: true, status: 200, async json() { return { search: [], entities: {} }; } };
+      }
+      return { ok: true, status: 200, async json() { return { query: { pages: { '-1': { ns: 0, title: 'x', missing: '' } } } }; } };
+    }
+  });
+  structSandbox.MeddigEngine.registerDailyLexicon(1001, builtStructuredLex);
+
+  const berninaHit = await structSandbox.MeddigWiki.lookupAnswer(
+    mockStructuredDay.categories[0],
+    'Piz Bernina',
+    { mode: 'daily', dayNum: 1001 }
+  );
+  assert.equal(berninaHit.ok, true);
+  assert.equal(berninaHit.isLexicon, true);
+  assert.equal(berninaHit.canonical, 'Piz Bernina');
+
+  const lomnicHit = await structSandbox.MeddigWiki.lookupAnswer(
+    mockStructuredDay.categories[0],
+    'Lomnický štít',
+    { mode: 'daily', dayNum: 1001 }
+  );
+  assert.equal(lomnicHit.ok, true);
+  assert.equal(lomnicHit.isLexicon, true);
+  assert.equal(lomnicHit.canonical, 'Lomnici-csúcs');
+
+  const cadHit = await structSandbox.MeddigWiki.lookupAnswer(
+    mockStructuredDay.categories[2],
+    'CAD',
+    { mode: 'daily', dayNum: 1001 }
+  );
+  assert.equal(cadHit.ok, true);
+  assert.equal(cadHit.isLexicon, true);
+  assert.equal(cadHit.canonical, 'Kanadai dollár');
+  assert.equal(structFetchCalls, 0, 'Structured lexicon hits must make 0 live network calls');
+
+  const unlistedPeak = await structSandbox.MeddigWiki.lookupAnswer(
+    mockStructuredDay.categories[0],
+    'IsmeretlenCsucs9999',
+    { mode: 'daily', dayNum: 1001 }
+  );
+  assert.equal(unlistedPeak.ok, false);
+  assert.ok(structFetchCalls >= 1, 'Unlisted peak must still fall through to live Wiki lookup');
+}
+console.log('   OK: Structured Daily Lexicon sources (WDQS + Jolpica F1) tests passed.');
+
 // Task 3: $0/mo Cloudflare Free scaling (migration 0005 compact D1 counters, 0-request priors, self-learning flywheel)
 {
   const { DatabaseSync } = await import('node:sqlite');
