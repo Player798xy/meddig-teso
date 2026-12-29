@@ -1126,6 +1126,17 @@
     return 7;
   }
 
+  function sanitizeHints(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    for (const raw of list) {
+      const s = String(raw || '').trim();
+      if (!s || s.length > 40 || /[.!?]/.test(s)) continue;
+      out.push(s);
+    }
+    return out;
+  }
+
   function matchesHint(haystack, rawHint) {
     const nh = normText(rawHint, false);
     if (!nh) return false;
@@ -1133,6 +1144,440 @@
       return (' ' + haystack + ' ').includes(' ' + nh + ' ');
     }
     return (' ' + haystack).includes(' ' + nh);
+  }
+
+  const SCOPE_MOUNTAIN_RANGES = {
+    alps: {
+      re: /\balpok\b|\balpesi\b/,
+      keywords: [
+        'alpok', 'alpesi', 'alps', 'alpine', 'dolomit', 'mont blanc',
+        'juliai alpok', 'otztali', 'zillertali', 'berni alpok', 'pennini alpok',
+        'karavankak', 'graubunden', 'tirol', 'savoyai', 'vorarlberg',
+        'schneeberg', 'hohe tauern', 'bernina'
+      ],
+      qids: ['Q1286', 'Q1283']
+    },
+    carpathians: {
+      re: /\bkarpatok\b|\bkarpati\b/,
+      keywords: [
+        'karpatok', 'karpati', 'carpathian', 'tatra', 'tatras', 'fagaras',
+        'fogaras', 'hargita', 'matra', 'bukk', 'zemplen', 'borzsony', 'pilis',
+        'radnai', 'kelemen', 'maramaros', 'beszkidek', 'fatra', 'bucsecs',
+        'retezat', 'parang', 'erdelyi szigethegyseg', 'kiralysag'
+      ],
+      qids: ['Q1288', 'Q170454', 'Q163759', 'Q107428']
+    },
+    tatras: {
+      re: /\btatra\b|\btatraban\b/,
+      keywords: ['tatra', 'tatras', 'magas tatra', 'alacsony tatra'],
+      qids: ['Q170454', 'Q163759', 'Q107428']
+    },
+    himalayas: {
+      re: /\bhimalaja\w*\b/,
+      keywords: ['himalaja', 'himalaya', 'karakoram', 'nepal', 'tibet'],
+      qids: ['Q5451']
+    },
+    andes: {
+      re: /\bandok\b/,
+      keywords: ['andok', 'andes', 'andean'],
+      qids: ['Q5456']
+    },
+    rockies: {
+      re: /\bsziklas hegyseg\b/,
+      keywords: ['sziklas hegyseg', 'rocky mountains', 'rockies'],
+      qids: ['Q5463']
+    },
+    pyrenees: {
+      re: /\bpireneusok\b/,
+      keywords: ['pireneusok', 'pyrenees'],
+      qids: ['Q12867']
+    },
+    apennines: {
+      re: /\bappenninek\b/,
+      keywords: ['appenninek', 'apennines'],
+      qids: ['Q1287']
+    },
+    caucasus: {
+      re: /\bkaukazus\w*\b/,
+      keywords: ['kaukazus', 'caucasus'],
+      qids: ['Q5477']
+    }
+  };
+
+  const SCOPE_HUNGARY_KEYWORDS = [
+    'magyar', 'magyarorszag', 'budapest', 'balaton', 'dunantul', 'alfold',
+    'tiszantul', 'varmegye', 'megye', 'hungary', 'hungarian', 'karpat medence',
+    'hungarikum', 'szekely', 'erdely'
+  ];
+
+  const SCOPE_REGIONS = {
+    europe: {
+      re: /\beuropai?\b|\beuropaban\b/,
+      keywords: [
+        'europa', 'europai', 'europe', 'european', 'foldkozi tenger', 'mediterranean',
+        'adriai', 'adriatic', 'egei', 'aegean', 'balti', 'baltic', 'eszaki tenger',
+        'north sea', 'alpok', 'alps', 'karpatok', 'carpathian', 'olaszorszag', 'italy',
+        'italian', 'franciaorszag', 'france', 'french', 'spanyolorszag', 'spain', 'spanish',
+        'nemetorszag', 'germany', 'german', 'ausztria', 'austria', 'austrian',
+        'magyarorszag', 'hungary', 'hungarian', 'horvatorszag', 'croatia', 'croatian',
+        'gorogorszag', 'greece', 'greek', 'szlovakia', 'slovakia', 'csehorszag', 'czech',
+        'lengyelorszag', 'poland', 'romania', 'portugalia', 'portugal', 'hollandia',
+        'netherlands', 'dutch', 'belgium', 'belgian', 'svajc', 'switzerland', 'swiss',
+        'svedorszag', 'sweden', 'swedish', 'norvegia', 'norway', 'norwegian', 'dania',
+        'denmark', 'danish', 'finnorszag', 'finland', 'finnish', 'izland', 'iceland',
+        'icelandic', 'irorszag', 'ireland', 'irish', 'egyesult kiralysag', 'brit', 'anglia',
+        'england', 'scotland', 'skocia', 'wales', 'united kingdom', 'szicilia', 'sicily',
+        'korzika', 'corsica', 'kreta', 'crete', 'szardinia', 'sardinia', 'mallorca',
+        'ibiza', 'malta', 'ciprus', 'cyprus', 'rodosz', 'rhodes', 'korfu', 'corfu',
+        'ukrajna', 'ukraine', 'szerbia', 'serbia', 'szlovenia', 'slovenia', 'bulgaria',
+        'albania', 'esztorszag', 'estonia', 'lettorszag', 'latvia', 'litvania', 'lithuania',
+        'luxemburg', 'luxembourg', 'feheroroszorszag', 'belarus', 'moldova', 'montenegro',
+        'bosznia', 'macedonia', 'koszovo', 'svalbard', 'feroer', 'faroe', 'balear',
+        'kanari', 'canary', 'azori', 'azores'
+      ],
+      qids: [...EUROPEAN_COUNTRY_QIDS, 'Q46']
+    },
+    africa: {
+      re: /\bafrika\w*\b/,
+      keywords: [
+        'afrika', 'afrikai', 'africa', 'african', 'szahara', 'sahara', 'kongoi', 'congo',
+        'kenya', 'tanzania', 'namibia', 'botswana', 'nigeria', 'etiopia', 'ethiopia',
+        'egyiptom', 'egypt', 'marokko', 'morocco', 'madagaszkar', 'madagascar',
+        'del afrika', 'south africa', 'uganda', 'ruanda', 'rwanda', 'szenegal', 'senegal',
+        'szudan', 'sudan', 'szomalia', 'somalia', 'ghana', 'algeria', 'tunezia', 'libia',
+        'angola', 'zambia', 'zimbabwe', 'mozambik', 'kamerun', 'cameroon', 'elefantcsontpart',
+        'mali', 'niger', 'csad', 'gabon', 'szavanna', 'savanna'
+      ],
+      qids: ['Q15']
+    },
+    asia: {
+      re: /\bazsia\w*\b/,
+      keywords: [
+        'azsia', 'azsiai', 'asia', 'asian', 'kina', 'china', 'chinese', 'japan', 'india',
+        'indian', 'korea', 'vietnam', 'indonezia', 'indonesia', 'thaifold', 'thailand',
+        'malajzia', 'malaysia', 'fulop szigetek', 'philippines', 'pakisztan', 'iran',
+        'irak', 'iraq', 'szaud arabia', 'saudi', 'torokorszag', 'turkey', 'izrael',
+        'israel', 'sziria', 'syria', 'jordania', 'libanon', 'mongolia', 'kazahsztan',
+        'uzbegisztan', 'nepal', 'tibet', 'burma', 'mianmar', 'kambodzsa', 'laosz',
+        'sri lanka', 'banglades', 'afganisztan', 'tajvan', 'taiwan', 'szingapur', 'singapore'
+      ],
+      qids: ['Q48']
+    },
+    south_america: {
+      re: /\bdel amerika\w*\b/,
+      keywords: [
+        'del amerika', 'del amerikai', 'south america', 'south american', 'brazil',
+        'argentin', 'chile', 'peru', 'kolumbia', 'colombia', 'ecuador', 'bolivia',
+        'venezuela', 'paraguay', 'uruguay', 'guyana', 'suriname', 'amazonas'
+      ],
+      qids: ['Q18', 'Q155', 'Q414', 'Q298', 'Q419', 'Q739', 'Q736', 'Q750', 'Q717', 'Q733', 'Q77']
+    },
+    central_america: {
+      re: /\bkozep amerika\w*\b/,
+      keywords: [
+        'kozep amerika', 'central america', 'mexik', 'guatemala', 'belize', 'honduras',
+        'salvador', 'nicaragua', 'costa rica', 'panama', 'kuba', 'cuba', 'jamaika',
+        'haiti', 'dominika', 'karib'
+      ],
+      qids: ['Q27611', 'Q96', 'Q774', 'Q242', 'Q783', 'Q792', 'Q811', 'Q800', 'Q804']
+    },
+    north_america: {
+      re: /\beszak amerika\w*\b/,
+      keywords: [
+        'eszak amerika', 'north america', 'egyesult allamok', 'united states', 'usa',
+        'kanada', 'canada', 'mexik'
+      ],
+      qids: ['Q49', 'Q30', 'Q16', 'Q96']
+    },
+    italy: {
+      re: /\bolasz\w*\b/,
+      keywords: ['olasz', 'olaszorszag', 'italy', 'italian', 'toszkana', 'szicilia', 'lombardia', 'velence', 'roma', 'napol'],
+      qids: ['Q38']
+    },
+    germany: {
+      re: /\bnemet\w*\b/,
+      keywords: ['nemet', 'nemetorszag', 'germany', 'german', 'bajororszag', 'bavaria', 'szaszorszag'],
+      qids: ['Q183']
+    },
+    austria: {
+      re: /\bosztrak\w*\b|\bausztria\w*\b/,
+      keywords: ['osztrak', 'ausztria', 'austria', 'austrian', 'becs', 'vienna', 'tirol', 'stajerorszag'],
+      qids: ['Q40']
+    },
+    france: {
+      re: /\bfrancia\w*\b/,
+      keywords: ['francia', 'franciaorszag', 'france', 'french', 'parizs', 'paris', 'provence'],
+      qids: ['Q142']
+    },
+    spain: {
+      re: /\bspanyol\w*\b/,
+      keywords: ['spanyol', 'spanyolorszag', 'spain', 'spanish', 'katalonia', 'andaluzia', 'madrid'],
+      qids: ['Q29']
+    },
+    scandinavia: {
+      re: /\bskandinav\w*\b/,
+      keywords: [
+        'skandinav', 'scandinav', 'svedorszag', 'sweden', 'swedish', 'norvegia', 'norway',
+        'norwegian', 'dania', 'denmark', 'danish', 'finnorszag', 'finland', 'izland',
+        'iceland', 'eszaki mitologia', 'viking', 'norse'
+      ],
+      qids: ['Q34', 'Q20', 'Q35', 'Q33', 'Q189']
+    },
+    baltics: {
+      re: /\bbalti\b/,
+      keywords: ['balti', 'baltic', 'esztorszag', 'estonia', 'lettorszag', 'latvia', 'litvania', 'lithuania'],
+      qids: ['Q191', 'Q211', 'Q37']
+    },
+    balkans: {
+      re: /\bbalkan\w*\b/,
+      keywords: [
+        'balkan', 'horvatorszag', 'croatia', 'szerbia', 'serbia', 'szlovenia', 'slovenia',
+        'bulgaria', 'romania', 'gorogorszag', 'greece', 'albania', 'bosznia', 'montenegro',
+        'macedonia', 'koszovo'
+      ],
+      qids: ['Q224', 'Q403', 'Q215', 'Q219', 'Q218', 'Q41', 'Q222', 'Q225', 'Q236', 'Q221']
+    },
+    uk: {
+      re: /\bbrit\b|\bangol\w*\b/,
+      keywords: ['brit', 'angol', 'anglia', 'england', 'english', 'british', 'united kingdom', 'egyesult kiralysag', 'skocia', 'scotland', 'wales'],
+      qids: ['Q145', 'Q21', 'Q22', 'Q25']
+    },
+    japan: {
+      re: /\bjapan\w*\b/,
+      keywords: ['japan', 'japanese', 'tokio', 'tokyo', 'nippon'],
+      qids: ['Q17']
+    },
+    china: {
+      re: /\bkina\w*\b/,
+      keywords: ['kina', 'kinai', 'china', 'chinese'],
+      qids: ['Q148']
+    },
+    russia: {
+      re: /\borosz\w*\b/,
+      keywords: ['orosz', 'oroszorszag', 'russia', 'russian', 'szovjet', 'soviet'],
+      qids: ['Q159']
+    },
+    greece: {
+      re: /\bgorog\w*\b/,
+      keywords: ['gorog', 'gorogorszag', 'greece', 'greek', 'hellen', 'olimposz', 'olymp'],
+      qids: ['Q41', 'Q11772']
+    },
+    rome: {
+      re: /\bromai\b/,
+      keywords: ['romai', 'roman', 'okori roma', 'ancient rome', 'roma', 'rome', 'csaszar'],
+      qids: ['Q2277', 'Q1747689']
+    },
+    egypt: {
+      re: /\begyiptom\w*\b/,
+      keywords: ['egyiptom', 'egyiptomi', 'egypt', 'egyptian', 'farao', 'pharaoh'],
+      qids: ['Q79', 'Q11768']
+    },
+    australia: {
+      re: /\bausztral\w*\b/,
+      keywords: ['ausztral', 'ausztralia', 'australia', 'australian'],
+      qids: ['Q408']
+    },
+    hungary: {
+      re: /\b(?:magyar|magyarorszag\w*|hazai)\b/,
+      keywords: SCOPE_HUNGARY_KEYWORDS,
+      qids: ['Q28']
+    }
+  };
+
+  function extractCategoryScope(cat) {
+    const scope = {
+      ranges: [],
+      requireHungary: false,
+      excludeHungary: false,
+      includeRegions: [],
+      excludeRegions: [],
+      requireF1: false,
+      decadeRange: null,
+      centuryRange: null,
+      hasScope: false
+    };
+    if (!cat || typeof cat !== 'object') return scope;
+    const catId = String(cat.id || '');
+    const normPrompt = normText(cat.prompt || '', false);
+
+    // 1. Mountain range scope
+    for (const [key, spec] of Object.entries(SCOPE_MOUNTAIN_RANGES)) {
+      if (key === 'tatras' && scope.ranges.includes('carpathians')) continue;
+      if (spec.re.test(normPrompt)) scope.ranges.push(key);
+    }
+
+    // 2. Hungarian / Domestic scope
+    const isMixedOrUnscopedHu =
+      /(?:vagy\s+kulfoldi|kulfoldi\s+vagy|hataron\s+tul|magyarorszagon\s+ismert|europaban\s+vagy\s+magyarorszagon|europai\s+vagy\s+magyar)/.test(normPrompt);
+    const hasHuSignal =
+      catId.startsWith('hu_') ||
+      catId.startsWith('wiki_hu_') ||
+      catId.includes('_hu_') ||
+      /\b(?:magyar|magyarorszag\w*|hazai)\b/.test(normPrompt);
+    if (hasHuSignal && !isMixedOrUnscopedHu && catId !== 'hu_hataron_tul') {
+      scope.requireHungary = true;
+    }
+
+    // 3. Foreign-only scope
+    if (/\bkulfoldi\b/.test(normPrompt) && !/(?:magyar\s+vagy\s+kulfoldi|hazai\s+vagy\s+kulfoldi)/.test(normPrompt)) {
+      scope.excludeHungary = true;
+    }
+
+    // 4. Regional / Continental / Country / Cultural union scope
+    let positivePrompt = normPrompt;
+    if (/europan\s+kivul\w*|nem\s+europai/.test(normPrompt)) {
+      scope.excludeRegions.push('europe');
+      positivePrompt = positivePrompt.replace(/europan\s+kivul\w*|nem\s+europai/g, ' ');
+    }
+    positivePrompt = positivePrompt.replace(/nem\s+eu\b/g, ' ');
+
+    const hasUnscopedRegionFallback = /(?:vagy\s+nemzetkozi|vagy\s+vilaghiru|vagy\s+kulfoldi|vagy\s+mas)\b/.test(normPrompt);
+    const skipRegionInclude = catId === 'hu_hataron_tul' || catId === 'alt_labda_nelkul_sport';
+    if (!hasUnscopedRegionFallback && !skipRegionInclude) {
+      const detected = [];
+      for (const [key, spec] of Object.entries(SCOPE_REGIONS)) {
+        if (key === 'hungary') continue;
+        if (spec.re.test(positivePrompt)) detected.push(key);
+      }
+      if (detected.length > 0) {
+        scope.includeRegions = detected;
+        if (/\b(?:magyar|magyarorszag\w*|hazai)\b/.test(positivePrompt) && !scope.requireHungary && !scope.excludeHungary) {
+          scope.includeRegions.push('hungary');
+        }
+      }
+    }
+
+    // 5. Formula-1 scope
+    if (/\b(?:formula\s*1|forma\s*1|f1)\b/.test(normPrompt) && !/vagy\s+(?:raliversenyzo|motogp|egyeb)/.test(normPrompt)) {
+      scope.requireF1 = true;
+    }
+
+    // 6. Decade / Century scope (only when unambiguous single branch)
+    const hasOpenVagy = /\bvagy\b/.test(normPrompt);
+    if (!hasOpenVagy) {
+      const mDec = normPrompt.match(/\b(60|70|80|90|2000)\s*(?:as|es)\s+evek/);
+      if (mDec) {
+        const y = mDec[1] === '2000' ? 2000 : (1900 + Number(mDec[1]));
+        scope.decadeRange = [y, y + 9];
+      }
+      const mCent = normPrompt.match(/\b(18|19|20)\s+szazad/);
+      if (mCent) {
+        const c = Number(mCent[1]);
+        scope.centuryRange = [(c - 1) * 100, c * 100];
+      }
+    }
+
+    scope.hasScope = Boolean(
+      scope.ranges.length > 0 ||
+      scope.requireHungary ||
+      scope.excludeHungary ||
+      scope.includeRegions.length > 0 ||
+      scope.excludeRegions.length > 0 ||
+      scope.requireF1 ||
+      scope.decadeRange ||
+      scope.centuryRange
+    );
+    return scope;
+  }
+
+  function entityHasAnyClaimQid(entity, propIds, allowedQidSet) {
+    if (!entity || !entity.claims) return false;
+    for (const pid of propIds) {
+      const vals = extractClaimQids(entity, pid);
+      if (vals.some(q => allowedQidSet.has(q))) return true;
+    }
+    return false;
+  }
+
+  function passesCategoryScope(cat, page, catText, introNorm, entity, lang) {
+    const scope = extractCategoryScope(cat);
+    if (!scope.hasScope) return true;
+    const combined = (String(catText || '') + ' ' + String(introNorm || '')).trim();
+    const firstSentenceNorm = normText(extractFirstSentence(stripWikiHatnotes((page && page.extract) || '', lang), lang), false);
+
+    // 1. Mountain range check
+    if (scope.ranges.length > 0) {
+      const rangeOk = scope.ranges.some((rk) => {
+        const spec = SCOPE_MOUNTAIN_RANGES[rk];
+        if (!spec) return false;
+        if (spec.keywords.some(kw => matchesHint(combined, kw))) return true;
+        if (entity && entityHasAnyClaimQid(entity, ['P4552'], new Set(spec.qids))) return true;
+        return false;
+      });
+      if (!rangeOk) return false;
+    }
+
+    // 2. Hungary-only check
+    if (scope.requireHungary) {
+      const huKwOk = SCOPE_HUNGARY_KEYWORDS.some(kw => matchesHint(combined, kw));
+      const huWdOk = entity && entityHasAnyClaimQid(entity, ['P17', 'P27', 'P495'], new Set(['Q28']));
+      if (!huKwOk && !huWdOk) return false;
+    }
+
+    // 3. Foreign-only check
+    if (scope.excludeHungary) {
+      const explicitHuBio = [
+        'magyar rockegyuttes', 'magyar egyuttes', 'magyar zenekar',
+        'magyar tevesorozat', 'magyar televizio', 'magyar film',
+        'magyar szinesz', 'magyar iro', 'magyar kolto'
+      ];
+      const checkText = (String(catText || '') + ' ' + firstSentenceNorm).trim();
+      if (explicitHuBio.some(p => checkText.includes(p))) return false;
+      if (entity && entity.claims) {
+        const p495 = extractClaimQids(entity, 'P495');
+        const p17 = extractClaimQids(entity, 'P17');
+        if (p495.length > 0 && p495.every(q => q === 'Q28')) return false;
+        if (p17.length > 0 && p17.every(q => q === 'Q28')) return false;
+      }
+    }
+
+    // 4. Excluded regions check
+    if (scope.excludeRegions.length > 0) {
+      for (const rk of scope.excludeRegions) {
+        const spec = SCOPE_REGIONS[rk];
+        if (!spec) continue;
+        if (entity && entityHasAnyClaimQid(entity, ['P17', 'P27', 'P30'], new Set(spec.qids))) return false;
+      }
+    }
+
+    // 5. Included regions union check
+    if (scope.includeRegions.length > 0) {
+      const regionOk = scope.includeRegions.some((rk) => {
+        const spec = SCOPE_REGIONS[rk];
+        if (!spec) return false;
+        if (spec.keywords.some(kw => matchesHint(combined, kw))) return true;
+        if (entity && entityHasAnyClaimQid(entity, ['P17', 'P27', 'P30'], new Set(spec.qids))) return true;
+        return false;
+      });
+      if (!regionOk) return false;
+    }
+
+    // 6. Formula-1 check
+    if (scope.requireF1) {
+      if (!['formula 1', 'forma 1', 'formula one', 'f1'].some(kw => matchesHint(combined, kw))) {
+        return false;
+      }
+    }
+
+    // 7. Decade check (only when a release year can be extracted)
+    if (scope.decadeRange) {
+      const yr = extractReleaseYear(entity, page && page.extract ? String(page.extract) : '', catText);
+      if (yr !== null && (yr < scope.decadeRange[0] || yr > scope.decadeRange[1])) {
+        return false;
+      }
+    }
+
+    // 8. Century check (only when a lifespan can be extracted)
+    if (scope.centuryRange && cat.person) {
+      const { birthYear, deathYear } = extractPersonLifespan(entity, page && page.extract ? String(page.extract) : '', catText);
+      if (birthYear !== null || deathYear !== null) {
+        const [minY, maxY] = scope.centuryRange;
+        if (deathYear !== null && deathYear < minY) return false;
+        if (birthYear !== null && birthYear > maxY) return false;
+      }
+    }
+
+    return true;
   }
 
   function isDisambiguationOrList(page, lang) {
@@ -1905,10 +2350,11 @@
 
       const wrongType = isWrongEntityType(cat, page, catText, firstSentenceNorm, lang);
       const ruleFailed = failsCategoryRules(cat, page, catText, firstSentenceNorm, opts.wikidataEntity || null);
+      const scopeFailed = !passesCategoryScope(cat, page, catText, introNorm, opts.wikidataEntity || null, lang);
       const hintMatch = hints.length === 0 || hints.some(h => matchesHint(combinedHintText, h));
       const claimConfirmed = Boolean(opts.wikidataEntity && wikidataClaimsMatchCategory(cat, opts.wikidataEntity));
 
-      if (wrongType || ruleFailed || (!hintMatch && !claimConfirmed)) {
+      if (wrongType || ruleFailed || scopeFailed || (!hintMatch && !claimConfirmed)) {
         if (!rejectedTitle) {
           rejectedTitle = page.title;
           rejectedPage = page;
@@ -2347,9 +2793,12 @@
     if (!qid || candidate.wikidataEntity) {
       return { ok: true, networkOk: false };
     }
+    const scopeInfo = extractCategoryScope(cat);
     if (
       !CATEGORY_RULES[cat.id] &&
       !PLACE_CATEGORIES.has(cat.id) &&
+      !cat.isWikiTopic &&
+      !scopeInfo.hasScope &&
       !(cat.topicTag && STRICT_WIKIDATA_TOPIC_TAGS.has(cat.topicTag))
     ) {
       return { ok: true, networkOk: false };
@@ -2360,8 +2809,13 @@
       return { ok: true, networkOk: entRes.networkOk };
     }
     const catText = candidate.catText || '';
-    const firstSentenceNorm = candidate.firstSentenceNorm || normText(extractFirstSentence(candidate.page.extract || '', candidate.lang), false);
-    if (failsCategoryRules(cat, candidate.page, catText, firstSentenceNorm, entity)) {
+    const cleanExt = stripWikiHatnotes(candidate.page.extract || '', candidate.lang);
+    const firstSentenceNorm = candidate.firstSentenceNorm || normText(extractFirstSentence(cleanExt, candidate.lang), false);
+    const introNorm = normText(String(cleanExt).slice(0, 600), false);
+    if (
+      failsCategoryRules(cat, candidate.page, catText, firstSentenceNorm, entity) ||
+      !passesCategoryScope(cat, candidate.page, catText, introNorm, entity, candidate.lang)
+    ) {
       return { ok: false, networkOk: entRes.networkOk, rejectedTitle: candidate.page.title };
     }
     candidate.wikidataEntity = entity;
@@ -2515,9 +2969,9 @@
     }
 
     try {
-      const huHints = (Array.isArray(cat.wikiHints)
+      const huHints = sanitizeHints((Array.isArray(cat.wikiHints)
         ? cat.wikiHints
-        : (WIKI_CATEGORY_HINTS[cat.id] || [])).concat(EXTRA_HU_HINTS[cat.id] || []);
+        : (WIKI_CATEGORY_HINTS[cat.id] || [])).concat(EXTRA_HU_HINTS[cat.id] || []));
 
       let anyNetworkOk = false;
       let rejectedTitle = null;
@@ -2538,9 +2992,9 @@
         !String(cat.id || '').startsWith('hu_') &&
         !EN_DISALLOWED_IDS.has(cat.id) &&
         cat.allowEnWiki !== false;
-      const enHints = (Array.isArray(cat.enWikiHints)
+      const enHints = sanitizeHints((Array.isArray(cat.enWikiHints)
         ? cat.enWikiHints
-        : (WIKI_EN_HINTS[cat.id] || [])).concat(EXTRA_EN_HINTS[cat.id] || []);
+        : (WIKI_EN_HINTS[cat.id] || [])).concat(EXTRA_EN_HINTS[cat.id] || []));
 
       // Secondary confirmation via Wikidata claims if HU page matched on title and has a QID
       if (huRes.rejectedPage && huRes.rejectedPage.pageprops && huRes.rejectedPage.pageprops.wikibase_item) {
@@ -2559,8 +3013,9 @@
           const combinedHintText = (catText + ' ' + introNorm).trim();
           const wrongType = isWrongEntityType(cat, huRes.rejectedPage, catText, firstSentenceNorm, 'hu');
           const ruleFailed = failsCategoryRules(cat, huRes.rejectedPage, catText, firstSentenceNorm, entity);
+          const scopeFailed = !passesCategoryScope(cat, huRes.rejectedPage, catText, introNorm, entity, 'hu');
           const hintMatch = huHints.length === 0 || huHints.some(h => matchesHint(combinedHintText, h));
-          if (!wrongType && !ruleFailed && (wikidataClaimsMatchCategory(cat, entity) || hintMatch)) {
+          if (!wrongType && !ruleFailed && !scopeFailed && (wikidataClaimsMatchCategory(cat, entity) || hintMatch)) {
             return cacheAndReturn(await resolveMatchedWikiPage(cat, {
               page: huRes.rejectedPage,
               lang: 'hu',
@@ -2840,6 +3295,8 @@
     WIKIDATA_TOPIC_CLAIMS,
     lookupAnswer,
     stripWikiHatnotes,
+    extractCategoryScope,
+    passesCategoryScope,
     clearCache,
     resetApiAvailability,
     getLastRarityError,

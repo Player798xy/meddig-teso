@@ -3867,8 +3867,12 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
   let cfCalls = 0;
   const now55 = new Date('2026-12-25T12:00:00Z');
   const mockGeminiFetch = async (url, init) => {
+    const uStr = String(url);
+    if (!uStr.includes('generativelanguage.googleapis.com')) {
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
     geminiCalls += 1;
-    assert.ok(String(url).includes('gemini-3.5-flash-lite'), 'Primary judge must call gemini-3.5-flash-lite');
+    assert.ok(uStr.includes('gemini-3.5-flash-lite'), 'Primary judge must call gemini-3.5-flash-lite');
     assert.equal(init.headers['x-goog-api-key'], 'test-gem-key', 'Gemini key must be passed in x-goog-api-key header');
     const bodyText = String(init.body || '');
     const isClosed = bodyText.includes('Hivatalos lista:');
@@ -5650,4 +5654,166 @@ console.log('   OK: Community votes regression tests passed.');
   assert.equal(learnRes.acceptedCount, 0, 'learn-pending-answers must reject Computer-aided design for wiki_penznem');
 }
 console.log('   OK: Day #58 audit regression tests passed.');
+
+// Universal prompt-scope engine & Wikimedia-grounded strict AI judge tests
+{
+  const wikiModPath = path.join(__dirname, 'wiki-api.js');
+  const makeScopeWiki = (fetchFn) => {
+    const sb = {
+      console, Date, Math, Intl, Set, Map, WeakMap, Array, Object, Number, String, Boolean, RegExp, JSON, Error, Promise,
+      URL, encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout,
+      fetch: fetchFn,
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      MeddigShared: sandbox.MeddigShared,
+      MeddigEngine: engine,
+      location: { protocol: 'file:' }
+    };
+    sb.globalThis = sb;
+    sb.window = sb;
+    vm.createContext(sb);
+    vm.runInContext(fs.readFileSync(wikiModPath, 'utf8'), sb, { filename: wikiModPath });
+    return sb.MeddigWiki;
+  };
+
+  const day59Raw = fs.readFileSync(path.join(__dirname, 'days', '59.json'), 'utf8');
+  const day59Obj = JSON.parse(day59Raw);
+  const alpokCat = day59Obj.categories.find(c => c.id === 'wiki_alpok_karpatok');
+  const euIslandCat = day59Obj.categories.find(c => c.id === 'kr3_kviz_europai_sziget');
+  const huArchCat = day59Obj.categories.find(c => c.id === 'wiki_hu_epitesz');
+  const afrAnimalCat = byId.get('kr3_alt_afrikai_allat');
+  const mythCat = {
+    id: 'wiki_mitologia',
+    group: 'kviz',
+    topicTag: 'mythology',
+    isWikiTopic: true,
+    prompt: 'Görög vagy skandináv mitológiai alak',
+    wikiHints: ['mitologia', 'isten', 'istenno'],
+    enWikiHints: ['mythology', 'deity', 'god', 'goddess']
+  };
+  const f1Cat = {
+    id: 'wiki_f1_sport',
+    group: 'jatekos',
+    topicTag: 'motorsport',
+    isWikiTopic: true,
+    person: true,
+    prompt: 'Formula–1-es világbajnok vagy pilóta',
+    wikiHints: ['formula-1', 'autoversenyzo', 'vilagbajnok', 'nagydij'],
+    enWikiHints: ['formula one driver', 'formula one world champion', 'racing driver']
+  };
+
+  const wScope = makeScopeWiki(async () => new Response('{}', { status: 200 }));
+
+  // Mountain ranges: Sljeme (Medvednica, Croatia) & Everest (Himalayas) rejected; Mont Blanc & Gerlachfalvi-csúcs accepted
+  assert.equal(wScope.passesCategoryScope(alpokCat, { extract: 'Sljeme is the highest summit of Medvednica mountain in Croatia, elevation 1033 m.' }, 'mountains of croatia summit', 'sljeme is the highest summit of medvednica mountain in croatia elevation 1033 m', null, 'en'), false, 'Sljeme must fail Alps/Carpathians scope');
+  assert.equal(wScope.passesCategoryScope(alpokCat, { extract: 'Mount Everest is the highest mountain in the Himalayas on the border of Nepal and Tibet.' }, 'himalayas', 'mount everest is in the himalayas nepal tibet', null, 'en'), false, 'Mount Everest must fail Alps/Carpathians scope');
+  assert.equal(wScope.passesCategoryScope(alpokCat, { extract: 'A Mont Blanc az Alpok legmagasabb hegycsúcsa.' }, 'az alpok hegyei', 'a mont blanc az alpok legmagasabb hegycsucsa', null, 'hu'), true, 'Mont Blanc must pass Alps/Carpathians scope');
+  assert.equal(wScope.passesCategoryScope(alpokCat, { extract: 'A Gerlachfalvi-csúcs a Magas-Tátra és a Kárpátok legmagasabb csúcsa.' }, 'a karpatok hegyei', 'a gerlachfalvi csucs a magas tatra es a karpatok legmagasabb csucsa', null, 'hu'), true, 'Gerlachfalvi-csúcs must pass Alps/Carpathians scope');
+
+  // European island: Hawaii rejected; Szicília accepted
+  assert.equal(wScope.passesCategoryScope(euIslandCat, { extract: 'Hawaii egy szigetcsoport a Csendes-óceánon, az Egyesült Államok tagállama.' }, 'szigetek egyesult allamok', 'hawaii egy szigetcsoport a csendes oceanon', null, 'hu'), false, 'Hawaii must fail European island scope');
+  assert.equal(wScope.passesCategoryScope(euIslandCat, { extract: 'Szicília a Földközi-tenger legnagyobb szigete, Olaszország autonóm régiója.' }, 'olaszorszag szigetei', 'szicilia a foldkozi tenger legnagyobb szigete olaszorszag', null, 'hu'), true, 'Szicília must pass European island scope');
+
+  // Hungarian architect/sculptor: Michelangelo rejected; Ybl Miklós accepted
+  assert.equal(wScope.passesCategoryScope(huArchCat, { extract: 'Michelangelo Buonarroti itáliai reneszánsz szobrász, festő és építész.' }, 'olasz szobraszok olasz epiteszek', 'michelangelo italiai reneszansz szobrasz epitesz', null, 'hu'), false, 'Michelangelo must fail Hungarian architect/sculptor scope');
+  assert.equal(wScope.passesCategoryScope(huArchCat, { extract: 'Ybl Miklós magyar építész, a 19. századi historizmus mestere.' }, 'magyar epiteszek', 'ybl miklos magyar epitesz', null, 'hu'), true, 'Ybl Miklós must pass Hungarian architect/sculptor scope');
+
+  // African animal: Kenguru rejected; Okapi accepted
+  if (afrAnimalCat) {
+    assert.equal(wScope.passesCategoryScope(afrAnimalCat, { extract: 'A kenguru Ausztrália jellegzetes erszényes emlőse.' }, 'ausztralia faunaja emlosok', 'a kenguru ausztralia jellegzetes erszenyes emlose', null, 'hu'), false, 'Kenguru must fail African animal scope');
+    assert.equal(wScope.passesCategoryScope(afrAnimalCat, { extract: 'Az okapi Közép-Afrikában, a Kongói Demokratikus Köztársaság őserdeiben élő emlős.' }, 'afrika faunaja', 'az okapi kozep afrikaban a kongoi demokratikus koztarsasag oserdeiben elo emlos', null, 'hu'), true, 'Okapi must pass African animal scope');
+  }
+
+  // Greek or Norse mythology: Anubisz rejected; Odin accepted
+  assert.equal(wScope.passesCategoryScope(mythCat, { extract: 'Anubisz az ókori egyiptomi mitológia sakálfejű istene.' }, 'egyiptomi istenek', 'anubisz az okori egyiptomi mitologia istene', null, 'hu'), false, 'Anubisz must fail Greek/Norse mythology scope');
+  assert.equal(wScope.passesCategoryScope(mythCat, { extract: 'Odin a skandináv mitológia főistene.' }, 'skandinav mitologia istenek', 'odin a skandinav mitologia foistene', null, 'hu'), true, 'Odin must pass Greek/Norse mythology scope');
+
+  // Formula-1 driver: Swimming world champion rejected; F1 driver accepted
+  assert.equal(wScope.passesCategoryScope(f1Cat, { extract: 'Világbajnok és olimpiai bajnok úszó.' }, 'uszas vilagbajnokok', 'vilagbajnok es olimpiai bajnok uszo', null, 'hu'), false, 'Non-F1 world champion must fail F1 scope');
+  assert.equal(wScope.passesCategoryScope(f1Cat, { extract: 'Hétszeres Formula–1-es világbajnok autóversenyző.' }, 'formula 1 es versenyzok', 'hetszeres formula 1 es vilagbajnok autoversenyzo', null, 'hu'), true, 'F1 driver must pass F1 scope');
+
+  // Server-side /api/validate: Wikimedia grounding + thinkingLevel: 'low' + v4 Edge Cache + wiki_alpok_karpatok:v2
+  const workerGround = await import('./worker/index.js');
+  workerGround.clearDayLookupCache();
+  let capturedReqBody = null;
+  let storedCacheCatId = null;
+  const mockGroundDb = {
+    prepare(sql) {
+      return {
+        _sql: sql,
+        _args: [],
+        bind(...a) { this._args = a; return this; },
+        async all() { return { results: [] }; },
+        async run() {
+          if (this._sql.includes('INSERT OR REPLACE INTO ai_verdict_cache')) {
+            storedCacheCatId = this._args[0];
+          }
+          return { success: true };
+        }
+      };
+    },
+    async batch(stmts) {
+      const out = [];
+      for (const s of stmts) out.push(await s.all());
+      return out;
+    }
+  };
+  const mockGroundEnv = {
+    DB: mockGroundDb,
+    GEMINI_API_KEY: 'test-key',
+    ASSETS: {
+      async fetch(req) {
+        if (new URL(req.url).pathname === '/days/59.json') {
+          return new Response(day59Raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('not found', { status: 404 });
+      }
+    }
+  };
+  const mockGroundFetch = async (rawUrl, init) => {
+    const u = String(rawUrl);
+    if (u.includes('hu.wikipedia.org/w/api.php')) {
+      return new Response(JSON.stringify({ query: { pages: { '-1': { ns: 0, title: 'Hohkopf', missing: '' } } } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('www.wikidata.org/w/api.php')) {
+      return new Response(JSON.stringify({
+        search: [
+          { id: 'Q124323311', label: 'Hohkopf', description: 'subpeak of Ursersberg in the foothills of the Allgäu Alps in the mountain chain Adelegg in Baden-Württemberg, Germany' }
+        ]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('generativelanguage.googleapis.com')) {
+      capturedReqBody = JSON.parse(init.body);
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ valid: false, canonical: 'Hohkopf', tier: 6, reason: 'Ez csak egy jelentéktelen előhegységi mellékcsúcs.' }) }] } }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('{}', { status: 404 });
+  };
+  const hohResp = await workerGround.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 59, categoryId: 'wiki_alpok_karpatok', answer: 'Hohkopf' })
+    }),
+    mockGroundEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-29T10:15:00Z'), fetch: mockGroundFetch, cache: null }
+  );
+  assert.equal(hohResp.status, 200);
+  const hohJson = await hohResp.json();
+  assert.equal(hohJson.valid, false);
+  assert.ok(capturedReqBody, 'Gemini must be called for uncached Hohkopf');
+  assert.equal(capturedReqBody.generationConfig.thinkingConfig.thinkingLevel, 'low', 'Gemini 3 thinkingLevel must be low');
+  const sysText = capturedReqBody.system_instruction.parts.map(p => p.text).join('\n');
+  const usrText = capturedReqBody.contents[0].parts.map(p => p.text).join('\n');
+  assert.ok(sysText.includes('MINDEN feltételnek maradéktalanul teljesülnie kell'), 'System prompt must enforce all category constraints');
+  assert.ok(sysText.includes('ANTI-SPOILER'), 'System prompt must preserve ANTI-SPOILER rule');
+  assert.ok(usrText.includes('Külső enciklopédia-tények') && usrText.includes('subpeak of Ursersberg'), 'User prompt must include Wikimedia grounding snippet');
+  assert.equal(storedCacheCatId, 'wiki_alpok_karpatok:v2', 'D1 cache must use bumped wiki_alpok_karpatok:v2 key');
+
+  const workerSrcV4 = fs.readFileSync(path.join(__dirname, 'worker', 'index.js'), 'utf8');
+  assert.ok(workerSrcV4.includes('/api/validate-cache/v4/'), 'Edge cache prefix must be bumped to v4');
+  workerGround.clearDayLookupCache();
+}
+console.log('   OK: Universal scope engine & Wikimedia-grounded AI judge tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

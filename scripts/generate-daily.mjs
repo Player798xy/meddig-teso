@@ -552,8 +552,8 @@ const BASE_DYNAMIC_TOPIC_SPECS = [
     person: false,
     prompt: 'Az Alpok vagy a Kárpátok hegycsúcsa',
     hint: 'Wikipédia-téma: magashegyi csúcs az Alpokban, a Tátrában vagy a Kárpátokban',
-    wikiHints: ['alpok', 'karpatok', 'tatra', 'hegycsucs', 'hegy', 'hegyseg', 'magassaga', 'm magas'],
-    enWikiHints: ['mountain in the alps', 'carpathians', 'tatras', 'summit', 'elevation'],
+    wikiHints: ['alpok', 'karpatok', 'tatra', 'dolomitok', 'magas-tatra', 'alacsony-tatra', 'fagaras', 'hargita'],
+    enWikiHints: ['alps', 'carpathians', 'tatras', 'dolomites'],
     sources: [
       { category: 'Kategória:Az Alpok hegyei', cmtype: 'page', limit: 60 },
       { category: 'Kategória:A Kárpátok hegyei', cmtype: 'page', limit: 60 }

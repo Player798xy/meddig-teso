@@ -48,7 +48,8 @@ const COMPACT_CAS_MAX_ATTEMPTS = 5;
 
 // Per-category cache version bump to bypass stale verdicts without SQL migrations
 const AI_CACHE_CATEGORY_VERSION = {
-  wiki_reneszansz_muvesz: 'v2'
+  wiki_reneszansz_muvesz: 'v2',
+  wiki_alpok_karpatok: 'v2'
 };
 
 function getAiCacheCategoryId(categoryId) {
@@ -1771,9 +1772,129 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
 }
 
 const GEMINI_MODELS = [
-  { id: 'gemini-3.5-flash-lite', timeoutMs: 4500 },
-  { id: 'gemini-3.1-flash-lite-preview', timeoutMs: 2500 }
+  { id: 'gemini-3.5-flash-lite', timeoutMs: 5500 },
+  { id: 'gemini-3.1-flash-lite-preview', timeoutMs: 3500 }
 ];
+
+const WORKER_HU_HATNOTE_PARA_RE = /^(?:ez a szocikk|ha a(?:z)?\b|lasd meg\b|hasonlo cimmel|nem tevesztendo ossze|tovabbi jelentesei|az alabbi szocikk|a\s+[a-z0-9-]+\s+rovidites)/i;
+
+function stripWorkerHuHatnotes(rawExtract) {
+  const raw = String(rawExtract || '').trim();
+  if (!raw) return '';
+  const paragraphs = raw.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  let idx = 0;
+  while (idx < paragraphs.length) {
+    if (WORKER_HU_HATNOTE_PARA_RE.test(normalizeText(paragraphs[idx], false))) {
+      idx += 1;
+    } else {
+      break;
+    }
+  }
+  return paragraphs.slice(idx).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+async function fetchWikimediaGrounding(answer, normAnswer, fetchImpl, edgeCache, ctx) {
+  if (!answer || !normAnswer || typeof fetchImpl !== 'function') return '';
+  const cacheReq = new Request(
+    'https://meddig-teso.invalid/api/ai-grounding/v1/' + encodeURIComponent(normAnswer.slice(0, 120)),
+    { method: 'GET' }
+  );
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheReq);
+      if (cached && cached.ok) {
+        const parsed = await cached.json();
+        if (parsed && typeof parsed.text === 'string') return parsed.text;
+      }
+    } catch (_) {}
+  }
+
+  const withTimeout = async (url) => {
+    try {
+      const resp = await fetchImpl(url, {
+        method: 'GET',
+        headers: { 'User-Agent': WIKIMEDIA_UA, 'Accept': 'application/json' },
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(1200)
+          : undefined
+      });
+      if (!resp || !resp.ok) return null;
+      return await resp.json().catch(() => null);
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const huUrl =
+    'https://hu.wikipedia.org/w/api.php?action=query&titles=' +
+    encodeURIComponent(answer) +
+    '&redirects=1&prop=extracts|categories|pageprops&exintro=1&explaintext=1&exsentences=2&clshow=!hidden&cllimit=10&format=json';
+  const wdUrl =
+    'https://www.wikidata.org/w/api.php?action=wbsearchentities&search=' +
+    encodeURIComponent(answer) +
+    '&language=en&uselang=en&limit=4&format=json';
+
+  const [huData, wdData] = await Promise.all([withTimeout(huUrl), withTimeout(wdUrl)]);
+  const huResponded = Boolean(huData && huData.query && huData.query.pages && typeof huData.query.pages === 'object');
+  const wdResponded = Boolean(wdData && Array.isArray(wdData.search));
+  if (!huResponded && !wdResponded) {
+    return '';
+  }
+
+  const snippets = [];
+  if (huResponded) {
+    const pages = Object.values(huData.query.pages);
+    for (const p of pages) {
+      if (!p || p.missing !== undefined || Number(p.ns) !== 0 || !p.title) continue;
+      if (p.pageprops && p.pageprops.disambiguation !== undefined) continue;
+      const clean = stripWorkerHuHatnotes(p.extract || '').slice(0, 180);
+      const cats = (Array.isArray(p.categories) ? p.categories : [])
+        .map(c => (c && c.title ? String(c.title).replace(/^Kategória:/i, '').trim() : ''))
+        .filter(Boolean)
+        .slice(0, 5);
+      const catPart = cats.length > 0 ? ` [${cats.join(', ')}]` : '';
+      if (clean || catPart) {
+        snippets.push(`HU Wikipédia (${p.title}): ${clean}${catPart}`.trim());
+        break;
+      }
+    }
+  }
+
+  if (wdResponded) {
+    const wdItems = [];
+    for (const item of wdData.search) {
+      if (!item || typeof item.label !== 'string') continue;
+      const desc = typeof item.description === 'string' ? item.description.trim() : '';
+      if (!desc) continue;
+      wdItems.push(`${item.label} — ${desc}`);
+      if (wdItems.length >= 3) break;
+    }
+    if (wdItems.length > 0) {
+      snippets.push(`Wikidata: ${wdItems.join('; ')}`);
+    }
+  }
+
+  const text = snippets.length > 0
+    ? snippets.join(' | ').slice(0, 380)
+    : 'Nincs közvetlen magyar Wikipédia- vagy Wikidata-találat erre a névre.';
+
+  if (edgeCache) {
+    const cacheResp = new Response(JSON.stringify({ text }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=604800'
+      }
+    });
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(edgeCache.put(cacheReq, cacheResp));
+    } else {
+      try { await edgeCache.put(cacheReq, cacheResp); } catch (_) {}
+    }
+  }
+
+  return text;
+}
 
 export function validateAiPayload(body) {
   if (!body || typeof body !== 'object') {
@@ -1906,7 +2027,7 @@ async function runGeminiJudge(apiKey, systemPrompt, userPrompt, fallbackAnswer, 
       ? {
           maxOutputTokens: 256,
           responseMimeType: 'application/json',
-          thinkingConfig: { thinkingLevel: 'minimal' }
+          thinkingConfig: { thinkingLevel: 'low' }
         }
       : {
           temperature: 0,
@@ -2082,7 +2203,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   // 2. Secondary Edge Cache lookup
   const edgeCacheKey = (cacheCategoryId + '::' + normAnswer).slice(0, 240);
   const edgeCache = getEdgeCache(deps);
-  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v3/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v4/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
   if (edgeCache) {
     try {
       const cached = await edgeCache.match(cacheReq);
@@ -2160,16 +2281,21 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"pontos név a listából","tier":1-7,"reason":"rövid magyar indoklás"}.'
     )
     : (
-      'Te egy okos, de pontos magyar kvízbíró vagy egy utazós/ritkasági szójátékban („Meddig, tesó?”). ' +
+      'Te egy okos, szigorú és pontos magyar kvízbíró vagy egy utazós/ritkasági szójátékban („Meddig, tesó?”). ' +
       'Döntsd el, hogy a játékos válasza tényszerűen beletartozik-e a megadott kategóriába. ' +
       'Fogadd el a kisebb elírásokat, ékezethiányt, hétköznapi szinonimákat, külön-/egybeírási eltéréseket (pl. "busz vezető" -> "Buszvezető") és az ismert nemzetközi márkákat/fogalmakat (pl. "Next" ruhamárka -> "Next"). ' +
       'A „művész” jellegű kategóriákban (pl. reneszánsz vagy barokk művész) a korszak zenészei és zeneszerzői (pl. Bach, Vivaldi, Händel, Mozart, Monteverdi) is teljes értékű művészek, akkor is, ha a kategória tippje csak festőt vagy szobrászt említ. ' +
-      'Szigorúan utasítsd el a rossz típust, a túl tág/üres válaszokat, a halandzsát és a nem létező dolgokat. ' +
+      'MINDEN feltételnek maradéktalanul teljesülnie kell (földrajzi hely, hegységrendszer, ország, kontinens, korszak, évtized, kizárások mint „nélkül” / „kívüli”). Ha egy válasz csak lazán rokon, másik hegységben/országban/korszakban van (pl. előhegységi mellékcsúcs vagy szomszédos hegység), vagy túl elvont/általános, vagy nem ellenőrizhető/alig létező név (nincs ismert enciklopédia-azonosítása), KÖTELEZŐEN utasítsd el (valid: false)! Kétség esetén mindig utasítsd el (valid: false), soha ne találgass! ' +
+      'Ha a felhasználói üzenetben szerepel „Külső enciklopédia-tények” blokk, azt tekintsd tényszerű támpontnak a földrajzi hely, korszak és típus ellenőrzéséhez. ' +
       'A "canonical" mezőbe írd a szép, helyes magyar (vagy nemzetközi) egyes számú nevet. ' +
       'A "tier" mező NEM azt jelenti, hogy létező vagy ismert szó-e, hanem hogy 100 magyar játékosból hányan írnák be pontosan ezt a választ 30 másodperc alatt egy asszociációs kvízben (1=~40% top klisé, 2=~21% nagyon gyakori, 3=~11% gyakori, 4=~5,5% közepes, 5=~2,7% ritkább/kreatív, 6=~1,1% ritka, 7=~0,35% különleges gyöngyszem). Szigorúan a megadott kategória-referenciákhoz viszonyíts! Mivel ez a válasz nincs a szótár legkézenfekvőbb alaplistájában, szinte mindig 4 és 7 közé esik (1-et vagy 2-t ne adj szótáron kívüli válasznak). ' +
       'FONTOS ANTI-SPOILER SZABÁLY: Elutasításkor (valid: false) a "reason" mezőben SOHA ne adj meg érvényes választ, példát, teljes nevet, utalást vagy a ritkasági referenciából származó elemet (szigorúan tilos pl. „pl. ...”, „helyette ...”, „inkább ...”, „teljes névvel lenne érvényes”)! Csak röviden (max. 1 mondatban) írd le, miért nem jó a beadott válasz (pl. „A megadott név önmagában túl pontatlan, adj meg teljes nevet.”). Ha valid: true, a "reason" legyen üres string "". ' +
       'Csak nyers JSON-t válaszolj: {"valid":boolean,"canonical":"kanonikus név","tier":1-7,"reason":"rövid magyar indoklás"}.'
     );
+
+  const groundingText = !catLookup.closedSet
+    ? await fetchWikimediaGrounding(answer, normAnswer, fetchImpl, edgeCache, ctx)
+    : '';
 
   const userPrompt =
     'Kategória: ' + catLookup.prompt +
@@ -2177,6 +2303,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     (categoryId === 'wiki_reneszansz_muvesz'
       ? '\nMegjegyzés: a reneszánsz és barokk (valamint 1760-ig született korai klasszicista) zeneszerzők és zenészek (pl. Bach, Vivaldi, Händel, Mozart) is érvényes művészek.'
       : '') +
+    (groundingText ? '\nKülső enciklopédia-tények (tájékoztató): ' + groundingText : '') +
     rarityRefBlock +
     (closedList && closedList.length > 0 ? '\nHivatalos lista: ' + closedList.join(', ') : '') +
     '\nJátékos válasza: ' + answer;
