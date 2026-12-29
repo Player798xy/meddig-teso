@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-29T04:44:22.737Z",
+  "generatedAt": "2026-12-29T09:21:06.092Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 59,
@@ -8,12 +8,12 @@
   "poolMeta": {
     "hu_varos": {
       "label": "Magyar városok",
-      "count": 337,
-      "rawCount": 337,
+      "count": 338,
+      "rawCount": 338,
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
-        "pageviews": 337,
+        "pageviews": 338,
         "sitelinks": 0,
         "bytes_fallback": 0
       },
@@ -659,11 +659,12 @@
         "Bácsalmás",
         "Fertőd",
         "Tapolca",
+        "Marcali",
         "Siklós",
-        "Tokaj",
-        "Budaörs"
+        "Tokaj"
       ],
       "4": [
+        "Budaörs",
         "Csenger",
         "Pomáz",
         "Albertirsa",
@@ -729,10 +730,10 @@
         "Budakeszi",
         "Megyei jogú város",
         "Csongrád",
-        "Zalaszentgrót",
-        "Nagybajom"
+        "Zalaszentgrót"
       ],
       "5": [
+        "Nagybajom",
         "Őrbottyán",
         "Heves",
         "Ócsa",
@@ -825,6 +826,7 @@
         "Sajószentpéter",
         "Villány",
         "Tét",
+        "Ajak",
         "Balkány",
         "Szob",
         "Sásd",
@@ -833,7 +835,6 @@
         "Halásztelek",
         "Ács",
         "Csorvás",
-        "Ajak",
         "Hajdúdorog",
         "Encs",
         "Lengyeltóti",
@@ -979,13 +980,13 @@
         "Mágocs-ér",
         "Rüdiger-tó",
         "Hajagos-patak",
+        "Szén-patak",
         "Lendva-patak",
         "Körös-éri-főcsatorna",
-        "Felső-Válicka",
-        "Csigere-patak"
+        "Felső-Válicka"
       ],
       "7": [
-        "Szén-patak",
+        "Csigere-patak",
         "Alsó-Válicka",
         "Nagy-Vasfazék-patak",
         "Szoros-patak",
@@ -1448,17 +1449,17 @@
         "Andorai Péter",
         "Dolmány Attila",
         "Berencsi Attila",
+        "Dióssi Gábor",
         "Bács Ferenc",
-        "Czető Roland",
+        "Bánffy György",
         "Dánielfy Gergely",
-        "Csernák János",
+        "Csortos Gyula",
         "Bitskey Tibor",
-        "Csorba András",
+        "Both Béla",
         "Badár Sándor",
         "Debreczeny Csaba",
-        "Bicskey Lukács",
+        "Borsányi Dániel",
         "Adányi Alex",
-        "Csiby Gergely",
         "Csáky Attila",
         "Bezerédi Zoltán",
         "Baranyi László",
@@ -7470,7 +7471,48 @@
         "gbp": "Font",
         "chf": "Svájci frank",
         "btc": "Bitcoin",
-        "zloty": "Złoty"
+        "zloty": "Złoty",
+        "cad": "Kanadai dollár",
+        "aud": "Ausztrál dollár",
+        "nzd": "Új-zélandi dollár",
+        "sek": "Svéd korona",
+        "nok": "Norvég korona",
+        "dkk": "Dán korona",
+        "isk": "Izlandi korona",
+        "try": "Török líra",
+        "brl": "Brazil reál",
+        "mxn": "Mexikói peso",
+        "ars": "Argentin peso",
+        "inr": "Rúpia",
+        "krw": "Won",
+        "cny": "Jüan",
+        "rmb": "Renminbi",
+        "rub": "Rubel",
+        "zar": "Dél-afrikai rand",
+        "ils": "Izraeli sékel",
+        "thb": "Baht",
+        "sgd": "Szingapúri dollár",
+        "hkd": "Hongkongi dollár",
+        "myr": "Maláj ringgit",
+        "idr": "Indonéz rúpia",
+        "php": "Fülöp-szigeteki peso",
+        "vnd": "Vietnámi dong",
+        "sar": "Szaúdi riál",
+        "aed": "Dirham",
+        "egp": "Egyiptomi font",
+        "kzt": "Kazah tenge",
+        "gel": "Grúz lari",
+        "amd": "Örmény dram",
+        "azn": "Azeri manat",
+        "mdl": "Moldáv lej",
+        "byn": "Fehérorosz rubel",
+        "all": "Albán lek",
+        "mkd": "Észak-macedón dénár",
+        "eth": "Ethereum",
+        "ltc": "Litecoin",
+        "sol": "Solana",
+        "doge": "Dogecoin",
+        "xmr": "Monero"
       }
     },
     {
@@ -8206,30 +8248,28 @@
           "1": [
             "Szombathely"
           ],
-          "2": [
-            "Balassagyarmat"
-          ],
           "3": [
-            "Fertőd",
-            "Visegrád"
+            "Celldömölk",
+            "Körmend"
           ],
           "4": [
-            "Mór",
-            "Diósd",
-            "Zalakaros"
+            "Monor"
           ],
           "5": [
-            "Mórahalom",
-            "Nagyecsed"
+            "Martonvásár",
+            "Dunaföldvár",
+            "Piliscsaba",
+            "Nyergesújfalu"
           ],
           "6": [
-            "Nyíradony",
-            "Mezőhegyes",
-            "Hajdúsámson",
-            "Szabadszállás"
+            "Villány",
+            "Szob",
+            "Rétság",
+            "Lengyeltóti"
           ],
           "7": [
-            "Sajóbábony"
+            "Gyönk",
+            "Nagyhalász"
           ]
         }
       }
@@ -8311,31 +8351,31 @@
           ]
         },
         "hu_varos": {
+          "1": [
+            "Szolnok"
+          ],
           "2": [
-            "Szentes"
+            "Szentes",
+            "Kisvárda",
+            "Gyula"
           ],
           "3": [
-            "Mezőtúr"
+            "Bicske",
+            "Marcali"
           ],
           "4": [
-            "Velence",
-            "Csongrád",
-            "Szikszó",
-            "Kiskőrös",
             "Tiszakécske",
-            "Sárbogárd",
-            "Sarkad"
+            "Balatonalmádi",
+            "Dorog",
+            "Sarkad",
+            "Harkány"
           ],
           "5": [
-            "Gárdony",
+            "Maglód",
             "Jászárokszállás"
           ],
           "6": [
-            "Bodajk"
-          ],
-          "7": [
-            "Rakamaz",
-            "Kemecse"
+            "Halásztelek"
           ]
         },
         "jat_fociklub": {
@@ -8910,30 +8950,32 @@
       "bonusWords": {
         "hu_varos": {
           "1": [
-            "Eger"
+            "Székesfehérvár"
+          ],
+          "2": [
+            "Szigetvár",
+            "Szigetszentmiklós",
+            "Ózd"
           ],
           "3": [
-            "Orosháza",
-            "Ajka",
-            "Karcag",
-            "Bicske"
+            "Bonyhád",
+            "Fehérgyarmat",
+            "Berettyóújfalu"
           ],
           "4": [
-            "Monor",
-            "Kisbér",
-            "Szigethalom",
-            "Lenti"
+            "Lenti",
+            "Dorog",
+            "Budakeszi"
           ],
           "5": [
-            "Dévaványa",
-            "Gárdony",
-            "Enying"
+            "Bélapátfalva",
+            "Gárdony"
           ],
           "6": [
-            "Kerekegyháza"
+            "Ács"
           ],
           "7": [
-            "Herend"
+            "Gyönk"
           ]
         },
         "alt_hangszer": {
@@ -9001,8 +9043,8 @@
             "Bolba Tamás"
           ],
           "2": [
-            "Adányi Alex",
-            "Czető Roland",
+            "Borsányi Dániel",
+            "Bács Ferenc",
             "Csáky Attila",
             "Böröndi Tamás"
           ],
