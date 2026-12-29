@@ -124,6 +124,8 @@
   let soundPingTimerId = null;
   let revealEnterHandler = null;
   let revealEnterEnableTimer = null;
+  let homeEnterHandler = null;
+  let homeEnterEnableTimerId = null;
   let revealMapAnimTimerId = null;
   let revealLeaveTimerId = null;
   let slotCleanupTimerId = null;
@@ -816,6 +818,14 @@
       document.removeEventListener('keydown', revealEnterHandler);
       revealEnterHandler = null;
     }
+    if (homeEnterEnableTimerId) {
+      clearTimeout(homeEnterEnableTimerId);
+      homeEnterEnableTimerId = null;
+    }
+    if (homeEnterHandler) {
+      document.removeEventListener('keydown', homeEnterHandler, true);
+      homeEnterHandler = null;
+    }
     if (!keepMap && activeMap3D) {
       activeMap3D.destroy();
       activeMap3D = null;
@@ -1318,6 +1328,36 @@
         openSummaryFromSaved('archive', puzzle, saved);
       });
     }
+
+    homeEnterEnableTimerId = setTimeout(() => {
+      homeEnterEnableTimerId = null;
+      if (currentView !== 'home') return;
+      homeEnterHandler = (e) => {
+        if (currentView !== 'home') return;
+        if (modalBackdrop && modalBackdrop.classList.contains('is-open')) return;
+        if (e.key !== 'Enter' || e.repeat || e.isComposing) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        const btnDaily = document.getElementById('btn-start-daily');
+        if (!btnDaily || btnDaily.disabled) return;
+        const activeEl = document.activeElement;
+        if (
+          activeEl &&
+          activeEl !== document.body &&
+          activeEl !== document.documentElement &&
+          activeEl !== btnDaily &&
+          activeEl.id !== 'btn-home' &&
+          !(modalBackdrop && modalBackdrop.contains(activeEl)) &&
+          activeEl.closest &&
+          activeEl.closest('button, a, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"])')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        btnDaily.click();
+      };
+      document.addEventListener('keydown', homeEnterHandler, true);
+    }, 160);
   }
 
   // ==================== GAME FLOW ====================
@@ -4369,7 +4409,11 @@
     updateCustomDictBadge();
 
     btnHome.addEventListener('click', () => {
+      if (currentView === 'home') return;
       renderHome();
+      if (document.activeElement === btnHome) {
+        btnHome.blur();
+      }
     });
 
     btnArchive.addEventListener('click', openArchiveModal);
@@ -4429,7 +4473,11 @@
     if (navBtnHome) {
       navBtnHome.addEventListener('click', () => {
         if (modalBackdrop.classList.contains('is-open')) closeModal();
+        if (currentView === 'home') return;
         renderHome();
+        if (document.activeElement === navBtnHome) {
+          navBtnHome.blur();
+        }
       });
     }
     if (navBtnArchive) {
