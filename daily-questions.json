@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-29T19:32:11.002Z",
+  "generatedAt": "2026-12-29T20:49:29.153Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 59,
@@ -177,16 +177,16 @@
     },
     "hu_zene": {
       "label": "Magyar zenekarok",
-      "count": 249,
-      "rawCount": 249,
+      "count": 250,
+      "rawCount": 250,
       "live": true,
       "ranking": "percentile",
       "signalCounts": {
         "pageviews": 249,
         "sitelinks": 0,
-        "bytes_fallback": 0
+        "bytes_fallback": 1
       },
-      "usedBytesFallback": false
+      "usedBytesFallback": true
     },
     "alt_eu_fovaros": {
       "label": "Európai fővárosok",
@@ -2496,7 +2496,8 @@
         "Lord",
         "Color",
         "Hungária",
-        "Prosectura"
+        "Prosectura",
+        "Hit The Road Acoustic Band"
       ],
       "2": [
         "Karthago",
@@ -5712,7 +5713,7 @@
       "tiers": {
         "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana|Limp Bizkit|Fleetwood Mac|Duran Duran|Eagles|The Cult",
         "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2|Evanescence|Tears for Fears|Whitesnake|Sweet|Sleep Token|Mud|Blue Öyster Cult|Extreme|Grateful Dead",
-        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|UFO|Breaking Benjamin|Grand Funk Railroad|Kings of Leon|Crosby, Stills & Nash|Fun|3 Doors Down|Bad Company|Humble Pie|The Darkness|Geordie|MGMT|Spooky Tooth|The Hollies",
+        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|UFO|The Alan Parsons Project|Grand Funk Railroad|Kings of Leon|Crosby, Stills & Nash|Fun|3 Doors Down|Bad Company|Humble Pie|The Darkness|Geordie|MGMT|Spooky Tooth|The Hollies",
         "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Gerry & The Pacemakers|Interpol|The Outfield|Cheap Trick|Fields of the Nephilim|Alien Ant Farm|Savoy Brown|The Dandy Warhols|McFly|Spinal Tap|Manic Street Preachers|Badfinger|The Jesus and Mary Chain|Foghat|The Dave Clark Five|Grey Daze|Mott the Hoople|The Knack",
         "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Blue Cheer|Them|Dave Matthews Band|The Cramps|Gang of Four|Primal Scream|The Slits|Kingdom Come|BBM|Keel|Bread|Country Joe and the Fish|The Jesus Lizard|Pop Will Eat Itself|The Flaming Lips|The Fabulous Thunderbirds|Meat Puppets|The Lemonheads",
         "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|Kutless|Freddie and the Dreamers|Autograph|Showaddywaddy|Aztec Two-Step|Wire|The Almighty|Mt. Helium|The Mountain Goats|The Gaslight Anthem|Great White|Flamin’ Groovies|Ship of Fools|West, Bruce and Laing|Mayday Parade|The Law",
