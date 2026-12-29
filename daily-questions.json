@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2026-12-29T09:21:06.092Z",
+  "generatedAt": "2026-12-29T14:49:39.523Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 59,
@@ -613,6 +613,7 @@
       "3": [
         "Jászberény",
         "Siófok",
+        "Kalocsa",
         "Tata",
         "Mezőkövesd",
         "Mátészalka",
@@ -621,7 +622,6 @@
         "Karcag",
         "Dombóvár",
         "Hajdúszoboszló",
-        "Kalocsa",
         "Balatonfüred",
         "Szentgotthárd",
         "Hatvan",
@@ -682,6 +682,7 @@
         "Oroszlány",
         "Sellye",
         "Gyál",
+        "Lajosmizse",
         "Biatorbágy",
         "Törökszentmiklós",
         "Zsámbék",
@@ -707,7 +708,6 @@
         "Csákvár",
         "Fót",
         "Dorog",
-        "Lajosmizse",
         "Nagykáta",
         "Barcs",
         "Sümeg",
@@ -749,6 +749,7 @@
         "Pilisvörösvár",
         "Kunszentmiklós",
         "Isaszeg",
+        "Tótkomlós",
         "Üllő",
         "Bük",
         "Maglód",
@@ -759,12 +760,12 @@
         "Polgár",
         "Rudabánya",
         "Dévaványa",
-        "Tótkomlós",
         "Őriszentpéter",
         "Túrkeve",
         "Kunszentmárton",
         "Martonvásár",
         "Balatonlelle",
+        "Jászárokszállás",
         "Kunhegyes",
         "Nagyecsed",
         "Gárdony",
@@ -783,7 +784,6 @@
         "Fertőszentmiklós",
         "Kiskunmajsa",
         "Jászfényszaru",
-        "Jászárokszállás",
         "Piliscsaba",
         "Nyírlugos",
         "Mezőcsát",
@@ -889,11 +889,11 @@
         "Dunavecse",
         "Zamárdi",
         "Újhartyán",
+        "Herend",
         "Igal",
         "Solt",
         "Nagyhalász",
         "Gyönk",
-        "Herend",
         "Demecser",
         "Dombrád",
         "Tompa",
@@ -933,13 +933,13 @@
         "Bodrog",
         "Tarna",
         "Hernád",
+        "Naplás-tó",
         "Kraszna",
-        "Hortobágy",
-        "Séd"
+        "Hortobágy"
       ],
       "4": [
+        "Séd",
         "Mosoni-Duna",
-        "Naplás-tó",
         "Ráckevei-Duna",
         "Rábca",
         "Kapos",
@@ -1611,25 +1611,25 @@
         "Liber Ágoston",
         "Boray Lajos",
         "Czene Csaba",
-        "Cselényi József",
+        "Bocsárszky Attila",
+        "Balázs Zoltán",
         "Békássy István",
-        "Bera Márk",
+        "Barsi Márton",
         "Dávid Sándor",
-        "Csendes László",
+        "Benkő Géza",
         "Andai Béla",
-        "Dénes Oszkár",
-        "Áts Gyula",
-        "Dimény Áron"
+        "Beöthy Zsigmond",
+        "Áts Gyula"
       ],
       "5": [
+        "Bakó László",
         "Cserépy László",
         "Benkó Bence",
-        "Csomós Lajos",
+        "Almási Albert",
         "Csabai Csongor",
-        "Bartus Gyula",
+        "Dóczi János",
         "Dráfi Mátyás",
-        "Andrássy Máté",
-        "Bocsárszky Attila",
+        "Benke József",
         "Blazsovszky Ákos",
         "Bartos Gyula",
         "Baksay Árpád",
@@ -5288,15 +5288,15 @@
         "TRAPPIST-1",
         "Mintaka",
         "Gliese 710",
+        "Epszilon Eridani",
         "Fekete törpe",
         "Altair",
-        "Kvarkcsillag",
-        "R136a1"
+        "Kvarkcsillag"
       ],
       "4": [
+        "R136a1",
         "Castor",
         "Pollux",
-        "Epszilon Eridani",
         "Nemezis",
         "Népi csillagnevek",
         "6 Cassiopeiae",
@@ -5569,18 +5569,17 @@
         "alpok",
         "karpatok",
         "tatra",
-        "hegycsucs",
-        "hegy",
-        "hegyseg",
-        "magassaga",
-        "m magas"
+        "dolomitok",
+        "magas-tatra",
+        "alacsony-tatra",
+        "fagaras",
+        "hargita"
       ],
       "enWikiHints": [
-        "mountain in the alps",
+        "alps",
         "carpathians",
         "tatras",
-        "summit",
-        "elevation"
+        "dolomites"
       ],
       "tiers": {
         "1": "Mont Blanc|Matterhorn|Gerlachfalvi-csúcs|Kékes|Magas-Tátra",
@@ -6072,11 +6071,11 @@
       "prompt": "Magyar barlang vagy hegycsúcs",
       "hint": "Wikipédia-téma: magyarországi cseppkőbarlang, forrásbarlang vagy 500 m feletti hegycsúcs",
       "wikiHints": [
-        "barlang",
-        "hegycsucs",
-        "hegyseg",
         "magyarorszag barlangjai",
-        "magyarorszag hegyei"
+        "magyarorszag hegyei",
+        "magyarorszag hegysegei",
+        "barlang magyarorszagon",
+        "hegycsucs magyarorszagon"
       ],
       "enWikiHints": [],
       "tiers": {
@@ -6137,10 +6136,9 @@
       "hint": "Wikipédia-téma: hazai klasszikus, operett- vagy kortárs komolyzenei szerző",
       "wikiHints": [
         "magyar zeneszerzo",
-        "zeneszerzo",
-        "operett",
-        "opera",
-        "komolyzene"
+        "magyar operett",
+        "magyar opera",
+        "magyar komolyzene"
       ],
       "enWikiHints": [],
       "tiers": {
@@ -6170,9 +6168,8 @@
       "hint": "Wikipédia-téma: klasszikus, nagybányai vagy 20. századi magyar festő",
       "wikiHints": [
         "magyar festo",
-        "festomuvesz",
-        "nagybanyai",
-        "festmeny"
+        "magyar festomuvesz",
+        "nagybanyai"
       ],
       "enWikiHints": [],
       "tiers": {
@@ -6202,9 +6199,8 @@
       "wikiHints": [
         "magyar epitesz",
         "magyar szobrasz",
-        "epiteszet",
-        "szobrasz",
-        "szecesszio"
+        "magyar epiteszet",
+        "magyar szobraszat"
       ],
       "enWikiHints": [],
       "tiers": {
@@ -6234,8 +6230,6 @@
       "hint": "Wikipédia-téma: Oscar-díjas, cannes-i díjas vagy kultikus magyar filmrendező",
       "wikiHints": [
         "magyar filmrendezo",
-        "filmrendezo",
-        "rendezo",
         "magyar film"
       ],
       "enWikiHints": [],
@@ -7053,14 +7047,13 @@
       "hint": "Wikipédia-téma: Formula–1-es futamgyőztes vagy világbajnok autóversenyző",
       "wikiHints": [
         "formula-1",
-        "autoversenyzo",
-        "vilagbajnok",
-        "nagydij"
+        "forma-1",
+        "formula-1-es"
       ],
       "enWikiHints": [
         "formula one driver",
         "formula one world champion",
-        "racing driver"
+        "formula one"
       ],
       "tiers": {
         "1": "Michael Schumacher|Lewis Hamilton|Max Verstappen|Ayrton Senna|Sebastian Vettel",
@@ -8253,13 +8246,13 @@
             "Körmend"
           ],
           "4": [
-            "Monor"
+            "Vasvár"
           ],
           "5": [
             "Martonvásár",
             "Dunaföldvár",
             "Piliscsaba",
-            "Nyergesújfalu"
+            "Tolna"
           ],
           "6": [
             "Villány",
@@ -8268,8 +8261,8 @@
             "Lengyeltóti"
           ],
           "7": [
-            "Gyönk",
-            "Nagyhalász"
+            "Nagyhalász",
+            "Solt"
           ]
         }
       }
@@ -8366,13 +8359,13 @@
           "4": [
             "Tiszakécske",
             "Balatonalmádi",
-            "Dorog",
-            "Sarkad",
-            "Harkány"
+            "Fót",
+            "Edelény",
+            "Cigánd"
           ],
           "5": [
-            "Maglód",
-            "Jászárokszállás"
+            "Bük",
+            "Jászfényszaru"
           ],
           "6": [
             "Halásztelek"
@@ -8964,18 +8957,18 @@
           ],
           "4": [
             "Lenti",
-            "Dorog",
+            "Fót",
             "Budakeszi"
           ],
           "5": [
             "Bélapátfalva",
-            "Gárdony"
+            "Nagyecsed"
           ],
           "6": [
             "Ács"
           ],
           "7": [
-            "Gyönk"
+            "Nagyhalász"
           ]
         },
         "alt_hangszer": {
