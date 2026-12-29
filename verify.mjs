@@ -6071,4 +6071,226 @@ console.log('   OK: Day #58 audit regression tests passed.');
   workerGround.clearDayLookupCache();
 }
 console.log('   OK: Universal scope engine & Wikimedia-grounded AI judge tests passed.');
+
+// ── Full 1056-entry lexicon catalog & expanded lexicon-sources engine tests ──
+{
+  const {
+    LEXICON_CATALOG,
+    CATEGORY_SOURCE_SPECS,
+    compileWdTemplate,
+    fetchWikiCategoryMembers,
+    fetchWiktionaryCategoryMembers,
+    fetchStructuredCategoryItems,
+    isForbiddenMetaCategory,
+    queryWikidataSparql
+  } = await import('./scripts/lexicon-sources.mjs');
+  const { EXTRA_DYNAMIC_TOPIC_SPECS } = await import('./scripts/dynamic-topics-extra.mjs');
+
+  // 1. Complete 1000 static + 56 dynamic + hand-tuned catalog coverage & schema
+  const sbCat = createSandbox();
+  const staticIds = (sbCat.MEDDIG_CATEGORIES || []).map(c => c.id);
+  const gdSrc = fs.readFileSync(path.join(__dirname, 'scripts', 'generate-daily.mjs'), 'utf8');
+  const gdStart = gdSrc.indexOf('const BASE_DYNAMIC_TOPIC_SPECS');
+  const gdEnd = gdSrc.indexOf('const BASE_DYNAMIC_TOPIC_TAGS');
+  const gdCtx = { export_specs: null };
+  vm.createContext(gdCtx);
+  vm.runInContext(gdSrc.slice(gdStart, gdEnd) + '\nexport_specs = BASE_DYNAMIC_TOPIC_SPECS;', gdCtx);
+  const dynIds = [...new Set([...(gdCtx.export_specs || []), ...EXTRA_DYNAMIC_TOPIC_SPECS].map(s => s && s.id).filter(Boolean))];
+  const allExpectedIds = new Set([...staticIds, ...dynIds, ...Object.keys(CATEGORY_SOURCE_SPECS)]);
+
+  assert.ok(staticIds.length === 1000, `Expected 1000 static categories, got ${staticIds.length}`);
+  assert.ok(Object.keys(LEXICON_CATALOG).length >= 1000, 'lexicon-catalog.json must cover all categories');
+
+  const catalogRaw = fs.readFileSync(path.join(__dirname, 'scripts', 'lexicon-catalog.json'), 'utf8');
+  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(catalogRaw), 'lexicon-catalog.json must contain zero emojis');
+
+  const validModes = new Set(['handtuned', 'closed', 'redirect_only', 'structured']);
+  for (const id of allExpectedIds) {
+    assert.ok(Object.prototype.hasOwnProperty.call(LEXICON_CATALOG, id), `Catalog missing expected ID: ${id}`);
+  }
+  for (const [id, entry] of Object.entries(LEXICON_CATALOG)) {
+    assert.ok(allExpectedIds.has(id), `Catalog has unexpected orphan ID: ${id}`);
+    assert.ok(entry && validModes.has(entry.mode), `Invalid catalog mode for ${id}`);
+    if (entry.mode === 'structured') {
+      assert.ok(Array.isArray(entry.sources) && entry.sources.length > 0, `Empty sources for ${id}`);
+      for (const src of entry.sources) {
+        if (src.type === 'wikiCat' || src.type === 'wiktionaryCat') {
+          assert.equal(isForbiddenMetaCategory(src.cat), false, `Forbidden meta category in ${id}: ${src.cat}`);
+        } else if (src.type === 'wdTemplate') {
+          const sparql = compileWdTemplate(src);
+          assert.ok(sparql && sparql.includes('SELECT ?item'), `Failed to compile wdTemplate in ${id}`);
+        } else {
+          assert.fail(`Unknown source type in ${id}: ${src.type}`);
+        }
+      }
+    }
+  }
+
+  // Verify meta-category guard anchors exact roots but allows specific subcategories
+  assert.equal(isForbiddenMetaCategory('Kategória:Élő személyek'), true);
+  assert.equal(isForbiddenMetaCategory('Kategória:Sport'), true);
+  assert.equal(isForbiddenMetaCategory('Kategória:Művészet'), true);
+  assert.equal(isForbiddenMetaCategory('Kategória:1990-ben született személyek'), true);
+  assert.equal(isForbiddenMetaCategory('Kategória:Művészeti stílusok'), false);
+  assert.equal(isForbiddenMetaCategory('Kategória:Sportágak'), false);
+
+  // Verify surgical spot-test fixes persisted
+  assert.ok(
+    LEXICON_CATALOG.wiki_anime_manga.sources.every(s => !/videójáték/i.test(s.cat || '')),
+    'wiki_anime_manga must not include video games'
+  );
+  assert.ok(
+    LEXICON_CATALOG.kviz_kemia.sources.some(s => s.type === 'wdTemplate' && s.codeProp === 'P246'),
+    'kviz_kemia must use Q11344 chemical elements with P246 symbols'
+  );
+  assert.equal(LEXICON_CATALOG.hu_varmegye.mode, 'redirect_only', 'hu_varmegye must not use county-articles cat');
+
+  // 2. Mocked wikiCat depth=2 with meta-subcat filtering, person filter, excludeRegex, wbgetentities enrichment
+  const mockWikiFetch = async (rawUrl) => {
+    const u = String(rawUrl);
+    if (u.includes('list=categorymembers') && u.includes('cmnamespace=0') && u.includes(encodeURIComponent('Kategória:Teszt csúcsok'))) {
+      return new Response(JSON.stringify({
+        query: {
+          categorymembers: [
+            { title: 'Kossuth Lajos' },
+            { title: 'Magyarország története' },
+            { title: 'Dinoszauruszok evolúciója' }
+          ]
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('list=categorymembers') && u.includes('cmnamespace=14')) {
+      return new Response(JSON.stringify({
+        query: {
+          categorymembers: [
+            { title: 'Kategória:Csonkok (történelem)' },
+            { title: 'Kategória:1950-ben született személyek' },
+            { title: 'Kategória:Reformkori államférfiak' }
+          ]
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('list=categorymembers') && u.includes('cmnamespace=0') && u.includes(encodeURIComponent('Kategória:Reformkori államférfiak'))) {
+      return new Response(JSON.stringify({
+        query: { categorymembers: [{ title: 'Széchenyi István' }] }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('prop=pageprops')) {
+      return new Response(JSON.stringify({
+        query: {
+          pages: {
+            1: { title: 'Kossuth Lajos', pageprops: { wikibase_item: 'Q215763' } },
+            2: { title: 'Széchenyi István', pageprops: { wikibase_item: 'Q154424' } }
+          }
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('action=wbgetentities')) {
+      return new Response(JSON.stringify({
+        entities: {
+          Q215763: {
+            sitelinks: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`w${i}`, {}])),
+            labels: { hu: { value: 'Kossuth Lajos' }, en: { value: 'Lajos Kossuth' } }
+          },
+          Q154424: {
+            sitelinks: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`w${i}`, {}])),
+            labels: { hu: { value: 'Széchenyi István' }, en: { value: 'István Széchenyi' } }
+          }
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('{}', { status: 404 });
+  };
+  const wikiDepth2Items = await fetchWikiCategoryMembers(
+    { lang: 'hu', cat: 'Kategória:Teszt csúcsok', depth: 2, maxItems: 50, person: true, excludeRegex: 'evolúciója' },
+    mockWikiFetch,
+    { skipDelay: true, quiet: true }
+  );
+  assert.equal(wikiDepth2Items.length, 2, 'Must keep only Kossuth Lajos and Széchenyi István');
+  assert.equal(wikiDepth2Items[0].label, 'Kossuth Lajos');
+  assert.ok(wikiDepth2Items[0].aliases.includes('Lajos Kossuth'), 'Must include bilingual en alias');
+  assert.equal(wikiDepth2Items[0].tier, 2, '60 sitelinks -> tier 2');
+  assert.equal(wikiDepth2Items[1].label, 'Széchenyi István');
+  assert.equal(wikiDepth2Items[1].tier, 4, '25 sitelinks -> tier 4');
+
+  // Fallback tier-5 when wbgetentities unavailable
+  const wikiFallbackItems = await fetchWikiCategoryMembers(
+    { lang: 'hu', cat: 'Kategória:Teszt csúcsok', depth: 1, maxItems: 50 },
+    async (u) => {
+      if (String(u).includes('list=categorymembers')) {
+        return new Response(JSON.stringify({ query: { categorymembers: [{ title: 'Példa elem' }] } }), { status: 200 });
+      }
+      return new Response('{}', { status: 500 });
+    },
+    { skipDelay: true, quiet: true }
+  );
+  assert.equal(wikiFallbackItems.length, 1);
+  assert.equal(wikiFallbackItems[0].tier, 5, 'Unenriched fallback must keep tier 5');
+
+  // 3. Mocked wiktionaryCat fetch
+  const wiktItems = await fetchWiktionaryCategoryMembers(
+    { lang: 'hu', cat: 'Kategória:hu:Gyümölcsök', maxItems: 20 },
+    async () => new Response(JSON.stringify({
+      query: { categorymembers: [{ title: 'alma' }, { title: 'Sablon:valami' }, { title: 'körte' }] }
+    }), { status: 200 }),
+    { skipDelay: true, quiet: true }
+  );
+  assert.deepEqual(wiktItems.map(x => x.label), ['alma', 'körte']);
+  assert.equal(wiktItems[0].tier, 5);
+
+  // 4. wdTemplate compilation & execution
+  const qChem = compileWdTemplate({ template: 'instance', qids: ['Q11344'], codeProp: 'P246', minSitelinks: 5, limit: 200 });
+  assert.ok(qChem.includes('wdt:P246 ?code') && qChem.includes('wd:Q11344'));
+  const qOcc = compileWdTemplate({ template: 'occupation', qids: ['Q36180'], citizenship: 'Q28', minSitelinks: 5 });
+  assert.ok(qOcc.includes('wdt:P106 ?occ') && qOcc.includes('wdt:P27 wd:Q28'));
+  const qSport = compileWdTemplate({ template: 'sport_person', sportQids: ['Q2736'], citizenship: 'Q28' });
+  assert.ok(qSport.includes('wdt:P641 ?sp') && qSport.includes('wdt:P27 wd:Q28'));
+  const qPart = compileWdTemplate({ template: 'part_of', prop: 'P361', targets: ['Q264327'], typeQids: ['Q746549'] });
+  assert.ok(qPart.includes('wdt:P361 ?tg') && qPart.includes('wd:Q746549'));
+  assert.equal(compileWdTemplate({ template: 'part_of', prop: 'P999', targets: ['Q1'] }), null, 'Disallow arbitrary prop');
+
+  const tplExecItems = await fetchStructuredCategoryItems('__mock_chem__', {
+    catalogEntry: { mode: 'structured', sources: [{ type: 'wdTemplate', template: 'instance', qids: ['Q11344'], codeProp: 'P246' }] },
+    skipDelay: true,
+    quiet: true,
+    fetch: async () => new Response(JSON.stringify({
+      results: {
+        bindings: [{
+          item: { value: 'http://www.wikidata.org/entity/Q556' },
+          huLabel: { value: 'hidrogén' },
+          enLabel: { value: 'hydrogen' },
+          code: { value: 'H' },
+          sitelinks: { value: '200' }
+        }]
+      }
+    }), { status: 200 })
+  });
+  assert.equal(tplExecItems.length, 1);
+  assert.equal(tplExecItems[0].label, 'hidrogén');
+  assert.ok(tplExecItems[0].shortAliases.includes('H'));
+
+  // 5. queryWikidataSparql 1x automatic retry after initial HTTP 502
+  let wdAttempts = 0;
+  const retryItems = await queryWikidataSparql(
+    'SELECT ?item ?huLabel ?sitelinks WHERE { ?item wdt:P31 wd:Q1 } LIMIT 1',
+    async () => {
+      wdAttempts += 1;
+      if (wdAttempts === 1) return new Response('Bad Gateway', { status: 502 });
+      return new Response(JSON.stringify({
+        results: {
+          bindings: [{
+            item: { value: 'http://www.wikidata.org/entity/Q42' },
+            huLabel: { value: 'Douglas Adams' },
+            sitelinks: { value: '120' }
+          }]
+        }
+      }), { status: 200 });
+    },
+    { skipDelay: true, quiet: true }
+  );
+  assert.equal(wdAttempts, 2, 'WDQS must retry exactly once on HTTP 502');
+  assert.equal(retryItems.length, 1);
+  assert.equal(retryItems[0].label, 'Douglas Adams');
+}
+console.log('   OK: Full 1056-entry lexicon catalog & expanded sources tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
