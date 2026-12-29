@@ -4692,8 +4692,8 @@ console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Dail
           return { results: compiled.all(...this.args) };
         },
         async run() {
-          compiled.run(...this.args);
-          return { success: true };
+          const meta = compiled.run(...this.args);
+          return { success: true, meta };
         }
       };
     },
@@ -4703,8 +4703,8 @@ console.log('   OK: Category audit, Hungarian inflection/phonetic, & static Dail
         if (/^\s*SELECT\b/i.test(st.sql)) {
           out.push({ results: db5.prepare(st.sql).all(...st.args) });
         } else {
-          db5.prepare(st.sql).run(...st.args);
-          out.push({ results: [] });
+          const meta = db5.prepare(st.sql).run(...st.args);
+          out.push({ results: [], meta });
         }
       }
       return out;
@@ -5236,4 +5236,418 @@ console.log('   OK: AI judge anti-spoiler sanitization tests passed.');
   workerVotes.clearDayLookupCache();
 }
 console.log('   OK: Community votes regression tests passed.');
+
+// Day #58 audit regression tests: hatnote stripping, CAD currency, Wikidata server verification, CAS flush, cache versioning, headers, learn script
+{
+  const wikiModPath = path.join(__dirname, 'wiki-api.js');
+  const makeWikiSandbox = (fetchFn) => {
+    const sb = {
+      console,
+      Date,
+      Math,
+      Intl,
+      Set,
+      Map,
+      WeakMap,
+      Array,
+      Object,
+      Number,
+      String,
+      Boolean,
+      RegExp,
+      JSON,
+      Error,
+      Promise,
+      URL,
+      encodeURIComponent,
+      decodeURIComponent,
+      setTimeout,
+      clearTimeout,
+      fetch: fetchFn,
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      MeddigShared: sandbox.MeddigShared,
+      MeddigEngine: engine,
+      location: { protocol: 'file:' }
+    };
+    sb.globalThis = sb;
+    sb.window = sb;
+    vm.createContext(sb);
+    vm.runInContext(fs.readFileSync(wikiModPath, 'utf8'), sb, { filename: wikiModPath });
+    return sb;
+  };
+
+  // 1. stripWikiHatnotes exact HU Computer-aided design + EN hatnote
+  const auditSb = makeWikiSandbox(async () => new Response('{}', { status: 200 }));
+  const cadExtractHu = 'Ez a szócikk a tervezési munkafolyamatról szól. A CAD rövidítés egyben a Kanadai dollár valutakódja.\n\nComputer-aided design (CAD) rendszer alatt több, számítógépen alapuló eszközt értünk.';
+  const strippedHu = auditSb.MeddigWiki.stripWikiHatnotes(cadExtractHu, 'hu');
+  assert.ok(!/valutakódja/i.test(strippedHu), 'HU hatnote mentioning valutakódja must be stripped');
+  assert.ok(strippedHu.startsWith('Computer-aided design'), 'Article body must be preserved after hatnote strip');
+
+  const enHatnote = 'This article is about the software. For other uses, see CAD (disambiguation).\n\nComputer-aided design is the use of computers in design.';
+  const strippedEn = auditSb.MeddigWiki.stripWikiHatnotes(enHatnote, 'en');
+  assert.ok(!/For other uses/i.test(strippedEn), 'EN hatnote must be stripped');
+  assert.ok(strippedEn.startsWith('Computer-aided design'), 'EN article body must be preserved');
+
+  // 2. Engine instant alias match for CAD on wiki_penznem
+  const day58Obj = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '58.json'), 'utf8'));
+  const penznemCat = day58Obj.categories.find(c => c.id === 'wiki_penznem');
+  assert.ok(penznemCat, 'days/58.json must contain wiki_penznem');
+  const cadEval = engine.evaluateAnswer(penznemCat, 'cad', []);
+  assert.equal(cadEval.ok, true, 'cad must match locally via RUNTIME_CATEGORY_SUPPLEMENTS');
+  assert.equal(cadEval.canonical, 'Kanadai dollár');
+
+  // 3. lookupAnswer on wiki_penznem (without aliases) must reject Computer-aided design (Q184793) and accept Kanadai dollár (Q1104069)
+  const penznemNoAliases = { ...penznemCat, aliases: {} };
+  const cadWikiSb = makeWikiSandbox(async (rawUrl) => {
+    const u = String(rawUrl);
+    if (u.includes('hu.wikipedia.org/w/api.php') && u.includes('titles=')) {
+      if (decodeURIComponent(u).includes('titles=cad')) {
+        return new Response(JSON.stringify({
+          query: {
+            redirects: [{ from: 'cad', to: 'Computer-aided design' }],
+            pages: {
+              '57910': {
+                pageid: 57910, ns: 0, title: 'Computer-aided design',
+                categories: [{ ns: 14, title: 'Kategória:CAD' }, { ns: 14, title: 'Kategória:Szoftverek' }],
+                extract: cadExtractHu,
+                pageprops: { wikibase_item: 'Q184793' }
+              }
+            }
+          }
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (decodeURIComponent(u).includes('Kanadai dollár')) {
+        return new Response(JSON.stringify({
+          query: {
+            pages: {
+              '20001': {
+                pageid: 20001, ns: 0, title: 'Kanadai dollár',
+                categories: [{ ns: 14, title: 'Kategória:Pénznemek' }],
+                extract: 'A kanadai dollár Kanada hivatalos pénzneme.',
+                pageprops: { wikibase_item: 'Q1104069' }
+              }
+            }
+          }
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    if (u.includes('www.wikidata.org/w/api.php') && u.includes('wbsearchentities')) {
+      return new Response(JSON.stringify({
+        search: [
+          { id: 'Q184793', label: 'computer-aided design', match: { text: 'CAD' }, aliases: ['CAD'] },
+          { id: 'Q1104069', label: 'kanadai dollár', match: { text: 'CAD' }, aliases: ['CAD'] }
+        ]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('www.wikidata.org/w/api.php') && u.includes('wbgetentities')) {
+      return new Response(JSON.stringify({
+        entities: {
+          Q184793: {
+            id: 'Q184793',
+            labels: { hu: { value: 'computer-aided design' } },
+            sitelinks: { huwiki: { title: 'Computer-aided design' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q1047113' } } } }] }
+          },
+          Q1104069: {
+            id: 'Q1104069',
+            labels: { hu: { value: 'kanadai dollár' } },
+            sitelinks: { huwiki: { title: 'Kanadai dollár' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q8142' } } } }] }
+          }
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({ query: { pages: {} } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  });
+  const cadWikiRes = await cadWikiSb.MeddigWiki.lookupAnswer(penznemNoAliases, 'cad');
+  assert.equal(cadWikiRes.ok, true, 'Wikidata hybrid lookup must resolve CAD to Kanadai dollár');
+  assert.equal(cadWikiRes.canonical, 'Kanadai dollár', 'CAD must NOT resolve to Computer-aided design');
+  assert.equal(cadWikiRes.canonicalKey, 'wd:Q1104069');
+
+  // 4. Worker submit-batch server-side Wikidata verification + CAS retry + AI_CACHE_CATEGORY_VERSION consistency
+  const { DatabaseSync } = await import('node:sqlite');
+  const dbAudit = new DatabaseSync(':memory:');
+  for (const mig of [
+    '0001_init.sql',
+    '0002_optimize_rarity.sql',
+    '0003_history_and_final.sql',
+    '0004_ai_verdict_cache.sql',
+    '0005_compact_daily_counters.sql'
+  ]) {
+    dbAudit.exec(fs.readFileSync(path.join(__dirname, 'migrations', mig), 'utf8'));
+  }
+
+  let injectCasRaceOnce = false;
+  const makeAuditD1 = () => {
+    const mkStmt = (sql, args = []) => ({
+      _sql: sql,
+      _args: args,
+      bind(...a) { return mkStmt(sql, a); },
+      async all() { return { results: dbAudit.prepare(sql).all(...args) }; },
+      async run() {
+        if (injectCasRaceOnce && /^\s*UPDATE daily_compact_counts SET counts_json/i.test(sql)) {
+          injectCasRaceOnce = false;
+          // Simulate concurrent writer mutating updated_at and incrementing a competing vote
+          const cur = dbAudit.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = ?').get(args[2]);
+          const obj = JSON.parse(cur.counts_json);
+          obj.kr2_alt_vilagitotest = obj.kr2_alt_vilagitotest || {};
+          obj.kr2_alt_vilagitotest['norm:lampa'] = (obj.kr2_alt_vilagitotest['norm:lampa'] || 0) + 1;
+          dbAudit.prepare('UPDATE daily_compact_counts SET counts_json = ?, updated_at = ? WHERE day_num = ?').run(
+            JSON.stringify(obj),
+            'concurrent-writer-ts',
+            args[2]
+          );
+        }
+        return { success: true, meta: dbAudit.prepare(sql).run(...args) };
+      }
+    });
+    return {
+      prepare(sql) { return mkStmt(sql); },
+      async batch(stmts) {
+        const out = [];
+        for (const s of stmts) {
+          if (/^\s*SELECT/i.test(s._sql)) out.push({ results: dbAudit.prepare(s._sql).all(...s._args) });
+          else out.push(await s.run());
+        }
+        return out;
+      }
+    };
+  };
+
+  const day58Raw = fs.readFileSync(path.join(__dirname, 'days', '58.json'), 'utf8');
+  const day56RawAudit = fs.readFileSync(path.join(__dirname, 'days', '56.json'), 'utf8');
+  const workerAudit = await import('./worker/index.js');
+  workerAudit.clearDayLookupCache();
+  workerAudit.clearCompactCounterState();
+
+  const auditEdge = new Map();
+  const auditCache = {
+    async match(req) {
+      const h = auditEdge.get(typeof req === 'string' ? req : req.url);
+      return h ? h.clone() : undefined;
+    },
+    async put(req, resp) {
+      auditEdge.set(typeof req === 'string' ? req : req.url, resp.clone());
+    }
+  };
+  const auditEnv = {
+    DB: makeAuditD1(),
+    TURNSTILE_SECRET_KEY: 'test-secret',
+    TURNSTILE_EXPECTED_HOSTNAMES: 'meddig-teso.workers.dev',
+    GEMINI_API_KEY: 'test-key',
+    ASSETS: {
+      async fetch(req) {
+        const p = new URL(req.url).pathname;
+        if (p === '/days/58.json') return new Response(day58Raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        if (p === '/days/56.json') return new Response(day56RawAudit, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        return new Response('not found', { status: 404 });
+      }
+    }
+  };
+  const auditFetch = async (rawUrl) => {
+    const u = String(rawUrl);
+    if (u.includes('siteverify')) {
+      return new Response(JSON.stringify({ success: true, hostname: 'meddig-teso.workers.dev', action: 'daily_submit' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('www.wikidata.org/w/api.php')) {
+      return new Response(JSON.stringify({
+        entities: {
+          Q25504: {
+            id: 'Q25504',
+            labels: { hu: { value: 'világító dióda' } },
+            sitelinks: { huwiki: { title: 'Világító dióda' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q125517960' } } } }] }
+          },
+          Q632672: {
+            id: 'Q632672',
+            labels: { hu: { value: 'Star Wars: A klónok háborúja' } },
+            sitelinks: { huwiki: { title: 'Star Wars: A klónok háborúja (televíziós sorozat)' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q117467246' } } } }] }
+          },
+          Q184793: {
+            id: 'Q184793',
+            labels: { hu: { value: 'computer-aided design' } },
+            sitelinks: { huwiki: { title: 'Computer-aided design' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q1047113' } } } }] }
+          },
+          Q1104069: {
+            id: 'Q1104069',
+            labels: { hu: { value: 'kanadai dollár' } },
+            sitelinks: { huwiki: { title: 'Kanadai dollár' } },
+            claims: { P31: [{ mainsnak: { datavalue: { value: { id: 'Q8142' } } } }] }
+          }
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('generativelanguage.googleapis.com')) {
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ valid: true, canonical: 'Arcangelo Corelli', tier: 5, reason: '' }) }] } }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('{}', { status: 404 });
+  };
+
+  const wdSub1 = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 58,
+        turnstileToken: 'tok-wd-1-123456',
+        answers: [
+          { categoryId: 'kr2_alt_vilagitotest', canonicalKey: 'wd:Q25504', pendingLabel: 'SPOOF1' },
+          { categoryId: 'kr3_jat_fantasy_scifi_sorozat', canonicalKey: 'wd:Q632672', pendingLabel: 'SPOOF2' },
+          { categoryId: 'wiki_penznem', canonicalKey: 'wd:Q184793', pendingLabel: 'Computer-aided design' }
+        ]
+      })
+    }),
+    auditEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-28T15:00:00Z'), cache: auditCache, fetch: auditFetch }
+  );
+  assert.equal(wdSub1.status, 200);
+  const wdSub1Json = await wdSub1.json();
+  assert.equal(wdSub1Json.acceptedKnown, 2, 'Q25504 and Q632672 must be server-verified');
+  assert.equal(wdSub1Json.acceptedPending, 1, 'Q184793 must be rejected from public currency counts');
+
+  const wdSub1b = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 58,
+        turnstileToken: 'tok-wd-1b-123456',
+        answers: [
+          { categoryId: 'wiki_penznem', canonicalKey: 'wd:Q1104069', pendingLabel: 'SPOOF_CAD' }
+        ]
+      })
+    }),
+    auditEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-28T15:00:05Z'), cache: auditCache, fetch: auditFetch }
+  );
+  assert.equal(wdSub1b.status, 200);
+  const wdSub1bJson = await wdSub1b.json();
+  assert.equal(wdSub1bJson.acceptedKnown, 1, 'Q1104069 must be server-verified and snapped');
+  await workerAudit.flushCompactBufferForDay(58, auditEnv, new Date('2026-12-28T15:00:06Z'));
+
+  const compact58 = JSON.parse(dbAudit.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 58').get().counts_json);
+  assert.equal(compact58.kr2_alt_vilagitotest['wd:Q25504'], 1);
+  assert.equal(compact58.kr3_jat_fantasy_scifi_sorozat['wd:Q632672'], 1);
+  assert.equal(compact58.wiki_penznem['norm:kanadai dollar'], 1, 'Q1104069 must snap to dictionary norm:kanadai dollar');
+  assert.equal(compact58.wiki_penznem['wd:Q184793'], undefined, 'Q184793 must NOT enter daily_compact_counts');
+
+  // Second vote on Q25504 uses ai_verdict_cache and updates stats to 2 votes with server label
+  const wdSub2 = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 58,
+        turnstileToken: 'tok-wd-2-123456',
+        answers: [{ categoryId: 'kr2_alt_vilagitotest', canonicalKey: 'wd:Q25504', pendingLabel: 'SPOOF3' }]
+      })
+    }),
+    auditEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-28T15:01:00Z'), cache: auditCache, fetch: auditFetch }
+  );
+  assert.equal(wdSub2.status, 200);
+  const stats58Resp = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=58'),
+    auditEnv,
+    { waitUntil() {} },
+    { cache: auditCache }
+  );
+  const stats58Json = await stats58Resp.json();
+  const ledAns = stats58Json.answers.find(a => a.category_id === 'kr2_alt_vilagitotest' && a.canonical_key === 'wd:Q25504');
+  assert.ok(ledAns && ledAns.hits === 2 && ledAns.display_label === 'Világító dióda', 'Server-verified Q25504 must show 2 votes with server label');
+
+  // 5. CAS retry preserves BOTH concurrent writer vote and buffered vote
+  injectCasRaceOnce = true;
+  const casSub = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/submit-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dayNum: 58,
+        turnstileToken: 'tok-cas-123456',
+        answers: [{ categoryId: 'kr2_alt_vilagitotest', canonicalKey: 'norm:csillar', pendingLabel: '' }]
+      })
+    }),
+    auditEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-28T15:05:00Z'), cache: auditCache, fetch: auditFetch }
+  );
+  assert.equal(casSub.status, 200);
+  const compactAfterCas = JSON.parse(dbAudit.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = 58').get().counts_json);
+  assert.equal(compactAfterCas.kr2_alt_vilagitotest['norm:lampa'], 1, 'CAS retry must preserve concurrent writer vote');
+  assert.equal(compactAfterCas.kr2_alt_vilagitotest['norm:csillar'], 1, 'CAS retry must commit buffered vote');
+
+  // 6. AI_CACHE_CATEGORY_VERSION consistency (wiki_reneszansz_muvesz:v2) across validate -> submit-batch -> stats
+  const ai56Val = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayNum: 56, categoryId: 'wiki_reneszansz_muvesz', answer: 'Corelli' })
+    }),
+    auditEnv,
+    { waitUntil() {} },
+    { now: new Date('2026-12-26T12:00:00Z'), cache: null, fetch: auditFetch }
+  );
+  assert.equal(ai56Val.status, 200);
+  const ai56Json = await ai56Val.json();
+  assert.equal(ai56Json.valid, true);
+  dbAudit.prepare('INSERT INTO daily_compact_counts (day_num, counts_json, updated_at) VALUES (?, ?, ?)').run(
+    56,
+    JSON.stringify({ wiki_reneszansz_muvesz: { 'norm:arcangelo corelli': 1 } }),
+    '2026-12-26T12:00:00Z'
+  );
+  const stats56Ver = await workerAudit.handleRequest(
+    new Request('https://meddig-teso.workers.dev/api/rarity/stats?day=56'),
+    auditEnv,
+    { waitUntil() {} },
+    { cache: null }
+  );
+  const stats56VerJson = await stats56Ver.json();
+  const corelliRow = stats56VerJson.answers.find(a => a.category_id === 'wiki_reneszansz_muvesz' && a.canonical_key === 'norm:arcangelo corelli');
+  assert.ok(corelliRow && corelliRow.display_label === 'Arcangelo Corelli', 'querySnapshotBundle must resolve versioned wiki_reneszansz_muvesz:v2 AI cache labels');
+
+  workerAudit.clearCompactCounterState();
+  workerAudit.clearDayLookupCache();
+
+  // 7. Static invariants: headers override for priors.json, no rarityWidth in app.js, byte-length check in handleAiValidate
+  const headersContent = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');
+  assert.ok(/\/days\/priors\.json[\s\S]*?!\s*Cache-Control[\s\S]*?max-age=3600/i.test(headersContent), 'public/_headers must override /days/priors.json Cache-Control');
+  const appCheckSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.equal(/\brarityWidth\b/.test(appCheckSrc), false, 'app.js must not contain dead undefined rarityWidth reference');
+  const workerCheckSrc = fs.readFileSync(path.join(__dirname, 'worker', 'index.js'), 'utf8');
+  const aiValFn = workerCheckSrc.match(/async function handleAiValidate[\s\S]*?validateAiPayload\(body\)/);
+  assert.ok(aiValFn && aiValFn[0].includes('byteLength > 4096'), 'handleAiValidate must enforce actual UTF-8 byte length <= 4096');
+
+  // 8. learn-pending-answers rejects Computer-aided design for wiki_penznem
+  const { processPendingRows } = await import('./scripts/learn-pending-answers.mjs');
+  const metaMap = new Map([['wiki_penznem', { id: 'wiki_penznem', closedSet: false, person: false, wikiHints: ['penznem', 'valuta'], baseNorms: new Set(['forint']) }]]);
+  const learnRes = await processPendingRows(
+    [{ category_id: 'wiki_penznem', raw_label: 'Computer-aided design', total_hits: 5 }],
+    {
+      minHits: 3,
+      categoryMetaById: metaMap,
+      fetchImpl: async () => new Response(JSON.stringify({
+        query: {
+          pages: {
+            '57910': {
+              ns: 0, title: 'Computer-aided design',
+              categories: [{ title: 'Kategória:Szoftverek' }],
+              extract: cadExtractHu,
+              pageprops: {}
+            }
+          }
+        }
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
+  );
+  assert.equal(learnRes.acceptedCount, 0, 'learn-pending-answers must reject Computer-aided design for wiki_penznem');
+}
+console.log('   OK: Day #58 audit regression tests passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

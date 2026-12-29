@@ -1132,7 +1132,7 @@
     if (nh.length <= 3) {
       return (' ' + haystack + ' ').includes(' ' + nh + ' ');
     }
-    return haystack.includes(nh);
+    return (' ' + haystack).includes(' ' + nh);
   }
 
   function isDisambiguationOrList(page, lang) {
@@ -1174,8 +1174,57 @@
     return false;
   }
 
-  function extractFirstSentence(rawExtract) {
-    const text = String(rawExtract || '').trim().replace(/\s+/g, ' ');
+  const HU_HATNOTE_PARA_RE = /^(?:ez a szocikk|ha a(?:z)?\b|lasd meg\b|hasonlo cimmel|nem tevesztendo ossze|tovabbi jelentesei|a(?:z)?\s+.{1,60}\s+egyeb jelentesei|az alabbi szocikk|a\s+[a-z0-9-]+\s+rovidites)/i;
+  const EN_HATNOTE_PARA_RE = /^(?:this article is about|for other uses|for the\b|not to be confused with|see also:|["“].+["”]\s+redirects here|.+?\s+redirects here)/i;
+  const HU_HATNOTE_SENTENCE_RE = /^(?:ez a szocikk[^.!?]*[.!?]\s*|a\s+[a-z0-9-]+\s+rovidites[^.!?]*[.!?]\s*|ha a(?:z)?\s+[^.!?]*[.!?]\s*|lasd meg\s*[:][^.!?\n]*[.!?]?\s*|nem tevesztendo ossze[^.!?]*[.!?]\s*)/i;
+  const EN_HATNOTE_SENTENCE_RE = /^(?:this article is about[^.!?]*[.!?]\s*|for other uses[^.!?]*[.!?]\s*|for the\s+[^.!?]*[.!?]\s*|not to be confused with[^.!?]*[.!?]\s*)/i;
+
+  function stripLeadingHatnoteSentences(rawText, sentRe) {
+    let cur = String(rawText || '').trim();
+    for (let i = 0; i < 4 && cur; i++) {
+      const m = cur.match(/^([^.!?]+[.!?])(?:\s+|$)/);
+      if (!m) break;
+      const normSent = normText(m[1], false) + '.';
+      if (sentRe.test(normSent)) {
+        cur = cur.slice(m[0].length).trim();
+      } else {
+        break;
+      }
+    }
+    return cur;
+  }
+
+  function stripWikiHatnotes(rawExtract, lang) {
+    const raw = String(rawExtract || '').trim();
+    if (!raw) return '';
+    const isEn = lang === 'en';
+    const paraRe = isEn ? EN_HATNOTE_PARA_RE : HU_HATNOTE_PARA_RE;
+    const sentRe = isEn ? EN_HATNOTE_SENTENCE_RE : HU_HATNOTE_SENTENCE_RE;
+
+    const paragraphs = raw.split(/\n+/).map(p => p.trim()).filter(Boolean);
+    let idx = 0;
+    while (idx < paragraphs.length) {
+      const pNorm = normText(paragraphs[idx], false);
+      if (paraRe.test(pNorm)) {
+        const remainder = stripLeadingHatnoteSentences(paragraphs[idx], sentRe);
+        if (remainder && remainder !== paragraphs[idx] && !paraRe.test(normText(remainder, false))) {
+          paragraphs[idx] = remainder;
+          break;
+        }
+        idx += 1;
+      } else {
+        break;
+      }
+    }
+    const kept = paragraphs.slice(idx);
+    if (kept.length === 0) return '';
+    kept[0] = stripLeadingHatnoteSentences(kept[0], sentRe);
+    return kept.filter(Boolean).join('\n').trim();
+  }
+
+  function extractFirstSentence(rawExtract, lang) {
+    const stripped = stripWikiHatnotes(rawExtract, lang);
+    const text = String(stripped || '').trim().replace(/\s+/g, ' ');
     if (!text) return '';
     // Walk through periods/exclamation/question marks, skipping common abbreviations & dates
     const abbrevRe = /\b(?:dr|st|mr|mrs|ms|prof|ifj|id|pl|kb|sz|kr|u\.s|i|ii|iii|iv|v|vi|vii|viii|ix|x|jan|febr|marc|apr|maj|jun|jul|aug|szept|okt|nov|dec|\d{1,4})\.$/i;
@@ -1359,6 +1408,10 @@
     return false;
   }
 
+  const STRICT_WIKIDATA_TOPIC_TAGS = new Set([
+    'currency', 'country', 'world_country', 'language', 'chemistry', 'nobel', 'dog'
+  ]);
+
   function wikidataEntityVeto(cat, entity) {
     if (!cat || !entity || !entity.claims) return false;
     const rule = CATEGORY_RULES[cat.id] || null;
@@ -1380,6 +1433,13 @@
         return true;
       }
       if (p31.includes('Q14350') || p31.includes('Q13406463') || p31.includes('Q4167410')) {
+        return true;
+      }
+      if (
+        cat.topicTag &&
+        STRICT_WIKIDATA_TOPIC_TAGS.has(cat.topicTag) &&
+        !wikidataClaimsMatchCategory(cat, entity)
+      ) {
         return true;
       }
     }
@@ -1484,7 +1544,7 @@
     landform: { p31: ['Q8072', 'Q8514', 'Q8502', 'Q46831', 'Q35509', 'Q39816'] },
     film: { p31: ['Q11424', 'Q24869', 'Q202866'] },
     animation: { p31: ['Q202866', 'Q11424', 'Q1107', 'Q21198342'] },
-    series: { p31: ['Q5398426', 'Q15416', 'Q581714'] },
+    series: { p31: ['Q5398426', 'Q15416', 'Q581714', 'Q117467246'] },
     gaming: { p31: ['Q7889', 'Q7058673', 'Q8076'] },
     football: { p31: ['Q476028', 'Q847017', 'Q6979593'], p106: ['Q937857', 'Q628099'] },
     music: { p31: ['Q215380', 'Q5741069', 'Q5'], p106: ['Q177220', 'Q639669', 'Q36834'] },
@@ -1516,7 +1576,7 @@
     plant: { p31: ['Q16521'] },
     dino: { p31: ['Q16521', 'Q23038290'] },
     language: { p31: ['Q34770', 'Q33742', 'Q1288568', 'Q33215'] },
-    currency: { p31: ['Q8142'] },
+    currency: { p31: ['Q8142', 'Q41429', 'Q13479982', 'Q41207', 'Q47433', 'Q11105360', 'Q2586431', 'Q60965524', 'Q1643989', 'Q1368'] },
     boardgame: { p31: ['Q131436', 'Q11410'] }
   };
 
@@ -1838,8 +1898,9 @@
         .map(c => (c && c.title ? String(c.title).replace(catPrefixRe, '') : ''))
         .join(' ');
       const catText = normText(rawCatText, false);
-      const firstSentenceNorm = normText(extractFirstSentence(page.extract || ''), false);
-      const introNorm = normText(String(page.extract || '').slice(0, 600), false);
+      const cleanExtract = stripWikiHatnotes(page.extract || '', lang);
+      const firstSentenceNorm = normText(extractFirstSentence(cleanExtract, lang), false);
+      const introNorm = normText(String(cleanExtract).slice(0, 600), false);
       const combinedHintText = (catText + ' ' + introNorm).trim();
 
       const wrongType = isWrongEntityType(cat, page, catText, firstSentenceNorm, lang);
@@ -2286,7 +2347,11 @@
     if (!qid || candidate.wikidataEntity) {
       return { ok: true, networkOk: false };
     }
-    if (!CATEGORY_RULES[cat.id] && !PLACE_CATEGORIES.has(cat.id)) {
+    if (
+      !CATEGORY_RULES[cat.id] &&
+      !PLACE_CATEGORIES.has(cat.id) &&
+      !(cat.topicTag && STRICT_WIKIDATA_TOPIC_TAGS.has(cat.topicTag))
+    ) {
       return { ok: true, networkOk: false };
     }
     const entRes = await fetchWikidataEntities([qid]);
@@ -2295,7 +2360,7 @@
       return { ok: true, networkOk: entRes.networkOk };
     }
     const catText = candidate.catText || '';
-    const firstSentenceNorm = candidate.firstSentenceNorm || normText(extractFirstSentence(candidate.page.extract || ''), false);
+    const firstSentenceNorm = candidate.firstSentenceNorm || normText(extractFirstSentence(candidate.page.extract || '', candidate.lang), false);
     if (failsCategoryRules(cat, candidate.page, catText, firstSentenceNorm, entity)) {
       return { ok: false, networkOk: entRes.networkOk, rejectedTitle: candidate.page.title };
     }
@@ -2488,8 +2553,9 @@
             .map(c => (c && c.title ? String(c.title).replace(/^Kategória:/i, '') : ''))
             .join(' ');
           const catText = normText(rawCatText, false);
-          const firstSentenceNorm = normText(extractFirstSentence(huRes.rejectedPage.extract || ''), false);
-          const introNorm = normText(String(huRes.rejectedPage.extract || '').slice(0, 600), false);
+          const cleanExtract = stripWikiHatnotes(huRes.rejectedPage.extract || '', 'hu');
+          const firstSentenceNorm = normText(extractFirstSentence(cleanExtract, 'hu'), false);
+          const introNorm = normText(String(cleanExtract).slice(0, 600), false);
           const combinedHintText = (catText + ' ' + introNorm).trim();
           const wrongType = isWrongEntityType(cat, huRes.rejectedPage, catText, firstSentenceNorm, 'hu');
           const ruleFailed = failsCategoryRules(cat, huRes.rejectedPage, catText, firstSentenceNorm, entity);
@@ -2773,6 +2839,7 @@
     WIKI_EN_HINTS,
     WIKIDATA_TOPIC_CLAIMS,
     lookupAnswer,
+    stripWikiHatnotes,
     clearCache,
     resetApiAvailability,
     getLastRarityError,

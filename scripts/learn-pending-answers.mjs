@@ -47,6 +47,8 @@ function loadCategoryMetaById(rootDir = ROOT_DIR) {
         map.set(cat.id, {
           id: cat.id,
           closedSet: Boolean(cat.closedSet),
+          person: Boolean(cat.person),
+          wikiHints: Array.isArray(cat.wikiHints) ? cat.wikiHints.filter(h => typeof h === 'string' && h.trim()) : [],
           baseNorms
         });
       }
@@ -55,9 +57,34 @@ function loadCategoryMetaById(rootDir = ROOT_DIR) {
   return map;
 }
 
-async function verifyOnHuWikipedia(label, fetchImpl = fetch) {
+const HU_LEARN_HATNOTE_PARA_RE = /^(?:ez a szocikk|ha a(?:z)?\b|lasd meg\b|hasonlo cimmel|nem tevesztendo ossze|tovabbi jelentesei|a(?:z)?\s+.{1,60}\s+egyeb jelentesei|az alabbi szocikk|a\s+[a-z0-9-]+\s+rovidites)/i;
+
+function stripLearnHatnotes(rawExtract) {
+  const raw = String(rawExtract || '').trim();
+  if (!raw) return '';
+  const paragraphs = raw.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  let idx = 0;
+  while (idx < paragraphs.length) {
+    const pNorm = shared.normalizeText(paragraphs[idx], false);
+    if (HU_LEARN_HATNOTE_PARA_RE.test(pNorm)) {
+      idx += 1;
+    } else {
+      break;
+    }
+  }
+  return paragraphs.slice(idx).join('\n').trim();
+}
+
+function learnMatchesHint(haystack, rawHint) {
+  const nh = shared.normalizeText(rawHint, false);
+  if (!nh) return false;
+  if (nh.length <= 3) return (' ' + haystack + ' ').includes(' ' + nh + ' ');
+  return (' ' + haystack).includes(' ' + nh);
+}
+
+async function verifyOnHuWikipedia(label, meta, fetchImpl = fetch) {
   const url =
-    'https://hu.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageprops&format=json&titles=' +
+    'https://hu.wikipedia.org/w/api.php?action=query&redirects=1&prop=categories|extracts|pageprops&exintro=1&explaintext=1&exsentences=3&clshow=!hidden&cllimit=50&format=json&titles=' +
     encodeURIComponent(label);
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => {
@@ -75,6 +102,27 @@ async function verifyOnHuWikipedia(label, fetchImpl = fetch) {
       if (!p || p.missing !== undefined || Number(p.ns) !== 0 || !p.title) continue;
       if (p.pageprops && p.pageprops.disambiguation !== undefined) continue;
       if (/\(egyértelműsítő/i.test(p.title)) continue;
+      const catText = shared.normalizeText(
+        (Array.isArray(p.categories) ? p.categories : [])
+          .map(c => (c && c.title ? String(c.title).replace(/^Kategória:/i, '') : ''))
+          .join(' '),
+        false
+      );
+      if (
+        meta &&
+        !meta.person &&
+        (catText.includes('elo szemelyek') || catText.includes('elhunyt szemelyek') || catText.includes('szuletett szemelyek'))
+      ) {
+        continue;
+      }
+      const cleanIntro = stripLearnHatnotes(p.extract || '');
+      const introNorm = shared.normalizeText(cleanIntro.slice(0, 600), false);
+      const combined = (catText + ' ' + introNorm).trim();
+      if (meta && Array.isArray(meta.wikiHints) && meta.wikiHints.length > 0) {
+        if (!meta.wikiHints.some(h => learnMatchesHint(combined, h))) {
+          continue;
+        }
+      }
       return { ok: true, canonical: shared.stripParens(p.title) || p.title };
     }
     return { ok: false, canonical: null };
@@ -149,7 +197,7 @@ export async function processPendingRows(rows, options = {}) {
 
     let finalCanonical = clean;
     if (!offline) {
-      const check = await verifyOnHuWikipedia(clean, fetchImpl);
+      const check = await verifyOnHuWikipedia(clean, meta, fetchImpl);
       if (!check.ok || !check.canonical) {
         skippedCount += 1;
         continue;

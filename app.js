@@ -2268,17 +2268,22 @@
         };
       };
 
-      const snapCategories = (
+      const rawSnapCategories = (
         isLiveDaily &&
         !evalResult.isCustom &&
-        isKnownCanonicalKey &&
         gameState.raritySnapshot &&
         gameState.raritySnapshot.categories
       )
         ? gameState.raritySnapshot.categories
         : null;
-      const catSnap = snapCategories && Object.prototype.hasOwnProperty.call(snapCategories, cat.id)
-        ? snapCategories[cat.id]
+      const rawCatSnap = rawSnapCategories && Object.prototype.hasOwnProperty.call(rawSnapCategories, cat.id)
+        ? rawSnapCategories[cat.id]
+        : null;
+      const catSnap = (
+        rawCatSnap &&
+        (isKnownCanonicalKey || (rawCatSnap.counts && Object.prototype.hasOwnProperty.call(rawCatSnap.counts, canonicalKey)))
+      )
+        ? rawCatSnap
         : null;
 
       if (catSnap && typeof catSnap === 'object') {
@@ -2424,8 +2429,9 @@
     for (const [key, rawHits] of Object.entries(baseCounts)) {
       const hits = Math.max(0, Math.floor(Number(rawHits) || 0));
       if (hits <= 0) continue;
-      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key)) continue;
-      if (!snapLabels[key] && !fallbackLabels[key]) continue;
+      const hasServerLabel = Boolean(snapLabels[key]);
+      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key) && !hasServerLabel) continue;
+      if (!hasServerLabel && !fallbackLabels[key]) continue;
       mergedCounts[key] = hits;
       total += hits;
     }
@@ -2435,7 +2441,7 @@
       !round.isCustom &&
       round.isCommunityRarity &&
       round.canonicalKey &&
-      (!allowedKeys || Object.prototype.hasOwnProperty.call(allowedKeys, round.canonicalKey))
+      (!allowedKeys || Object.prototype.hasOwnProperty.call(allowedKeys, round.canonicalKey) || snapLabels[round.canonicalKey])
     );
     if (mineIncluded) {
       mergedCounts[round.canonicalKey] = (mergedCounts[round.canonicalKey] || 0) + 1;
@@ -2509,7 +2515,8 @@
     for (const [key, rawHits] of Object.entries(counts)) {
       const hits = Math.max(0, Math.floor(Number(rawHits) || 0));
       if (hits <= 0) continue;
-      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key)) continue;
+      const hasServerLabel = Boolean(labels[key]);
+      if (allowedKeys && !Object.prototype.hasOwnProperty.call(allowedKeys, key) && !hasServerLabel) continue;
       const label = labels[key] || fallbackLabels[key];
       if (!label) continue;
       const tier = allowedKeys ? (Number(allowedKeys[key]) || 4) : 4;
@@ -2705,24 +2712,11 @@
 
     const earnedEl = mainView.querySelector('.km-earned-num');
     const totalEl = mainView.querySelector('.reveal-total-km');
-    const rarityBarFill = mainView.querySelector('.rarity-bar-fill');
     if (round.tier > 0) {
       animateNumberValue(earnedEl, 0, round.km, 640, (id) => { odometerRafId = id; });
     }
     if (round.newKm > round.prevKm) {
       animateNumberValue(totalEl, round.prevKm, round.newKm, 780, (id) => { odometerTotalRafId = id; });
-    }
-    if (rarityBarFill) {
-      if (prefersReducedMotion()) {
-        rarityBarFill.style.width = rarityWidth + '%';
-      } else {
-        rarityRafId = requestAnimationFrame(() => {
-          rarityRafId = requestAnimationFrame(() => {
-            rarityRafId = null;
-            rarityBarFill.style.width = rarityWidth + '%';
-          });
-        });
-      }
     }
 
     let leavingReveal = false;
@@ -3853,15 +3847,50 @@
         cardsHtml;
     };
 
-    if (!window.MeddigWiki || typeof MeddigWiki.fetchDailyRarityStats !== 'function') {
-      renderFallback();
-      return;
-    }
+    const synthesizeFromLiveSnapshot = () => {
+      if (
+        !gameState ||
+        !gameState.puzzle ||
+        gameState.puzzle.dayNum !== dayNum ||
+        gameState.communityStatus !== 'live' ||
+        !gameState.raritySnapshot ||
+        !gameState.raritySnapshot.categories
+      ) {
+        return null;
+      }
+      const snapCats = gameState.raritySnapshot.categories;
+      const totals = [];
+      const answers = [];
+      for (const cat of cats) {
+        const bucket = cat && snapCats[cat.id];
+        if (!bucket) continue;
+        const total = Number(bucket.total) || 0;
+        if (total > 0) {
+          totals.push({ category_id: cat.id, total_submissions: total });
+        }
+        const counts = bucket.counts || {};
+        const labels = bucket.labels || {};
+        const rows = Object.keys(counts).map((key) => ({
+          category_id: cat.id,
+          canonical_key: key,
+          display_label: labels[key] || key,
+          hits: Number(counts[key]) || 0
+        }));
+        rows.sort((a, b) => b.hits - a.hits);
+        for (const row of rows.slice(0, 6)) answers.push(row);
+      }
+      return { ok: true, dayNum, totals, answers };
+    };
 
-    MeddigWiki.fetchDailyRarityStats(dayNum, 3000).then((data) => {
+    const renderStatsData = (data) => {
       const container = document.getElementById('community-votes-body');
       if (!container) return;
       if (!data || !data.ok) {
+        const liveSynth = synthesizeFromLiveSnapshot();
+        if (liveSynth) {
+          renderStatsData(liveSynth);
+          return;
+        }
         renderFallback();
         return;
       }
@@ -3946,8 +3975,21 @@
           }, 150);
         });
       }
+    };
+
+    if (!window.MeddigWiki || typeof MeddigWiki.fetchDailyRarityStats !== 'function') {
+      const liveSynth = synthesizeFromLiveSnapshot();
+      if (liveSynth) renderStatsData(liveSynth);
+      else renderFallback();
+      return;
+    }
+
+    MeddigWiki.fetchDailyRarityStats(dayNum, 3000).then((data) => {
+      renderStatsData(data);
     }).catch(() => {
-      renderFallback();
+      const liveSynth = synthesizeFromLiveSnapshot();
+      if (liveSynth) renderStatsData(liveSynth);
+      else renderFallback();
     });
   }
 

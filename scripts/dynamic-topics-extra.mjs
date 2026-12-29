@@ -920,7 +920,20 @@ export const EXTRA_DYNAMIC_TOPIC_SPECS = [
       6: 'Tenge|Manat|Lari|Dram|Som|Tugrik|Kip|Riel|Kyat|Kina|Vatu|Tala|Paʻanga|Quetzal|Córdoba|Lempira|Colón|Balboa|Bolívar|Sol|Boliviano|Guaraní',
       7: 'Naira|Cedi|Shilling|Birr|Kwacha|Pula|Lilangeni|Loti|Nakfa|Dalasi|Leone|Ouguiya|Ariary|Kwanza|Metical|Rufiyaa|Ngultrum|Pataca|Afgáni|Toman|Kwanza|Tolar|Litas|Lats|Kroon|Punt|Fiorino|Groschen|Batzen|Albus|Stüber|Assignata|Magyar adópengő|Bilpengő|Milpengő|Litecoin|Solana|Dogecoin|Monero'
     },
-    aliases: { 'huf': 'Forint', 'eur': 'Euró', 'usd': 'Dollár', 'gbp': 'Font', 'chf': 'Svájci frank', 'btc': 'Bitcoin', 'zloty': 'Złoty' }
+    aliases: {
+      'huf': 'Forint', 'eur': 'Euró', 'usd': 'Dollár', 'gbp': 'Font', 'chf': 'Svájci frank', 'btc': 'Bitcoin', 'zloty': 'Złoty',
+      'cad': 'Kanadai dollár', 'aud': 'Ausztrál dollár', 'nzd': 'Új-zélandi dollár',
+      'sek': 'Svéd korona', 'nok': 'Norvég korona', 'dkk': 'Dán korona', 'isk': 'Izlandi korona',
+      'try': 'Török líra', 'brl': 'Brazil reál', 'mxn': 'Mexikói peso', 'ars': 'Argentin peso',
+      'inr': 'Rúpia', 'krw': 'Won', 'cny': 'Jüan', 'rmb': 'Renminbi', 'rub': 'Rubel',
+      'zar': 'Dél-afrikai rand', 'ils': 'Izraeli sékel', 'thb': 'Baht',
+      'sgd': 'Szingapúri dollár', 'hkd': 'Hongkongi dollár', 'myr': 'Maláj ringgit',
+      'idr': 'Indonéz rúpia', 'php': 'Fülöp-szigeteki peso', 'vnd': 'Vietnámi dong',
+      'sar': 'Szaúdi riál', 'aed': 'Dirham', 'egp': 'Egyiptomi font',
+      'kzt': 'Kazah tenge', 'gel': 'Grúz lari', 'amd': 'Örmény dram', 'azn': 'Azeri manat',
+      'mdl': 'Moldáv lej', 'byn': 'Fehérorosz rubel', 'all': 'Albán lek', 'mkd': 'Észak-macedón dénár',
+      'eth': 'Ethereum', 'ltc': 'Litecoin', 'sol': 'Solana', 'doge': 'Dogecoin', 'xmr': 'Monero'
+    }
   },
   {
     id: 'wiki_asvany_kozet',

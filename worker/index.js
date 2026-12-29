@@ -44,6 +44,59 @@ const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
 const HAS_CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/;
 const COMPACT_FLUSH_SUBMISSIONS = 15;
 const COMPACT_FLUSH_DELAY_MS = 5000;
+const COMPACT_CAS_MAX_ATTEMPTS = 5;
+
+// Per-category cache version bump to bypass stale verdicts without SQL migrations
+const AI_CACHE_CATEGORY_VERSION = {
+  wiki_reneszansz_muvesz: 'v2'
+};
+
+function getAiCacheCategoryId(categoryId) {
+  return Object.prototype.hasOwnProperty.call(AI_CACHE_CATEGORY_VERSION, categoryId)
+    ? (categoryId + ':' + AI_CACHE_CATEGORY_VERSION[categoryId])
+    : categoryId;
+}
+
+const WORKER_META_DISAMBIG_P31 = new Set([
+  'Q4167410', // Wikimedia disambiguation page
+  'Q13406463', // Wikimedia list article
+  'Q11266439', // Wikimedia template
+  'Q4167836', // Wikimedia category
+  'Q14204246' // Wikimedia project page
+]);
+
+const WORKER_PERSON_ALLOWED_NON_PERSON_CATS = new Set([
+  'hu_zene', 'jat_vilag_zenekar', 'hu_mese', 'jat_karakter',
+  'jat_szuperhos', 'jat_keresztnev', 'kviz_istenseg', 'kviz_urkutatas',
+  'wiki_rock_metal'
+]);
+
+const WORKER_STRICT_TOPIC_CLAIMS = {
+  currency: { p31: ['Q8142', 'Q41429', 'Q13479982', 'Q41207', 'Q47433', 'Q11105360', 'Q2586431', 'Q60965524', 'Q1643989', 'Q1368'] },
+  country: { p31: ['Q6256', 'Q3624078', 'Q7275'] },
+  world_country: { p31: ['Q6256', 'Q3624078', 'Q7275'] },
+  language: { p31: ['Q34770', 'Q33742', 'Q1288568', 'Q33215'] },
+  chemistry: { p31: ['Q11344', 'Q11173'] },
+  nobel: { p166: ['Q7191', 'Q38104', 'Q44585', 'Q80061', 'Q37922', 'Q35637', 'Q47170'] },
+  dog: { p31: ['Q39367'] },
+  dino: { p31: ['Q16521', 'Q23038290'] }
+};
+
+function extractChanges(res) {
+  return Number((res && res.meta && res.meta.changes) || 0);
+}
+
+function extractWdClaimQids(entity, propId) {
+  const list = entity && entity.claims && Array.isArray(entity.claims[propId])
+    ? entity.claims[propId]
+    : [];
+  const out = [];
+  for (const stmt of list) {
+    const id = stmt && stmt.mainsnak && stmt.mainsnak.datavalue && stmt.mainsnak.datavalue.value && stmt.mainsnak.datavalue.value.id;
+    if (typeof id === 'string') out.push(id);
+  }
+  return out;
+}
 
 const compactTableSupportCache = new WeakMap();
 const pendingCompactBuffer = new Map(); // dayNum -> { submissions, counts: Map<catId, Map<key, number>>, pending: Map<catId, Map<key, { label, hits }>>, flushScheduled }
@@ -127,36 +180,75 @@ export async function flushCompactBufferForDay(dayNum, env, now = new Date()) {
   const stmts = [];
 
   try {
+    let compactWritten = false;
     if (buf.counts.size > 0) {
-      let currentObj = {};
-      const selStmt = env.DB.prepare('SELECT counts_json FROM daily_compact_counts WHERE day_num = ?').bind(d);
-      const selRows = typeof selStmt.all === 'function'
-        ? extractResultsFromBatchItem(await selStmt.all())
-        : extractResultsFromBatchItem((await env.DB.batch([selStmt]))[0]);
-      if (selRows && selRows.length > 0 && typeof selRows[0].counts_json === 'string') {
-        try {
-          const parsed = JSON.parse(selRows[0].counts_json);
-          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            currentObj = parsed;
+      let casCommitted = false;
+      for (let attempt = 0; attempt < COMPACT_CAS_MAX_ATTEMPTS; attempt++) {
+        const selStmt = env.DB.prepare('SELECT counts_json, updated_at FROM daily_compact_counts WHERE day_num = ?').bind(d);
+        const selRows = typeof selStmt.all === 'function'
+          ? extractResultsFromBatchItem(await selStmt.all())
+          : extractResultsFromBatchItem((await env.DB.batch([selStmt]))[0]);
+        const nextUpdatedAt = `${ts}#${attempt}:${Math.random().toString(36).slice(2, 10)}`;
+
+        if (!selRows || selRows.length === 0) {
+          const initObj = {};
+          for (const [catId, keyMap] of buf.counts.entries()) {
+            const bucket = {};
+            for (const [key, delta] of keyMap.entries()) {
+              bucket[key] = Math.max(0, Math.floor(delta));
+            }
+            initObj[catId] = bucket;
           }
-        } catch (_) {}
-      }
-
-      for (const [catId, keyMap] of buf.counts.entries()) {
-        const bucket = (currentObj[catId] && typeof currentObj[catId] === 'object' && !Array.isArray(currentObj[catId]))
-          ? currentObj[catId]
-          : {};
-        for (const [key, delta] of keyMap.entries()) {
-          bucket[key] = Math.max(0, Math.floor((Number(bucket[key]) || 0) + delta));
+          const insStmt = env.DB.prepare(
+            'INSERT OR IGNORE INTO daily_compact_counts (day_num, counts_json, updated_at) VALUES (?, ?, ?)'
+          ).bind(d, JSON.stringify(initObj), nextUpdatedAt);
+          const insRes = typeof insStmt.run === 'function'
+            ? await insStmt.run()
+            : (await env.DB.batch([insStmt]))[0];
+          if (extractChanges(insRes) === 1) {
+            casCommitted = true;
+            break;
+          }
+          continue;
         }
-        currentObj[catId] = bucket;
+
+        const prevRow = selRows[0];
+        const prevUpdatedAt = typeof prevRow.updated_at === 'string' ? prevRow.updated_at : '';
+        let currentObj = {};
+        if (typeof prevRow.counts_json === 'string') {
+          try {
+            const parsed = JSON.parse(prevRow.counts_json);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              currentObj = parsed;
+            }
+          } catch (_) {}
+        }
+        for (const [catId, keyMap] of buf.counts.entries()) {
+          const bucket = (currentObj[catId] && typeof currentObj[catId] === 'object' && !Array.isArray(currentObj[catId]))
+            ? currentObj[catId]
+            : {};
+          for (const [key, delta] of keyMap.entries()) {
+            bucket[key] = Math.max(0, Math.floor((Number(bucket[key]) || 0) + delta));
+          }
+          currentObj[catId] = bucket;
+        }
+
+        const updStmt = env.DB.prepare(
+          'UPDATE daily_compact_counts SET counts_json = ?, updated_at = ? WHERE day_num = ? AND updated_at = ?'
+        ).bind(JSON.stringify(currentObj), nextUpdatedAt, d, prevUpdatedAt);
+        const updRes = typeof updStmt.run === 'function'
+          ? await updStmt.run()
+          : (await env.DB.batch([updStmt]))[0];
+        if (extractChanges(updRes) === 1) {
+          casCommitted = true;
+          break;
+        }
       }
 
-      stmts.push(
-        env.DB.prepare(
-          'INSERT INTO daily_compact_counts (day_num, counts_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(day_num) DO UPDATE SET counts_json = excluded.counts_json, updated_at = excluded.updated_at'
-        ).bind(d, JSON.stringify(currentObj), ts)
-      );
+      if (!casCommitted) {
+        throw new Error('compact_cas_contention');
+      }
+      compactWritten = true;
     }
 
     for (const [catId, keyMap] of buf.pending.entries()) {
@@ -171,9 +263,12 @@ export async function flushCompactBufferForDay(dayNum, env, now = new Date()) {
 
     if (stmts.length > 0) {
       await env.DB.batch(stmts);
+    }
+    const rowsWritten = (compactWritten ? 1 : 0) + stmts.length;
+    if (rowsWritten > 0) {
       lastCompactFlushAt.set(d, (now instanceof Date ? now : new Date()).getTime());
     }
-    return { flushed: true, rowsWritten: stmts.length };
+    return { flushed: true, rowsWritten };
   } catch (err) {
     // Re-merge deltas back into buffer so transient D1 glitches don't lose votes
     const target = getOrCreateCompactBuffer(d);
@@ -377,6 +472,7 @@ export function buildDayLookup(dayJson) {
 
     const entry = {
       id: cat.id,
+      topicTag: typeof cat.topicTag === 'string' ? cat.topicTag : null,
       prompt: cat.prompt || '',
       hint: cat.hint || '',
       person: Boolean(cat.person),
@@ -414,6 +510,38 @@ async function loadDayLookup(dayNum, env, baseUrl = 'https://meddig-teso.invalid
     if (!parsed || Number(parsed.dayNum) !== dayNum) return null;
     const lookup = buildDayLookup(parsed);
     if (!lookup) return null;
+
+    // Best-effort merge server-trusted static Daily Lexicon entries for non-closedSet categories
+    try {
+      const lexUrl = new URL('/days/' + dayNum + '-lexicon.json', baseUrl).toString();
+      const lexResp = await env.ASSETS.fetch(new Request(lexUrl, { method: 'GET' }));
+      if (lexResp && lexResp.ok) {
+        const lex = await lexResp.json();
+        if (lex && lex.schemaVersion === 1 && lex.categories && typeof lex.categories === 'object') {
+          for (const [catId, catLex] of Object.entries(lex.categories)) {
+            const catLookup = lookup.byCategoryId.get(catId);
+            if (!catLookup || catLookup.closedSet || !catLex || !catLex.entries || typeof catLex.entries !== 'object') {
+              continue;
+            }
+            for (const val of Object.values(catLex.entries)) {
+              if (!Array.isArray(val) || typeof val[0] !== 'string' || !val[0].trim()) continue;
+              const displayLabel = sanitizeLabel(stripParens(val[0]) || val[0], 80);
+              if (!displayLabel) continue;
+              const tierNum = Number(val[1]);
+              const resolvedTier = Number.isInteger(tierNum) && tierNum >= 1 && tierNum <= 7 ? tierNum : 5;
+              const key = getCanonicalKey(catId, displayLabel, null);
+              if (!catLookup.keyToInfo.has(key)) {
+                catLookup.keyToInfo.set(key, {
+                  displayLabel,
+                  tier: resolvedTier,
+                  priorPct: computeRarityPercent(catId, displayLabel, resolvedTier)
+                });
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
 
     if (dayLookupCache.size >= MAX_DAY_CACHE_ENTRIES) {
       const oldestKey = dayLookupCache.keys().next().value;
@@ -714,19 +842,27 @@ async function querySnapshotBundle(db, dayNum, categoryIds) {
     }
   }
 
-  // Optional: include D1-verified AI answers (migration 0004) in community distribution
+  // Optional: include D1-verified AI/Wikidata answers (migration 0004) in community distribution
   const aiVerifiedLabels = new Map();
   try {
+    const cacheCatIdSet = new Set();
+    for (const cid of categoryIds) {
+      cacheCatIdSet.add(cid);
+      cacheCatIdSet.add(getAiCacheCategoryId(cid));
+    }
+    const cacheCatIds = [...cacheCatIdSet];
+    const cachePlaceholders = cacheCatIds.map(() => '?').join(', ');
     const aiStmt = db.prepare(
-      `SELECT category_id, canonical_key, canonical_label FROM ai_verdict_cache WHERE valid = 1 AND category_id IN (${placeholders})`
-    ).bind(...categoryIds);
+      `SELECT category_id, canonical_key, canonical_label FROM ai_verdict_cache WHERE valid = 1 AND category_id IN (${cachePlaceholders})`
+    ).bind(...cacheCatIds);
     const aiRows = (typeof aiStmt.all === 'function')
       ? extractResultsFromBatchItem(await aiStmt.all())
       : extractResultsFromBatchItem((await db.batch([aiStmt]))[0]);
     for (const row of (aiRows || [])) {
       if (!row || typeof row.category_id !== 'string' || typeof row.canonical_key !== 'string') continue;
       if (typeof row.canonical_label !== 'string' || !row.canonical_label.trim()) continue;
-      aiVerifiedLabels.set(row.category_id + '::' + row.canonical_key, row.canonical_label.trim());
+      const baseCatId = row.category_id.split(':')[0];
+      aiVerifiedLabels.set(baseCatId + '::' + row.canonical_key, row.canonical_label.trim());
     }
   } catch (_) {
     // Graceful fallback if migration 0004 has not yet been applied
@@ -858,7 +994,7 @@ async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps, options
 
   const payload = { ok: true, dayNum, categories };
 
-  if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+  if (edgeCache) {
     const cacheResp = new Response(JSON.stringify(payload), {
       status: 200,
       headers: {
@@ -866,7 +1002,13 @@ async function getCachedSnapshotPayload(dayNum, request, env, ctx, deps, options
         'Cache-Control': `public, max-age=${SNAPSHOT_CACHE_TTL_SEC}, s-maxage=${SNAPSHOT_CACHE_TTL_SEC}`
       }
     });
-    ctx.waitUntil(edgeCache.put(cacheKey, cacheResp));
+    if (bypassCache) {
+      try {
+        await edgeCache.put(cacheKey, cacheResp);
+      } catch (_) {}
+    } else if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(edgeCache.put(cacheKey, cacheResp));
+    }
   }
 
   return { ok: true, payload, cacheStatus: 'MISS' };
@@ -1239,6 +1381,146 @@ async function handleRarityStats(request, env, ctx, deps) {
   }
 }
 
+function isValidWikidataEntityForCategory(entity, catLookup) {
+  if (!entity || typeof entity !== 'object' || entity.missing !== undefined) return false;
+  const isHuCat = String(catLookup.id || '').startsWith('hu_');
+  const huTitle = entity.sitelinks && entity.sitelinks.huwiki && entity.sitelinks.huwiki.title;
+  const enTitle = entity.sitelinks && entity.sitelinks.enwiki && entity.sitelinks.enwiki.title;
+  if (isHuCat && !huTitle) return false;
+  if (!huTitle && !enTitle) return false;
+
+  const p31 = extractWdClaimQids(entity, 'P31');
+  if (p31.some(q => WORKER_META_DISAMBIG_P31.has(q))) return false;
+  if (!catLookup.person && !WORKER_PERSON_ALLOWED_NON_PERSON_CATS.has(catLookup.id) && p31.includes('Q5')) {
+    return false;
+  }
+
+  const strictRule = catLookup.topicTag && Object.prototype.hasOwnProperty.call(WORKER_STRICT_TOPIC_CLAIMS, catLookup.topicTag)
+    ? WORKER_STRICT_TOPIC_CLAIMS[catLookup.topicTag]
+    : null;
+  if (strictRule && p31.length > 0) {
+    const p279 = extractWdClaimQids(entity, 'P279');
+    const p166 = extractWdClaimQids(entity, 'P166');
+    const okByP166 = Array.isArray(strictRule.p166) && p166.some(q => strictRule.p166.includes(q));
+    const okByP31 = Array.isArray(strictRule.p31) && p31.concat(p279).some(q => strictRule.p31.includes(q));
+    if (!okByP166 && !okByP31) return false;
+  }
+
+  return true;
+}
+
+async function verifyWikidataEntitiesBatch(unknownWdItems, dayLookup, env, ctx, fetchImpl, deps) {
+  const verified = new Map(); // `${categoryId}::${canonicalKey}` -> { targetKey, displayLabel, persistKey, qid, shouldPersist }
+  if (!Array.isArray(unknownWdItems) || unknownWdItems.length === 0) return verified;
+
+  const edgeCache = getEdgeCache(deps);
+  const entitiesByQid = new Map();
+  const missingQids = [];
+  const seenMissing = new Set();
+
+  for (const item of unknownWdItems) {
+    const qid = item.qid;
+    if (entitiesByQid.has(qid) || seenMissing.has(qid)) continue;
+    if (edgeCache) {
+      try {
+        const cacheKey = new Request('https://meddig-teso.invalid/api/wikidata-entity-v1/' + qid, { method: 'GET' });
+        const cached = await edgeCache.match(cacheKey);
+        if (cached && cached.ok) {
+          const parsed = await cached.json();
+          if (parsed && typeof parsed === 'object') {
+            entitiesByQid.set(qid, parsed);
+            continue;
+          }
+        }
+      } catch (_) {}
+    }
+    seenMissing.add(qid);
+    missingQids.push(qid);
+  }
+
+  if (missingQids.length > 0 && typeof fetchImpl === 'function') {
+    const wdUrl =
+      'https://www.wikidata.org/w/api.php?action=wbgetentities&ids=' +
+      encodeURIComponent(missingQids.slice(0, 8).join('|')) +
+      '&props=labels|sitelinks|claims&languages=hu|en&format=json';
+    try {
+      const resp = await fetchImpl(wdUrl, {
+        method: 'GET',
+        headers: {
+          'User-Agent': WIKIMEDIA_UA,
+          'Accept': 'application/json'
+        },
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(2500)
+          : undefined
+      });
+      if (resp && resp.ok) {
+        const data = await resp.json().catch(() => null);
+        if (data && data.entities && typeof data.entities === 'object') {
+          for (const [rawId, ent] of Object.entries(data.entities)) {
+            const qid = String(rawId || '').toUpperCase();
+            if (!/^Q\d+$/.test(qid) || !ent || typeof ent !== 'object') continue;
+            entitiesByQid.set(qid, ent);
+            if (edgeCache) {
+              const cacheReq = new Request('https://meddig-teso.invalid/api/wikidata-entity-v1/' + qid, { method: 'GET' });
+              const cacheResp = new Response(JSON.stringify(ent), {
+                status: 200,
+                headers: {
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Cache-Control': 'public, max-age=604800'
+                }
+              });
+              if (ctx && typeof ctx.waitUntil === 'function') {
+                ctx.waitUntil(edgeCache.put(cacheReq, cacheResp));
+              } else {
+                try { await edgeCache.put(cacheReq, cacheResp); } catch (_) {}
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Fail-safe: leave missing QIDs unverified so they fall back to pending_answers
+    }
+  }
+
+  for (const item of unknownWdItems) {
+    const catLookup = dayLookup.byCategoryId.get(item.categoryId);
+    if (!catLookup || catLookup.closedSet) continue;
+    const entity = entitiesByQid.get(item.qid);
+    if (!entity || !isValidWikidataEntityForCategory(entity, catLookup)) continue;
+
+    const huwikiTitle = entity.sitelinks && entity.sitelinks.huwiki && entity.sitelinks.huwiki.title;
+    const huLabel = entity.labels && entity.labels.hu && entity.labels.hu.value;
+    const enwikiTitle = entity.sitelinks && entity.sitelinks.enwiki && entity.sitelinks.enwiki.title;
+    const enLabel = entity.labels && entity.labels.en && entity.labels.en.value;
+    const serverLabel = sanitizeLabel(stripParens(huwikiTitle || huLabel || enwikiTitle || enLabel || ''), 80);
+    if (!serverLabel) continue;
+
+    const normKey = getCanonicalKey(item.categoryId, serverLabel, null);
+    const mapKey = item.categoryId + '::' + item.canonicalKey;
+    if (catLookup.keyToInfo.has(normKey)) {
+      const known = catLookup.keyToInfo.get(normKey);
+      verified.set(mapKey, {
+        targetKey: normKey,
+        displayLabel: known.displayLabel,
+        qid: item.qid,
+        shouldPersist: false
+      });
+    } else {
+      const wdKey = 'wd:' + item.qid;
+      verified.set(mapKey, {
+        targetKey: wdKey,
+        displayLabel: serverLabel,
+        qid: item.qid,
+        shouldPersist: true
+      });
+    }
+  }
+
+  return verified;
+}
+
 async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(), fetchImpl = fetch, deps = {}) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
@@ -1318,6 +1600,7 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
   const stmts = [];
   const compactKnown = [];
   const compactPending = [];
+  const pendingWdVerify = [];
   let acceptedKnown = 0;
   let acceptedPending = 0;
 
@@ -1336,12 +1619,13 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
         );
       }
     } else {
-      // Check persistent D1 AI verdict cache so server-verified AI answers count directly in daily_answers
+      // Check persistent D1 AI/Wikidata verdict cache so server-verified answers count directly
       let aiVerified = null;
+      const cacheCatId = getAiCacheCategoryId(ans.categoryId);
       try {
         const aiStmt = env.DB.prepare(
           'SELECT canonical_label, tier FROM ai_verdict_cache WHERE category_id = ? AND canonical_key = ? AND valid = 1 LIMIT 1'
-        ).bind(ans.categoryId, ans.canonicalKey);
+        ).bind(cacheCatId, ans.canonicalKey);
         const rows = (typeof aiStmt.all === 'function')
           ? extractResultsFromBatchItem(await aiStmt.all())
           : extractResultsFromBatchItem((await env.DB.batch([aiStmt]))[0]);
@@ -1362,14 +1646,71 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
           );
         }
       } else {
+        const wdMatch = !catLookup.closedSet ? ans.canonicalKey.match(/^wd:(Q\d+)$/i) : null;
+        if (wdMatch) {
+          pendingWdVerify.push({
+            categoryId: ans.categoryId,
+            canonicalKey: ans.canonicalKey,
+            qid: wdMatch[1].toUpperCase(),
+            pendingLabel: ans.pendingLabel || ''
+          });
+        } else {
+          acceptedPending += 1;
+          if (useCompact) {
+            compactPending.push({ categoryId: ans.categoryId, canonicalKey: ans.canonicalKey, label: ans.pendingLabel || '' });
+          } else {
+            stmts.push(
+              env.DB.prepare(
+                'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+              ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
+            );
+          }
+        }
+      }
+    }
+  }
+
+  if (pendingWdVerify.length > 0) {
+    const wdVerifiedMap = await verifyWikidataEntitiesBatch(pendingWdVerify, dayLookup, env, ctx, fetchImpl, deps);
+    const persistIso = (now instanceof Date ? now : new Date()).toISOString();
+    for (const item of pendingWdVerify) {
+      const hit = wdVerifiedMap.get(item.categoryId + '::' + item.canonicalKey);
+      if (hit) {
+        acceptedKnown += 1;
+        if (hit.shouldPersist) {
+          try {
+            const cacheCatId = getAiCacheCategoryId(item.categoryId);
+            await env.DB.prepare(
+              'INSERT OR REPLACE INTO ai_verdict_cache (category_id, norm_answer, valid, canonical_key, canonical_label, tier, reason, provider, created_at) VALUES (?, ?, 1, ?, ?, 5, ?, ?, ?)'
+            ).bind(
+              cacheCatId,
+              hit.targetKey,
+              hit.targetKey,
+              hit.displayLabel,
+              '',
+              'wikidata',
+              persistIso
+            ).run();
+          } catch (_) {}
+        }
+        if (useCompact) {
+          compactKnown.push({ categoryId: item.categoryId, canonicalKey: hit.targetKey });
+        } else {
+          stmts.push(
+            env.DB.prepare(
+              'INSERT INTO daily_answers (day_num, category_id, canonical_key, display_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
+            ).bind(dayNum, item.categoryId, hit.targetKey, hit.displayLabel)
+          );
+        }
+      } else {
         acceptedPending += 1;
         if (useCompact) {
-          compactPending.push({ categoryId: ans.categoryId, canonicalKey: ans.canonicalKey, label: ans.pendingLabel || '' });
+          compactPending.push({ categoryId: item.categoryId, canonicalKey: item.canonicalKey, label: item.pendingLabel });
         } else {
           stmts.push(
             env.DB.prepare(
               'INSERT INTO pending_answers (day_num, category_id, canonical_key, raw_label, hits) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day_num, category_id, canonical_key) DO UPDATE SET hits = hits + 1'
-            ).bind(dayNum, ans.categoryId, ans.canonicalKey, ans.pendingLabel || '')
+            ).bind(dayNum, item.categoryId, item.canonicalKey, item.pendingLabel)
           );
         }
       }
@@ -1667,9 +2008,19 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, { 'Cache-Control': 'no-store' });
   }
 
+  let rawText;
+  try {
+    rawText = await request.text();
+  } catch (_) {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, { 'Cache-Control': 'no-store' });
+  }
+  if (new TextEncoder().encode(rawText).byteLength > 4096) {
+    return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, { 'Cache-Control': 'no-store' });
+  }
+
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch (_) {
     return jsonResponse({ ok: false, error: 'invalid_json' }, 400, { 'Cache-Control': 'no-store' });
   }
@@ -1694,13 +2045,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
     return jsonResponse({ ok: false, error: 'unknown_category_id' }, 400, { 'Cache-Control': 'no-store' });
   }
 
-  // Per-category cache version bump to bypass stale verdicts without SQL migrations
-  const AI_CACHE_CATEGORY_VERSION = {
-    wiki_reneszansz_muvesz: 'v2'
-  };
-  const cacheCategoryId = Object.prototype.hasOwnProperty.call(AI_CACHE_CATEGORY_VERSION, categoryId)
-    ? (categoryId + ':' + AI_CACHE_CATEGORY_VERSION[categoryId])
-    : categoryId;
+  const cacheCategoryId = getAiCacheCategoryId(categoryId);
 
   // 1. Permanent D1 cache lookup (0 AI quota cost, works across all days for the same category + answer)
   if (env && env.DB) {
