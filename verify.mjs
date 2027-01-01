@@ -9,35 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const DATA_FILES = [
   'data-magyarorszag.js',
-  'data-magyarorszag-2.js',
   'data-altalanos.js',
-  'data-altalanos-2.js',
   'data-jatekos.js',
-  'data-jatekos-2.js',
   'data-kviz.js',
-  'data-kviz-2.js',
-  'data-extra.js',
-  'data-listak.js',
-  'data-krillion-altalanos.js',
-  'data-krillion-jatekos.js',
-  'data-krillion-kviz.js',
-  'data-krillion-magyar.js',
-  'data-krillion-altalanos-2.js',
-  'data-krillion-jatekos-2.js',
-  'data-krillion-kviz-2.js',
-  'data-krillion-magyar-2.js',
-  'data-krillion-altalanos-3.js',
-  'data-krillion-altalanos-4.js',
-  'data-krillion-altalanos-5.js',
-  'data-krillion-jatekos-3.js',
-  'data-krillion-jatekos-4.js',
-  'data-krillion-jatekos-5.js',
-  'data-krillion-kviz-3.js',
-  'data-krillion-kviz-4.js',
-  'data-krillion-kviz-5.js',
-  'data-krillion-magyar-3.js',
-  'data-krillion-magyar-4.js',
-  'data-krillion-magyar-5.js',
   'data-boost.js'
 ];
 
@@ -118,9 +92,9 @@ assert.ok(audio && typeof audio === 'object', 'MeddigAudio must be defined');
 assert.ok(wiki && typeof wiki === 'object', 'MeddigWiki must be defined');
 
 // ---------------------------------------------------------------------------
-// 1. Category & Data Integrity Tests (1000 active categories)
+// 1. Category & Data Integrity Tests (665 active categories)
 // ---------------------------------------------------------------------------
-console.log('1. Checking 1000 active categories, trademark-free TIERS, & data integrity...');
+console.log('1. Checking 665 active categories, trademark-free TIERS, & data integrity...');
 
 assert.equal(engine.TIERS[0].name, 'Dugó az M0-son');
 assert.equal(engine.TIERS[1].name, 'Gyalog');
@@ -134,14 +108,14 @@ assert.equal(engine.TIERS[7].km, 220, 'TIERS[7].km must be 220');
 assert.equal(engine.TIERS[7].icon, '7', 'TIERS[7].icon must be 7');
 
 assert.ok(categories.length >= 200, `Expected >= 200 categories, got ${categories.length}`);
-assert.equal(categories.length, 1000, `Expected 1000 categories, got ${categories.length}`);
-assert.equal(categories.filter(c => c.retired).length, 0, 'All 1000 static categories must be active (0 retired)');
+assert.equal(categories.length, 665, `Expected 665 categories, got ${categories.length}`);
+assert.equal(categories.filter(c => c.retired).length, 0, 'All 665 static categories must be active (0 retired)');
 
 const expectedGroups = {
-  magyarorszag: 250,
-  altalanos: 250,
-  jatekos: 250,
-  kviz: 250
+  magyarorszag: 120,
+  altalanos: 341,
+  jatekos: 147,
+  kviz: 57
 };
 
 const groupCounts = {
@@ -206,7 +180,7 @@ for (const cat of categories) {
 for (const [grp, expected] of Object.entries(expectedGroups)) {
   assert.equal(groupCounts[grp], expected, `Group ${grp} expected ${expected} categories, got ${groupCounts[grp]}`);
 }
-console.log('   OK: 1000 categories (250/250/250/250, all 1000 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
+console.log('   OK: 665 categories (120/341/147/57, all 665 active), trademark-free TIERS[7] = VIP magánjet, topicTags, unique IDs, all 7 tiers populated, 0 duplicates.');
 
 // ---------------------------------------------------------------------------
 // 2. MeddigEngine Tests (Evaluation, Constraints, Daily, Practice)
@@ -258,9 +232,13 @@ const byId = new Map(categories.map(c => [c.id, c]));
   }
 }
 
-// 2c. Person surname & swapped order (including new hu_szinesz category)
+// 2c. Person surname & swapped order (using kept person categories + inline fixtures)
 {
-  const catIro = byId.get('hu_iro');
+  const catIro = {
+    id: 'test_person_iro',
+    person: true,
+    tiers: { 1: 'Petőfi Sándor|Arany János|Kölcsey Ferenc' }
+  };
   const rPetofi = engine.evaluateAnswer(catIro, 'Petőfi', []);
   assert.equal(rPetofi.ok, true);
   assert.equal(rPetofi.canonical, 'Petőfi Sándor');
@@ -273,7 +251,11 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(rKolcsey.ok, true);
   assert.equal(rKolcsey.canonical, 'Kölcsey Ferenc');
 
-  const catZeneszerzo = byId.get('kviz_zeneszerzo');
+  const catZeneszerzo = {
+    id: 'test_person_zeneszerzo',
+    person: true,
+    tiers: { 1: 'Bartók Béla|Kodály Zoltán|Liszt Ferenc' }
+  };
   const rBartok = engine.evaluateAnswer(catZeneszerzo, 'Bartók', []);
   assert.equal(rBartok.ok, true);
   assert.equal(rBartok.canonical, 'Bartók Béla');
@@ -295,16 +277,6 @@ const byId = new Map(categories.map(c => [c.id, c]));
   const rLatinovits = engine.evaluateAnswer(catSzinesz, 'Latinovits', []);
   assert.equal(rLatinovits.ok, true);
   assert.equal(rLatinovits.canonical, 'Latinovits Zoltán');
-
-  const catNobel = byId.get('kviz_nobel');
-  const rKariko = engine.evaluateAnswer(catNobel, 'Karikó', []);
-  assert.equal(rKariko.ok, true);
-  assert.equal(rKariko.canonical, 'Karikó Katalin');
-
-  const catFilozofus = byId.get('kviz_filozofus');
-  const rKornai = engine.evaluateAnswer(catFilozofus, 'Kornai', []);
-  assert.equal(rKornai.ok, true);
-  assert.equal(rKornai.canonical, 'Kornai János');
 }
 
 // 2d. Near-miss suggestion + strict anti-gibberish protection
@@ -424,7 +396,11 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(rFociSuffix.ok, true);
   assert.equal(rFociSpace.canonicalKey, rFociSuffix.canonicalKey);
 
-  const catVarmegye = byId.get('hu_varmegye');
+  const catVarmegye = {
+    id: 'test_varmegye_suffix',
+    person: false,
+    tiers: { 1: 'Pest|Baranya|Bács-Kiskun' }
+  };
   const rMegye = engine.evaluateAnswer(catVarmegye, 'Pest vármegye', []);
   assert.equal(rMegye.ok, true);
   assert.equal(rMegye.canonical, 'Pest');
@@ -444,7 +420,11 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(rPlural2.ok, true);
   assert.equal(rPlural2.canonical, 'Tigris');
 
-  const catKiraly = byId.get('hu_kiraly_hadvezer');
+  const catKiraly = {
+    id: 'test_roman_numerals',
+    person: true,
+    tiers: { 1: 'II. Rákóczi Ferenc|IV. Béla|I. István' }
+  };
   const rRoman1 = engine.evaluateAnswer(catKiraly, '2. Rákóczi Ferenc', []);
   assert.equal(rRoman1.ok, true);
   assert.equal(rRoman1.canonical, 'II. Rákóczi Ferenc');
@@ -453,7 +433,11 @@ const byId = new Map(categories.map(c => [c.id, c]));
   assert.equal(rRoman2.ok, true);
   assert.equal(rRoman2.canonical, 'IV. Béla');
 
-  const catUr = byId.get('kviz_urkutatas');
+  const catUr = {
+    id: 'test_apollo_dash',
+    person: false,
+    tiers: { 1: 'Apollo–11|Voyager–1|Szputnyik–1' }
+  };
   const rApollo = engine.evaluateAnswer(catUr, 'Apollo 11', []);
   assert.equal(rApollo.ok, true);
   assert.equal(rApollo.canonical, 'Apollo–11');
@@ -501,11 +485,11 @@ const byId = new Map(categories.map(c => [c.id, c]));
       }
     }
 
-    assert.ok(basicCount <= 2, `Day ${day} expected at most 2 basic categories, got ${basicCount}`);
     assert.equal(hardCount, 0, `Day ${day} expected 0 constrained rounds, got ${hardCount}`);
-    for (const grp of Object.keys(dayGroupCounts)) {
-      assert.equal(dayGroupCounts[grp], 2, `Day ${day} group ${grp} expected 2 categories`);
-    }
+    assert.ok(dayGroupCounts.altalanos + dayGroupCounts.jatekos >= 5 && dayGroupCounts.altalanos + dayGroupCounts.jatekos <= 6, `Day ${day} expected 5-6 altalanos+jatekos, got ${dayGroupCounts.altalanos + dayGroupCounts.jatekos}`);
+    assert.ok(dayGroupCounts.magyarorszag >= 1 && dayGroupCounts.magyarorszag <= 2, `Day ${day} expected 1-2 magyarorszag, got ${dayGroupCounts.magyarorszag}`);
+    assert.ok(dayGroupCounts.kviz >= 0 && dayGroupCounts.kviz <= 1, `Day ${day} expected 0-1 kviz, got ${dayGroupCounts.kviz}`);
+    assert.equal(puzzle.categories.filter(c => c.isWikiTopic).length, 0, `Day ${day} expected 0 forced wiki topics`);
   }
 }
 
@@ -558,10 +542,9 @@ const byId = new Map(categories.map(c => [c.id, c]));
     const extPuzzle = engine.getDailyPuzzle(sampleDay);
     assert.ok(extPuzzle.featuredNote && extPuzzle.featuredNote.length > 0, 'External daily puzzle should surface featuredNote');
     const topicCount = extPuzzle.categories.filter(c => c.isWikiTopic).length;
-    assert.ok(topicCount >= 2 && topicCount <= 3, `Daily puzzle expected 2-3 dynamic Wikipedia topics, got ${topicCount}`);
-    assert.ok(extPuzzle.categories.filter(c => c.basic).length <= 2, 'Daily puzzle must cap basic categories at <= 2');
+    assert.equal(topicCount, 0, `Daily puzzle expected 0 forced dynamic Wikipedia topics, got ${topicCount}`);
 
-    // Verify 20-day anti-repeat WITH external dynamic topics enabled across 45 days
+    // Verify 20-day anti-repeat WITH external data loaded across 45 days
     const extLastSeen = new Map();
     for (let d = 1; d <= 45; d++) {
       const p = engine.getDailyPuzzle(d);
@@ -576,10 +559,8 @@ const byId = new Map(categories.map(c => [c.id, c]));
 
     const pNorm = engine.getPracticePuzzle('normal');
     const pHard = engine.getPracticePuzzle('hard');
-    const normTopics = pNorm.categories.filter(c => c.isWikiTopic).length;
-    const hardTopics = pHard.categories.filter(c => c.isWikiTopic).length;
-    assert.ok(normTopics >= 1 && normTopics <= 2, `Normal practice expected 1-2 Wikipedia topics, got ${normTopics}`);
-    assert.ok(hardTopics >= 1 && hardTopics <= 2, `Hard practice expected 1-2 Wikipedia topics, got ${hardTopics}`);
+    assert.equal(pNorm.categories.filter(c => c.isWikiTopic).length, 0, 'Normal practice expected 0 forced Wikipedia topics');
+    assert.equal(pHard.categories.filter(c => c.isWikiTopic).length, 0, 'Hard practice expected 0 forced Wikipedia topics');
 
     engine.registerExternalDailyData(null);
   }
@@ -873,7 +854,7 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
   assert.equal(wrongCatRes.foundTitle, 'Pizza');
   assert.ok(wrongCatRes.rejectMsg && wrongCatRes.rejectMsg.includes('Pizza'));
 
-  const enHit = await mockSandbox.MeddigWiki.lookupAnswer(byId.get('jat_oscar_film'), 'Moonlight');
+  const enHit = await mockSandbox.MeddigWiki.lookupAnswer({ id: 'jat_oscar_film', group: 'jatekos', prompt: 'Oscar-díjas film', person: false, wikiHints: ['oscar-dijas', 'film'], enWikiHints: ['academy award', 'best picture', 'film'] }, 'Moonlight');
   assert.equal(enHit.ok, true);
   assert.equal(enHit.wikiLang, 'en');
   assert.equal(enHit.tier, 3);
@@ -1413,33 +1394,37 @@ assert.equal(wiki.mapEnViewsToTier(500), 7);
     }
   });
 
-  const realMadridRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_francia_spanyol_varos'), 'Real Madrid CF');
+  const frEspCat = { id: 'alt_francia_spanyol_varos', group: 'altalanos', prompt: 'Francia vagy spanyol város', person: false, wikiHints: ['franciaorszag', 'spanyolorszag', 'varos'], enWikiHints: ['france', 'spain', 'city'] };
+  const realMadridRes = await strictSandbox.MeddigWiki.lookupAnswer(frEspCat, 'Real Madrid CF');
   assert.equal(realMadridRes.ok, false, 'Real Madrid CF must be REJECTED for alt_francia_spanyol_varos');
   assert.equal(realMadridRes.reason, 'wrong_category');
 
-  const valenciaRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_francia_spanyol_varos'), 'Valencia');
+  const valenciaRes = await strictSandbox.MeddigWiki.lookupAnswer(frEspCat, 'Valencia');
   assert.equal(valenciaRes.ok, true, 'Valencia must be ACCEPTED for alt_francia_spanyol_varos');
 
   const ferrariRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_olasz_varos'), 'Ferrari');
   assert.equal(ferrariRes.ok, false, 'Ferrari must be REJECTED for alt_olasz_varos');
 
-  const zrinyiRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_19sz_szemely'), 'Zrínyi Miklós');
+  const hu19Cat = { id: 'hu_19sz_szemely', group: 'magyarorszag', prompt: '19. századi magyar személy', person: true, wikiHints: ['magyar', '19. szazad'], enWikiHints: [] };
+  const zrinyiRes = await strictSandbox.MeddigWiki.lookupAnswer(hu19Cat, 'Zrínyi Miklós');
   assert.equal(zrinyiRes.ok, false, 'Zrínyi Miklós (1620-1664) must be REJECTED for hu_19sz_szemely');
   assert.equal(zrinyiRes.reason, 'wrong_category');
 
-  const szechenyiRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_19sz_szemely'), 'Széchenyi István');
+  const szechenyiRes = await strictSandbox.MeddigWiki.lookupAnswer(hu19Cat, 'Széchenyi István');
   assert.equal(szechenyiRes.ok, true, 'Széchenyi István (1791-1860) must be ACCEPTED for hu_19sz_szemely');
 
-  const petofi20Res = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_20sz_iro'), 'Petőfi Sándor');
+  const hu20IroCat = { id: 'hu_20sz_iro', group: 'magyarorszag', prompt: '20. századi magyar író', person: true, wikiHints: ['magyar iro', 'magyar kolto', '20. szazad'], enWikiHints: [] };
+  const petofi20Res = await strictSandbox.MeddigWiki.lookupAnswer(hu20IroCat, 'Petőfi Sándor');
   assert.equal(petofi20Res.ok, false, 'Petőfi Sándor (1823-1849) must be REJECTED for hu_20sz_iro');
 
-  const pilinszky20Res = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_20sz_iro'), 'Pilinszky János');
+  const pilinszky20Res = await strictSandbox.MeddigWiki.lookupAnswer(hu20IroCat, 'Pilinszky János');
   assert.equal(pilinszky20Res.ok, true, 'Pilinszky János (1921-1981) must be ACCEPTED for hu_20sz_iro');
 
-  const frNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_nem_eu_orszag'), 'Franciaország');
+  const nonEuCat = { id: 'alt_nem_eu_orszag', group: 'altalanos', prompt: 'Európai ország az EU-n kívül', person: false, wikiHints: ['orszag', 'europa'], enWikiHints: [] };
+  const frNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(nonEuCat, 'Franciaország');
   assert.equal(frNonEuRes.ok, false, 'Franciaország (EU member) must be REJECTED for alt_nem_eu_orszag');
 
-  const noNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('alt_nem_eu_orszag'), 'Norvégia');
+  const noNonEuRes = await strictSandbox.MeddigWiki.lookupAnswer(nonEuCat, 'Norvégia');
   assert.equal(noNonEuRes.ok, true, 'Norvégia (non-EU) must be ACCEPTED for alt_nem_eu_orszag');
 
   const paprikasRes = await strictSandbox.MeddigWiki.lookupAnswer(byId.get('hu_etel_paprika_nelkul'), 'Paprikás csirke');
@@ -1802,10 +1787,7 @@ assert.ok(svgWithTier.includes('class="pin-svg-icon"'), 'renderMapSvg with vehic
     'map-svg.js',
     'map-3d.js',
     'manifest.webmanifest',
-    'data-magyarorszag-2.js',
-    'data-altalanos-2.js',
-    'data-jatekos-2.js',
-    'data-kviz-2.js',
+    ...DATA_FILES,
     'worker/index.js',
     'worker/package.json',
     'migrations/0001_init.sql',
@@ -2754,7 +2736,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   practiceBox.globalThis = practiceBox;
   vm.createContext(practiceBox);
   vm.runInContext(minPracticeCode, practiceBox, { filename: distInfo.assetMap['practice-data.js'] });
-  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 1000, 'Minified practice-data bundle must populate all 1000 categories');
+  assert.equal(practiceBox.MEDDIG_CATEGORIES.length, 665, 'Minified practice-data bundle must populate all 665 categories');
   assert.ok(distInfo.bundleStats.css.minBytes < distInfo.bundleStats.css.rawBytes, 'CSS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.coreJs.minBytes < distInfo.bundleStats.coreJs.rawBytes, 'Core JS bundle must be smaller after minification');
   assert.ok(distInfo.bundleStats.practiceDataJs.minBytes < distInfo.bundleStats.practiceDataJs.rawBytes, 'Practice data JS bundle must be smaller after minification');
@@ -2866,8 +2848,15 @@ console.log('7. Checking immutable days/*.json, schema, 20-day anti-repeat, Day 
     } else {
       assert.equal(hardCount, 0, `Future days/${idxEntry.dayNum}.json must have 0 constrained rounds`);
     }
-    for (const grp of Object.keys(grpCounts)) {
-      assert.equal(grpCounts[grp], 2, `days/${idxEntry.dayNum}.json group ${grp} must have 2 categories`);
+    if (idxEntry.dayNum <= 63) {
+      for (const grp of Object.keys(grpCounts)) {
+        assert.equal(grpCounts[grp], 2, `Legacy frozen days/${idxEntry.dayNum}.json group ${grp} must have 2 categories`);
+      }
+    } else {
+      assert.ok(grpCounts.altalanos + grpCounts.jatekos >= 5 && grpCounts.altalanos + grpCounts.jatekos <= 6, `days/${idxEntry.dayNum}.json expected 5-6 altalanos+jatekos`);
+      assert.ok(grpCounts.magyarorszag >= 1 && grpCounts.magyarorszag <= 2, `days/${idxEntry.dayNum}.json expected 1-2 magyarorszag`);
+      assert.ok(grpCounts.kviz >= 0 && grpCounts.kviz <= 1, `days/${idxEntry.dayNum}.json expected 0-1 kviz`);
+      assert.equal(dayObj.categories.filter(c => c.isWikiTopic).length, 0, `days/${idxEntry.dayNum}.json expected 0 forced wiki topics`);
     }
   }
 
@@ -3668,15 +3657,8 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
     for (let t = 1; t <= 7; t++) n += (cat.tiers[t] || '').split('|').filter(Boolean).length;
     return n;
   };
-  assert.equal(byId.get('jat_vb_2026_orszag').closedSet, true);
-  assert.equal(countItems(byId.get('jat_vb_2026_orszag')), 48, 'jat_vb_2026_orszag must have exact 48 qualified countries');
-  assert.equal(engine.evaluateAnswer(byId.get('jat_vb_2026_orszag'), 'cabo verde', []).canonical, 'Zöld-foki Köztársaság');
   assert.equal(countItems(byId.get('alt_eu_tagallam')), 27);
-  assert.equal(countItems(byId.get('alt_eurozona')), 21, 'alt_eurozona must have 21 countries (incl. Bulgaria 2026)');
-  assert.equal(countItems(byId.get('alt_nato_tag')), 32);
-  assert.equal(countItems(byId.get('alt_schengen')), 29);
-  assert.equal(countItems(byId.get('jat_nba_csapat')), 30);
-  assert.equal(engine.evaluateAnswer(byId.get('jat_nba_csapat'), 'Lakers', []).canonical, 'Los Angeles Lakers');
+  assert.ok(byId.get('jat_bl_gyoztes'), 'jat_bl_gyoztes must exist');
   assert.equal(engine.evaluateAnswer(byId.get('jat_bl_gyoztes'), 'PSG', []).canonical, 'Paris Saint-Germain');
 
   // 16c. Migration 0004 & wrangler.jsonc AI + VALIDATE_RATE_LIMITER
@@ -4505,7 +4487,7 @@ console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
   // Hungarian morphological inflection matching (exact stem only)
   const folyoCat = byId.get('hu_folyo_to');
   const varosCat = byId.get('hu_varos');
-  const iroCat = byId.get('hu_iro');
+  const iroCat = { id: 'test_iro_morph', person: true, tiers: { 1: 'Petőfi Sándor|Arany János' } };
   assert.ok(folyoCat && varosCat && iroCat, 'Core Hungarian categories must exist');
 
   for (const [inp, expected] of [['Balatont', 'Balaton'], ['Dunával', 'Duna'], ['balatoni', 'Balaton']]) {
@@ -4551,7 +4533,7 @@ console.log('   OK: wiki_reneszansz_muvesz composer/artist tests passed.');
   assert.equal(capRes.canonical, 'Cappuccino');
   assert.equal(capRes.matchType, 'phonetic');
 
-  const histCat = byId.get('hu_19sz_szemely') || byId.get('hu_tortenelem');
+  const histCat = { id: 'test_hist_phonetic', person: true, tiers: { 1: 'Kossuth Lajos|Széchenyi István' } };
   const kossuthRes = engine.evaluateAnswer(histCat, 'Kossut', []);
   assert.equal(kossuthRes.ok, true, 'Phonetic/alias match must accept "Kossut"');
   assert.equal(kossuthRes.canonical, 'Kossuth Lajos');
@@ -6098,8 +6080,8 @@ console.log('   OK: Universal scope engine & Wikimedia-grounded AI judge tests p
   const dynIds = [...new Set([...(gdCtx.export_specs || []), ...EXTRA_DYNAMIC_TOPIC_SPECS].map(s => s && s.id).filter(Boolean))];
   const allExpectedIds = new Set([...staticIds, ...dynIds, ...Object.keys(CATEGORY_SOURCE_SPECS)]);
 
-  assert.ok(staticIds.length === 1000, `Expected 1000 static categories, got ${staticIds.length}`);
-  assert.ok(Object.keys(LEXICON_CATALOG).length >= 1000, 'lexicon-catalog.json must cover all categories');
+  assert.ok(staticIds.length === 665, `Expected 665 static categories, got ${staticIds.length}`);
+  assert.ok(Object.keys(LEXICON_CATALOG).length >= 665, 'lexicon-catalog.json must cover all categories');
 
   const catalogRaw = fs.readFileSync(path.join(__dirname, 'scripts', 'lexicon-catalog.json'), 'utf8');
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(catalogRaw), 'lexicon-catalog.json must contain zero emojis');
@@ -6139,11 +6121,6 @@ console.log('   OK: Universal scope engine & Wikimedia-grounded AI judge tests p
     LEXICON_CATALOG.wiki_anime_manga.sources.every(s => !/videójáték/i.test(s.cat || '')),
     'wiki_anime_manga must not include video games'
   );
-  assert.ok(
-    LEXICON_CATALOG.kviz_kemia.sources.some(s => s.type === 'wdTemplate' && s.codeProp === 'P246'),
-    'kviz_kemia must use Q11344 chemical elements with P246 symbols'
-  );
-  assert.equal(LEXICON_CATALOG.hu_varmegye.mode, 'redirect_only', 'hu_varmegye must not use county-articles cat');
 
   // 2. Mocked wikiCat depth=2 with meta-subcat filtering, person filter, excludeRegex, wbgetentities enrichment
   const mockWikiFetch = async (rawUrl) => {

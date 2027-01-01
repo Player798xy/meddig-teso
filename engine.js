@@ -2022,7 +2022,7 @@
     const groupOrder = ['altalanos', 'jatekos', 'magyarorszag', 'kviz'];
 
     for (let d = dailyPlanCache.maxDay + 1; d <= targetDay; d++) {
-      const dayRng = mulberry32(hashString(`daily-plan-v4:${d}:meddigteso`));
+      const dayRng = mulberry32(hashString(`daily-plan-v5:${d}:meddigteso`));
       const isEligible = (id) => {
         const prev = lastUsedDay.get(id);
         return prev === undefined || (d - prev) >= ANTI_REPEAT_DAYS;
@@ -2032,66 +2032,40 @@
       const usedIds = new Set();
       const usedTags = new Set();
       const groupCount = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
-      let basicCount = 0;
+      let creativeCount = 0;
+      let concreteCount = 0;
 
-      // 1. Dynamic Wikipedia topics (2 on odd days, 3 on even days) — strictly respecting 20-day anti-repeat & topicTag
-      if (dynamicTopics.length > 0) {
-        const desiredTopics = (d % 2 === 0) ? 3 : 2;
-        const dayExt = externalDailyData && externalDailyData.days
-          ? externalDailyData.days[String(d)] || null
-          : null;
-        const prefIds = dayExt && Array.isArray(dayExt.dynamicTopicIds) ? dayExt.dynamicTopicIds : [];
-        const usedDynGroups = new Set();
+      // Agreed easier 8-round mix: 0 forced wiki_* topics, 0 basic cap
+      const kvizQuota = (d % 3 === 0) ? 0 : 1;
+      const huQuota = kvizQuota === 0 ? 2 : ((d % 2 === 0) ? 2 : 1);
+      const jatQuota = 2;
+      const altQuota = 8 - huQuota - kvizQuota - jatQuota;
+      const groupQuota = {
+        magyarorszag: huQuota,
+        kviz: kvizQuota,
+        jatekos: jatQuota,
+        altalanos: altQuota
+      };
 
-        for (const tid of prefIds) {
-          if (picked.length >= desiredTopics) break;
-          const rawTopic = dynamicById.get(tid);
-          if (!rawTopic || usedIds.has(rawTopic.id) || usedDynGroups.has(rawTopic.group)) continue;
-          if (!isEligible(rawTopic.id)) continue;
-          if (rawTopic.topicTag && usedTags.has(rawTopic.topicTag)) continue;
-          const topic = { ...rawTopic, isWikiTopic: true, basic: false, harder: true };
-          picked.push(topic);
-          usedIds.add(topic.id);
-          usedDynGroups.add(topic.group);
-          groupCount[topic.group] += 1;
-          if (topic.topicTag) usedTags.add(topic.topicTag);
-        }
+      const pickStyleMatches = (c) => {
+        const st = c.style === 'creative' ? 'creative' : 'concrete';
+        if (concreteCount >= 5 && st !== 'creative') return false;
+        if (creativeCount >= 5 && st !== 'concrete') return false;
+        return true;
+      };
 
-        while (picked.length < desiredTopics) {
-          // Prefer groups that have the most eligible dynamic topics remaining
-          const eligibleDyn = dynamicTopics.filter(t =>
-            !usedIds.has(t.id) &&
-            !usedDynGroups.has(t.group) &&
-            isEligible(t.id) &&
-            (!t.topicTag || !usedTags.has(t.topicTag))
-          );
-          const pool = eligibleDyn.length > 0
-            ? eligibleDyn
-            : dynamicTopics.filter(t => !usedIds.has(t.id) && !usedDynGroups.has(t.group) && isEligible(t.id));
-          if (pool.length === 0) break;
-
-          const chosenRaw = pickWeightedLruCandidate(pool, lastUsedDay, d, dayRng);
-          if (!chosenRaw) break;
-          const topic = { ...chosenRaw, isWikiTopic: true, basic: false, harder: true };
-          picked.push(topic);
-          usedIds.add(topic.id);
-          usedDynGroups.add(topic.group);
-          groupCount[topic.group] += 1;
-          if (topic.topicTag) usedTags.add(topic.topicTag);
-        }
-      }
-
-      // 2. Fill remaining slots per group (2 total per group) strictly from 20-day-eligible static pool
+      // Fill slots per group strictly from 20-day-eligible static pool (with soft creative/concrete balance)
       for (const gKey of groupOrder) {
         const list = byGroup[gKey] || [];
-        while (groupCount[gKey] < 2) {
+        const target = groupQuota[gKey] || 0;
+        while (groupCount[gKey] < target) {
           const baseEligible = list.filter(c => !usedIds.has(c.id) && isEligible(c.id));
           let pool = baseEligible.filter(c =>
-            (!c.basic || basicCount < 2) &&
-            (!c.topicTag || !usedTags.has(c.topicTag))
+            (!c.topicTag || !usedTags.has(c.topicTag)) &&
+            pickStyleMatches(c)
           );
           if (pool.length === 0) {
-            pool = baseEligible.filter(c => !c.basic || basicCount < 2);
+            pool = baseEligible.filter(c => !c.topicTag || !usedTags.has(c.topicTag));
           }
           if (pool.length === 0) {
             pool = baseEligible;
@@ -2105,7 +2079,8 @@
           picked.push(chosen);
           usedIds.add(chosen.id);
           groupCount[gKey] += 1;
-          if (chosen.basic) basicCount += 1;
+          if (chosen.style === 'creative') creativeCount += 1;
+          else concreteCount += 1;
           if (chosen.topicTag) usedTags.add(chosen.topicTag);
         }
       }
@@ -2180,36 +2155,33 @@
     const usedIds = new Set();
     const usedTags = new Set();
     const groupCount = { magyarorszag: 0, altalanos: 0, jatekos: 0, kviz: 0 };
-    let basicCount = 0;
+    let creativeCount = 0;
+    let concreteCount = 0;
 
-    // 1. Optional 1-2 dynamic Wikipedia topics (preferring not recently played)
-    if (externalDailyData && Array.isArray(externalDailyData.dynamicTopics) && externalDailyData.dynamicTopics.length > 0) {
-      const desiredTopics = rng() < 0.5 ? 1 : 2;
-      const dynPool = externalDailyData.dynamicTopics.filter(t => t && t.id && t.group && t.tiers && !RETIRED_DYNAMIC_IDS.has(t.id));
-      const freshDyn = seededShuffle(dynPool.filter(t => !recentSet.has(t.id)), rng);
-      const staleDyn = dynPool
-        .filter(t => recentSet.has(t.id))
-        .sort((a, b) => (recentOrder.get(a.id) || 0) - (recentOrder.get(b.id) || 0));
-      const orderedDyn = freshDyn.concat(staleDyn);
-      const usedDynGroups = new Set();
+    // Agreed easier 8-round mix: 0 forced wiki_* topics, 0 basic cap
+    const kvizQuota = rng() < 0.67 ? 1 : 0;
+    const huQuota = kvizQuota === 0 ? 2 : (rng() < 0.5 ? 1 : 2);
+    const jatQuota = 2;
+    const altQuota = 8 - huQuota - kvizQuota - jatQuota;
+    const groupQuota = {
+      magyarorszag: huQuota,
+      kviz: kvizQuota,
+      jatekos: jatQuota,
+      altalanos: altQuota
+    };
 
-      for (const rawTopic of orderedDyn) {
-        if (picked.length >= desiredTopics) break;
-        if (usedIds.has(rawTopic.id) || usedDynGroups.has(rawTopic.group)) continue;
-        if (rawTopic.topicTag && usedTags.has(rawTopic.topicTag)) continue;
-        const topic = { ...rawTopic, isWikiTopic: true, basic: false, harder: true };
-        picked.push(topic);
-        usedIds.add(topic.id);
-        usedDynGroups.add(topic.group);
-        groupCount[topic.group] += 1;
-        if (topic.topicTag) usedTags.add(topic.topicTag);
-      }
-    }
+    const pickStyleMatches = (c) => {
+      const st = c.style === 'creative' ? 'creative' : 'concrete';
+      if (concreteCount >= 5 && st !== 'creative') return false;
+      if (creativeCount >= 5 && st !== 'concrete') return false;
+      return true;
+    };
 
-    // 2. Fill remaining static slots per group (preferring not in recentSet & unique topicTag)
+    // Fill slots per group (preferring not in recentSet, unique topicTag, and soft creative/concrete balance)
     for (const gKey of ['altalanos', 'jatekos', 'magyarorszag', 'kviz']) {
       const list = byGroup[gKey] || [];
-      while (groupCount[gKey] < 2) {
+      const target = groupQuota[gKey] || 0;
+      while (groupCount[gKey] < target) {
         const remaining = list.filter(c => !usedIds.has(c.id));
         const fresh = remaining.filter(c => !recentSet.has(c.id));
         const stale = remaining
@@ -2217,14 +2189,13 @@
           .sort((a, b) => (recentOrder.get(a.id) || 0) - (recentOrder.get(b.id) || 0));
 
         const orderedCandidates = seededShuffle(fresh, rng).concat(stale);
-        const maxBasic = 2;
 
         let chosen = orderedCandidates.find(c =>
-          (!c.basic || basicCount < maxBasic) &&
-          (!c.topicTag || !usedTags.has(c.topicTag))
+          (!c.topicTag || !usedTags.has(c.topicTag)) &&
+          pickStyleMatches(c)
         );
         if (!chosen) {
-          chosen = orderedCandidates.find(c => !c.basic || basicCount < Math.max(1, maxBasic));
+          chosen = orderedCandidates.find(c => !c.topicTag || !usedTags.has(c.topicTag));
         }
         if (!chosen) {
           chosen = orderedCandidates[0];
@@ -2234,7 +2205,8 @@
         picked.push(chosen);
         usedIds.add(chosen.id);
         groupCount[gKey] += 1;
-        if (chosen.basic) basicCount += 1;
+        if (chosen.style === 'creative') creativeCount += 1;
+        else concreteCount += 1;
         if (chosen.topicTag) usedTags.add(chosen.topicTag);
       }
     }

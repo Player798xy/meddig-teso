@@ -4244,12 +4244,12 @@
       '<li><strong>' + escapeHtml(s.name) + '</strong> · ' + s.km + ' km</li>'
     )).join('');
 
-    const totalCatCount = (window.MEDDIG_CATEGORIES || []).length || 1000;
+    const totalCatCount = (window.MEDDIG_CATEGORIES || []).length || 665;
     const html =
       '<div>' +
         '<h3 style="margin:0 0 8px;font-size:1rem">Játékmenet</h3>' +
         '<ul class="rules-list">' +
-          '<li>' + totalCatCount + ' kategória, 8 forduló: 4 témakörből (Magyarország, Általános, Játékos, Kvíz) 2-2 kategória, 20 napos ismétlődésmentes rotációval és napi ' + MeddigIcons.icon('wiki') + ' Wikipédia-témákkal.</li>' +
+          '<li>' + totalCatCount + ' kategória, 8 forduló: naponta 5–6 mindennapi/játékos, 1–2 könnyű magyar és 0–1 könnyű kvízkérdés, 20 napos ismétlődésmentes rotációval.</li>' +
           '<li>Időmérés: 3 mp olvasási idő (ekkor még nem lehet írni), majd 25 mp aktív idő.</li>' +
           '<li>Válaszelfogadás: ékezet-, elgépelés-, egybeírás- és toldaléktűrő. Ha nincs a helyi szótárban, a játék a magyar és angol Wikipédián, a Wikidatán, valamint opcionálisan AI-val ellenőrzi. A ritkaság dönt a járműről.</li>' +
           '<li>Saját szótár: a fel nem ismert válaszodat egy kattintással felveheted (3. szintű Személyvonat érték).</li>' +

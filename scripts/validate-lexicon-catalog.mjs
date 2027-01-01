@@ -15,17 +15,10 @@ const CATALOG_PATH = path.join(__dirname, 'lexicon-catalog.json');
 const USER_AGENT = 'MeddigTesoCatalogValidator/1.0 (+https://meddig-teso.meddigteso.workers.dev/)';
 
 const DATA_FILES = [
-  'data-magyarorszag.js', 'data-magyarorszag-2.js',
-  'data-altalanos.js', 'data-altalanos-2.js',
-  'data-jatekos.js', 'data-jatekos-2.js',
-  'data-kviz.js', 'data-kviz-2.js',
-  'data-extra.js', 'data-listak.js',
-  'data-krillion-altalanos.js', 'data-krillion-jatekos.js', 'data-krillion-kviz.js', 'data-krillion-magyar.js',
-  'data-krillion-altalanos-2.js', 'data-krillion-jatekos-2.js', 'data-krillion-kviz-2.js', 'data-krillion-magyar-2.js',
-  'data-krillion-altalanos-3.js', 'data-krillion-altalanos-4.js', 'data-krillion-altalanos-5.js',
-  'data-krillion-jatekos-3.js', 'data-krillion-jatekos-4.js', 'data-krillion-jatekos-5.js',
-  'data-krillion-kviz-3.js', 'data-krillion-kviz-4.js', 'data-krillion-kviz-5.js',
-  'data-krillion-magyar-3.js', 'data-krillion-magyar-4.js', 'data-krillion-magyar-5.js',
+  'data-magyarorszag.js',
+  'data-altalanos.js',
+  'data-jatekos.js',
+  'data-kviz.js',
   'data-boost.js'
 ];
 
