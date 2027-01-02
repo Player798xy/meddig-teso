@@ -3193,9 +3193,6 @@
 
     const status = MeddigMap.getStopStatusForKm(totalKm);
     const wonSopron = totalKm >= TARGET_KM;
-    if (wonSopron && !opts.isSavedReplay && !opts.silentOpen) {
-      launchCelebration('sopron');
-    }
     const destHeadlineHtml = wonSopron
       ? MeddigIcons.icon('flag') + ' Sopron!'
       : MeddigIcons.icon('pin') + ' ' + escapeHtml(status.milestoneName);
@@ -3302,6 +3299,7 @@
           '</div>' +
           '<div class="summary-actions">' +
             '<button type="button" class="btn btn-primary btn-sheen" id="btn-share">' + MeddigIcons.icon('share') + ' Megosztás</button>' +
+            '<button type="button" class="btn btn-secondary" id="btn-share-card">' + MeddigIcons.icon('map') + ' Haladás képen</button>' +
             (puzzle.dayNum && puzzle.isOfficial !== false
               ? '<button type="button" class="btn btn-secondary" id="btn-community-votes">' + MeddigIcons.icon('sparkle') + ' Szavazatok</button>'
               : '') +
@@ -3402,6 +3400,22 @@
       const shareText = MeddigEngine.generateShareText(modeLabel, totalKm, status.milestoneName, rounds);
       copyToClipboard(shareText);
     });
+
+    const btnShareCard = document.getElementById('btn-share-card');
+    if (btnShareCard) {
+      btnShareCard.addEventListener('click', async () => {
+        MeddigAudio.unlock();
+        MeddigAudio.playUiClick();
+        const modeLabel = puzzle.dayNum ? (puzzle.dayNum + '. nap') : 'Gyakorló';
+        const mapCanvasEl = mainView.querySelector('.summary-map-wrap canvas');
+        btnShareCard.disabled = true;
+        try {
+          await shareProgressCard(modeLabel, totalKm, status.milestoneName, rounds, mapCanvasEl);
+        } finally {
+          btnShareCard.disabled = false;
+        }
+      });
+    }
 
     const btnCommunityVotes = document.getElementById('btn-community-votes');
     if (btnCommunityVotes && puzzle.dayNum) {
@@ -4682,6 +4696,402 @@
       }
       requestAnimationFrame(frame);
     } catch (_) {}
+  }
+
+  function fillRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawRoadSignEmblem(ctx, x, y, size) {
+    const s = size / 64;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    fillRoundRect(ctx, 2, 2, 60, 60, 12);
+    ctx.fillStyle = '#8ac926';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#111111';
+    ctx.stroke();
+
+    fillRoundRect(ctx, 7, 7, 50, 50, 8);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(21, 47);
+    ctx.lineTo(21, 33);
+    ctx.quadraticCurveTo(21, 21.5, 33, 21.5);
+    ctx.lineTo(41, 21.5);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8.5;
+    ctx.strokeStyle = '#111111';
+    ctx.stroke();
+    ctx.lineWidth = 4.8;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(37, 11.5);
+    ctx.lineTo(52, 21.5);
+    ctx.lineTo(37, 31.5);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#111111';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(21, 47, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff595e';
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#111111';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderProgressShareCardCanvas(modeLabel, totalKm, stopName, rounds, mapCanvasEl) {
+    const W = 1200;
+    const H = 675;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const fontStack = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    const clampedKm = Math.max(0, Math.round(Number(totalKm) || 0));
+    const pct = Math.max(0, Math.min(100, Math.round((clampedKm / TARGET_KM) * 100)));
+    const wonSopron = clampedKm >= TARGET_KM;
+    const tierColors = {
+      0: '#ef476f',
+      1: '#8d99ae',
+      2: '#4cc9f0',
+      3: '#52b788',
+      4: '#8ac926',
+      5: '#ffd166',
+      6: '#f77f00',
+      7: '#ff595e'
+    };
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#071022');
+    bg.addColorStop(0.55, '#0b1830');
+    bg.addColorStop(1, '#10203a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle ambient glows
+    const g1 = ctx.createRadialGradient(180, 110, 10, 180, 110, 380);
+    g1.addColorStop(0, 'rgba(138, 201, 38, 0.22)');
+    g1.addColorStop(1, 'rgba(138, 201, 38, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(1040, 560, 10, 1040, 560, 420);
+    g2.addColorStop(0, wonSopron ? 'rgba(138, 201, 38, 0.2)' : 'rgba(255, 89, 94, 0.16)');
+    g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer border card
+    fillRoundRect(ctx, 24, 24, W - 48, H - 48, 28);
+    ctx.strokeStyle = 'rgba(138, 201, 38, 0.34)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Header: logo + title + mode pill + URL
+    drawRoadSignEmblem(ctx, 56, 52, 54);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 34px ' + fontStack;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Meddig, tesó?', 126, 79);
+
+    const modeText = String(modeLabel || 'Gyakorló');
+    ctx.font = '700 20px ' + fontStack;
+    const modeW = Math.max(96, ctx.measureText(modeText).width + 32);
+    ctx.font = '800 34px ' + fontStack;
+    const titleEndX = 126 + ctx.measureText('Meddig, tesó?').width + 22;
+    ctx.font = '700 20px ' + fontStack;
+    fillRoundRect(ctx, titleEndX, 60, modeW, 38, 19);
+    ctx.fillStyle = 'rgba(138, 201, 38, 0.18)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(138, 201, 38, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#d9f99d';
+    ctx.textAlign = 'center';
+    ctx.fillText(modeText, titleEndX + modeW / 2, 79);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 18px ' + fontStack;
+    ctx.fillText('meddig-teso.meddigteso.workers.dev', W - 56, 79);
+    ctx.textAlign = 'left';
+
+    // Left hero metrics panel
+    const destText = wonSopron ? 'Sopron!' : String(stopName || 'Záhony');
+    ctx.fillStyle = wonSopron ? '#a3e635' : '#94a3b8';
+    ctx.font = '700 19px ' + fontStack;
+    ctx.fillText(wonSopron ? 'CÉLBA ÉRTÉL' : 'ELÉRT ÁLLOMÁS', 58, 152);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 58px ' + fontStack;
+    const maxDestW = 540;
+    let shownDest = destText;
+    if (ctx.measureText(shownDest).width > maxDestW) {
+      while (shownDest.length > 3 && ctx.measureText(shownDest + '...').width > maxDestW) {
+        shownDest = shownDest.slice(0, -1);
+      }
+      shownDest += '...';
+    }
+    ctx.fillText(shownDest, 56, 206);
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 46px ' + fontStack;
+    ctx.fillText(clampedKm + ' km', 56, 272);
+    const kmW = ctx.measureText(clampedKm + ' km').width;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 24px ' + fontStack;
+    ctx.fillText('/ 1200 km  (' + pct + '%)', 66 + kmW, 276);
+
+    ctx.fillStyle = wonSopron ? '#bef264' : '#94a3b8';
+    ctx.font = '600 21px ' + fontStack;
+    ctx.fillText(
+      wonSopron ? 'Teljesítve a Záhony-Sopron táv!' : ('-' + Math.max(0, TARGET_KM - clampedKm) + ' km Sopronig'),
+      58,
+      318
+    );
+
+    // Progress bar Záhony -> Sopron
+    const barX = 56;
+    const barY = 360;
+    const barW = 560;
+    const barH = 18;
+    fillRoundRect(ctx, barX, barY, barW, barH, 9);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.fill();
+
+    const fillW = Math.max(clampedKm > 0 ? 18 : 0, Math.round((barW * pct) / 100));
+    if (fillW > 0) {
+      fillRoundRect(ctx, barX, barY, fillW, barH, 9);
+      const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      barGrad.addColorStop(0, '#ff595e');
+      barGrad.addColorStop(0.5, '#ffd166');
+      barGrad.addColorStop(1, '#8ac926');
+      ctx.fillStyle = barGrad;
+      ctx.fill();
+    }
+
+    const milestones = [
+      { label: 'Záhony', km: 0 },
+      { label: 'Szeged', km: 430 },
+      { label: 'Budapest', km: 775 },
+      { label: 'Győr', km: 1030 },
+      { label: 'Sopron', km: 1200 }
+    ];
+    for (const ms of milestones) {
+      const mx = barX + (barW * ms.km) / TARGET_KM;
+      const reached = clampedKm >= ms.km;
+      ctx.beginPath();
+      ctx.arc(mx, barY + barH / 2, reached ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = reached ? '#ffffff' : '#475569';
+      ctx.fill();
+      ctx.font = '600 15px ' + fontStack;
+      ctx.fillStyle = reached ? '#e2e8f0' : '#64748b';
+      ctx.textAlign = ms.km === 0 ? 'left' : (ms.km === 1200 ? 'right' : 'center');
+      ctx.fillText(ms.label, mx, barY + 34);
+    }
+    ctx.textAlign = 'left';
+
+    // Right map thumbnail (live 2D Canvas map or clean vector route fallback)
+    const mapX = 652;
+    const mapY = 128;
+    const mapW = 492;
+    const mapH = 304;
+    ctx.save();
+    fillRoundRect(ctx, mapX, mapY, mapW, mapH, 20);
+    ctx.fillStyle = '#061124';
+    ctx.fill();
+    ctx.clip();
+
+    let drewLiveMap = false;
+    if (mapCanvasEl && mapCanvasEl.width > 0 && mapCanvasEl.height > 0) {
+      try {
+        const srcRatio = mapCanvasEl.width / mapCanvasEl.height;
+        const dstRatio = mapW / mapH;
+        let sx = 0, sy = 0, sw = mapCanvasEl.width, sh = mapCanvasEl.height;
+        if (srcRatio > dstRatio) {
+          sw = Math.round(mapCanvasEl.height * dstRatio);
+          sx = Math.round((mapCanvasEl.width - sw) / 2);
+        } else {
+          sh = Math.round(mapCanvasEl.width / dstRatio);
+          sy = Math.round((mapCanvasEl.height - sh) / 2);
+        }
+        ctx.drawImage(mapCanvasEl, sx, sy, sw, sh, mapX, mapY, mapW, mapH);
+        drewLiveMap = true;
+      } catch (_) {
+        drewLiveMap = false;
+      }
+    }
+    if (!drewLiveMap) {
+      const pts = [
+        [mapX + 430, mapY + 120],
+        [mapX + 375, mapY + 178],
+        [mapX + 315, mapY + 230],
+        [mapX + 245, mapY + 165],
+        [mapX + 185, mapY + 215],
+        [mapX + 120, mapY + 145],
+        [mapX + 62, mapY + 170]
+      ];
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      const segs = Math.max(0, Math.min(pts.length - 1, Math.round(((pts.length - 1) * pct) / 100)));
+      if (segs > 0) {
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+          else ctx.lineTo(pts[i][0], pts[i][1]);
+        }
+        ctx.strokeStyle = '#ff756c';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+      }
+      pts.forEach(([px, py], i) => {
+        ctx.beginPath();
+        ctx.arc(px, py, i === 0 || i === pts.length - 1 ? 8 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? '#ff595e' : (i === pts.length - 1 ? '#8ac926' : '#ffd166');
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+
+    fillRoundRect(ctx, mapX, mapY, mapW, mapH, 20);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Bottom spoiler-free 8-round tier strip
+    const safeRounds = Array.isArray(rounds) ? rounds.slice(0, 8) : [];
+    const stripY = 472;
+    const stripW = W - 112;
+    const gap = 14;
+    const tileW = Math.floor((stripW - gap * 7) / 8);
+    const tileH = 128;
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 16px ' + fontStack;
+    ctx.fillText('8 KÖR · SZINTEK (SPOILERMENTES)', 56, 452);
+
+    for (let i = 0; i < 8; i++) {
+      const r = safeRounds[i] || { tier: 0, km: 0 };
+      const tier = Math.max(0, Math.min(7, Number(r.tier) || 0));
+      const km = Math.max(0, Math.round(Number(r.km) || 0));
+      const tx = 56 + i * (tileW + gap);
+      const color = tierColors[tier] || '#8d99ae';
+
+      fillRoundRect(ctx, tx, stripY, tileW, tileH, 16);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fill();
+      ctx.strokeStyle = tier > 0 ? color : 'rgba(239, 71, 111, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Top accent bar
+      fillRoundRect(ctx, tx + 10, stripY + 10, tileW - 20, 7, 4);
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 16px ' + fontStack;
+      ctx.fillText((i + 1) + '. kör', tx + tileW / 2, stripY + 38);
+
+      ctx.fillStyle = tier > 0 ? '#ffffff' : '#fda4af';
+      ctx.font = '800 34px ' + fontStack;
+      ctx.fillText(tier > 0 ? String(tier) : '-', tx + tileW / 2, stripY + 74);
+
+      ctx.fillStyle = color;
+      ctx.font = '700 17px ' + fontStack;
+      ctx.fillText('+' + km + ' km', tx + tileW / 2, stripY + 108);
+    }
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  async function shareProgressCard(modeLabel, totalKm, stopName, rounds, mapCanvasEl) {
+    const canvas = renderProgressShareCardCanvas(modeLabel, totalKm, stopName, rounds, mapCanvasEl);
+    if (!canvas) {
+      showToast('Nem sikerült elkészíteni a képet.');
+      return false;
+    }
+
+    const blob = await new Promise((resolve) => {
+      try {
+        canvas.toBlob(resolve, 'image/png');
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    if (!blob) {
+      showToast('Nem sikerült PNG képpé alakítani a kártyát.');
+      return false;
+    }
+
+    const slug = String(modeLabel || 'gyakorlo')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'eredmeny';
+    const filename = 'meddig-teso-' + slug + '.png';
+    const shareTitle = 'Meddig, tesó? · ' + modeLabel;
+    const shareText = 'Meddig, tesó? (' + modeLabel + '): ' + totalKm + ' / 1200 km (' + stopName + ')';
+
+    try {
+      if (typeof File === 'function' && navigator && typeof navigator.share === 'function') {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: shareTitle, text: shareText });
+          return true;
+        }
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
+    }
+
+    const url = URL.createObjectURL(blob);
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Haladáskártya letöltve (PNG)!');
+      return true;
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
   }
 
   if (document.readyState === 'loading') {

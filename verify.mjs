@@ -6435,6 +6435,15 @@ console.log('   OK: Full 1056-entry lexicon catalog & expanded sources tests pas
   const distLexManifest = JSON.parse(fs.readFileSync(distLexManifestPath, 'utf8'));
   assert.ok(distLexManifest.categoryCount >= 200, `Practice lexicons must cover >= 200 categories (got ${distLexManifest.categoryCount})`);
   assert.ok(distLexManifest.totalEntries >= 15000, `Practice lexicons must contain >= 15000 entries (got ${distLexManifest.totalEntries})`);
+
+  // 7. Share Progress Card button & PNG generator
+  const appJsShareSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  assert.ok(appJsShareSrc.includes('id="btn-share-card"'), 'app.js must render #btn-share-card on summary screen');
+  assert.ok(appJsShareSrc.includes('function renderProgressShareCardCanvas('), 'app.js must define renderProgressShareCardCanvas');
+  assert.ok(appJsShareSrc.includes('async function shareProgressCard('), 'app.js must define shareProgressCard');
+  assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(appJsShareSrc.slice(appJsShareSrc.indexOf('function renderProgressShareCardCanvas('))), false, 'Share card code must contain zero emojis');
+  const distAppBundle = fs.readFileSync(path.join(distPwa.distDir, distPwa.assetMap['app.js']), 'utf8');
+  assert.ok(distAppBundle.includes('btn-share-card'), 'dist app bundle must include btn-share-card');
 }
 console.log('   OK: Scaling, 3-layer cache, Practice lexicons, 665 hints & PWA checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');
