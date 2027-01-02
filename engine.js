@@ -1398,13 +1398,8 @@
     return p;
   }
 
-  function lookupDailyLexicon(dayNum, cat, rawInput) {
-    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
-    if (!d || !cat || !cat.id || cat.closedSet === true) return null;
-    const lex = dailyLexiconCache.get(d);
-    if (!lex || !lex.categories) return null;
-    const catLex = lex.categories[cat.id];
-    if (!catLex || typeof catLex !== 'object') return null;
+  function lookupLexiconCategory(catLex, cat, rawInput, sourceNote) {
+    if (!catLex || typeof catLex !== 'object' || !cat || !cat.id || cat.closedSet === true) return null;
 
     const entries = catLex.entries && typeof catLex.entries === 'object' ? catLex.entries : null;
     const redirects = catLex.redirects && typeof catLex.redirects === 'object' ? catLex.redirects : null;
@@ -1481,8 +1476,163 @@
       tier,
       matchType: 'lexicon',
       isLexicon: true,
-      note: 'Napi lexikonból elfogadva'
+      note: sourceNote || 'Napi lexikonból elfogadva'
     };
+  }
+
+  function lookupDailyLexicon(dayNum, cat, rawInput) {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 0));
+    if (!d || !cat || !cat.id || cat.closedSet === true) return null;
+    const lex = dailyLexiconCache.get(d);
+    if (!lex || !lex.categories) return null;
+    return lookupLexiconCategory(lex.categories[cat.id], cat, rawInput, 'Napi lexikonból elfogadva');
+  }
+
+  let practiceLexiconManifest = undefined; // undefined = not loaded, null = unavailable, object = loaded
+  let practiceLexiconManifestPromise = null;
+  const practiceLexiconBuckets = new Map(); // bucketFile -> categories map | null
+  const practiceLexiconBucketPromises = new Map();
+  const practiceLexiconCategoryMap = new Map(); // catId -> catLex
+
+  function registerPracticeLexiconManifest(manifestObj) {
+    if (!manifestObj || manifestObj.schemaVersion !== 1 || !manifestObj.catToBucket || typeof manifestObj.catToBucket !== 'object') {
+      practiceLexiconManifest = null;
+      return null;
+    }
+    practiceLexiconManifest = manifestObj;
+    return manifestObj;
+  }
+
+  function registerPracticeLexiconBucket(bucketFile, bucketObj) {
+    if (!bucketFile || typeof bucketFile !== 'string') return null;
+    const cats = (bucketObj && bucketObj.categories && typeof bucketObj.categories === 'object')
+      ? bucketObj.categories
+      : (bucketObj && typeof bucketObj === 'object' ? bucketObj : null);
+    if (!cats) {
+      practiceLexiconBuckets.set(bucketFile, null);
+      return null;
+    }
+    practiceLexiconBuckets.set(bucketFile, cats);
+    for (const [catId, catLex] of Object.entries(cats)) {
+      if (catLex && typeof catLex === 'object') {
+        practiceLexiconCategoryMap.set(catId, catLex);
+      }
+    }
+    return cats;
+  }
+
+  async function loadPracticeLexiconManifest(options) {
+    if (practiceLexiconManifest !== undefined) return practiceLexiconManifest;
+    if (practiceLexiconManifestPromise) return practiceLexiconManifestPromise;
+    if (
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function' ||
+      (root.location && root.location.protocol === 'file:')
+    ) {
+      practiceLexiconManifest = null;
+      return null;
+    }
+    const timeoutMs = (options && Number(options.timeoutMs)) || 2000;
+    practiceLexiconManifestPromise = (async () => {
+      let timer = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) {
+          timer = setTimeout(() => {
+            try { controller.abort(); } catch (_) {}
+          }, timeoutMs);
+        }
+        const res = await fetch('./lexicons/manifest.json', controller ? { signal: controller.signal } : undefined);
+        if (!res || !res.ok) {
+          practiceLexiconManifest = null;
+          return null;
+        }
+        const json = await res.json();
+        return registerPracticeLexiconManifest(json);
+      } catch (_) {
+        practiceLexiconManifest = null;
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        practiceLexiconManifestPromise = null;
+      }
+    })();
+    return practiceLexiconManifestPromise;
+  }
+
+  async function loadPracticeLexiconBucket(bucketFile, options) {
+    if (!bucketFile || typeof bucketFile !== 'string') return null;
+    if (practiceLexiconBuckets.has(bucketFile)) return practiceLexiconBuckets.get(bucketFile);
+    if (practiceLexiconBucketPromises.has(bucketFile)) return practiceLexiconBucketPromises.get(bucketFile);
+    if (
+      root.MEDDIG_SINGLE_BUNDLE === true ||
+      typeof fetch !== 'function' ||
+      (root.location && root.location.protocol === 'file:')
+    ) {
+      practiceLexiconBuckets.set(bucketFile, null);
+      return null;
+    }
+    const timeoutMs = (options && Number(options.timeoutMs)) || 3000;
+    const p = (async () => {
+      let timer = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) {
+          timer = setTimeout(() => {
+            try { controller.abort(); } catch (_) {}
+          }, timeoutMs);
+        }
+        const res = await fetch('./lexicons/' + encodeURIComponent(bucketFile), controller ? { signal: controller.signal } : undefined);
+        if (!res || !res.ok) {
+          practiceLexiconBuckets.set(bucketFile, null);
+          return null;
+        }
+        const json = await res.json();
+        return registerPracticeLexiconBucket(bucketFile, json);
+      } catch (_) {
+        practiceLexiconBuckets.set(bucketFile, null);
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        practiceLexiconBucketPromises.delete(bucketFile);
+      }
+    })();
+    practiceLexiconBucketPromises.set(bucketFile, p);
+    return p;
+  }
+
+  async function loadPracticeLexiconForCategories(catIds, options) {
+    if (!Array.isArray(catIds) || catIds.length === 0) return false;
+    const manifest = await loadPracticeLexiconManifest(options);
+    if (!manifest || !manifest.catToBucket) return false;
+    const buckets = new Set();
+    for (const id of catIds) {
+      if (!id || practiceLexiconCategoryMap.has(id)) continue;
+      const bf = manifest.catToBucket[id];
+      if (bf && !practiceLexiconBuckets.has(bf)) buckets.add(bf);
+    }
+    if (buckets.size === 0) return true;
+    await Promise.all([...buckets].map(bf => loadPracticeLexiconBucket(bf, options)));
+    return true;
+  }
+
+  function hasPracticeLexiconLoaded(catId) {
+    if (!catId) return false;
+    if (practiceLexiconCategoryMap.has(catId)) return true;
+    if (practiceLexiconManifest === null) return true; // Unavailable -> do not block waiting
+    if (practiceLexiconManifest && practiceLexiconManifest.catToBucket) {
+      const bf = practiceLexiconManifest.catToBucket[catId];
+      if (!bf) return true;
+      return practiceLexiconBuckets.has(bf);
+    }
+    return false;
+  }
+
+  function lookupPracticeLexicon(cat, rawInput) {
+    if (!cat || !cat.id || cat.closedSet === true) return null;
+    const catLex = practiceLexiconCategoryMap.get(cat.id);
+    if (!catLex) return null;
+    return lookupLexiconCategory(catLex, cat, rawInput, 'Gyakorló lexikonból elfogadva');
   }
 
   let staticPriorsCache = undefined; // undefined = not loaded, null = unavailable, object = loaded
@@ -2650,6 +2800,12 @@
     hasDailyLexiconLoaded,
     loadDailyLexicon,
     lookupDailyLexicon,
+    registerPracticeLexiconManifest,
+    registerPracticeLexiconBucket,
+    loadPracticeLexiconManifest,
+    loadPracticeLexiconForCategories,
+    hasPracticeLexiconLoaded,
+    lookupPracticeLexicon,
     registerStaticPriors,
     loadStaticPriors,
     buildStaticPriorsSnapshot,

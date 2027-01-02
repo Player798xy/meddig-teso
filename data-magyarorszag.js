@@ -2111,9 +2111,9 @@
       "tiers": {
         "1": "Honfoglalás (895)|Államalapítás (1000)|Mohácsi csata (1526)|1848-as forradalom|1956-os forradalom|Trianoni béke (1920)",
         "2": "Rendszerváltás (1989)|Magyarország EU-csatlakozása (2004)|Aranybulla (1222)|Tatárjárás (1241)|Egri csata (1552)",
-        "3": "Kiegyezés (1867)|Rákóczi-szabadságharc (1703)|Buda visszafoglalása (1686)|Nándorfehérvári diadal (1456)|Tanácsköztársaság (1919)",
-        "4": "Mátyás királlyá választása (1458)|Pozsonyi csata (907)|Őszirózsás forradalom (1918)|NATO-csatlakozás (1999)|Muhi csata (1241)",
-        "5": "Világosi fegyverletétel (1849)|Aradi vértanúk kivégzése (1849)|Dózsa-féle parasztháború (1514)|Buda elfoglalása (1541)|Szigetvári csata (1566)",
+        "3": "Kiegyezés (1867)|Rákóczi-szabadságharc (1703)|Buda visszafoglalása (1686)|Nándorfehérvári diadal (1456)|Tanácsköztársaság (1919)|Áprilisi törvények (1848)|Nagyszentmiklósi kincs|Békés-szatmári felkelés",
+        "4": "Mátyás királlyá választása (1458)|Pozsonyi csata (907)|Őszirózsás forradalom (1918)|NATO-csatlakozás (1999)|Muhi csata (1241)|II. András keresztes hadjárata (1217)|Kenyérmezei csata (1479)|Bécsi döntések (1938)",
+        "5": "Világosi fegyverletétel (1849)|Aradi vértanúk kivégzése (1849)|Dózsa-féle parasztháború (1514)|Buda elfoglalása (1541)|Szigetvári csata (1566)|Vasvári béke (1664)|Karlócai béke (1699)|Magyar Királyság kikiáltása (1920)",
         "6": "Visegrádi királytalálkozó (1335)|Szatmári béke (1711)|Magyar Jakobinusok (1794)|Millenniumi ünnepségek (1896)|Magyarországi holokauszt (1944)",
         "7": "Szent István halála (1038)|Károly Róbert koronázása (1308)|Békési parasztfelkelés|Wesselényi-összeesküvés (1671)|Magyarország felszabadulása (1945)"
       },

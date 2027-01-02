@@ -11623,8 +11623,8 @@
         "1": "biliárd|snooker|kidobós|pétanque|bocsa|golyózás|üveggolyózás",
         "2": "pool biliárd|karambol|krokett|teke|bowling|zsonglőrködés|szabadulós kidobós",
         "3": "kétlabdás kidobós|mölkky|szőnyegbiliárd|mini biliárd|gokartfoci|kugli",
-        "4": "asztali foci|lábtenisz gyakorlat|tenisz labdaedzés|bója kidobós|tűzharc",
-        "5": "dodgeball|gaga ball|nine-ball|eight-ball|kérdés-felelet labdával|körbe-körbe dobós",
+        "4": "asztali foci|lábtenisz gyakorlat|tenisz labdaedzés|bója kidobós|tűzharc|célbadobás több labdával|japán kidobós",
+        "5": "dodgeball|gaga ball|nine-ball|eight-ball|kérdés-felelet labdával|körbe-körbe dobós|ten-ball",
         "6": "billiárd amerikai|billiárd angol|orosz piramis|billiárd karambol|szabadtéri boccia|kanasta golyó",
         "7": "krikett edzés|kosárlabda több labdás gyakorlat|focis cica több labdával|szinkron zsonglőrködés|kínai golyó"
       },

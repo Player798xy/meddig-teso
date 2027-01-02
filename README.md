@@ -6,7 +6,7 @@ Magyar nyelvű napi és gyakorló szókincs- és műveltségi játék Záhonytó
 
 ## Hogyan működik?
 
-Minden nap új, nyolckategóriás rejtvény jelenik meg az `Europe/Budapest` időzóna szerint. A kérdések négy témakörből érkeznek (*Magyarország*, *Általános*, *Játékos*, *Kvíz*), összesen 1 000 aktív statikus kategóriával (témakörönként 250-250 darab, 84 116 válasszal) és napi dinamikus Wikipédia-témákkal. A napi sorsolás 20 napig nem ismétel kategóriát.
+Minden nap új, nyolckategóriás rejtvény jelenik meg az `Europe/Budapest` időzóna szerint. A kérdések négy témakörből érkeznek (*Magyarország*, *Általános*, *Játékos*, *Kvíz*), összesen 665 aktív statikus kategóriával (a 4 fő adatfájlban + `data-boost.js`-ben) és élő Wikipédia/Wikidata/Wiktionary-alapú lexikonokkal. A napi sorsolás 20 napig nem ismétel kategóriát.
 
 Körönként 5 másodperc előidőd van, amikor már írhatsz (`×1,3`), utána 25 másodperc aktív idő indul (`×1,15`, `×1,0`, majd `×0,9`). A rendszer tolerálja a hiányzó ékezeteket, a kisebb elgépeléseket, az egybeírást és a gyakori magyar toldalékokat. Ha egy válasz nincs a helyi szótárban, a játék a Wikipédián és a Wikidatán ellenőrzi (`/api/wiki-proxy`), opcionálisan pedig szemantikus AI-ellenőrzést is hív (`/api/validate`, Gemini vagy Cloudflare Workers AI). A saját válaszaidat a saját szótárba is felveheted.
 
@@ -47,11 +47,11 @@ Egy napi fájl ezeket tartalmazza: `schemaVersion` (`1`), `dayNum`, `date` (buda
 
 A `scripts/generate-daily.mjs` a `scripts/generate-days.mjs` segítségével a következő 14 nap fájljait is előre legyártja. A `dayNum <= ma + 1` (budapesti dátum) fájlokra szigorú változatlanság vonatkozik: a CI `--check-immutability` ellenőrzése hibával leáll, ha ezek közül bármelyik módosul vagy törlődik. A még távoli jövőbeli napok (`dayNum > ma + 1`) csak a `--regenerate-future` kapcsolóval gyárthatók újra.
 
-A kliens először a `./days/<dayNum>.json` fájlt próbálja betölteni. Offline módban, hiányzó fájl esetén vagy az egyfájlos `build-single.mjs` csomagban helyi tartalékra vált, „Nem hivatalos” jelzést mutat, és nem küld közösségi ritkasági adatot. A gyakorló mód a 31 `data-*.js` fájlból dolgozik.
+A kliens először a `./days/<dayNum>.json` fájlt próbálja betölteni. Offline módban, hiányzó fájl esetén vagy az egyfájlos `build-single.mjs` csomagban helyi tartalékra vált, „Nem hivatalos” jelzést mutat, és nem küld közösségi ritkasági adatot. A gyakorló mód a 4+1 `data-*.js` fájlból és a 32 lusta CDN lexikon-csomagból (`lexicons/`) dolgozik.
 
 ## Közzététel Cloudflare Workersre
 
-A játék Cloudflare Workers Free csomagon fut, statikus fájlokkal (`./dist`) és EU-jurisdikciójú D1 adatbázissal (`meddig-teso-eu`, séma a `migrations/0001..0004` fájlokban).
+A játék Cloudflare Workers Free csomagon fut, statikus fájlokkal (`./dist`) és EU-jurisdikciójú D1 adatbázissal (`meddig-teso-eu`, séma a `migrations/0001..0005` fájlokban).
 
 Alapvető lépések új környezet felhúzásakor:
 
@@ -78,4 +78,12 @@ Játékosonként a napi menet legfeljebb két közösségi kérést indít: indu
 
 A `35 23 * * *` (UTC) Cron Trigger éjfél után (`00:35 CET` / `01:35 CEST`) véglegesíti az előző nap eredményét (`GET /api/rarity/final?day=N`) és frissíti a `category_history` priorokat. A visszaélések ellen a rate limit (`60` kérés / `60` mp a beküldésnél, `20` / `60` mp az AI-ellenőrzésnél) sózott HMAC-SHA-256 IP-hash alapján fut a memóriában.
 
-A `scripts/build-cf.mjs` három tartalom-hash-elt csomagot készít `esbuild`-del a `dist/assets/` alá (`styles.<hash>.css`, `app.<hash>.js`, valamint a csak gyakorló módban vagy tartalék esetében letöltődő `practice-data.<hash>.js`). A statikus JS/CSS fájlok `immutable`, a `index.html` és a `version.json` pedig `no-cache` fejlécet kapnak. Ha a közösségi statisztika túlterhelt (`429` vagy `503`) vagy elérhetetlen, a kliens nem akad meg, hanem becsült ritkaságra vált és helyben elmenti az eredményt.
+A `scripts/build-cf.mjs` három tartalom-hash-elt csomagot készít `esbuild`-del a `dist/assets/` alá (`styles.<hash>.css`, `app.<hash>.js`, valamint a csak gyakorló módban vagy tartalék esetében letöltődő `practice-data.<hash>.js`), bemásolja a 32 lusta gyakorló lexikon-csomagot (`dist/lexicons/`), és generál egy build-hash-elt Service Workert (`dist/sw.js`) a telepíthető mobil PWA-hoz és offline gyorsítótárazáshoz. A statikus JS/CSS fájlok és a lexikon-shardok `immutable`, az `index.html`, `sw.js` és `version.json` pedig `no-cache` fejlécet kapnak.
+
+### Háromrétegű gyorsítótárazás és skálázhatóság
+
+1. **Böngésző**: helyi szótár -> napi/gyakorló lexikon-csomag (`<1 ms`, 0 szerverhívás) -> tartós `localStorage` LRU Wikipédia-cache (`meddig_wiki_cache_v1`, max. 400 elem, 14 nap) -> Service Worker runtime cache.
+2. **Cloudflare Edge Cache**: a `/api/validate` előbb az Edge Cache-t ellenőrzi (`EDGE-HIT`, 0 D1 olvasás), a D1 találatokat pedig visszaírja az Edge Cache-be (`D1-HIT`); a `/api/wiki-proxy` kanonizált URL-kulccsal 7 napig gyorsítótáraz.
+3. **D1 és kötegelés**: a `submit-batch` egyetlen kötegelt `ai_verdict_cache` lekérdezéssel ellenőrzi az ismeretlen kulcsokat, nagy forgalomnál pedig a pufferelt szakaszokban újrahasznosítja a gyorsítótárazott snapshotot.
+
+Ha a közösségi statisztika túlterhelt (`429` vagy `503`) vagy elérhetetlen, a kliens nem akad meg, hanem becsült ritkaságra vált és helyben elmenti az eredményt.

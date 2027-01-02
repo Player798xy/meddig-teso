@@ -57,7 +57,7 @@
   },
   "alt_epulet_hely_varosban": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday prompt about places/buildings found in almost every city"
+    "reason": "Túl általános, mindennapi asszociációs kategória."
   },
   "alt_eu_folyo": {
     "mode": "handtuned"
@@ -171,7 +171,7 @@
   },
   "alt_kertes_udvar": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday prompt about things found in a garden or yard"
+    "reason": "Szubjektív, mindennapi háztartási kategória."
   },
   "alt_konyha": {
     "mode": "structured",
@@ -426,7 +426,7 @@
   },
   "alt_utazas_borond": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday prompt about items packed in a suitcase for vacation"
+    "reason": "Szubjektív, szituációs utazási kategória."
   },
   "hu_balaton": {
     "mode": "structured",
@@ -441,284 +441,643 @@
     ]
   },
   "hu_bolt_lanc": {
-    "mode": "redirect_only",
-    "reason": "No clean Hungarian supermarket/retail chain category found in discovery signals"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Supermarkets of Hungary",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q507619"
+        ],
+        "country": "Q28",
+        "minSitelinks": 2,
+        "limit": 200
+      }
+    ]
   },
   "hu_easy_budapesti_metro_vagy_villamosmeg": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "part_of",
+        "prop": "P131",
+        "targets": [
+          "Q1781"
+        ],
+        "typeQids": [
+          "Q928830"
+        ],
+        "minSitelinks": 2,
+        "limit": 300
+      }
+    ]
   },
   "hu_easy_budapesti_metromegallo_aminek_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szűk névalak-megkötés (nevében tér szerepel), nincs külön kategória."
   },
   "hu_easy_budapesti_nevezetesseg_amit_a_tu": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "part_of",
+        "prop": "P131",
+        "targets": [
+          "Q1781"
+        ],
+        "typeQids": [
+          "Q570116"
+        ],
+        "minSitelinks": 5,
+        "limit": 300
+      }
+    ]
   },
   "hu_easy_budapesti_varosresz_a_duna_pesti": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Csak a pesti oldalra szűkített lista, nincs pontos külön kategória."
   },
   "hu_easy_dolog_ami_a_magyar_csaladi_ebed": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, humoros élethelyzet és hétköznapi mondatok."
   },
   "hu_easy_dolog_ami_a_magyar_koronazasi_je": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar koronázási jelvények",
+        "depth": 1,
+        "maxItems": 100
+      }
+    ]
   },
   "hu_easy_dolog_ami_a_postan_vagy_ugyintez": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, mindennapi ügyintézési bosszúságok."
   },
   "hu_easy_dolog_ami_egy_lakotelepi_lakasba": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, mindennapi lakóhelyi asszociáció."
   },
   "hu_easy_dolog_ami_egy_magyar_fesztivalon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, szituációs fesztiválélmények."
   },
   "hu_easy_dolog_ami_egy_magyar_piacon_mind": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág, vegyes piaci bevásárlási asszociáció."
   },
   "hu_easy_dolog_ami_egy_tipikus_balatoni_s": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, vegyes strandolási asszociáció."
   },
   "hu_easy_dolog_ami_nelkul_nincs_vasarnapi": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, családi étkezési asszociáció."
   },
   "hu_easy_dolog_amit_szinte_mindenki_eszik": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szituációs, ünnepi étkezési asszociáció."
   },
   "hu_easy_dolog_amit_szuleink_vagy_nagyszu": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, humoros mindennapi szokás."
   },
   "hu_easy_dolog_vagy_hely_ami_egy_balatoni": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág, vegyes nyaralási asszociáció (étel, tárgy, hely)."
   },
   "hu_easy_edesseg_amit_a_kisboltban_vagy_b": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, bolti és büfés nasi-válogatás."
   },
   "hu_easy_hely_budapesten_ahol_nyaron_kiul": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív társasági és életmód kategória."
   },
   "hu_easy_hires_magyar_labdarugo_a_multbol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar labdarúgók",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q937857"
+        ],
+        "citizenship": "Q28",
+        "minSitelinks": 10,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_hires_magyar_meseiro_vagy_rajzfi": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar animációsfilm-rendezők",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q4853732"
+        ],
+        "citizenship": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_hires_magyar_sportolo_akit_kulfo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar olimpiai bajnokok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q2066131"
+        ],
+        "citizenship": "Q28",
+        "minSitelinks": 15,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_iskolai_menzarol_ismeros_etel_va": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, menzás ételasszociáció."
   },
   "hu_easy_ismert_magyar_tiktok_os_vagy_inf": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar youtuberek",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_karacsonyi_vasarban_kaphato_etel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szituációs, ünnepi étel-ital asszociáció."
   },
   "hu_easy_klasszikus_magyar_sutemeny_amit": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Hungarian desserts",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_csokolade_vagy_napolyifaj": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Kevés és vegyes márkás édességlista, nincs külön pontos kategória."
   },
   "hu_easy_magyar_dal_amit_mindenki_ismer_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, házibulis dalasszociáció."
   },
   "hu_easy_magyar_ettermi_vagy_bufe_ital": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág, vegyes vendéglátós italasszociáció."
   },
   "hu_easy_magyar_focicsapat_az_elvonalbol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar labdarúgócsapatok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q476028"
+        ],
+        "country": "Q28",
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_fozelek_amit_az_iskolai_m": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl szűk konyhai és menzás alkategória."
   },
   "hu_easy_magyar_gyermekmusor_vagy_meseelo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar rajzfilmsorozatok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_haztartasban_hasznalt_kla": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nemzetközi háztartási márkák szubjektív listája."
   },
   "hu_easy_magyar_hegyseg_ahova_osszel_tura": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Mountain ranges of Hungary",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q46831"
+        ],
+        "country": "Q28",
+        "minSitelinks": 3,
+        "limit": 300
+      }
+    ]
   },
   "hu_easy_magyar_internetes_mem_vagy_vicce": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, változó internetes szleng és mémek."
   },
   "hu_easy_magyar_kiraly_akirol_szinte_mind": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Monarchs of Hungary",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_konyhai_eszkoz_vagy_fusze": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág, vegyes mindennapi konyhai asszociáció."
   },
   "hu_easy_magyar_nemzeti_jelkep_vagy_unnep": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar nemzeti jelképek",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_nepdal_vagy_kozismert_dal": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar népdalok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_peksegben_kaphato_sos_pek": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Péksütemények",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_pop_vagy_mulatosslager_am": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, esküvői slágerasszociáció."
   },
   "hu_easy_magyar_radios_vagy_teves_reklams": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív reklámszlogenek, nincs enciklopédiai kategória."
   },
   "hu_easy_magyar_rajzfilmfigura_akinek_vic": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív névalapú szűrés (vicces a neve)."
   },
   "hu_easy_magyar_rapper_vagy_hiphop_eloado": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar rapperek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q2252262"
+        ],
+        "citizenship": "Q28",
+        "minSitelinks": 2,
+        "limit": 300
+      }
+    ]
   },
   "hu_easy_magyar_sorozat_amit_a_teveben_ad": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar televíziós sorozatok",
+        "depth": 2,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q5398426"
+        ],
+        "country": "Q28",
+        "minSitelinks": 2,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_sportcsarnok_vagy_ismert": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q483110",
+          "Q1076486"
+        ],
+        "country": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_szineszno_vagy_komika": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar színésznők",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_szo_amit_nehez_lenne_lefo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív nyelvészeti asszociáció."
   },
   "hu_easy_magyar_telepules_aminek_vicces_v": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, humoros szempontú településválogatás."
   },
   "hu_easy_magyar_televizios_musorvezeto_va": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q947873"
+        ],
+        "citizenship": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_to_a_balatonon_kivul": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q23397"
+        ],
+        "country": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_tortenelmi_alak_aki_penze": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nagyon szűk, zárt bankjegy-arckép lista."
   },
   "hu_easy_magyar_tortenelmi_esemeny_amit_m": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív történelmi eseményválogatás."
   },
   "hu_easy_magyar_tortenelmi_szemely_akirol": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág és szubjektív személyválogatás."
   },
   "hu_easy_magyar_valosagshow_vagy_tehetseg": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Hungarian reality television series",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyar_var_amit_az_iskolai_kiran": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q23413"
+        ],
+        "country": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyar_vigjatek_amit_mindenki_id": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyar filmvígjátékok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyarorszagi_domb_hegy_vagy_kil": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q8502"
+        ],
+        "country": "Q28",
+        "minSitelinks": 3,
+        "limit": 400
+      }
+    ]
   },
   "hu_easy_magyarorszagi_egyetemi_varos": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q515",
+          "Q1549591"
+        ],
+        "country": "Q28",
+        "minSitelinks": 10,
+        "limit": 200
+      }
+    ]
   },
   "hu_easy_magyarorszagi_megyeszekhely": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "hu_easy_magyarorszagi_varos_ahol_hires_f": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyarország városai",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyarorszagon_athalado_autopaly": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyarország gyorsforgalmi útjai",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_magyarorszagon_nepszeru_kavehazi": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi italválaszték, nincs szűk enciklopédikus kategória."
   },
   "hu_easy_magyarorszagon_nepszeru_sor_vagy": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Sörfajták",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Beer styles",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "hu_easy_nasi_amit_szivesen_viszel_vonatr": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, szituációs hétköznapi asszociáció."
   },
   "hu_easy_sportesemeny_amit_magyarorszagon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes hazai sportesemények és tömegsport-rendezvények, nincs ellenőrzött szűk kategória."
   },
   "hu_easy_strandkaja_a_balatonon_vagy_a_st": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, helyzetfüggő ételválaszték."
   },
   "hu_easy_tipikus_magyar_kifogas_ha_kesel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi mondatok és kifejezések, nem enciklopédikus lista."
   },
   "hu_easy_tipikus_magyar_reggeli_vagy_szen": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi élelmiszer-asszociáció."
   },
   "hu_easy_tipikus_szilveszteri_dolog_vagy": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi ünnepi szokások, tárgyak és ételek vegyes listája."
   },
   "hu_easy_valami_amit_a_mav_rol_vagy_buszo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, humoros hétköznapi asszociáció."
   },
   "hu_etel": {
     "mode": "structured",
@@ -799,8 +1158,20 @@
     ]
   },
   "hu_hazai_marka": {
-    "mode": "redirect_only",
-    "reason": "No clean Hungarian brand or manufacturer Wikipedia category present in discovery signals"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q431289",
+          "Q4830453"
+        ],
+        "country": "Q28",
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "hu_magyar_csoki_nasi": {
     "mode": "structured",
@@ -978,16 +1349,34 @@
     ]
   },
   "jat_fociklub": {
-    "mode": "redirect_only",
-    "reason": "Alapítási év szerinti kategória eltávolítva"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q476028"
+        ],
+        "minSitelinks": 40,
+        "limit": 400
+      }
+    ]
   },
   "jat_hobbi": {
-    "mode": "redirect_only",
-    "reason": "Broad open-ended prompt about hobbies and leisure activities with no clean Wikipedia category"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Hobbies",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "jat_huto": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday prompt about items usually kept in a refrigerator"
+    "reason": "Helyzetfüggő, túl tág hétköznapi élelmiszerlista."
   },
   "jat_iskola_targy": {
     "mode": "structured",
@@ -1106,7 +1495,7 @@
   },
   "jat_strand": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday prompt about items taken to the beach"
+    "reason": "Szituációs, hétköznapi tárgyasszociáció."
   },
   "jat_szinesz_hollywood": {
     "mode": "structured",
@@ -1329,8 +1718,16 @@
     ]
   },
   "kr2_alt_kemping_felszereles": {
-    "mode": "redirect_only",
-    "reason": "Mindennapi túra-/kempingfelszerelés lista, nincs tiszta enciklopédikus kategória a jelek között"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Camping equipment",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr2_alt_konyha_fuszernoveny": {
     "mode": "structured",
@@ -1422,7 +1819,7 @@
   },
   "kr2_alt_strand_kellek": {
     "mode": "redirect_only",
-    "reason": "Szituációs strandfelszerelés lista, nincs tiszta enciklopédikus kategória"
+    "reason": "Helyzetfüggő hétköznapi tárgyak, nincs szűk enciklopédikus kategória."
   },
   "kr2_alt_szinarnyalat": {
     "mode": "structured",
@@ -1438,7 +1835,7 @@
   },
   "kr2_alt_unnep_kellek": {
     "mode": "redirect_only",
-    "reason": "Nyitott ünnepi/karácsonyi kellék lista, nincs pontos enciklopédikus kategória"
+    "reason": "Ünnepi tárgyak és díszek vegyes, hétköznapi listája."
   },
   "kr2_hu_filmrendezo": {
     "mode": "handtuned"
@@ -1631,7 +2028,7 @@
   },
   "kr2_jat_fagylalt_iz": {
     "mode": "redirect_only",
-    "reason": "Nyitott fagylalt-/jégkrémíz lista, nincs tiszta enciklopédikus kategória"
+    "reason": "Hétköznapi ízlista, nincs ellenőrzött, nem üres kategória."
   },
   "kr2_jat_kerteszeti_eszkoz": {
     "mode": "structured",
@@ -1796,8 +2193,16 @@
     "maxItems": 400
   },
   "kr2_jat_sporteszkoz": {
-    "mode": "redirect_only",
-    "reason": "Általános sporteszköz lista, nincs egyetlen szűk enciklopédikus kategória a jelek között"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Sports equipment",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr2_jat_tech_marka": {
     "mode": "structured",
@@ -1927,11 +2332,11 @@
   },
   "kr3_alt_ajandek_otlet": {
     "mode": "redirect_only",
-    "reason": "Subjective gift ideas with no clean encyclopedic category"
+    "reason": "Szubjektív, tág hétköznapi ajándékasszociáció."
   },
   "kr3_alt_allati_hang": {
     "mode": "redirect_only",
-    "reason": "Onomatopoeic animal sound verbs with no encyclopedic category"
+    "reason": "Nincs ellenőrzött magyar állathang-kategória a Wikipédián vagy Wiktionary-ban."
   },
   "kr3_alt_bogyos_gyumolcs": {
     "mode": "structured",
@@ -1952,7 +2357,7 @@
   },
   "kr3_alt_bolti_reszleg": {
     "mode": "redirect_only",
-    "reason": "Everyday supermarket aisles with no encyclopedic category"
+    "reason": "Hétköznapi bolti kategóriák, nincs szűk enciklopédikus forrás."
   },
   "kr3_alt_citrus_egzotikus_gyumolcs": {
     "mode": "structured",
@@ -2058,19 +2463,19 @@
   },
   "kr3_alt_elobaszoba_targy": {
     "mode": "redirect_only",
-    "reason": "Subjective household prompt (objects typically in a hallway)"
+    "reason": "Helyiséghez kötött, hétköznapi tárgyasszociáció."
   },
   "kr3_alt_elsosegely_kellek": {
     "mode": "redirect_only",
-    "reason": "Situational everyday prompt (items in a first-aid kit)"
+    "reason": "Hétköznapi egészségügyi tárgyak, nincs ellenőrzött szűk kategória."
   },
   "kr3_alt_erdo_elovilag_elem": {
     "mode": "redirect_only",
-    "reason": "Open-ended everyday forest objects and elements with no clean encyclopedic category"
+    "reason": "Túl tág, hétköznapi természeti asszociáció."
   },
   "kr3_alt_esti_rutin": {
     "mode": "redirect_only",
-    "reason": "Everyday bedtime routine activities with no encyclopedic category"
+    "reason": "Szubjektív, hétköznapi cselekvések és szokások."
   },
   "kr3_alt_eveszkoz_talalas": {
     "mode": "structured",
@@ -2162,23 +2567,23 @@
   },
   "kr3_alt_gyujtemeny_targy": {
     "mode": "redirect_only",
-    "reason": "Open-ended collectible items with no single clean encyclopedic category"
+    "reason": "Túl tág, vegyes hétköznapi gyűjtőtárgyak."
   },
   "kr3_alt_gyumolcsle_iz": {
     "mode": "redirect_only",
-    "reason": "Subjective flavor prompt (juice, smoothie, or lemonade flavors)"
+    "reason": "Vegyes gyümölcs- és ízasszociáció, nincs ellenőrzött teljes kategória."
   },
   "kr3_alt_hajapolas_termek": {
     "mode": "redirect_only",
-    "reason": "Open-ended everyday hair care products/tools prompt with no clean narrow category"
+    "reason": "Hétköznapi kozmetikai termékek, nincs szűk enciklopédikus kategória."
   },
   "kr3_alt_haloszoba_targy": {
     "mode": "redirect_only",
-    "reason": "Subjective household prompt (objects/textiles typically in a bedroom)"
+    "reason": "Helyiséghez kötött, hétköznapi tárgyasszociáció."
   },
   "kr3_alt_hegyvidek_elem": {
     "mode": "redirect_only",
-    "reason": "Open-ended situational mountain items and features with no clean encyclopedic category"
+    "reason": "Túl tág, helyzetfüggő hétköznapi asszociáció."
   },
   "kr3_alt_irasi_eszkoz": {
     "mode": "structured",
@@ -2273,11 +2678,11 @@
   },
   "kr3_alt_nappali_program": {
     "mode": "redirect_only",
-    "reason": "Subjective rainy weekend indoor activities with no encyclopedic category"
+    "reason": "Szubjektív, szituációs szabadidős tevékenységek."
   },
   "kr3_alt_nappali_targy": {
     "mode": "redirect_only",
-    "reason": "Subjective household prompt (objects typically in a living room)"
+    "reason": "Helyiséghez kötött, hétköznapi tárgyasszociáció."
   },
   "kr3_alt_noveny_resze": {
     "mode": "structured",
@@ -2300,15 +2705,15 @@
   },
   "kr3_alt_nyar_kellek": {
     "mode": "redirect_only",
-    "reason": "Open-ended seasonal summer items with no single clean encyclopedic category"
+    "reason": "Szituációs, hétköznapi nyári tárgyak és italok."
   },
   "kr3_alt_nyaralasi_tevekenyseg": {
     "mode": "redirect_only",
-    "reason": "Open-ended situational vacation activities with no clean encyclopedic category"
+    "reason": "Szubjektív, szituációs tevékenységlista."
   },
   "kr3_alt_nyari_ruha": {
     "mode": "redirect_only",
-    "reason": "Situational clothing prompt (clothes worn in warm weather)"
+    "reason": "Évszakhoz kötött részhalmaz, a teljes ruházati kategória túl tág lenne."
   },
   "kr3_alt_olajos_mag": {
     "mode": "structured",
@@ -2331,27 +2736,43 @@
   },
   "kr3_alt_reggeli_rutin": {
     "mode": "redirect_only",
-    "reason": "Everyday morning routine activities with no encyclopedic category"
+    "reason": "Szubjektív, hétköznapi cselekvések és szokások."
   },
   "kr3_alt_salata_osszetevok": {
     "mode": "redirect_only",
-    "reason": "Subjective culinary prompt (ingredients often put in a salad)"
+    "reason": "Vegyes élelmiszerek és hozzávalók, nincs szűk enciklopédikus kategória."
   },
   "kr3_alt_sator_kellek": {
-    "mode": "redirect_only",
-    "reason": "Everyday camping and picnic items with no clean encyclopedic category"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Camping equipment",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr3_alt_sportruhazat": {
     "mode": "redirect_only",
-    "reason": "Situational clothing prompt (clothes worn for sports)"
+    "reason": "Szituációs ruházati részhalmaz, nincs ellenőrzött szűk kategória."
   },
   "kr3_alt_szabadidos_hely": {
     "mode": "redirect_only",
-    "reason": "Mixed leisure venues with no single clean encyclopedic category"
+    "reason": "Túl tág, hétköznapi helyasszociáció."
   },
   "kr3_alt_szarnyas_baromfi": {
-    "mode": "redirect_only",
-    "reason": "No clean Hungarian Wikipedia category for poultry breeds in discovery signals"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Poultry",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr3_alt_szemelyes_iratok": {
     "mode": "structured",
@@ -2386,27 +2807,27 @@
   },
   "kr3_alt_tel_kellek": {
     "mode": "redirect_only",
-    "reason": "Open-ended seasonal winter items with no single clean encyclopedic category"
+    "reason": "Szituációs, hétköznapi téli tárgyak."
   },
   "kr3_alt_teli_ruha": {
     "mode": "redirect_only",
-    "reason": "Situational clothing prompt (clothes worn in cold weather)"
+    "reason": "Évszakhoz kötött részhalmaz, a teljes ruházati kategória túl tág lenne."
   },
   "kr3_alt_tengerpart_elem": {
     "mode": "redirect_only",
-    "reason": "Open-ended situational beach items with no clean encyclopedic category"
+    "reason": "Túl tág, hétköznapi tengerparti asszociáció."
   },
   "kr3_alt_utazas_jarmu_elem": {
     "mode": "redirect_only",
-    "reason": "Mixed parts across cars, trains and airplanes with no single clean category"
+    "reason": "Vegyes járműalkatrészek, nincs szűk enciklopédikus kategória."
   },
   "kr3_alt_utca_elem": {
     "mode": "redirect_only",
-    "reason": "Open-ended everyday street objects with no clean encyclopedic category"
+    "reason": "Túl tág, hétköznapi utcai tárgyasszociáció."
   },
   "kr3_alt_uzlet_tipus": {
     "mode": "redirect_only",
-    "reason": "Everyday retail shop and service business types with no clean encyclopedic category"
+    "reason": "Nincs ellenőrzött szűk üzlettípus-kategória."
   },
   "kr3_alt_vadallat_eu": {
     "mode": "structured",
@@ -2788,8 +3209,23 @@
     ]
   },
   "kr3_hu_magyar_tea_kave_szorp": {
-    "mode": "redirect_only",
-    "reason": "No empirical Wikipedia or Wikidata hits for Hungarian coffee/tea/syrup brands"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Coffee brands",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Tea brands",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr3_jat_auto_szuperauto": {
     "mode": "structured",
@@ -2955,7 +3391,7 @@
   },
   "kr3_jat_fotel_gaming_setup": {
     "mode": "redirect_only",
-    "reason": "Hétköznapi, szituációs prompt gamer asztali tárgyakról"
+    "reason": "Szituációs, hétköznapi tárgyasszociáció."
   },
   "kr3_jat_gyorsetterem_lanc": {
     "mode": "structured",
@@ -3054,11 +3490,11 @@
   },
   "kr3_jat_kerti_party": {
     "mode": "redirect_only",
-    "reason": "Hétköznapi, szituációs prompt kerti sütögetésről"
+    "reason": "Szituációs, hétköznapi rendezvénykellékek."
   },
   "kr3_jat_kitalalt_szuperero": {
     "mode": "redirect_only",
-    "reason": "No clean encyclopedic category for fictional superpowers and magical abilities"
+    "reason": "Nincs ellenőrzött, szűk enciklopédikus kategória."
   },
   "kr3_jat_koktel_klasszikus": {
     "mode": "structured",
@@ -3106,8 +3542,16 @@
     "maxItems": 250
   },
   "kr3_jat_minecraft_elem": {
-    "mode": "redirect_only",
-    "reason": "No dedicated Hungarian Wikipedia category or clean Wikidata class for Minecraft items, mobs, and biomes"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Minecraft",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr3_jat_motor_marka": {
     "mode": "structured",
@@ -3126,7 +3570,7 @@
   },
   "kr3_jat_mozi_kellek": {
     "mode": "redirect_only",
-    "reason": "Subjective situational prompt about things seen, bought, or done at the cinema"
+    "reason": "Szituációs, hétköznapi asszociáció."
   },
   "kr3_jat_party_snack": {
     "mode": "structured",
@@ -3163,7 +3607,7 @@
   },
   "kr3_jat_strand_jatek": {
     "mode": "redirect_only",
-    "reason": "Szubjektív, hétköznapi szabadidős tevékenységek, nincs tiszta kategória"
+    "reason": "Szituációs, vegyes tevékenység- és játéklista."
   },
   "kr3_jat_sushi_azsiai_etel": {
     "mode": "structured",
@@ -3187,11 +3631,11 @@
   },
   "kr3_jat_szuletesnap_elem": {
     "mode": "redirect_only",
-    "reason": "Subjective everyday birthday and house party supplies prompt"
+    "reason": "Hétköznapi rendezvénykellékek, nincs szűk enciklopédikus kategória."
   },
   "kr3_jat_zenei_kulcsszo": {
     "mode": "redirect_only",
-    "reason": "Subjective situational prompt about things found at a concert or festival"
+    "reason": "Szituációs, hétköznapi asszociáció."
   },
   "kr3_kviz_amerikai_varos": {
     "mode": "structured",
@@ -3357,20 +3801,28 @@
     ]
   },
   "kr_alt_csipo_allat": {
-    "mode": "redirect_only",
-    "reason": "Nincs tiszta enciklopédikus kategória a fullánkos/csípő állatokra"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Venomous animals",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr_alt_halevo_allat": {
     "mode": "redirect_only",
-    "reason": "Nincs tiszta enciklopédikus kategória a halat evő állatokra"
+    "reason": "Túl tág ökológiai tulajdonság, nincs ellenőrzött Wikipédia-kategória."
   },
   "kr_alt_haziallat_kellek": {
     "mode": "redirect_only",
-    "reason": "Nincs tiszta enciklopédikus kategória a háziállat-kellékekre és kisállat-felszerelésekre"
+    "reason": "Hétköznapi kisállat-felszerelések, nincs szűk enciklopédikus kategória."
   },
   "kr_alt_legfuvo_eszkoz": {
     "mode": "redirect_only",
-    "reason": "Nyílt végű, leíró tulajdonságú prompt: levegőt fújó gép/eszköz"
+    "reason": "Funkcióalapú hétköznapi eszközasszociáció, nincs egységes enciklopédiai kategória."
   },
   "kr_alt_lencses_targy": {
     "mode": "structured",
@@ -3387,15 +3839,15 @@
   },
   "kr_alt_mosas_kellek": {
     "mode": "redirect_only",
-    "reason": "Nincs tiszta enciklopédikus kategória a mosáshoz használt mindennapi dolgokra és vegyszerekre"
+    "reason": "Hétköznapi háztartási helyzetre épülő nyitott asszociációs kategória."
   },
   "kr_alt_okostelefon_kivaltott": {
     "mode": "redirect_only",
-    "reason": "Szubjektív, nyílt végű mindennapi prompt"
+    "reason": "Szubjektív, technológiai összehasonlításon alapuló asszociációs téma."
   },
   "kr_alt_szivas_eszkoz": {
     "mode": "redirect_only",
-    "reason": "Nyílt végű, szituációs prompt: szívóerőt használó dolog vagy élőlény"
+    "reason": "Vegyes funkcióalapú kategória, tárgyakat és állatokat is kever."
   },
   "kr_hu_gyogyfurdo": {
     "mode": "structured",
@@ -3444,12 +3896,27 @@
     ]
   },
   "kr_jat_chips_snack_marka": {
-    "mode": "redirect_only",
-    "reason": "Túl kevés találat a chips- és sós nasi márkákra"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Brand name potato chips and crisps",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Brand name snack foods",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr_jat_csipos_etel": {
     "mode": "redirect_only",
-    "reason": "Íz alapú, szubjektív ételkategória"
+    "reason": "Ízvilágon alapuló szubjektív ételhalmaz, nincs pontos Wikipédia-kategória."
   },
   "kr_jat_japan_marka": {
     "mode": "structured",
@@ -3499,7 +3966,7 @@
   },
   "kr_jat_sport_rugas": {
     "mode": "redirect_only",
-    "reason": "Szabály alapú, nyílt végű sportprompt"
+    "reason": "Szabályalapú, több sportágat metsző asszociációs téma."
   },
   "kr_jat_szosz_martas": {
     "mode": "structured",
@@ -3515,1452 +3982,3010 @@
     "maxItems": 100
   },
   "kr_jat_tojas_etel": {
-    "mode": "redirect_only",
-    "reason": "Nincs tiszta enciklopédikus kategória a tojásból készült ételekre"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Egg dishes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "kr_jat_zold_termeny": {
     "mode": "redirect_only",
-    "reason": "Szín alapú szűrésű vegyes növény/zöldség/gyümölcs prompt"
+    "reason": "Színalapú vegyes metszet gyümölcsök és zöldségek között."
   },
   "krn_alt_a_gyuruk_ura_egyik_szereploje": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:The Lord of the Rings characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_a_piros_egy_arnyalata": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Shades of red",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_ajtotipus": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi építészeti altípus, nincs szűk, zajmentes enciklopédiai kategória."
   },
   "krn_alt_allat_amelyik_csapatban_vagy_fal": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Viselkedésalapú állatcsoport, nincs pontos enciklopédiai kategória."
   },
   "krn_alt_allat_amelyik_ejszaka_aktiv": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Életmódalapú biológiai részhalmaz, túlzottan tág és hiányos a kategorizálás."
   },
   "krn_alt_allat_amelyik_ket_labon_jar_de_n": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összetett testi- és viselkedésalapú feltétel."
   },
   "krn_alt_allat_amelyik_teli_almot_alszik": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Életmódalapú részhalmaz, nincs szűk és teljes enciklopédiai lista."
   },
   "krn_alt_allat_ami_foleg_rovarokat_eszik": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Táplálkozásalapú kereszthalmaz több állatosztályból."
   },
   "krn_alt_allat_ami_gyorsabban_fut_egy_emb": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összehasonlító tulajdonságon alapuló asszociációs téma."
   },
   "krn_alt_allat_ami_nagyobb_vagy_nehezebb": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összehasonlító méretalapú asszociációs téma."
   },
   "krn_alt_allat_aminek_szarva_vagy_agancsa": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Anatómiai tulajdonságon alapuló vegyes állatcsoport."
   },
   "krn_alt_allat_amivel_a_dzsungelben_talal": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Élőhelyalapú hétköznapi asszociációs téma."
   },
   "krn_alt_allva_hasznalt_kozlekedesi_vagy": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Használati mód alapján meghatározott vegyes eszközkategória."
   },
   "krn_alt_almafajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Almafajták",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Apple cultivars",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_app_ahol_rovid_videokat_porgetsz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi alkalmazáshasználatra épülő kategória."
   },
   "krn_alt_app_amin_videohivast_lehet_indit": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Tág funkcióalapú alkalmazáshalmaz."
   },
   "krn_alt_app_vagy_oldal_ahol_szallast_jeg": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkcióalapú online szolgáltatáshalmaz, nincs egységes enciklopédiai kategória."
   },
   "krn_alt_apple_kutyu_vagy_szolgaltatas": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Apple Inc. hardware",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Apple Inc. services",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_asasra_hasznalt_szerszam": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkcióalapú szerszámrészhalmaz, nincs külön enciklopédiai kategória."
   },
   "krn_alt_asztaltipus_a_lakasban": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi bútorrészhalmaz, nyitott asszociációs téma."
   },
   "krn_alt_atlatszo_szintelen_ital": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vizuális tulajdonságon alapuló italhalmaz."
   },
   "krn_alt_biztonsagi_eszkoz_a_lakasban": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi otthoni biztonsági tárgyak nyitott gyűjteménye."
   },
   "krn_alt_bo_olajban_sult_etel": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Deep-fried foods",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_bongeszo_amit_netezeshez_hasznal": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Webböngészők",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Web browsers",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_cipofajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Lábbelik",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_citrusfele": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Citrus",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_csokimarka_amit_biztosan_ettel_m": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Brand name chocolate",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_csokiszelet_a_kassza_mellol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Candy bars",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_deszkaval_vegzett_sport_a_tarsas": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Boardsports",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_dieta_vagy_etrend_tipus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Diets",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_dinoszauruszfaj": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Dinoszauruszok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Dinosaur genera",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_disney_gonosz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Disney animated villains",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_disney_hercegno": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Disney Princess characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_dolog_a_termeszetben_ami_alapbol": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Színalapú, nagyon nyitott természeti asszociációs téma."
   },
   "krn_alt_dolog_ami_elolvad_ha_kint_hagyod": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi fizikai tulajdonságra épülő asszociációs téma."
   },
   "krn_alt_dolog_ami_konnyen_osszegabalyodi": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi tapasztalaton alapuló tárgyhalmaz."
   },
   "krn_alt_dolog_ami_megduzzad_vagy_megno_v": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi fizikai viselkedésen alapuló nyitott asszociációs téma."
   },
   "krn_alt_dolog_ami_megved_a_naptol": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi használati helyzetre épülő nyitott asszociációs téma."
   },
   "krn_alt_dolog_ami_ragados_vagy_maszatol": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív állagalapú hétköznapi asszociációs téma."
   },
   "krn_alt_dolog_ami_rajta_van_az_elelmisze": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szűk, csomagolási kontextushoz kötött hétköznapi lista."
   },
   "krn_alt_dolog_ami_zajt_ad_amikor_elindul": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Érzékszervi, hangalapú hétköznapi asszociációs téma."
   },
   "krn_alt_dolog_amiben_valamilyen_szuro_va": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes műszaki és háztartási asszociációs téma."
   },
   "krn_alt_dolog_amihez_elem_vagy_tolto_kel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág, hétköznapi elektronikai gyűjtőfogalom."
   },
   "krn_alt_dolog_aminek_fogantyuja_van": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alkatrészalapú, rendkívül tág hétköznapi asszociációs téma."
   },
   "krn_alt_dolog_aminek_kellemetlen_a_hangj": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hangélményen alapuló asszociációs téma."
   },
   "krn_alt_dolog_amire_az_idojaras_jelentes": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szituációs, időjárási figyelmeztetésekre épülő asszociációs téma."
   },
   "krn_alt_dolog_amit_a_borodre_ragasztasz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi használati helyzetre épülő nyitott asszociációs téma."
   },
   "krn_alt_dolog_amit_a_legtobb_iskolai_tas": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi szituációs asszociációs téma."
   },
   "krn_alt_dolog_amit_az_auto_kesztyutartoj": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi szituációs asszociációs téma."
   },
   "krn_alt_dolog_amit_gyufaval_vagy_ongyujt": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi cselekvésalapú nyitott asszociációs téma."
   },
   "krn_alt_dolog_amit_ha_leejtesz_nagy_valo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Tulajdonságalapú, nagyon tág hétköznapi asszociációs téma."
   },
   "krn_alt_dolog_amit_hasznalat_elott_fel_k": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Használati mód alapján meghatározott nyitott hétköznapi kategória."
   },
   "krn_alt_dolog_amit_spray_bol_fujnak_ki": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Csomagolási mód alapján meghatározott nyitott hétköznapi asszociációs téma."
   },
   "krn_alt_dolog_amit_tilos_felvinni_a_repu": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Helyzetfüggő biztonsági szabályozási lista, nincs szűk enciklopédikus kategória"
   },
   "krn_alt_dolog_amivel_edesiteni_lehet_a_k": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi asszociációs lista, nincs szűk enciklopédikus kategória"
   },
   "krn_alt_edesvizi_hal": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Freshwater fish",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_edzotermi_gyakorlat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Weight training exercises",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Bodyweight exercises",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_egy_cipo_resze": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi tárgyrészek, nincs egységes enciklopédikus kategória"
   },
   "krn_alt_egy_ing_vagy_polo_resze": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi tárgyrészek, nincs egységes enciklopédikus kategória"
   },
   "krn_alt_egy_repulogep_resze_kivul_vagy_b": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl vegyes külső-belső repülőgép-alkatrészek és utastéri elemek"
   },
   "krn_alt_eheto_gombafajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Ehető gombák",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Edible fungi",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_elegans_ruhadarab_eskuvore_vagy": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alkalomhoz kötött, szubjektív ruházat-asszociáció"
   },
   "krn_alt_elektromos_barkacsgep": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Power tools",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_elnevezes_egy_allat_lakhelyere": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi főnevek gyűjteménye, nincs egységes enciklopédikus kategória"
   },
   "krn_alt_elo_szinpadi_musor_vagy_eloadas": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Túl tág műfaji és esemény-asszociáció"
   },
   "krn_alt_engedely_amit_egy_app_elkerhet_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Operációs rendszertől függő alkalmazás-engedélyek"
   },
   "krn_alt_erjesztett_etel_vagy_ital": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fermented foods",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_eszkoz_ami_a_sutemenysuteshez_ke": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi konyhai asszociációs lista"
   },
   "krn_alt_eszkoz_ami_kozelebb_hozza_vagy_f": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkció alapú szűkített tárgy-asszociáció"
   },
   "krn_alt_eszkoz_amivel_meriteni_lehet_val": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkció alapú hétköznapi tárgy-asszociáció"
   },
   "krn_alt_etel_ami_hidegen_es_melegen_is_f": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív ízlésalapú étel-asszociáció"
   },
   "krn_alt_etel_amit_eves_elott_meg_kell_to": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Fogyasztási szokáson alapuló vegyes élelmiszerlista"
   },
   "krn_alt_etel_amit_sokan_kezzel_esznek": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív étkezési szokáson alapuló lista"
   },
   "krn_alt_etel_vagy_hozzavalo_amit_reszeln": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Konyhai felhasználáson alapuló vegyes alapanyaglista"
   },
   "krn_alt_etelizesito_amit_az_asztalra_tes": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi asztali fűszer- és szósz-asszociáció"
   },
   "krn_alt_extra_amiert_a_fapados_legitarsa": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Helyzetfüggő légitársasági szolgáltatások és díjak"
   },
   "krn_alt_extrem_sport": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Extrém sportok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Extreme sports",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_fafajta_amit_az_erdoben_vagy_par": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Fák",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wiktionaryCat",
+        "lang": "hu",
+        "cat": "Kategória:hu:Fák"
+      }
+    ]
   },
   "krn_alt_fank_vagy_peksutemeny_fajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Péksütemények",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Doughnuts",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_feherjedus_etel_vagy_alapanyag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Tápérték alapú vegyes élelmiszerlista"
   },
   "krn_alt_fejfedo_vagy_sapkafajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Fejfedők",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Headgear",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_fotoszerkeszto_alkalmazas": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Raster graphics editors",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_frizura_vagy_hajviselet": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Hairstyles",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_funkcio_vagy_elem_az_instagramon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alkalmazásfelületi elemek és funkciók"
   },
   "krn_alt_funkcio_vagy_gomb_a_youtube_on": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alkalmazásfelületi elemek és gombok"
   },
   "krn_alt_google_szolgaltatas_vagy_termek": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Google services",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_gozzel_mukodo_dolog_vagy_gep": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Működési elv alapú vegyes tárgy- és gép-asszociáció"
   },
   "krn_alt_gyakori_fobia_vagy_felelem": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Fóbiák",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Phobias",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_gyogyszerforma_tablettan_kivul_i": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Gyógyszerformák",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Dosage forms",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_gyorsetteremlanc": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_gyumolcs_aminek_szoros_erdes_vag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Fizikai tulajdonság szerinti szűk gyümölcs-részhalmaz"
   },
   "krn_alt_gyumolcs_amit_altalaban_hejastol": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Fogyasztási szokás szerinti szűk gyümölcs-részhalmaz"
   },
   "krn_alt_gyumolcs_vagy_zoldseg_ami_belul": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szín alapú szubjektív zöldség- és gyümölcs-részhalmaz"
   },
   "krn_alt_hagymanal_kisebb_zoldseg": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Méret alapú szubjektív zöldség-részhalmaz"
   },
   "krn_alt_halfajta_akar_a_tanyeron_akar_a": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Halak",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wiktionaryCat",
+        "lang": "hu",
+        "cat": "Kategória:hu:Halak"
+      }
+    ]
   },
   "krn_alt_hang_amit_reggel_hallasz_ha_kiny": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Helyzetfüggő hétköznapi hang-asszociáció"
   },
   "krn_alt_harcmuveszet": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Harcművészetek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Martial arts",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_harry_potter_szereplo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Harry Potter characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_haztaji_allat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Livestock",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_hires_hajo_a_valosagbol_vagy_fil": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional ships",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_horrorfilm_sorozat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Horror film series",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_hullofaj_ami_ma_is_el": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Hüllők",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wiktionaryCat",
+        "lang": "hu",
+        "cat": "Kategória:hu:Hüllők"
+      }
+    ]
   },
   "krn_alt_igazolvany_vagy_engedely_amire_s": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes hétköznapi okmányok és kártyák, nincs szűk kategória"
   },
   "krn_alt_ismert_gyorsettermi_szendvics_va": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_ismert_tancmozdulat_vagy_stilus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Táncok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Dance moves",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_ismert_to_itthon_vagy_kulfoldon": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Magyarország tavai",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q23397"
+        ],
+        "minSitelinks": 25,
+        "limit": 400
+      }
+    ]
   },
   "krn_alt_jarmu_vagy_mod_amivel_vizen_lehe": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_jegkrem_vagy_fagylaltmarka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Ice cream brands",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_jegyzetelesre_vagy_irasra_valo_a": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Note-taking software",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Szövegszerkesztők",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_kapcsolo_vagy_beallitas_a_telefo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Operációs rendszertől függő telefonbeállítások"
   },
   "krn_alt_karamellas_csoki_vagy_edesseg": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Íz- és összetevő alapú szűk édesség-asszociáció"
   },
   "krn_alt_kardioedzes_vagy_mozgasforma": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Aerobic exercise",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_kartya_ami_a_penztarcadban_lehet": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi vegyes kártya- és okmány-asszociáció"
   },
   "krn_alt_kavezolanc": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_kefe_vagy_ecsettipus": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Széles mindennapi használati eszközök, nincs szűk enciklopédikus kategória"
   },
   "krn_alt_kerekek_nelkuli_jarmu": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív tulajdonság alapú szűkítés (kerekek nélküli járművek)."
   },
   "krn_alt_kezmuves_hobbi_amivel_ajandekot": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, ajándékozáshoz kötött hétköznapi hobbikategória."
   },
   "krn_alt_kihalt_allat_dino_vagy_barmi_mas": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Dinoszauruszok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Kihalt emlősök",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Kihalt állatok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_kisallat_kellek_vagy_finomsag_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi kisállat-kellék asszociációs kategória."
   },
   "krn_alt_klasszikus_mese_amit_minden_gyer": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Mesék",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Grimm-mesék",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Népmesék",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_koktel_amit_egy_barban_kikerhets": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Koktélok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q134768"
+        ],
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "krn_alt_konyhai_eszkoz_amihez_nem_kell_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Negatív szűrésű hétköznapi kategória (áram nélküli eszközök)."
   },
   "krn_alt_konyhai_fozesi_vagy_sutesi_mod": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Cooking techniques",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_kozlekedesi_szabalyszeges_amiert": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabályszegési és hétköznapi KRESZ-helyzet kategória."
   },
   "krn_alt_kresz_tabla_amit_mindenki_felism": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nincs pontosan egyező hu/en Wikipédia-kategória a KRESZ-táblákra."
   },
   "krn_alt_krumplibol_keszult_koret_vagy_et": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Potato dishes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_kup_alaku_targy_vagy_etel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alak szerinti hétköznapi asszociációs kategória."
   },
   "krn_alt_kutyu_amiben_van_beepitett_mikro": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi műszaki tulajdonság alapú szűrés."
   },
   "krn_alt_labdajatek_ahol_labbal_is_beleer": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabály alapú részhalmaz (lábbal érinthető labdajátékok)."
   },
   "krn_alt_lapos_kenyer_vagy_palacsintafele": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Flatbreads",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Pancakes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_laptopmarka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Computer hardware companies",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_legitarsasag": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Légitársaságok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q46970"
+        ],
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "krn_alt_lofajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Lófajták",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_madar_ami_nagyobb_egy_tyuknal": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Méret alapú relatív szűrés (tyúknál nagyobb madarak)."
   },
   "krn_alt_marka_aminek_allat_van_a_logojab": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vizuális logó alapú szubjektív márkaszűrés."
   },
   "krn_alt_marvel_film": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Marvel Cinematic Universe films",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_mergezo_allat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Mérgező állatok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Venomous animals",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_microsoft_program_vagy_app": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Microsoft-szoftverek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Microsoft software",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_minta_vagy_print_egy_ruhan": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Textile patterns",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_mitologiai_vagy_mesebeli_leny": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Mythological creatures",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q2239243"
+        ],
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "krn_alt_mod_ahogyan_tojast_el_lehet_kesz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Egg dishes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_munka_ahol_egyenruhat_hordanak": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív foglalkozás-részhalmaz (egyenruhás munkák)."
   },
   "krn_alt_nagyobb_testu_kutyafajta": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Méret alapú részhalmaz, nem minden kutyafajta tartozik ide."
   },
   "krn_alt_nepszeru_netflix_sorozat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Netflix original programming",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_nintendo_jateksorozat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Nintendo franchises",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Nintendo-játékok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_okostelefon_marka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Mobile phone manufacturers",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_olyan_gyumolcs_amit_nyersen_es_s": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Elkészítési mód szerinti szubjektív gyümölcsszűrés."
   },
   "krn_alt_online_fizetesre_vagy_utalasra_h": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Payment systems",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_oriasi_elo_allat_ami_egy_autonal": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Méret és tömeg alapú relatív állatszűrés."
   },
   "krn_alt_ostya_vagy_keksz_van_benne_csoki": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összetevő alapú szűk csokimárka-asszociáció."
   },
   "krn_alt_papagajfajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Papagájalakúak",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Papagájfélék",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Parrots",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_papirfajta_amivel_talalkozol_a_h": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi asszociációs kategória, nincs szűk enciklopédikus lista."
   },
   "krn_alt_parfummarka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Perfume houses",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_pizzafeltet": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív hétköznapi élelmiszer-asszociáció."
   },
   "krn_alt_platform_ahol_zenet_hallgatsz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Music streaming services",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_por_allagu_dolog_a_konyhaban_vag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Halmazállapot alapú hétköznapi asszociációs kategória."
   },
   "krn_alt_poszt_a_focipalyan": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Association football positions",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_programozasi_nyelv": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Programozási nyelvek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q9143"
+        ],
+        "minSitelinks": 5,
+        "limit": 400
+      }
+    ]
   },
   "krn_alt_rantott_vagy_sult_csirkes_etel": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fried chicken",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_reggelizopehely_marka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Breakfast cereals",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_regi_arkadjatek": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Játéktermi játékok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Arcade video games",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_regi_kutyu_amit_ma_mar_kivalt_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív nosztalgia és hétköznapi asszociáció."
   },
   "krn_alt_resz_vagy_zona_egy_repuloteren": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi helyszín-asszociációs kategória."
   },
   "krn_alt_rizses_etel": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Rice dishes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_ruhaanyag_vagy_textilia": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Woven fabrics",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Textiles",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_ruhamarka_amit_a_plazaban_is_meg": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Clothing brands",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_salatatipus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Saláták",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Salads",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_sampon_vagy_tusfurdomarka": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Shampoo brands",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Soap brands",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Personal care brands",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_shrek_szereplo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Shrek (franchise) characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_sorozat_vagy_tevemufaj": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Television genres",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_sport_ahol_el_kell_kapni_a_labda": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabály alapú sportág-részhalmaz."
   },
   "krn_alt_sport_ahol_kesztyut_viselnek": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Felszerelés alapú sportág-részhalmaz."
   },
   "krn_alt_sport_ahol_van_kapus": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabály alapú sportág-részhalmaz (kapusos sportok)."
   },
   "krn_alt_sport_amit_altalaban_fuvon_jatsz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Pályaborítás alapú sportág-részhalmaz."
   },
   "krn_alt_sport_amit_egyedul_is_lehet_vers": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Individual sports",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_sport_amit_halo_folott_jatszanak": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabály alapú sportág-részhalmaz (háló fölötti sportok)."
   },
   "krn_alt_sport_amit_utovel_vagy_bottal_ja": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Racket sports",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Bat-and-ball games",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_sport_vagy_jatek_amit_egyszerre": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabályalapú részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_sportag_ahol_sisakot_hordanak": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Felszerelésalapú sportág-részhalmaz, szubjektív besorolás."
   },
   "krn_alt_sportag_ahol_szabad_rugni_az_ell": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabályalapú küzdősport-részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_sportag_ahol_szaltoznak_vagy_buk": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabály- és mozgásalapú részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_star_wars_szereplo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Star Wars characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_szakma_ahol_elromlott_dolgokat_j": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi funkcionális szakma-részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_szakma_ahol_gyerekekkel_foglalko": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi funkcionális szakma-részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_szakma_ahol_sokat_kell_rajzolni": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív szakma-részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_szallodalanc": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Hotel chains",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_szektipus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Chairs",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_szendvicstipus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Sandwiches",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Szendvicsek",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_szosz_az_azsiai_konyhabol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Chinese sauces",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_targy_ami_vilagit_de_nem_lampa": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Mindennapi asszociációs és kizárásos kérdés."
   },
   "krn_alt_targy_amin_van_cipzar": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Mindennapi tulajdonságalapú asszociáció."
   },
   "krn_alt_targy_amit_a_zsebedben_hordasz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_targy_amit_ket_kezzel_erdemes_fo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_targy_amit_szinte_mindenki_elves": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_targy_vagy_butor_ami_osszecsukha": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi tulajdonságalapú asszociáció."
   },
   "krn_alt_taskafajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Bags",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_teafajta": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_tejalapu_ital": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Milk-based drinks",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_tejfajta_vagy_novenyi_tej": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_tekercsben_arult_mindennapi_dolo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Csomagolásalapú hétköznapi asszociáció."
   },
   "krn_alt_telefontartozek_vagy_kiegeszito": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_alt_termeszetes_dolog_amit_az_egen_l": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes égi és időjárási asszociáció, nincs egyetlen szűk kategória."
   },
   "krn_alt_termeszetesen_kek_lila_vagy_piro": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szín alapú szűkített virágrészhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_testresz_a_derek_alatt": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Testtáj alapú szűkített anatómiai részhalmaz."
   },
   "krn_alt_testresz_amivel_egy_allat_vedeke": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkcionális állatanatómiai részhalmaz."
   },
   "krn_alt_testresz_derek_folott_a_fejet_ki": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Testtáj alapú szűkített anatómiai részhalmaz."
   },
   "krn_alt_tesztaforma": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Types of pasta",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_tesztas_etel_spagettitol_a_lasag": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Pasta dishes",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_tipikus_megfazasos_tunet": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi tünetlista, nincs külön enciklopédikus kategória."
   },
   "krn_alt_tipikus_reggeli_etel_vagy_ital": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi étkezési asszociáció."
   },
   "krn_alt_toltott_etel_vagy_sutemeny": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Elkészítésalapú, nemzetek közötti vegyes részhalmaz."
   },
   "krn_alt_tubusban_kaphato_termek": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Csomagolásalapú hétköznapi asszociáció."
   },
   "krn_alt_unnep_vagy_szertartas_egy_fontos": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Kulturálisan nyitott, hétköznapi esemény-asszociáció."
   },
   "krn_alt_uszohartyas_labu_allat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Anatómiai jellemző alapján szűkített vegyes állatcsoport."
   },
   "krn_alt_vadmacska_vagy_vadkutya_fele": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Macskafélék",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Kutyafélék",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Felidae",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_valami_ami_nedvesen_jobb_mint_sz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_valami_aminek_jo_ha_van_rajta_ku": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_valami_amire_varni_kell_mire_elk": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, nyitott hétköznapi kérdés."
   },
   "krn_alt_valami_amit_csukott_szemmel_is_f": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív érzékszervi asszociáció."
   },
   "krn_alt_valami_amit_kinyitsz_amikor_haza": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_valami_amit_megnyomsz_es_torteni": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_valami_amit_osszehajtogatsz_miel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kérdés."
   },
   "krn_alt_valami_amit_telen_soznak_szornak": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi szezonális asszociáció."
   },
   "krn_alt_vedofelszereles_amit_nem_veszel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes sport-, munka- és katonai védőeszközök, szubjektív szűrés."
   },
   "krn_alt_versenysport_ahol_a_leggyorsabb": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szabályalapú sportág-részhalmaz, nincs külön enciklopédikus kategória."
   },
   "krn_alt_vilaghiru_youtuber_vagy_tartalom": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:YouTubers",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_vitamin_vagy_asvanyi_anyag": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Vitaminok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Vitamins",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Dietary minerals",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_alt_weboldal_vagy_app_ahol_ertekelni": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szűk funkcionális weboldal-részhalmaz, nincs pontos kategória."
   },
   "krn_alt_weboldal_vagy_app_tanulashoz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Educational websites",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_hu_asvanyvizmarka_a_boltok_polcairo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_hu_benzinkuthalozat_magyarorszagon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nagyon szűk magyarországi piaci márkalista, nincs megfelelő enciklopédikus kategória."
   },
   "krn_hu_futar_vagy_etelszallito_ceg_magy": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szűk helyi szolgáltatólista, nincs pontos enciklopédikus kategória."
   },
   "krn_hu_kolbasz_vagy_felvagottfele": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Sausages",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_hu_mobilszolgaltato_magyarorszagon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_allat_ami_kepes_vilagitani_a_sot": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Bioluminescent organisms",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_allat_ami_remekul_alcazza_magat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív tulajdonságalapú állat-asszociáció."
   },
   "krn_jat_allat_aminek_a_neve_ket_masik_al": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nyelvi szójáték, nincs enciklopédikus kategória."
   },
   "krn_jat_allat_aminek_a_neveben_nincs_a_b": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Betűmegszorításos nyelvi játékfeladat."
   },
   "krn_jat_app_ami_alapbol_rajta_van_az_uj": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi telefonhasználati asszociáció."
   },
   "krn_jat_arcszorzet_stilus": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Facial hair",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_battle_royale_videojatek": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Battle royale games",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_beallitas_amit_egy_videojatek_me": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, általános menübeállítás-fogalmak, nincs szűk enciklopédikus kategória."
   },
   "krn_jat_belso_nezetes_lovoldozos_jatek_f": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:First-person shooters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_csikos_emlosallat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Mintázatra (csíkos) alapuló szubjektív emlőscsoport, nincs pontos enciklopédikus kategória."
   },
   "krn_jat_dolog_amit_a_telefonod_fotoszerk": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi szoftverfunkciók és műveletek, nincs zárt enciklopédikus kategória."
   },
   "krn_jat_dolog_amit_almunkban_gyakran_elf": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kategória."
   },
   "krn_jat_dolog_amit_levegovel_kell_felfuj": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Funkcionális, hétköznapi tárgyleírás (felfújható dolgok), nincs pontos enciklopédikus kategória."
   },
   "krn_jat_dolog_amit_szivesen_csinalsz_ha": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi időtöltési asszociációs kategória."
   },
   "krn_jat_egyszavas_etel_vagy_ital_ami_o_r": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szóvégi betűfeltételre épülő vegyes étel- és italkategória."
   },
   "krn_jat_europai_foci_topcsapat_aminek_va": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vizuális feltételre (piros a címerben) szűkített klublista, nincs pontos enciklopédikus kategória."
   },
   "krn_jat_fegyver_amit_eldobnak_vagy_kilon": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Throwing weapons",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Bows (archery)",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_fekete_feher_allat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Színre épülő szubjektív állatcsoport, nincs pontos enciklopédikus kategória."
   },
   "krn_jat_felnotteknek_szolo_rajzfilmsoroz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Adult animated television series",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_film_amiben_beszelo_allat_a_fosz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szűk cselekményi feltétel (beszélő állat főszereplő), nincs megbízhatóan szűk enciklopédikus kategória."
   },
   "krn_jat_film_vagy_sorozatzsaner_amire_mi": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Filmműfajok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Film genres",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_filmes_karakter_akit_tobb_szines": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Több színész általi alakításra szűkített karakterkategória, nincs tiszta enciklopédikus forrás."
   },
   "krn_jat_filmsorozat_legalabb_harom_ressz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_funkcio_vagy_gomb_a_tiktokon": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Egyetlen alkalmazás felületi elemei és gombjai, nincs külön enciklopédikus kategória."
   },
   "krn_jat_gyumolcs_vagy_zoldseg_ami_maganh": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Kezdőbetű-feltételhez (magánhangzó) kötött vegyes gyümölcs- és zöldségkategória."
   },
   "krn_jat_halmazallapot_vagy_fizikai_allap": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_hazimunka_amit_sokan_halogatnak": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, hétköznapi asszociációs kategória."
   },
   "krn_jat_hely_ahol_keszpenzt_szoktak_tart": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi asszociációs kategória, nincs szűk enciklopédikus kategória."
   },
   "krn_jat_helyszin_a_harry_potter_vilagabo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_hires_konyves_foszereplo": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Literary characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_hires_robot_filmbol_vagy_mesebol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional robots",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_horrorfilm_amin_tenyleg_felnek_a": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Horrorfilmek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Horror films",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_idoutazasrol_szolo_film": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_ismerkedos_app": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Online dating services",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_ismert_anime_sorozat": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Anime television series",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_ismert_rajzfilmdal_disney_pixar": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Disney songs",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_ismert_videojatek_konzolra_vagy": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q7889"
+        ],
+        "minSitelinks": 25,
+        "limit": 400
+      }
+    ]
   },
   "krn_jat_jatszhato_karakter_lol_valorant": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:League of Legends characters",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Overwatch characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_kerekeken_gurulo_dolog_ami_nem_j": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Negatív feltételhez kötött, hétköznapi tárgyleírás."
   },
   "krn_jat_ketjegyu_massalhangzot_vagy_kett": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Helyesírási és betűfeltételhez kötött ételkategória."
   },
   "krn_jat_kitalalt_fegyver_filmbol_vagy_vi": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional weapons",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_kitalalt_helyszin_star_wars_gyur": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Star Wars locations",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Middle-earth locations",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_kitalalt_utazasi_mod_vagy_jarmu": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional vehicles",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_kitalalt_vampir_verfarkas_vagy_s": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional vampires",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional werewolves",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Fictional ghosts",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_klasszikus_film_ami_2010_elott_j": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív „klasszikus” megjelölés és időkorlát (2010 előtt), nincs szűk enciklopédikus kategória."
   },
   "krn_jat_konnyed_romantikus_vigjatek": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Romantic comedy films",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_konyv_amibol_hires_film_keszult": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Novels adapted into films",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_kozepkori_vagy_kozelharci_fegyve": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_legalabb_7_betus_allatnev": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hosszúsági betűfeltételhez (legalább 7 betű) kötött állatnév-kategória."
   },
   "krn_jat_logia_vegzodesu_tudomanyag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szóvégi betűfeltételhez (-lógia) kötött tudományág-kategória."
   },
   "krn_jat_mar_elhunyt_zenesz_akit_ma_is_re": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív népszerűségi és életrajzi feltétel (elhunyt zenész), meta-kategória nem használható."
   },
   "krn_jat_maszkot_viselo_filmes_vagy_meseb": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vizuális kiegészítőre (maszkot viselő) szűkített vegyes karakterkategória."
   },
   "krn_jat_muvelet_amit_billentyukombinacio": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Hétköznapi számítógépes gyorsparancs-asszociáció, nincs zárt enciklopédikus kategória."
   },
   "krn_jat_nagyon_gyors_allat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív tulajdonságra (nagyon gyors) épülő állatcsoport."
   },
   "krn_jat_olyan_sport_ahol_sipot_hasznal_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Játékszabály-részletre (síp használata) épülő sportkategória."
   },
   "krn_jat_orszag_aminek_a_neveben_nincs_a": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Betűfeltételhez (nincs A betű) kötött országkategória."
   },
   "krn_jat_orszag_vagy_ia_vegzodesu_orszag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szóvégi betűfeltételhez (-ország/-ia) kötött országkategória."
   },
   "krn_jat_palcikara_tuzott_etel_vagy_edess": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Skewered foods",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_pancelos_vagy_hazas_allat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Megjelenésre és védőburkolatra épülő vegyes rendszertani állatcsoport."
   },
   "krn_jat_pixar_mese_szereploje": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Pixar characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_regi_vagy_uj_mese_a_cartoon_netw": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Cartoon Network original programming",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Disney Channel original programming",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_sarga_gyumolcs_vagy_zoldseg": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Színre épülő szubjektív gyümölcs- és zöldségcsoport."
   },
   "krn_jat_sorozat_ami_legalabb_ot_evadot_m": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Évadszám-feltételhez (legalább öt évad) kötött sorozatkategória."
   },
   "krn_jat_sport_ahol_valami_lyukba_kosarba": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Több sportágat ötvöző, leíró játékcél-alapú kategória."
   },
   "krn_jat_super_mario_szereplo": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "All candidate sources failed live validation; using HU Wiki redirects"
   },
   "krn_jat_szereplo_a_verdak_mesebol": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Cars (franchise) characters",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_jat_szo_egy_allat_kicsinyere": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nincs megbízhatóan szűk magyar lexikai kategória az állatok kicsinyeire."
   },
   "krn_jat_szuperero_ami_supermannek_is_meg": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Egyetlen karakterhez kötött, szűk fiktív képességhalmaz"
   },
   "krn_jat_szuperhos_aki_tud_repulni": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Tulajdonság alapján szűrt fiktív szereplők köre"
   },
   "krn_jat_tarsas_vagy_kartyajatek_amit_ket": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív játékos-szám és élményalapú kérdés"
   },
   "krn_jat_testresz_ami_allatoknak_van_embe": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összehasonlító, kizárásos hétköznapi kategória"
   },
   "krn_jat_testresz_amibol_kettonel_tobb_va": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Darabszám alapján szűrt anatómiai kérdés"
   },
   "krn_jat_testresz_amibol_pontosan_ketto_v": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Darabszám alapján szűrt páros testrészek köre"
   },
   "krn_jat_valami_ami_csak_sotetben_igazan": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, nyitott hétköznapi asszociáció"
   },
   "krn_jat_valami_ami_kerek_es_nem_labda": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Alak szerinti nyitott, hétköznapi asszociáció"
   },
   "krn_jat_valami_ami_repul_de_nincs_szarny": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nyitott találós kérdés jellegű asszociáció"
   },
   "krn_jat_valami_amibe_erdemes_beleugrani": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív, humoros hétköznapi asszociáció"
   },
   "krn_jat_valami_aminek_pisztoly_van_a_nev": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szójátékos, szóalak-alapú kategória"
   },
   "krn_jat_valami_amit_a_gyerekek_szeretnek": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív hétköznapi téma"
   },
   "krn_jat_valami_amit_a_legtobben_rosszul": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív helyesírási és kiejtési kérdés"
   },
   "krn_jat_valami_amit_egy_szallodai_szobab": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szituációs, hétköznapi asszociáció"
   },
   "krn_jat_videojatek_kiado_vagy_fejleszto": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q210167",
+          "Q1137109"
+        ],
+        "minSitelinks": 10,
+        "limit": 400
+      }
+    ]
   },
   "krn_jat_videojatek_mufaj": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Videójáték-műfajok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Video game genres",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_a_vilag_het_csodajanak_egyike_re": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Seven Wonders of the Ancient World",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_allat_ami_a_nemzeti_jelkepe_vagy": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vegyes nemzeti jelkép és címerállat halmaz, nincs pontos forráskategória"
   },
   "krn_kviz_barmelyik_orszag_fovarosa": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Fővárosok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q5119"
+        ],
+        "minSitelinks": 10,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_bolygo_a_naprendszerben": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:A Naprendszer bolygói",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Planets of the Solar System",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_csont_vagy_izulet_a_testedben": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Csontok",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_eghajlati_ovezet_vagy_foldresz": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Két eltérő fogalomkör keveréke (éghajlati övezet és földrész)"
   },
   "krn_kviz_egitest_ami_nagyobb_a_holdnal": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Méretbeli összehasonlítással szűrt égitestek"
   },
   "krn_kviz_egtaj_bolygo_vagy_csillagkep": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Három eltérő fogalomkör keveréke (égtáj, bolygó, csillagkép)"
   },
   "krn_kviz_energiafajta": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Forms of energy",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_europai_orszag_amelyiknek_nincs": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Földrajzi feltétellel szűrt európai országok szűk listája"
   },
   "krn_kviz_fovaros_aminek_a_neve_ugyanaz_mi": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Névazonosságon alapuló szűk feltételes halmaz"
   },
   "krn_kviz_fovaros_amit_egy_nagy_folyo_szel": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Folyóhoz kötött, feltételes főváros-halmaz"
   },
   "krn_kviz_hegyseg_a_vilagon": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q46831"
+        ],
+        "minSitelinks": 15,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_hires_festo_akit_szinte_mindenki": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "occupation",
+        "qids": [
+          "Q1028181"
+        ],
+        "minSitelinks": 50,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_hires_okori_vagy_kozepkori_epitm": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Korszakokon átívelő, vegyes műemlék-asszociáció"
   },
   "krn_kviz_hosszu_folyo_europaban_vagy_a_na": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q4022"
+        ],
+        "minSitelinks": 35,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_hosszu_nevu_orszag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szöveghossz alapján szűrt szubjektív országlista"
   },
   "krn_kviz_jel_vagy_forma_ami_gyakran_szere": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Vizuális motívumokon alapuló, nyitott asszociáció"
   },
   "krn_kviz_kemiai_elem_ami_az_emberi_testbe": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "A kémiai elemek élettani alhalmaza, nincs pontos szűrt kategória"
   },
   "krn_kviz_lakott_sziget_barhol_a_vilagon": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q23442"
+        ],
+        "minSitelinks": 40,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_madar_amelyik_nem_tud_repulni": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Flightless birds",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_mertekegyseg_amit_a_mindennapokb": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Mértékegységek",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_mitologiai_isten_gorog_romai_esz": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Görög istenek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Római istenek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Egyiptomi istenek",
+        "depth": 1,
+        "maxItems": 300
+      }
+    ]
   },
   "krn_kviz_nyelv_ami_nem_latin_betukkel_ir": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Írásrendszer alapján kizárással szűrt nyelvek"
   },
   "krn_kviz_nyelv_amit_tobb_millioan_beszeln": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Beszélőszám és földrész alapján szűrt szűk nyelvhalmaz"
   },
   "krn_kviz_olyan_orszag_ami_nem_tartozik_az": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "EU-tagság kizárásával szűrt európai országok"
   },
   "krn_kviz_orszag_ahol_meg_ma_is_kiralysag": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Államforma alapú szűk országlista, nincs támogatott pontos forrás"
   },
   "krn_kviz_orszag_ahol_vadon_elnek_elefanto": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Élőhely alapján szűrt országok"
   },
   "krn_kviz_orszag_amelyik_ket_kontinensen_f": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Összetett földrajzi fekvés alapján szűrt szűk országlista"
   },
   "krn_kviz_orszag_ami_delebbre_van_magyaror": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Földrajzi koordináta-alapú viszonyítás"
   },
   "krn_kviz_orszag_ami_regen_letezett_de_ma": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Történelmi államok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q3024240"
+        ],
+        "minSitelinks": 15,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_orszag_aminek_allat_van_a_zaszla": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Zászlómotívum alapján szűrt országok"
   },
   "krn_kviz_orszag_aminek_csikos_a_zaszlaja": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Zászlóminta alapján szűrt országok"
   },
   "krn_kviz_sarkvideki_allat": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Nincs pontos, ellenőrzött enciklopédiai kategória a sarkvidéki fajokra"
   },
   "krn_kviz_sivatag_a_foldon": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Sivatagok",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q8514"
+        ],
+        "minSitelinks": 10,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_tenger_neve": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Tengerek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q165"
+        ],
+        "minSitelinks": 15,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_tenger_vagy_to_ami_tobb_orszagga": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Határviszony alapján szűrt vegyes vízterületek"
   },
   "krn_kviz_tengerparti_nyaraloorszag_europa": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szubjektív turisztikai jellegű besorolás"
   },
   "krn_kviz_tortenelmi_birodalom_amirol_mind": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "en",
+        "cat": "Category:Former empires",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q48349"
+        ],
+        "minSitelinks": 15,
+        "limit": 400
+      }
+    ]
   },
   "krn_kviz_varos_vagy_telepules_egy_szigete": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Szigeti fekvés szerint szűrt vegyes településlista"
   },
   "krn_kviz_vilagvaros_ahol_van_metro": {
     "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "reason": "Infrastruktúra-feltétel alapján szűrt nagyvárosok"
   },
   "krn_kviz_vilagvaros_azsiaban": {
-    "mode": "redirect_only",
-    "reason": "Könnyű mindennapi vagy asszociatív kategória; magyar Wikipédia-átirányításokkal"
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wdTemplate",
+        "template": "part_of",
+        "prop": "P30",
+        "targets": [
+          "Q48"
+        ],
+        "typeQids": [
+          "Q515"
+        ],
+        "minSitelinks": 50,
+        "limit": 400
+      }
+    ]
   },
   "kviz_nyelv": {
-    "mode": "redirect_only",
-    "reason": "A bemeneti adatban nem volt felfedezett kategória vagy QID a nyelvekhez."
+    "mode": "structured",
+    "sources": [
+      {
+        "type": "wikiCat",
+        "lang": "hu",
+        "cat": "Kategória:Nyelvek",
+        "depth": 1,
+        "maxItems": 300
+      },
+      {
+        "type": "wdTemplate",
+        "template": "instance",
+        "qids": [
+          "Q34770"
+        ],
+        "minSitelinks": 20,
+        "limit": 400
+      }
+    ]
   },
   "kviz_tudos": {
     "mode": "structured",

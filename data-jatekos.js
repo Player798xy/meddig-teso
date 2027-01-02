@@ -4395,7 +4395,7 @@
         "1": "Szilárd|Folyékony|Gáz|Plazma|Gőz|Jég|Folyadék",
         "2": "Bose-Einstein-kondenzátum|Szuperfolyékony|Fermion-kondenzátum|Amorf|Kristályos|Kolloid|Gél",
         "3": "Hab|Aeroszol|Emulzió|Szuszpenzió|Szuperkritikus folyadék|Folyadékkristály",
-        "4": "Rydberg-anyag|Kvark-gluon plazma|Degenerált anyag|Időkristály|Szuperionos jég",
+        "4": "Rydberg-anyag|Kvark-gluon plazma|Degenerált anyag|Időkristály|Szuperionos jég|Neutronanyag|Furcsa anyag",
         "5": "Üveges állapot|Szupravezető|Mágneses állapot|Ferromágneses|Paramágneses|Diamágneses",
         "6": "Különleges plazma|Forró plazma|Hideg plazma|Szilárd oldat|Fémüveg",
         "7": "Topologikus szigetelő|Spin-jég|Spin-folyadék|Nagy sűrűségű gáz|Szilárd hélium"
@@ -4475,7 +4475,7 @@
         "2": "Játék a telefonon|Chatelés|Emberek figyelése|Filmnézés|Videónézés|Álmodozás|Nasi evés",
         "3": "TikTokozás|Instázás|Szudoku|Keresztrejtvény|Tanulás|Kártyajáték|Rendszerezés a telefonon",
         "4": "Fényképek törlése|E-mail olvasás|Hírek böngészése|Jegyzettömb írás|Rajzolás|Hangoskönyv",
-        "5": "Bevásárlólista írás|Utazás tervezés|Útvonalkövetés térképen|Zeneszöveg olvasás|Fejhallgatóba dúdolás",
+        "5": "Bevásárlólista írás|Utazás tervezés|Útvonalkövetés térképen|Zeneszöveg olvasás|Fejhallgatóba dúdolás|Szókártyák átnézése|Naptár rendezése",
         "6": "Párhuzamos történetek kitalálása|Rendszámtábla-olvasás|Lámpák számolása|Vásárlás online|Vágyálmodozás",
         "7": "Nyelvtanulás Duolingón|Kvízezés|Sakk a telefonon|Memóriajáték|Légzőgyakorlat|Nyújtózkodás"
       },

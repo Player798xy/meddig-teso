@@ -14,9 +14,9 @@ const DAILY_JSON_PATH = path.join(ROOT_DIR, 'daily-questions.json');
 const LEARNED_JSON_PATH = path.join(ROOT_DIR, 'data-learned.json');
 const EPOCH_UTC = Date.UTC(2026, 10, 1);
 
-const MAX_ENTRIES_PER_CAT = 1500;
-const MAX_REDIRECTS_PER_CAT = 2500;
-const MAX_HU_REDIRECT_TITLES = 600;
+const MAX_ENTRIES_PER_CAT = 2500;
+const MAX_REDIRECTS_PER_CAT = 4000;
+const MAX_HU_REDIRECT_TITLES = 800;
 const REDIRECT_BATCH_SIZE = 50;
 const FETCH_TIMEOUT_MS = 4000;
 const USER_AGENT = 'MeddigTesoLexiconBot/1.0 (+https://meddig-teso.meddigteso.workers.dev/)';

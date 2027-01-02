@@ -46,13 +46,17 @@ const PUBLIC_SEO_FILES = [
   'google16c3c4d5b70c79b1.html',
   'favicon.svg',
   'favicon.png',
-  'favicon.ico'
+  'favicon.ico',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'og-card.png'
 ];
 const CF_FAVICON_LINKS = [
   '<link rel="icon" href="/favicon.ico" sizes="any">',
   '  <link rel="icon" type="image/svg+xml" href="/favicon.svg">',
-  '  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">',
-  '  <link rel="apple-touch-icon" sizes="192x192" href="/favicon.png">'
+  '  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',
+  '  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">'
 ].join('\n');
 const SEO_JSON_LD = JSON.stringify({
   '@context': 'https://schema.org',
@@ -89,7 +93,12 @@ const SEO_HEAD_SNIPPET = [
   '  <meta property="og:title" content="Meddig, tesó? | Napi magyar utazós kvízjáték">',
   '  <meta property="og:description" content="Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Adj minél ritkább, mégis helyes választ 8 körben, körönként 25 másodperc alatt.">',
   `  <meta property="og:url" content="${SITE_URL}">`,
-  '  <meta name="twitter:card" content="summary">',
+  `  <meta property="og:image" content="${SITE_ORIGIN}/og-card.png">`,
+  '  <meta property="og:image:width" content="1200">',
+  '  <meta property="og:image:height" content="630">',
+  '  <meta property="og:image:alt" content="Meddig, tesó? — Napi magyar utazós kvízjáték Záhonytól Sopronig">',
+  '  <meta name="twitter:card" content="summary_large_image">',
+  `  <meta name="twitter:image" content="${SITE_ORIGIN}/og-card.png">`,
   '  <meta name="twitter:title" content="Meddig, tesó? | Napi magyar utazós kvízjáték">',
   '  <meta name="twitter:description" content="Napi magyar utazós szókincs- és kvízjáték Záhonytól Sopronig (1200 km). Adj minél ritkább választ 25 másodperc alatt.">',
   `  <script type="application/ld+json">${SEO_JSON_LD}</script>`
@@ -403,6 +412,149 @@ export function buildCloudflareDist() {
     throw new Error('days/ directory must contain index.json and at least one <dayNum>.json file');
   }
 
+  // Copy lazy-loaded Practice CDN lexicon shards (if generated in ./lexicons)
+  let practiceLexiconFileCount = 0;
+  const lexSrcDir = path.join(ROOT_DIR, 'lexicons');
+  if (fs.existsSync(lexSrcDir) && fs.existsSync(path.join(lexSrcDir, 'manifest.json'))) {
+    const lexDestDir = path.join(DIST_DIR, 'lexicons');
+    fs.mkdirSync(lexDestDir, { recursive: true });
+    for (const name of fs.readdirSync(lexSrcDir).sort()) {
+      if (name !== 'manifest.json' && !/^bucket-[0-9a-f]{2}\.[0-9a-f]{8}\.json$/.test(name)) continue;
+      const src = path.join(lexSrcDir, name);
+      const dest = path.join(lexDestDir, name);
+      fs.copyFileSync(src, dest);
+      totalBytes += fs.statSync(dest).size;
+      practiceLexiconFileCount += 1;
+    }
+  }
+
+  // Generate build-hash-stamped Service Worker (dist/sw.js)
+  const swShellHash = computeShortHash(
+    Buffer.from(`${assetMap['styles.css']}|${assetMap['app.js']}|${buildMeta.label}`, 'utf8')
+  );
+  const swCode = `/* Meddig, teso? Service Worker (${buildMeta.label}) */
+const SHELL_CACHE = 'meddig-shell-${swShellHash}';
+const RUNTIME_CACHE = 'meddig-runtime-v1';
+const RUNTIME_MAX_ENTRIES = 120;
+const PRECACHE_URLS = [
+  './',
+  './${assetMap['styles.css']}',
+  './${assetMap['app.js']}',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './favicon.svg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+      .catch(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => k.startsWith('meddig-shell-') && k !== SHELL_CACHE)
+          .map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+async function trimRuntimeCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length > RUNTIME_MAX_ENTRIES) {
+      const drop = keys.slice(0, keys.length - RUNTIME_MAX_ENTRIES);
+      await Promise.all(drop.map((req) => cache.delete(req)));
+    }
+  } catch (_) {}
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const resp = await fetch(request);
+  if (resp && resp.ok) {
+    const cache = await caches.open(RUNTIME_CACHE);
+    cache.put(request, resp.clone()).then(() => trimRuntimeCache(cache)).catch(() => {});
+  }
+  return resp;
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(RUNTIME_CACHE);
+  const cached = await cache.match(request);
+  const netPromise = fetch(request)
+    .then((resp) => {
+      if (resp && resp.ok) {
+        cache.put(request, resp.clone()).then(() => trimRuntimeCache(cache)).catch(() => {});
+      }
+      return resp;
+    })
+    .catch(() => null);
+  if (cached) return cached;
+  const netResp = await netPromise;
+  return netResp || Response.error();
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (!req || req.method !== 'GET') return;
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  const p = url.pathname;
+  // Never intercept API endpoints, version check, or the SW script itself
+  if (p.startsWith('/api/') || p === '/version.json' || p === '/sw.js') return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(SHELL_CACHE).then((c) => c.put('./', copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() => caches.match('./').then((hit) => hit || Response.error()))
+    );
+    return;
+  }
+
+  if (
+    p.startsWith('/assets/') ||
+    p.startsWith('/lexicons/bucket-') ||
+    /^\\/days\\/\\d+\\.json$/.test(p)
+  ) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  if (
+    /^\\/days\\/\\d+-lexicon\\.json$/.test(p) ||
+    p === '/days/index.json' ||
+    p === '/days/priors.json' ||
+    p === '/lexicons/manifest.json'
+  ) {
+    event.respondWith(staleWhileRevalidate(req));
+  }
+});
+`;
+  const swDest = path.join(DIST_DIR, 'sw.js');
+  fs.writeFileSync(swDest, swCode, 'utf8');
+  totalBytes += Buffer.byteLength(swCode, 'utf8');
+
   // Verify no backend/script/config files leaked into ./dist
   for (const forbidden of FORBIDDEN_DIST_ENTRIES) {
     if (fs.existsSync(path.join(DIST_DIR, forbidden))) {
@@ -412,10 +564,11 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + auxDayFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + 1 + dayFileCount + lexiconFileCount + auxDayFileCount + practiceLexiconFileCount,
     dayFileCount,
     lexiconFileCount,
     auxDayFileCount,
+    practiceLexiconFileCount,
     totalBytes,
     assetMap,
     bundleStats,

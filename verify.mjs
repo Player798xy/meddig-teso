@@ -2712,7 +2712,7 @@ console.log('6. Running Cloudflare Worker & EU D1 schema tests...');
   assert.deepEqual(icoSizes, ['16x16', '32x32', '48x48'], 'dist/favicon.ico must contain 16x16, 32x32, and 48x48');
   assert.ok(distIndexHtml.includes('<link rel="icon" href="/favicon.ico" sizes="any">'), 'dist/index.html must link /favicon.ico');
   assert.ok(distIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'dist/index.html must link /favicon.svg');
-  assert.ok(distIndexHtml.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), 'dist/index.html must link /favicon.png 192x192');
+  assert.ok(distIndexHtml.includes('<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">'), 'dist/index.html must link /icon-192.png 192x192');
   assert.ok(distIndexHtml.includes('rel="apple-touch-icon"'), 'dist/index.html must include apple-touch-icon');
   assert.equal(
     distIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml'),
@@ -3796,6 +3796,20 @@ console.log('16. Testing v2.2.0 expansion (Next, busz vezető, 44 new lists, Wik
           if (sql.includes('FROM ai_verdict_cache WHERE category_id = ? AND norm_answer = ?')) {
             const row = aiCacheStore.get(this._args[0] + '::' + this._args[1]);
             return { results: row ? [row] : [] };
+          }
+          if (sql.includes('FROM ai_verdict_cache WHERE valid = 1 AND (')) {
+            const matched = [];
+            for (let i = 0; i < this._args.length; i += 2) {
+              const cid = this._args[i];
+              const ckey = this._args[i + 1];
+              for (const row of aiCacheStore.values()) {
+                if (row.valid === 1 && row.category_id === cid && row.canonical_key === ckey) {
+                  matched.push(row);
+                  break;
+                }
+              }
+            }
+            return { results: matched };
           }
           if (sql.includes('FROM ai_verdict_cache WHERE category_id = ? AND canonical_key = ?')) {
             for (const row of aiCacheStore.values()) {
@@ -6249,4 +6263,178 @@ console.log('   OK: Universal scope engine & Wikimedia-grounded AI judge tests p
   assert.equal(retryItems[0].label, 'Douglas Adams');
 }
 console.log('   OK: Full 1056-entry lexicon catalog & expanded sources tests passed.');
+
+// High-traffic scaling, 3-layer cache, Practice CDN lexicons, 665 hints & PWA checks
+{
+  const workerScaling = await import('./worker/index.js');
+
+  // 1. canonicalizeWikimediaUrl sorts query params deterministically
+  const u1 = workerScaling.canonicalizeWikimediaUrl('https://hu.wikipedia.org/w/api.php?titles=Alma&action=query&format=json');
+  const u2 = workerScaling.canonicalizeWikimediaUrl('https://hu.wikipedia.org/w/api.php?format=json&titles=Alma&action=query');
+  assert.equal(u1, u2, 'canonicalizeWikimediaUrl must normalize query parameter ordering');
+
+  // 2. /api/wiki-proxy returns 7-day Cache-Control and serves HIT on reordered params
+  const mockEdgeStore = new Map();
+  const mockEdgeCache = {
+    async match(req) {
+      const hit = mockEdgeStore.get(typeof req === 'string' ? req : req.url);
+      return hit ? hit.clone() : null;
+    },
+    async put(req, resp) {
+      mockEdgeStore.set(typeof req === 'string' ? req : req.url, resp.clone());
+    }
+  };
+  let upstreamCalls = 0;
+  const mockWikiProxyFetch = async () => {
+    upstreamCalls += 1;
+    return new Response(JSON.stringify({ ok: true, batchcomplete: '' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+  const pendingWait = [];
+  const mockCtx = { waitUntil(p) { pendingWait.push(p); } };
+  const wp1 = await workerScaling.handleRequest(
+    new Request('https://meddig-teso.test/api/wiki-proxy?url=' + encodeURIComponent('https://hu.wikipedia.org/w/api.php?titles=Alma&action=query&format=json')),
+    {},
+    mockCtx,
+    { fetch: mockWikiProxyFetch, cache: mockEdgeCache }
+  );
+  await Promise.all(pendingWait);
+  assert.equal(wp1.status, 200);
+  assert.equal(wp1.headers.get('X-Wiki-Cache'), 'MISS');
+  assert.ok(String(wp1.headers.get('Cache-Control')).includes('max-age=604800'), '/api/wiki-proxy must cache 7 days');
+  const wp2 = await workerScaling.handleRequest(
+    new Request('https://meddig-teso.test/api/wiki-proxy?url=' + encodeURIComponent('https://hu.wikipedia.org/w/api.php?format=json&titles=Alma&action=query')),
+    {},
+    mockCtx,
+    { fetch: mockWikiProxyFetch, cache: mockEdgeCache }
+  );
+  assert.equal(wp2.headers.get('X-Wiki-Cache'), 'HIT', 'Reordered wiki-proxy URL must hit Edge Cache');
+  assert.equal(upstreamCalls, 1, 'Upstream must be called only once');
+
+  // 3. /api/validate checks Edge Cache BEFORE D1, and D1 hit backfills Edge Cache
+  const valEdgeStore = new Map();
+  const valEdgeCache = {
+    async match(req) {
+      const hit = valEdgeStore.get(typeof req === 'string' ? req : req.url);
+      return hit ? hit.clone() : null;
+    },
+    async put(req, resp) {
+      valEdgeStore.set(typeof req === 'string' ? req : req.url, resp.clone());
+    }
+  };
+  const day56 = JSON.parse(fs.readFileSync(path.join(__dirname, 'days', '56.json'), 'utf8'));
+  const valCatId = day56.categories[0].id;
+  workerScaling.clearDayLookupCache();
+  let d1SelectCount = 0;
+  const valEnv = {
+    ASSETS: {
+      async fetch() {
+        return new Response(JSON.stringify(day56), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    },
+    DB: {
+      prepare() {
+        return {
+          bind() {
+            return {
+              async all() {
+                d1SelectCount += 1;
+                return {
+                  results: [{
+                    valid: 1,
+                    canonical_key: 'norm:tesztvalasz',
+                    canonical_label: 'Tesztválasz',
+                    tier: 5,
+                    reason: '',
+                    provider: 'gemini'
+                  }]
+                };
+              }
+            };
+          }
+        };
+      }
+    }
+  };
+  const valWait = [];
+  const valCtx = { waitUntil(p) { valWait.push(p); } };
+  const makeValReq = () => new Request('https://meddig-teso.test/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dayNum: 56, categoryId: valCatId, answer: 'tesztvalasz' })
+  });
+  const vr1 = await workerScaling.handleRequest(makeValReq(), valEnv, valCtx, { cache: valEdgeCache });
+  await Promise.all(valWait);
+  assert.equal(vr1.status, 200);
+  assert.equal(vr1.headers.get('X-Validate-Cache'), 'D1-HIT', 'First call hits D1');
+  assert.equal(d1SelectCount, 1);
+  const vr2 = await workerScaling.handleRequest(makeValReq(), valEnv, valCtx, { cache: valEdgeCache });
+  assert.equal(vr2.status, 200);
+  assert.equal(vr2.headers.get('X-Validate-Cache'), 'EDGE-HIT', 'Second call must hit backfilled Edge Cache before D1');
+  assert.equal(d1SelectCount, 1, 'Edge Cache hit must perform 0 D1 reads');
+  workerScaling.clearDayLookupCache();
+
+  // 4. engine.js Practice CDN lexicon helpers
+  engine.registerPracticeLexiconManifest({ schemaVersion: 1, bucketCount: 32, catToBucket: { __prac_test__: 'bucket-00.abcd1234.json' } });
+  engine.registerPracticeLexiconBucket('bucket-00.abcd1234.json', {
+    schemaVersion: 1,
+    bucket: 0,
+    categories: {
+      __prac_test__: {
+        entries: { kossuthlajos: ['Kossuth Lajos', 3] },
+        redirects: { lajoskossuth: 'kossuthlajos' }
+      }
+    }
+  });
+  assert.equal(engine.hasPracticeLexiconLoaded('__prac_test__'), true);
+  const pHit = engine.lookupPracticeLexicon({ id: '__prac_test__', closedSet: false }, 'lajoskossuth');
+  assert.ok(pHit && pHit.ok && pHit.canonical === 'Kossuth Lajos' && pHit.tier === 3, 'Practice lexicon redirect lookup must succeed');
+
+  // 5. All 665 static categories have HU hints in wiki-api.js
+  const wikiFull = createSandbox().MeddigWiki;
+  const srcWiki = fs.readFileSync(path.join(__dirname, 'wiki-api.js'), 'utf8');
+  let staticTotal = 0;
+  let staticHintCovered = 0;
+  for (const f of ['data-magyarorszag.js', 'data-altalanos.js', 'data-jatekos.js', 'data-kviz.js']) {
+    const sb = createSandbox();
+    vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), sb, { filename: f });
+    for (const val of Object.values(sb)) {
+      if (Array.isArray(val) && val[0] && val[0].tiers) {
+        for (const c of val) {
+          staticTotal += 1;
+          if ((wikiFull.WIKI_CATEGORY_HINTS[c.id] && wikiFull.WIKI_CATEGORY_HINTS[c.id].length > 0) || srcWiki.includes(`"${c.id}": [`)) {
+            staticHintCovered += 1;
+          }
+        }
+      }
+    }
+  }
+  assert.equal(staticHintCovered, staticTotal, `All ${staticTotal} static categories must have wiki-api.js hints (found ${staticHintCovered})`);
+
+  // 6. PWA manifest, PNG icons, OG card, _headers, and built dist/sw.js
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'Meddig, tesó?', 'manifest.webmanifest must be clean UTF-8');
+  assert.ok(manifest.icons.some(i => i.src === '/icon-192.png' && i.sizes === '192x192'));
+  assert.ok(manifest.icons.some(i => i.src === '/icon-512.png' && i.sizes === '512x512'));
+  assert.ok(manifest.icons.some(i => i.src === '/icon-maskable-512.png' && i.purpose === 'maskable'));
+  for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og-card.png']) {
+    assert.ok(fs.existsSync(path.join(__dirname, 'public', f)), `public/${f} must exist`);
+  }
+  const headersRaw = fs.readFileSync(path.join(__dirname, 'public', '_headers'), 'utf8');
+  assert.ok(headersRaw.includes('/sw.js') && headersRaw.includes('/lexicons/*'), '_headers must configure /sw.js and /lexicons/*');
+  const { buildCloudflareDist: buildCfPwa } = await import('./scripts/build-cf.mjs');
+  const distPwa = buildCfPwa();
+  assert.ok(fs.existsSync(path.join(distPwa.distDir, 'sw.js')), 'dist/sw.js must be generated');
+  assert.ok(fs.existsSync(path.join(distPwa.distDir, 'og-card.png')), 'dist/og-card.png must be copied');
+  const distHtml = fs.readFileSync(path.join(distPwa.distDir, 'index.html'), 'utf8');
+  assert.ok(distHtml.includes('og:image') && distHtml.includes('og-card.png'), 'dist/index.html must include og:image meta');
+  const distLexManifestPath = path.join(distPwa.distDir, 'lexicons', 'manifest.json');
+  assert.ok(fs.existsSync(distLexManifestPath), 'dist/lexicons/manifest.json must exist');
+  const distLexManifest = JSON.parse(fs.readFileSync(distLexManifestPath, 'utf8'));
+  assert.ok(distLexManifest.categoryCount >= 200, `Practice lexicons must cover >= 200 categories (got ${distLexManifest.categoryCount})`);
+  assert.ok(distLexManifest.totalEntries >= 15000, `Practice lexicons must contain >= 15000 entries (got ${distLexManifest.totalEntries})`);
+}
+console.log('   OK: Scaling, 3-layer cache, Practice lexicons, 665 hints & PWA checks passed.');
 console.log('\nALL VERIFY.MJS CHECKS PASSED!');

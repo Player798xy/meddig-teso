@@ -1215,6 +1215,20 @@ async function handleRarityFinal(request, env, ctx, deps) {
   }
 }
 
+export function canonicalizeWikimediaUrl(rawUrl) {
+  const parsed = new URL(rawUrl);
+  const entries = [...parsed.searchParams.entries()].sort((a, b) => {
+    if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1;
+    if (a[1] !== b[1]) return a[1] < b[1] ? -1 : 1;
+    return 0;
+  });
+  parsed.search = '';
+  for (const [k, v] of entries) {
+    parsed.searchParams.append(k, v);
+  }
+  return parsed.toString();
+}
+
 async function handleWikiProxy(request, ctx, fetchImpl = fetch, deps = {}) {
   if (request.method !== 'GET') {
     return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'GET' });
@@ -1226,7 +1240,7 @@ async function handleWikiProxy(request, ctx, fetchImpl = fetch, deps = {}) {
     return jsonResponse({ ok: false, error: 'invalid_target_url' }, 400);
   }
 
-  const normalizedTarget = new URL(targetRaw).toString();
+  const normalizedTarget = canonicalizeWikimediaUrl(targetRaw);
   const edgeCache = getEdgeCache(deps);
   const cacheKey = new Request(normalizedTarget, { method: 'GET' });
 
@@ -1254,7 +1268,7 @@ async function handleWikiProxy(request, ctx, fetchImpl = fetch, deps = {}) {
 
     const respHeaders = new Headers({
       'Content-Type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
-      'Cache-Control': upstream.ok ? 'public, max-age=86400' : 'no-store',
+      'Cache-Control': upstream.ok ? 'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400' : 'no-store',
       'X-Wiki-Cache': 'MISS',
       ...SECURITY_HEADERS
     });
@@ -1605,6 +1619,42 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
   let acceptedKnown = 0;
   let acceptedPending = 0;
 
+  // Batch D1 AI/Wikidata verdict cache lookup for unknown answers (eliminates N+1 SELECTs)
+  const aiVerifiedByPair = new Map();
+  const unknownPairs = [];
+  const seenUnknownPair = new Set();
+  for (const ans of answers) {
+    const catLookup = dayLookup.byCategoryId.get(ans.categoryId);
+    if (!catLookup || catLookup.keyToInfo.has(ans.canonicalKey)) continue;
+    const cacheCatId = getAiCacheCategoryId(ans.categoryId);
+    const pairKey = cacheCatId + '::' + ans.canonicalKey;
+    if (seenUnknownPair.has(pairKey)) continue;
+    seenUnknownPair.add(pairKey);
+    unknownPairs.push({ cacheCatId, canonicalKey: ans.canonicalKey });
+  }
+  if (unknownPairs.length > 0 && env && env.DB) {
+    try {
+      const whereParts = unknownPairs.map(() => '(category_id = ? AND canonical_key = ?)');
+      const bindArgs = [];
+      for (const pair of unknownPairs) {
+        bindArgs.push(pair.cacheCatId, pair.canonicalKey);
+      }
+      const aiStmt = env.DB.prepare(
+        `SELECT category_id, canonical_key, canonical_label, tier FROM ai_verdict_cache WHERE valid = 1 AND (${whereParts.join(' OR ')})`
+      ).bind(...bindArgs);
+      const rows = (typeof aiStmt.all === 'function')
+        ? extractResultsFromBatchItem(await aiStmt.all())
+        : extractResultsFromBatchItem((await env.DB.batch([aiStmt]))[0]);
+      if (Array.isArray(rows)) {
+        for (const row of rows) {
+          if (row && typeof row.canonical_label === 'string' && row.canonical_label.trim()) {
+            aiVerifiedByPair.set(String(row.category_id) + '::' + String(row.canonical_key), row);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   for (const ans of answers) {
     const catLookup = dayLookup.byCategoryId.get(ans.categoryId);
     const known = catLookup.keyToInfo.get(ans.canonicalKey);
@@ -1620,20 +1670,8 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
         );
       }
     } else {
-      // Check persistent D1 AI/Wikidata verdict cache so server-verified answers count directly
-      let aiVerified = null;
       const cacheCatId = getAiCacheCategoryId(ans.categoryId);
-      try {
-        const aiStmt = env.DB.prepare(
-          'SELECT canonical_label, tier FROM ai_verdict_cache WHERE category_id = ? AND canonical_key = ? AND valid = 1 LIMIT 1'
-        ).bind(cacheCatId, ans.canonicalKey);
-        const rows = (typeof aiStmt.all === 'function')
-          ? extractResultsFromBatchItem(await aiStmt.all())
-          : extractResultsFromBatchItem((await env.DB.batch([aiStmt]))[0]);
-        if (rows && rows.length > 0 && typeof rows[0].canonical_label === 'string' && rows[0].canonical_label.trim()) {
-          aiVerified = rows[0];
-        }
-      } catch (_) {}
+      const aiVerified = aiVerifiedByPair.get(cacheCatId + '::' + ans.canonicalKey) || null;
 
       if (aiVerified) {
         acceptedKnown += 1;
@@ -1718,6 +1756,7 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
     }
   }
 
+  let didFlushFreshData = !useCompact;
   try {
     if (useCompact) {
       const buf = getOrCreateCompactBuffer(dayNum);
@@ -1737,6 +1776,7 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
         typeof ctx.waitUntil !== 'function';
       if (shouldFlushNow) {
         await flushCompactBufferForDay(dayNum, env, now);
+        didFlushFreshData = true;
       } else if (!buf.flushScheduled) {
         buf.flushScheduled = true;
         ctx.waitUntil(
@@ -1748,11 +1788,47 @@ async function handleRaritySubmitBatch(request, env, ctx = null, now = new Date(
       await env.DB.batch(stmts);
     }
 
-    // Best-effort return fresh snapshot & refresh Edge Cache so live community votes appear immediately
+    // Bypass snapshot Edge Cache only when fresh data was just flushed to D1;
+    // during buffered high-traffic bursts, reuse the cached snapshot and overlay
+    // in-memory pendingCompactBuffer deltas (0 extra D1 reads + instant live count).
     let snapshotPayload = null;
     try {
-      const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps, { bypassCache: true });
-      if (snap && snap.ok && snap.payload) snapshotPayload = snap.payload;
+      const snap = await getCachedSnapshotPayload(dayNum, request, env, ctx, deps, { bypassCache: didFlushFreshData });
+      if (snap && snap.ok && snap.payload) {
+        snapshotPayload = snap.payload;
+        if (!didFlushFreshData && snap.cacheStatus === 'HIT' && pendingCompactBuffer.has(dayNum)) {
+          const buf = pendingCompactBuffer.get(dayNum);
+          if (buf && buf.counts && buf.counts.size > 0 && snapshotPayload.categories) {
+            const clonedCats = Object.create(null);
+            for (const [cid, bucket] of Object.entries(snapshotPayload.categories)) {
+              clonedCats[cid] = {
+                ...bucket,
+                counts: { ...(bucket.counts || {}) },
+                labels: { ...(bucket.labels || {}) }
+              };
+            }
+            for (const [cid, keyMap] of buf.counts.entries()) {
+              const bucket = clonedCats[cid];
+              if (!bucket || !keyMap) continue;
+              const catLookup = dayLookup.byCategoryId.get(cid);
+              const cacheCatId = getAiCacheCategoryId(cid);
+              for (const [key, deltaHits] of keyMap.entries()) {
+                const add = Math.max(0, Math.floor(Number(deltaHits) || 0));
+                if (add <= 0) continue;
+                bucket.total = (Number(bucket.total) || 0) + add;
+                bucket.counts[key] = (Number(bucket.counts[key]) || 0) + add;
+                if (!bucket.labels[key]) {
+                  const keyInfo = catLookup && catLookup.keyToInfo ? catLookup.keyToInfo.get(key) : null;
+                  const aiRow = aiVerifiedByPair.get(cacheCatId + '::' + key);
+                  const lbl = keyInfo ? keyInfo.displayLabel : (aiRow ? String(aiRow.canonical_label || '').trim() : '');
+                  if (lbl) bucket.labels[key] = lbl;
+                }
+              }
+            }
+            snapshotPayload = { ...snapshotPayload, categories: clonedCats };
+          }
+        }
+      }
     } catch (_) {}
 
     return jsonResponse({
@@ -2167,8 +2243,25 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
   }
 
   const cacheCategoryId = getAiCacheCategoryId(categoryId);
+  const edgeCacheKey = (cacheCategoryId + '::' + normAnswer).slice(0, 240);
+  const edgeCache = getEdgeCache(deps);
+  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v4/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
 
-  // 1. Permanent D1 cache lookup (0 AI quota cost, works across all days for the same category + answer)
+  // 1. Cloudflare Edge Cache first (0 D1 reads, < 5 ms for repeat answers)
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheReq);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) hitHeaders.set(k, v);
+        hitHeaders.set('X-Validate-Cache', 'EDGE-HIT');
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
+    } catch (_) {}
+  }
+
+  // 2. Permanent D1 cache lookup (0 AI quota cost, works across all days for the same category + answer)
+  // Backfills Edge Cache on hit so subsequent players avoid D1 completely.
   if (env && env.DB) {
     try {
       const cacheStmt = env.DB.prepare(
@@ -2180,7 +2273,7 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
       if (cachedRows && cachedRows.length > 0) {
         const row = cachedRows[0];
         const isClosedMatch = Boolean(catLookup.closedSet && catLookup.keyToInfo.has(row.canonical_key));
-        return jsonResponse({
+        const d1Resp = jsonResponse({
           ok: true,
           valid: Boolean(row.valid),
           canonical: row.canonical_label,
@@ -2191,29 +2284,17 @@ async function handleAiValidate(request, env, ctx, deps = {}) {
           closedMatch: isClosedMatch,
           cached: true
         }, 200, {
-          'Cache-Control': 'public, max-age=604800',
+          'Cache-Control': 'public, max-age=604800, s-maxage=604800',
           'X-Validate-Cache': 'D1-HIT'
         });
+        if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(edgeCache.put(cacheReq, d1Resp.clone()));
+        }
+        return d1Resp;
       }
     } catch (_) {
       // Graceful fallback if migration 0004 has not yet been applied
     }
-  }
-
-  // 2. Secondary Edge Cache lookup
-  const edgeCacheKey = (cacheCategoryId + '::' + normAnswer).slice(0, 240);
-  const edgeCache = getEdgeCache(deps);
-  const cacheReq = new Request('https://meddig-teso.invalid/api/validate-cache/v4/' + encodeURIComponent(edgeCacheKey), { method: 'GET' });
-  if (edgeCache) {
-    try {
-      const cached = await edgeCache.match(cacheReq);
-      if (cached) {
-        const hitHeaders = new Headers(cached.headers);
-        for (const [k, v] of Object.entries(SECURITY_HEADERS)) hitHeaders.set(k, v);
-        hitHeaders.set('X-Validate-Cache', 'HIT');
-        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
-      }
-    } catch (_) {}
   }
 
   // 3. Guard fresh AI calls: active daily puzzle only + provider availability + rate limiter

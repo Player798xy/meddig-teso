@@ -1396,6 +1396,17 @@
       puzzle.isOfficial === true &&
       puzzle.dayNum === MeddigEngine.getDayNumber();
     if (
+      mode === 'practice' &&
+      puzzle &&
+      Array.isArray(puzzle.categories) &&
+      typeof MeddigEngine.loadPracticeLexiconForCategories === 'function'
+    ) {
+      // Non-blocking preload of lazy CDN Wikipedia lexicon shards for instant 0 ms practice validation
+      MeddigEngine.loadPracticeLexiconForCategories(
+        puzzle.categories.map(c => c && c.id).filter(Boolean)
+      ).catch(() => {});
+    }
+    if (
       isLiveOfficialDaily &&
       typeof MeddigEngine.loadStaticPriors === 'function' &&
       typeof MeddigEngine.buildStaticPriorsSnapshot === 'function'
@@ -2589,6 +2600,9 @@
     updatePlayModePill();
 
     MeddigAudio.playTravel(round.tier);
+    if (round.tier === 7) {
+      launchCelebration('vip');
+    }
 
     const tierInfo = MeddigEngine.TIERS[round.tier] || MeddigEngine.TIERS[0];
     const vehicleName = round.tier === 0 ? (round.jamName || tierInfo.name) : tierInfo.name;
@@ -3179,6 +3193,9 @@
 
     const status = MeddigMap.getStopStatusForKm(totalKm);
     const wonSopron = totalKm >= TARGET_KM;
+    if (wonSopron && !opts.isSavedReplay && !opts.silentOpen) {
+      launchCelebration('sopron');
+    }
     const destHeadlineHtml = wonSopron
       ? MeddigIcons.icon('flag') + ' Sopron!'
       : MeddigIcons.icon('pin') + ' ' + escapeHtml(status.milestoneName);
@@ -3654,6 +3671,11 @@
         '</div>' +
       '</div>' +
       '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-stats">Statisztika</button>' +
+      (deferredInstallPrompt
+        ? '<button type="button" class="btn btn-primary btn-settings-rules" id="setting-install-pwa">Alkalmazás telepítése</button>'
+        : (isIosNonStandalone()
+          ? '<div class="settings-pwa-hint">Telepítés iPhone/iPad-re: Megosztás gomb -> Főképernyőhöz adás</div>'
+          : '')) +
       '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-custom-dict">' + MeddigIcons.icon('wiki') + ' ' + escapeHtml(dictBtnLabel) + '</button>' +
       '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-rules">Szabályok &amp; járműszintek megtekintése</button>' +
       '<button type="button" class="btn btn-ghost btn-settings-rules" id="setting-open-legal">' + MeddigIcons.icon('shield') + ' Adatvédelem, Felelősségkizárás &amp; Impresszum</button>' +
@@ -3664,6 +3686,20 @@
       '</div>';
 
     openModal('Beállítások', html);
+
+    const installBtn = document.getElementById('setting-install-pwa');
+    if (installBtn && deferredInstallPrompt) {
+      installBtn.addEventListener('click', async () => {
+        const promptEv = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        installBtn.disabled = true;
+        try {
+          promptEv.prompt();
+          await promptEv.userChoice;
+        } catch (_) {}
+        installBtn.remove();
+      });
+    }
 
     const themeSwitch = document.getElementById('setting-theme-toggle');
     if (themeSwitch) {
@@ -4518,8 +4554,134 @@
 
     preloadCachedDailyData();
     checkYesterdayFinalizedOnStartup();
+    initPwaSupport();
     renderHome();
     prefetchTodayOfficialPuzzle();
+  }
+
+  let deferredInstallPrompt = null;
+
+  function isIosNonStandalone() {
+    try {
+      const ua = (navigator && navigator.userAgent) || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(navigator.standalone);
+      return isIos && !isStandalone;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function initPwaSupport() {
+    try {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showToast('A Meddig, tesó? telepítve lett!');
+      });
+      const proto = window.location && window.location.protocol;
+      const host = (window.location && window.location.hostname) || '';
+      const canRegister =
+        proto === 'https:' ||
+        host === 'localhost' ||
+        host === '127.0.0.1';
+      if (canRegister && 'serviceWorker' in navigator && typeof navigator.serviceWorker.register === 'function') {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function launchCelebration(kind) {
+    try {
+      if (typeof document === 'undefined' || !document.body) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (typeof requestAnimationFrame !== 'function') return;
+
+      const isSopron = kind === 'sopron';
+      const durationMs = isSopron ? 1800 : 950;
+      const count = isSopron ? 64 : 30;
+      const palette = isSopron
+        ? ['#8ac926', '#ffd166', '#ff595e', '#4cc9f0', '#ffffff']
+        : ['#ffd166', '#f4a261', '#fff3b0', '#8ac926'];
+
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.style.position = 'fixed';
+      canvas.style.inset = '0';
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.pointerEvents = 'none';
+      canvas.style.zIndex = '9999';
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(320, window.innerWidth || 800);
+      const h = Math.max(320, window.innerHeight || 600);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      document.body.appendChild(canvas);
+
+      const particles = [];
+      for (let i = 0; i < count; i++) {
+        const originX = isSopron ? (i % 2 === 0 ? w * 0.25 : w * 0.75) : w * 0.5;
+        const originY = isSopron ? h * 0.28 : h * 0.35;
+        const angle = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+        const speed = (isSopron ? 220 : 160) + Math.random() * (isSopron ? 260 : 190);
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed * (Math.random() > 0.5 ? 1 : -1) * 0.75 + (Math.random() - 0.5) * 140,
+          vy: -Math.abs(Math.sin(angle) * speed) - 60,
+          size: (isSopron ? 6 : 5) + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10,
+          color: palette[i % palette.length],
+          shape: i % 3 === 0 ? 'circle' : 'rect'
+        });
+      }
+
+      const startAt = performance.now();
+      let lastAt = startAt;
+      function frame(now) {
+        const elapsed = now - startAt;
+        const dt = Math.min(0.05, (now - lastAt) / 1000);
+        lastAt = now;
+        if (elapsed >= durationMs) {
+          canvas.remove();
+          return;
+        }
+        const alpha = elapsed > durationMs * 0.65
+          ? Math.max(0, 1 - (elapsed - durationMs * 0.65) / (durationMs * 0.35))
+          : 1;
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = alpha;
+        for (const p of particles) {
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'circle') {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    } catch (_) {}
   }
 
   if (document.readyState === 'loading') {
