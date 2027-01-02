@@ -3,37 +3,9 @@
    100% offline-safe CSS: zero external URLs, strict html[data-theme] tokens
    ========================================================================== */
 
-@font-face {
-  font-family: "FFF Magyar Nemzet";
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-  src: url("fonts/fff-magyar-nemzet-bold.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Playwrite HU";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/playwrite-hu-latin-400.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-A3, U+A5, U+A7-AC, U+AE-B1, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2212;
-}
-
-@font-face {
-  font-family: "Playwrite HU";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/playwrite-hu-extra-400.woff2") format("woff2");
-  unicode-range: U+100-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FC-1FD, U+218-21B, U+237, U+2C7, U+2D8-2D9, U+2DB, U+2DD, U+302, U+306-307, U+30A-30C, U+312, U+31B, U+326-328, U+335-338, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+220F, U+222B, U+2248, U+2260, U+2264-2265, U+25CC;
-}
-
 html[data-theme="light"] {
   color-scheme: light;
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "FFF Magyar Nemzet", Georgia, "Times New Roman", serif;
-  --font-hand: "Playwrite HU", "Segoe Print", "Bradley Hand", cursive;
 
   /* Core Road-Atlas Warm Paper Light Palette */
   --bg-page: #f5f1e6;
@@ -171,8 +143,6 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   color-scheme: dark;
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "FFF Magyar Nemzet", Georgia, "Times New Roman", serif;
-  --font-hand: "Playwrite HU", "Segoe Print", "Bradley Hand", cursive;
 
   /* Core Deep Navy Dark Palette */
   --bg-page: rgb(5, 10, 22);
@@ -814,13 +784,10 @@ input {
 }
 
 .brand-title {
-  font-family: var(--font-display);
-  font-size: 1.62rem;
-  font-weight: 700;
-  font-synthesis-weight: none;
-  letter-spacing: 0.035em;
-  line-height: 1;
-  -webkit-font-smoothing: antialiased;
+  font-size: 1.16rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   color: var(--text);
   white-space: nowrap;
 }
@@ -1423,13 +1390,10 @@ html[data-theme="light"] #btn-mobile-mute[aria-pressed="false"] {
 
 h1.hero-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.65rem, 6vw, 3.5rem);
-  font-weight: 700;
-  font-synthesis-weight: none;
+  font-size: clamp(1.9rem, 4.5vw, 2.65rem);
+  font-weight: 900;
   line-height: 1.05;
-  letter-spacing: 0.03em;
-  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 
@@ -3029,13 +2993,10 @@ input.answer-input#answer-input.is-shake {
 
 .summary-destination {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.8vw, 2.85rem);
-  font-weight: 700;
-  font-synthesis-weight: none;
-  line-height: 1.06;
-  letter-spacing: 0.03em;
-  -webkit-font-smoothing: antialiased;
+  font-size: clamp(1.45rem, 3.6vw, 2.05rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   color: var(--text);
 }
 
@@ -3236,15 +3197,6 @@ p.summary-quip {
   align-items: center;
   gap: 8px;
   margin-top: 5px;
-}
-
-.gem-answer strong {
-  font-family: var(--font-hand);
-  font-size: 1.06rem;
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0;
-  line-height: 1.48;
 }
 
 .gem-vehicle-art,
@@ -3988,7 +3940,7 @@ div.rules-list {
   }
 
   .brand-title {
-    font-size: 1.46rem;
+    font-size: 0.92rem;
   }
 
   .mode-pill#mode-pill {
@@ -4223,7 +4175,7 @@ div.rules-list {
   }
 
   h1.hero-title {
-    font-size: 2.2rem;
+    font-size: 1.45rem;
   }
 
   p.hero-sub {
@@ -4527,7 +4479,7 @@ div.rules-list {
   }
 
   .summary-destination {
-    font-size: 2.05rem;
+    font-size: 1.15rem;
   }
 
   .summary-badge {
@@ -4677,7 +4629,7 @@ div.rules-list {
 
 @media (max-width: 359px) {
   .brand-title {
-    font-size: 1.3rem;
+    font-size: 0.82rem;
   }
 
   .mode-pill#mode-pill {
@@ -5547,28 +5499,20 @@ body[data-view="home"] #main-view {
 
 .view-home h1.hero-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.65rem, 6vw, 3.5rem);
-  font-weight: 700;
-  font-synthesis-weight: none;
-  line-height: 1.05;
-  letter-spacing: 0.03em;
-  -webkit-font-smoothing: antialiased;
+  font-size: clamp(2.5rem, 7.6vw, 4.65rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--text);
   text-shadow: var(--title-glow);
 }
 
 .hero-route-sub {
-  margin: 0;
-  padding-block: 2px;
-  font-family: var(--font-hand);
-  font-size: clamp(1.02rem, 2.2vw, 1.14rem);
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1.55;
-  color: var(--text);
-  opacity: 1;
-  letter-spacing: 0;
+  margin: 2px 0 0;
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 650;
+  color: var(--text-muted);
+  letter-spacing: 0.015em;
   text-shadow: var(--title-glow);
 }
 
@@ -6129,7 +6073,7 @@ body[data-view="reveal"] .run-map-stage .journey-progress-track {
   }
 
   .view-home h1.hero-title {
-    font-size: clamp(2.35rem, 9.5vw, 2.85rem);
+    font-size: clamp(2.35rem, 11vw, 3.1rem);
   }
 
   .home-cta-group {
@@ -6410,26 +6354,18 @@ html[data-theme="light"] .intro-card {
 
 .intro-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.95rem, 6vw, 2.45rem);
-  font-weight: 700;
-  font-synthesis-weight: none;
-  line-height: 1.12;
-  letter-spacing: 0.03em;
-  -webkit-font-smoothing: antialiased;
+  font-size: clamp(1.28rem, 4.4vw, 1.65rem);
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .intro-sub {
   margin: 0;
-  padding-block: 2px;
   max-width: 36ch;
-  font-family: var(--font-hand);
-  font-size: clamp(1.02rem, 2.9vw, 1.14rem);
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0;
-  line-height: 1.58;
+  font-size: clamp(0.92rem, 2.8vw, 1rem);
+  line-height: 1.48;
   color: var(--text-muted);
 }
 

@@ -220,22 +220,6 @@ export function buildCloudflareDist() {
   assetMap['styles.css'] = `assets/${cssHashedName}`;
   totalBytes += cssBuf.byteLength;
 
-  // Copy self-hosted .woff2 fonts into dist/assets/fonts/ so relative url("fonts/...") resolves cleanly
-  const fontsSrcDir = path.join(ROOT_DIR, 'fonts');
-  let fontFileCount = 0;
-  if (fs.existsSync(fontsSrcDir)) {
-    const fontsDestDir = path.join(assetsDir, 'fonts');
-    for (const name of fs.readdirSync(fontsSrcDir).sort()) {
-      if (!name.toLowerCase().endsWith('.woff2')) continue;
-      fs.mkdirSync(fontsDestDir, { recursive: true });
-      const src = path.join(fontsSrcDir, name);
-      const dest = path.join(fontsDestDir, name);
-      fs.copyFileSync(src, dest);
-      totalBytes += fs.statSync(dest).size;
-      fontFileCount += 1;
-    }
-  }
-
   const coreJoined = readConcatenatedSources(CORE_JS_FILES);
   const coreMinCode = esbuild.transformSync(coreJoined.code, {
     loader: 'js',
@@ -428,11 +412,10 @@ export function buildCloudflareDist() {
 
   return {
     distDir: DIST_DIR,
-    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + auxDayFileCount + fontFileCount,
+    fileCount: 1 + STATIC_ROOT_FILES.length + Object.keys(assetMap).length + 2 + PUBLIC_SEO_FILES.length + 1 + dayFileCount + lexiconFileCount + auxDayFileCount,
     dayFileCount,
     lexiconFileCount,
     auxDayFileCount,
-    fontFileCount,
     totalBytes,
     assetMap,
     bundleStats,
