@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2027-01-02T10:06:24.135Z",
+  "generatedAt": "2027-01-02T11:17:32.551Z",
   "source": "hu.wikipedia.org+fallback",
   "ranking": "pageviews-percentile-v1",
   "startDayNum": 63,
@@ -5711,13 +5711,13 @@
         "punk rock"
       ],
       "tiers": {
-        "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana|Limp Bizkit|Mötley Crüe|Duran Duran|Imagine Dragons|Evanescence",
-        "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2|The Mamas & the Papas|Heart|The Kinks|The B-52’s|Chumbawamba|Kasabian|Marilyn Manson|The Alan Parsons Project|Shack",
-        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|Bay City Rollers|Kings of Leon|Grand Funk Railroad|Herman’s Hermits|Kaiser Chiefs|Fun|Geordie|MGMT|Alien Ant Farm|Foster the People|The Black Keys|Ram Jam|Killing Joke|Snow Patrol",
-        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|The Hollies|Clutch|Gossip|Gerry & The Pacemakers|E Street Band|Daughtry|Pretty Things|Huey Lewis and the News|The Black Crowes|Chase|The Dandy Warhols|Buffalo Springfield|Magnum|Flipper|Foghat|The Pineapple Thief|Status Quo|Tears for Fears",
-        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Primal Scream|Get Scared|Faster Pussycat|Cactus|Bread|Hollywood Rose|The Crickets|Fecal Matter|Mott the Hoople|Fantômas|Monster Magnet|The 101ers|The Detroit Cobras|The Almighty|Hot Tuna|Guided by Voices|The Searchers|The Spencer Davis Group",
-        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|Animal Collective|Autograph|Oysterhead|The Action|Atlanta Rhythm Section|Quatermass|Captain Beyond|Maniac Spider Trash|Meat Puppets|Cop Shoot Cop|Love|The Mountain Goats|The Law|Earthlings?|The Zombies|UFO",
-        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|Los Straitjackets|94 East|Khymera|The Gaslight Anthem|Harvey Milk|The Associates|The Monks|Man or Astro-man?|Jonah33|Comets on Fire"
+        "1": "Queen|The Beatles|The Rolling Stones|Pink Floyd|Led Zeppelin|Metallica|AC/DC|Nirvana|Limp Bizkit|Mötley Crüe|Creedence Clearwater Revival|Imagine Dragons|Status Quo",
+        "2": "Guns N’ Roses|Iron Maiden|Black Sabbath|Deep Purple|Linkin Park|Red Hot Chili Peppers|Green Day|U2|The Mamas & the Papas|The Shadows|The Four Seasons|The Kinks|Traveling Wilburys|The B-52’s|The Spencer Davis Group|Black Veil Brides|Free",
+        "3": "Rammstein|System of a Down|Slipknot|Korn|Foo Fighters|Pearl Jam|Soundgarden|The Doors|The Who|Kiss|Aerosmith|Grateful Dead|Breaking Benjamin|Humble Pie|Blackmore’s Night|The Monkees|Manfred Mann|10cc|Creed|Geordie|MGMT|Alien Ant Farm|Foster the People|Fall Out Boy|Halestorm",
+        "4": "Megadeth|Slayer|Anthrax|Pantera|Judas Priest|Motörhead|Scorpions|Bon Jovi|Def Leppard|Rage Against the Machine|Muse|Radiohead|Spinal Tap|The Hollies|The Jeff Beck Group|Foals|Queen + Adam Lambert|Fields of the Nephilim|Mogwai|McFly|The Slits|Garbage|Hoobastank|The Black Crowes|Chase|The Dandy Warhols|The Head Cat|Magnum|Hole|MC5",
+        "5": "Tool|Alice in Chains|Smashing Pumpkins|Nine Inch Nails|Audioslave|Dream Theater|Nightwish|Sabaton|Powerwolf|Bring Me the Horizon|Arctic Monkeys|Oasis|Gov’t Mule|Primal Scream|Cheap Trick|The Dave Clark Five|Bloc Party|Bread|Hollywood Rose|Living Colour|Praying Mantis|Gang of Four|The Quireboys|Rudimentary Peni|Monster Magnet|The 101ers|The Fabulous Thunderbirds|Flamin’ Groovies|Lightning Bolt|Pop Will Eat Itself",
+        "6": "Rush|Yes|Genesis|King Crimson|Jethro Tull|The Cure|Depeche Mode|Joy Division|The Smiths|Pixies|Sonic Youth|Deftones|Mastodon|Gojira|Opeth|Arc Angels|Firebird|Showaddywaddy|Dread Zeppelin|The Lemonheads|Atlanta Rhythm Section|Drive Like Jehu|Captain Beyond|Maniac Spider Trash|Ship of Fools|The Dictators|Coheed and Cambria|Love|Local Natives|The Mountain Goats|The Law",
+        "7": "Meshuggah|Death|Sepultura|Helloween|Blind Guardian|Stratovarius|Symphony X|Porcupine Tree|Steven Wilson|Kyuss|Queens of the Stone Age|Them Crooked Vultures|Thin Lizzy|Rainbow|Uriah Heep|Kinks|Cream|T. Rex|Roxy Music|Television|Talking Heads|Mr. Fox|Uncle Acid and the Deadbeats|Vistas|The Jimi Homeless Experience|I:Scintilla|Pram|Liturgy|Dispatch|Masters of Reality|Faith and the Muse"
       },
       "aliases": {
         "beatles": "The Beatles",
